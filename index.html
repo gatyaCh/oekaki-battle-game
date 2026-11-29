@@ -4456,7 +4456,7 @@ body {
     </div>
   </div>
 </div>
-<div id="christmasCodeGate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="christmasCodeTitle"><div class="map-confirm-card"><h2 id="christmasCodeTitle">🎄 クリスマスマップ テスト प्रवेश</h2><p>テストコードを入力してください</p><input id="christmasTestCode" type="password" autocomplete="off" placeholder="テストコード" style="width:100%;margin:12px 0;padding:10px;border-radius:8px;color:#111"><p id="christmasCodeMessage" role="status" style="min-height:22px;color:#ef4444"></p><button type="button" onclick="submitChristmasTestCode()">確認</button><button type="button" onclick="closeChristmasCodeGate()">戻る</button></div></div>
+<div id="christmasCodeGate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="christmasCodeTitle"><div class="map-confirm-card"><h2 id="christmasCodeTitle">🎄 クリスマスマップ テストコード入力</h2><p>テストコードを入力してください</p><input id="christmasTestCode" type="password" autocomplete="off" placeholder="テストコード" style="width:100%;margin:12px 0;padding:10px;border-radius:8px;color:#111"><p id="christmasCodeMessage" role="status" style="min-height:22px;color:#ef4444"></p><button type="button" onclick="submitChristmasTestCode()">確認</button><button type="button" onclick="closeChristmasCodeGate()">戻る</button></div></div>
 <div id="christmasSetupScreen" class="hidden" aria-label="クリスマスマップ準備画面"><div class="christmas-setup-card"><h2>🎅 クリスマスミッション</h2><p>好きな色のソリを選んでね！</p><div id="christmasSledCanvas" aria-label="選択中のソリ"><span id="christmasSledEmoji">🛷</span></div><div class="christmas-sled-options"><button type="button" data-sled-color="red" onclick="selectChristmasSled('red')">🟥 赤いソリ</button><button type="button" data-sled-color="blue" onclick="selectChristmasSled('blue')">🟦 青いソリ</button><button type="button" data-sled-color="green" onclick="selectChristmasSled('green')">🟩 緑のソリ</button></div><p id="christmasSledMessage" aria-live="polite">選択中：赤いソリ</p><button type="button" id="christmasMissionStartButton" onclick="startChristmasMission()">🎄 クリスマスミッションスタート</button><button type="button" class="christmas-back-button" onclick="setScreen('mapSelect')">マップ選択に戻る</button></div></div>
 <div id="mapTutorialConfirm" class="hidden" role="dialog" aria-modal="true"><div class="map-confirm-card"><h2>📘 チュートリアル</h2><p>チュートリアルを見ますか？</p><button onclick="confirmMapTutorial(true)">はい</button><button onclick="confirmMapTutorial(false)">いいえ</button></div></div>
 
@@ -14733,39 +14733,24 @@ function advanceStep2Mode(){
     const gate=document.getElementById("christmasCodeGate");
     if(gate)gate.classList.add("hidden");
   };
-  // Cloudflare Worker のURLを設定する（認証コード自体はここに書かない）。
-  const CHRISTMAS_AUTH_ENDPOINT="https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev/";
-  window.submitChristmasTestCode=async function(){
+  // ゲーム画面にはコードを表示せず、入力値だけを照合する簡易テスト認証。
+  // 注意：GitHub Pagesの公開ソースを調べれば、この値を確認できる方式です。
+  const CHRISTMAS_TEST_CODE="santa";
+  window.submitChristmasTestCode=function(){
     const input=document.getElementById("christmasTestCode");
     const message=document.getElementById("christmasCodeMessage");
-    const code=String(input&&input.value||"").trim();
-    if(!code){if(message)message.textContent="テストコードを入力してください。";return;}
-    if(!CHRISTMAS_AUTH_ENDPOINT || CHRISTMAS_AUTH_ENDPOINT.includes("YOUR-WORKER-NAME")){
-      if(message)message.textContent="認証サーバーの接続設定がまだです。";
+    const code=String(input&&input.value||"").trim().toLowerCase();
+    if(code!==CHRISTMAS_TEST_CODE){
+      if(message)message.textContent="コードが違います。もう一度確認してね。";
+      if(input){input.value="";input.focus();}
       return;
     }
-    const button=document.querySelector("#christmasCodeGate button[onclick='submitChristmasTestCode()']");
-    if(button)button.disabled=true;
-    if(message)message.textContent="認証中…";
-    try{
-      const response=await fetch(CHRISTMAS_AUTH_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})});
-      const result=await response.json().catch(()=>({}));
-      if(!response.ok || result.valid!==true){
-        if(message)message.textContent=response.status===429?"入力回数が多すぎます。しばらく待ってね。":"コードが違います。";
-        if(input){input.value="";input.focus();}
-        return;
-      }
-      testUnlocked=true;
-      window.closeChristmasCodeGate();
-      window.halloweenWaveActive=false;
-      window.halloweenMapActive=false;
-      setScreen("christmasSetup");
-      window.selectChristmasSled(selected);
-    }catch(error){
-      if(message)message.textContent="認証サーバーに接続できません。設定を確認してね。";
-    }finally{
-      if(button)button.disabled=false;
-    }
+    testUnlocked=true;
+    window.closeChristmasCodeGate();
+    window.halloweenWaveActive=false;
+    window.halloweenMapActive=false;
+    setScreen("christmasSetup");
+    window.selectChristmasSled(selected);
   };
   window.selectChristmasSled=function(color){
     if(!COLORS[color])return;

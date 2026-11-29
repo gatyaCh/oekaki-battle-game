@@ -4035,7 +4035,7 @@ html body #draw:not(.hidden) #gearBtn {
 .christmas-setup-card{width:min(760px,100%);padding:24px;border:2px solid #9bc7d8;border-radius:20px;background:#ffffffed;box-shadow:0 12px 36px #17405b22}
 .christmas-setup-card h2{font-size:clamp(24px,4vw,34px);margin-bottom:8px}
 #christmasSledCanvas{width:min(400px,100%);height:300px;margin:18px auto;border:3px solid #23465b;border-radius:12px;background:linear-gradient(#c9efff 0 68%,#fff 68%);display:flex;align-items:center;justify-content:center;overflow:hidden}
-#christmasSledEmoji{font-size:clamp(100px,20vw,170px);filter:drop-shadow(0 8px 5px #23465b33)}
+#christmasSledSvg{display:block;filter:drop-shadow(0 8px 5px #23465b33)}
 .christmas-sled-options{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px auto}
 .christmas-sled-options button{min-width:120px;padding:12px;border:2px solid #94a3b8;background:#eaf4fa;color:#163047;font-weight:bold}
 .christmas-sled-options button.active{border-color:#0f766e;background:#ccfbf1;box-shadow:0 0 0 2px #0f766e44}
@@ -4457,7 +4457,17 @@ body {
   </div>
 </div>
 <div id="christmasCodeGate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="christmasCodeTitle"><div class="map-confirm-card"><h2 id="christmasCodeTitle">🎄 クリスマスマップ テストコード入力</h2><p>テストコードを入力してください</p><input id="christmasTestCode" type="password" autocomplete="off" placeholder="テストコード" style="width:100%;margin:12px 0;padding:10px;border-radius:8px;color:#111"><p id="christmasCodeMessage" role="status" style="min-height:22px;color:#ef4444"></p><button type="button" onclick="submitChristmasTestCode()">確認</button><button type="button" onclick="closeChristmasCodeGate()">戻る</button></div></div>
-<div id="christmasSetupScreen" class="hidden" aria-label="クリスマスマップ準備画面"><div class="christmas-setup-card"><h2>🎅 クリスマスミッション</h2><p>好きな色のソリを選んでね！</p><div id="christmasSledCanvas" aria-label="選択中のソリ"><span id="christmasSledEmoji">🛷</span></div><div class="christmas-sled-options"><button type="button" data-sled-color="red" onclick="selectChristmasSled('red')">🟥 赤いソリ</button><button type="button" data-sled-color="blue" onclick="selectChristmasSled('blue')">🟦 青いソリ</button><button type="button" data-sled-color="green" onclick="selectChristmasSled('green')">🟩 緑のソリ</button></div><p id="christmasSledMessage" aria-live="polite">選択中：赤いソリ</p><button type="button" id="christmasMissionStartButton" onclick="startChristmasMission()">🎄 クリスマスミッションスタート</button><button type="button" class="christmas-back-button" onclick="setScreen('mapSelect')">マップ選択に戻る</button></div></div>
+<div id="christmasSetupScreen" class="hidden" aria-label="クリスマスマップ準備画面"><div class="christmas-setup-card"><h2>🎅 クリスマスミッション</h2><p>好きな色のソリを選んでね！</p><div id="christmasSledCanvas" aria-label="選択中のソリ">
+<svg id="christmasSledSvg" viewBox="0 0 320 190" role="img" aria-label="色を変更できるソリ" style="width:min(340px,92%);height:auto;overflow:visible">
+  <ellipse cx="157" cy="158" rx="125" ry="12" fill="#23465b" opacity=".13"/>
+  <path d="M35 143 Q68 160 116 157 L245 157 Q273 156 284 137 L278 129 Q265 143 242 143 L116 143 Q73 145 42 128 Z" fill="#70452c" stroke="#4b3022" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M61 117 L73 143 M111 110 L120 144 M224 105 L229 143" fill="none" stroke="#8b5a35" stroke-width="9" stroke-linecap="round"/>
+  <path id="christmasSledColorPart" d="M42 105 L222 105 Q251 105 267 77 Q275 63 269 47 Q266 39 258 42 Q255 45 260 54 Q266 68 249 84 Q238 96 218 96 L49 96 Q38 96 35 102 Q33 106 42 105 Z" fill="#dc4545" stroke="#8f2929" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M53 111 L213 111" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+  <path d="M87 92 L93 73 L204 73 L218 94" fill="#f4f7fa" stroke="#64748b" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M103 73 L103 56 M190 73 L190 56" stroke="#8b5a35" stroke-width="7" stroke-linecap="round"/>
+  <path d="M95 55 L198 55" stroke="#8b5a35" stroke-width="9" stroke-linecap="round"/>
+</svg></div><div class="christmas-sled-options"><button type="button" data-sled-color="red" onclick="selectChristmasSled('red')">🟥 赤いソリ</button><button type="button" data-sled-color="blue" onclick="selectChristmasSled('blue')">🟦 青いソリ</button><button type="button" data-sled-color="green" onclick="selectChristmasSled('green')">🟩 緑のソリ</button></div><p id="christmasSledMessage" aria-live="polite">選択中：赤いソリ</p><button type="button" id="christmasMissionStartButton" onclick="startChristmasMission()">🎄 クリスマスミッションスタート</button><button type="button" class="christmas-back-button" onclick="setScreen('mapSelect')">マップ選択に戻る</button></div></div>
 <div id="mapTutorialConfirm" class="hidden" role="dialog" aria-modal="true"><div class="map-confirm-card"><h2>📘 チュートリアル</h2><p>チュートリアルを見ますか？</p><button onclick="confirmMapTutorial(true)">はい</button><button onclick="confirmMapTutorial(false)">いいえ</button></div></div>
 
 <div id="storyCodeGate" class="story-screen hidden" role="dialog" aria-modal="true" aria-label="ストーリーモード認証">
@@ -14714,9 +14724,9 @@ function advanceStep2Mode(){
 (function(){
   "use strict";
   const COLORS={
-    red:{name:"赤いソリ",tint:"#dc4545"},
-    blue:{name:"青いソリ",tint:"#2878d0"},
-    green:{name:"緑のソリ",tint:"#23965b"}
+    red:{name:"赤いソリ",paint:"#dc4545"},
+    blue:{name:"青いソリ",paint:"#2878d0"},
+    green:{name:"緑のソリ",paint:"#23965b"}
   };
   let selected="red";
   let testUnlocked=false;
@@ -14755,12 +14765,10 @@ function advanceStep2Mode(){
   window.selectChristmasSled=function(color){
     if(!COLORS[color])return;
     selected=color;
-    const sled=document.getElementById("christmasSledCanvas");
-    const emoji=document.getElementById("christmasSledEmoji");
+    const sledPart=document.getElementById("christmasSledColorPart");
     const message=document.getElementById("christmasSledMessage");
-    if(sled)sled.style.background="linear-gradient("+COLORS[color].tint+"22 0 68%,#fff 68%)";
-    if(sled)sled.style.borderColor=COLORS[color].tint;
-    if(emoji)emoji.style.filter="drop-shadow(0 8px 5px #23465b33) drop-shadow(0 0 12px "+COLORS[color].tint+")";
+    // ソリ本体の赤いパーツだけを塗り替え、雪景色や枠には色を付けない。
+    if(sledPart)sledPart.setAttribute("fill",COLORS[color].paint);
     if(message)message.textContent="選択中："+COLORS[color].name;
     document.querySelectorAll(".christmas-sled-options button").forEach(b=>b.classList.toggle("active",b.dataset.sledColor===color));
   };

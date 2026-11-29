@@ -4029,6 +4029,20 @@ html body #draw:not(.hidden) #gearBtn {
 .map-confirm-card{width:min(360px,100%);padding:24px;text-align:center;color:#fff;background:#172033;border:1px solid #64748b;border-radius:16px}
 .map-confirm-card button{margin:8px;padding:10px 24px}
 @media(max-width:600px){.map-options{grid-template-columns:1fr}#mapSelect{padding:12px}.map-select-card{padding:16px}}
+#christmasCodeGate{position:fixed;inset:0;z-index:2000005;display:flex;align-items:center;justify-content:center;padding:16px;background:#000b}
+#christmasCodeGate.hidden{display:none!important}
+#christmasSetupScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:linear-gradient(150deg,#dff5ff,#f8fbff 48%,#d9f2e3);color:#163047}
+.christmas-setup-card{width:min(760px,100%);padding:24px;border:2px solid #9bc7d8;border-radius:20px;background:#ffffffed;box-shadow:0 12px 36px #17405b22}
+.christmas-setup-card h2{font-size:clamp(24px,4vw,34px);margin-bottom:8px}
+#christmasSledCanvas{width:min(400px,100%);height:300px;margin:18px auto;border:3px solid #23465b;border-radius:12px;background:linear-gradient(#c9efff 0 68%,#fff 68%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#christmasSledEmoji{font-size:clamp(100px,20vw,170px);filter:drop-shadow(0 8px 5px #23465b33)}
+.christmas-sled-options{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px auto}
+.christmas-sled-options button{min-width:120px;padding:12px;border:2px solid #94a3b8;background:#eaf4fa;color:#163047;font-weight:bold}
+.christmas-sled-options button.active{border-color:#0f766e;background:#ccfbf1;box-shadow:0 0 0 2px #0f766e44}
+#christmasMissionStartButton{display:block;width:min(440px,100%);margin:16px auto 8px;padding:14px;background:#16834a;color:#fff;font-size:18px;font-weight:bold;border-radius:12px}
+.christmas-back-button{background:#475569}
+@media(max-width:600px){.christmas-setup-card{padding:15px}#christmasSledCanvas{height:230px}}
+
 
 /* Story mode: world and stage selection */
 
@@ -4438,9 +4452,12 @@ body {
         <button class="map-tutorial-button" onclick="askMapTutorial('normal')">📘 チュートリアル</button>
       </div>
       <div class="map-option map-story-option" id="storyModeOption"><h2>📖 ストーリーモード</h2><p>謎解き・戦闘・探索の新しい冒険</p><span class="map-lock-label">🌌 第1ワールド制作中</span><button type="button" id="storyModeOpen" onclick="openStoryExplore()">ストーリーモードを開く</button></div>
+      <div class="map-option" id="christmasMapOption"><h2>🎄 クリスマスマップ</h2><p>サンタになって冬のミッションに挑戦！</p><span class="map-lock-label">🔒 テストコードが必要</span><button type="button" onclick="openChristmasCodeGate()">🎅 クリスマスマップで遊ぶ</button></div>
     </div>
   </div>
 </div>
+<div id="christmasCodeGate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="christmasCodeTitle"><div class="map-confirm-card"><h2 id="christmasCodeTitle">🎄 クリスマスマップ テスト प्रवेश</h2><p>テストコードを入力してください</p><input id="christmasTestCode" type="password" autocomplete="off" placeholder="テストコード" style="width:100%;margin:12px 0;padding:10px;border-radius:8px;color:#111"><p id="christmasCodeMessage" role="status" style="min-height:22px;color:#ef4444"></p><button type="button" onclick="submitChristmasTestCode()">確認</button><button type="button" onclick="closeChristmasCodeGate()">戻る</button></div></div>
+<div id="christmasSetupScreen" class="hidden" aria-label="クリスマスマップ準備画面"><div class="christmas-setup-card"><h2>🎅 クリスマスミッション</h2><p>好きな色のソリを選んでね！</p><div id="christmasSledCanvas" aria-label="選択中のソリ"><span id="christmasSledEmoji">🛷</span></div><div class="christmas-sled-options"><button type="button" data-sled-color="red" onclick="selectChristmasSled('red')">🟥 赤いソリ</button><button type="button" data-sled-color="blue" onclick="selectChristmasSled('blue')">🟦 青いソリ</button><button type="button" data-sled-color="green" onclick="selectChristmasSled('green')">🟩 緑のソリ</button></div><p id="christmasSledMessage" aria-live="polite">選択中：赤いソリ</p><button type="button" id="christmasMissionStartButton" onclick="startChristmasMission()">🎄 クリスマスミッションスタート</button><button type="button" class="christmas-back-button" onclick="setScreen('mapSelect')">マップ選択に戻る</button></div></div>
 <div id="mapTutorialConfirm" class="hidden" role="dialog" aria-modal="true"><div class="map-confirm-card"><h2>📘 チュートリアル</h2><p>チュートリアルを見ますか？</p><button onclick="confirmMapTutorial(true)">はい</button><button onclick="confirmMapTutorial(false)">いいえ</button></div></div>
 
 <div id="storyCodeGate" class="story-screen hidden" role="dialog" aria-modal="true" aria-label="ストーリーモード認証">
@@ -5067,7 +5084,8 @@ function syncScreenVisibility() {
     game: document.getElementById("gameArea"),
     result: document.getElementById("resultScreen"),
     tutorialChoice: document.getElementById("tutorialChoice"),
-    mapSelect: document.getElementById("mapSelect")
+    mapSelect: document.getElementById("mapSelect"),
+    christmasSetup: document.getElementById("christmasSetupScreen")
   };
   Object.entries(screens).forEach(([name, el]) => {
     if (!el) return;
@@ -14688,5 +14706,66 @@ function advanceStep2Mode(){
  const battleButton=document.getElementById("battleBtn");
  if(battleButton)battleButton.addEventListener("click",()=>setTimeout(checkBattleMaster,0));
  refreshProfile();checkUpgradeMax();checkBattleMaster();
+})();
+</script>
+
+
+<script id="christmas-map-test-entry-v1">
+(function(){
+  "use strict";
+  const COLORS={
+    red:{name:"赤いソリ",tint:"#dc4545"},
+    blue:{name:"青いソリ",tint:"#2878d0"},
+    green:{name:"緑のソリ",tint:"#23965b"}
+  };
+  let selected="red";
+  let testUnlocked=false;
+  window.openChristmasCodeGate=function(){
+    const gate=document.getElementById("christmasCodeGate");
+    const input=document.getElementById("christmasTestCode");
+    const message=document.getElementById("christmasCodeMessage");
+    if(message)message.textContent="";
+    if(input)input.value="";
+    if(gate)gate.classList.remove("hidden");
+    setTimeout(()=>input&&input.focus(),0);
+  };
+  window.closeChristmasCodeGate=function(){
+    const gate=document.getElementById("christmasCodeGate");
+    if(gate)gate.classList.add("hidden");
+  };
+  window.submitChristmasTestCode=function(){
+    const input=document.getElementById("christmasTestCode");
+    const message=document.getElementById("christmasCodeMessage");
+    const code=String(input&&input.value||"").trim().toLowerCase();
+    if(code!=="santa"){
+      if(message)message.textContent="コードが違います。";
+      if(input){input.value="";input.focus();}
+      return;
+    }
+    testUnlocked=true;
+    window.closeChristmasCodeGate();
+    window.halloweenWaveActive=false;
+    window.halloweenMapActive=false;
+    setScreen("christmasSetup");
+    window.selectChristmasSled(selected);
+  };
+  window.selectChristmasSled=function(color){
+    if(!COLORS[color])return;
+    selected=color;
+    const sled=document.getElementById("christmasSledCanvas");
+    const emoji=document.getElementById("christmasSledEmoji");
+    const message=document.getElementById("christmasSledMessage");
+    if(sled)sled.style.background="linear-gradient("+COLORS[color].tint+"22 0 68%,#fff 68%)";
+    if(sled)sled.style.borderColor=COLORS[color].tint;
+    if(emoji)emoji.style.filter="drop-shadow(0 8px 5px #23465b33) drop-shadow(0 0 12px "+COLORS[color].tint+")";
+    if(message)message.textContent="選択中："+COLORS[color].name;
+    document.querySelectorAll(".christmas-sled-options button").forEach(b=>b.classList.toggle("active",b.dataset.sledColor===color));
+  };
+  window.startChristmasMission=function(){
+    if(!testUnlocked){window.openChristmasCodeGate();return;}
+    const message=document.getElementById("christmasSledMessage");
+    if(message)message.textContent="🎄 ソリの準備完了！ミッション本編は次の実装で追加するよ。";
+  };
+  window.selectChristmasSled("red");
 })();
 </script>

@@ -14733,24 +14733,39 @@ function advanceStep2Mode(){
     const gate=document.getElementById("christmasCodeGate");
     if(gate)gate.classList.add("hidden");
   };
-  window.submitChristmasTestCode=function(){
+  // Cloudflare Worker のURLを設定する（認証コード自体はここに書かない）。
+  const CHRISTMAS_AUTH_ENDPOINT="https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev/";
+  window.submitChristmasTestCode=async function(){
     const input=document.getElementById("christmasTestCode");
     const message=document.getElementById("christmasCodeMessage");
-    const code=String(input&&input.value||"").trim().toLowerCase();
-    // 公開HTMLにテストコードそのものを埋め込まない。
-    // 非公開の認証処理が接続されるまで、コード入力だけで解放しない。
-    const valid=typeof window.verifyChristmasTestCode==="function" && window.verifyChristmasTestCode(code)===true;
-    if(!valid){
-      if(message)message.textContent=typeof window.verifyChristmasTestCode==="function"?"コードが違います。":"非公開コード認証が未接続です。テストコードはまだ有効化されていません。";
-      if(input){input.value="";input.focus();}
+    const code=String(input&&input.value||"").trim();
+    if(!code){if(message)message.textContent="テストコードを入力してください。";return;}
+    if(!CHRISTMAS_AUTH_ENDPOINT || CHRISTMAS_AUTH_ENDPOINT.includes("YOUR-WORKER-NAME")){
+      if(message)message.textContent="認証サーバーの接続設定がまだです。";
       return;
     }
-    testUnlocked=true;
-    window.closeChristmasCodeGate();
-    window.halloweenWaveActive=false;
-    window.halloweenMapActive=false;
-    setScreen("christmasSetup");
-    window.selectChristmasSled(selected);
+    const button=document.querySelector("#christmasCodeGate button[onclick='submitChristmasTestCode()']");
+    if(button)button.disabled=true;
+    if(message)message.textContent="認証中…";
+    try{
+      const response=await fetch(CHRISTMAS_AUTH_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok || result.valid!==true){
+        if(message)message.textContent=response.status===429?"入力回数が多すぎます。しばらく待ってね。":"コードが違います。";
+        if(input){input.value="";input.focus();}
+        return;
+      }
+      testUnlocked=true;
+      window.closeChristmasCodeGate();
+      window.halloweenWaveActive=false;
+      window.halloweenMapActive=false;
+      setScreen("christmasSetup");
+      window.selectChristmasSled(selected);
+    }catch(error){
+      if(message)message.textContent="認証サーバーに接続できません。設定を確認してね。";
+    }finally{
+      if(button)button.disabled=false;
+    }
   };
   window.selectChristmasSled=function(color){
     if(!COLORS[color])return;

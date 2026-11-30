@@ -10637,9 +10637,6 @@ return origUpdate.apply(this,arguments)};
  const skins=[
    {id:'default',name:'デフォルト',icon:'😂',category:'コモン'},
    {id:'secret_nebula',name:'ネビュラ',icon:'🌌',condition:'ストーリーモードの秘密のお店で180Gで購入すると解放！',category:'限定スキン2'},
-   {id:'christmas_reindeer',name:'トナカイ',icon:'🦌',condition:'クリスマスマップのランダム報酬で獲得！',category:'限定スキン2'},
-   {id:'christmas_sled',name:'ソリ',icon:'🛷',condition:'クリスマスマップのランダム報酬で獲得！',category:'限定スキン2'},
-   {id:'christmas_santa_suit',name:'サンタ',icon:'🎅',condition:'クリスマスマップのランダム報酬で獲得！',category:'限定スキン2'},
    {id:'white',name:'ホワイト',icon:'⚪️',condition:'最初から使用可能！',category:'コモン'},
    {id:'blue',name:'ブルー',icon:'🔵',condition:'最初から使用可能！',category:'コモン'},
    {id:'black',name:'ブラック',icon:'⚫️',condition:'最初から使用可能！',category:'コモン'},
@@ -10686,9 +10683,12 @@ return origUpdate.apply(this,arguments)};
    {id:'halloween_immortal_zombie',name:'イモータルゾンビ',icon:'🧟',condition:'ハロウィンマップでイモータルゾンビを使うと解放！',category:'期間限定'},
    {id:'limited2_moon',name:'ムーン',icon:'🌙',condition:'すべての限定スキンをゲットすると解放！',category:'限定スキン2'},
    {id:'limited2_trophy',name:'トロフィー',icon:'🏆',condition:'すべての実績を解放するとゲット！',category:'限定スキン2'},
-   {id:'limited2_unknown2',name:'？',icon:'？',condition:'ゲット方法：未定',category:'限定スキン2'},
-   {id:'limited2_unknown3',name:'？',icon:'？',condition:'ゲット方法：未定',category:'限定スキン2'},
-   {id:'limited2_unknown4',name:'？',icon:'？',condition:'ゲット方法：未定',category:'限定スキン2'},
+   {id:'limited2_unknown2',name:'トナカイ',icon:'🦌',condition:'クリスマスマップのランダム報酬で獲得！',category:'限定スキン2'},
+
+   {id:'limited2_unknown3',name:'ソリ',icon:'🛷',condition:'クリスマスマップのランダム報酬で獲得！',category:'限定スキン2'},
+
+   {id:'limited2_unknown4',name:'サンタ',icon:'🎅',condition:'クリスマスマップのランダム報酬で獲得！',category:'限定スキン2'},
+
    {id:'limited2_unknown5',name:'？',icon:'？',condition:'ゲット方法：未定',category:'限定スキン2'}
   ];
  let data={selected:'default',unlocked:['default','white','blue','black'],gamerHint:false};
@@ -10698,7 +10698,7 @@ return origUpdate.apply(this,arguments)};
  // 消費状態は実際のヒューズ履歴と照合し、古い不整合データで全スキンが隠れないようにする。
  try{const fd=JSON.parse(localStorage.getItem('oekakiBattleFusionV1')||'{}')||{};const fused=Array.isArray(fd.fused)?fd.fused:[];data.consumed=(Array.isArray(data.consumed)?data.consumed:[]).filter(id=>fused.includes(id)&&!data.unlocked.includes(id));}catch(e){data.consumed=Array.isArray(data.consumed)?data.consumed:[];}
  // 限定スキン2の未設定枠は表示用の「？」であり、実際に使用できるスキンではない。
- const isUnconfiguredLimited2Skin=id=>/^limited2_unknown[2-5]$/.test(String(id||''));
+ const isUnconfiguredLimited2Skin=id=>id==='limited2_unknown5';
  data.unlocked=data.unlocked.filter(id=>!isUnconfiguredLimited2Skin(id));
  if(isUnconfiguredLimited2Skin(data.selected))data.selected='default';
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}};
@@ -14984,7 +14984,7 @@ function advanceStep2Mode(){
     mission.rewardClaimed=true;mission.reward=chosen.label;
     if(chosen.type==="gold"){coins+=chosen.amount;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);}
     else if(chosen.type==="diamond")window.addMADiamonds(chosen.amount);
-    else if(chosen.type==="skin"){const skinIds={christmas_limited_1:"christmas_reindeer",christmas_limited_2:"christmas_sled",christmas_limited_3:"christmas_santa_suit"};const skinId=skinIds[chosen.id];if(skinId&&typeof window.unlockGameSkin==="function")window.unlockGameSkin(skinId);}
+    else if(chosen.type==="skin"){const skinIds={christmas_limited_1:"limited2_unknown2",christmas_limited_2:"limited2_unknown3",christmas_limited_3:"limited2_unknown4"};const skinId=skinIds[chosen.id];if(skinId&&typeof window.unlockGameSkin==="function")window.unlockGameSkin(skinId);}
     else if(chosen.type==="title"){const titleIds={christmas_limited_title_1:"christmas_snowman",christmas_limited_title_2:"christmas_santa_title"};const titleId=titleIds[chosen.id];if(titleId&&typeof window.unlockPlayerTitle==="function")window.unlockPlayerTitle(titleId);}
     const odds=document.getElementById("christmasRewardOdds");if(odds)odds.style.display="none";
     const btn=document.getElementById("christmasDrawRewardButton");if(btn)btn.disabled=true;

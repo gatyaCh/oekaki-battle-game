@@ -4034,7 +4034,7 @@ html body #draw:not(.hidden) #gearBtn {
 #christmasSetupScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:linear-gradient(150deg,#dff5ff,#f8fbff 48%,#d9f2e3);color:#163047}
 .christmas-setup-card{width:min(760px,100%);padding:24px;border:2px solid #9bc7d8;border-radius:20px;background:#ffffffed;box-shadow:0 12px 36px #17405b22}
 .christmas-setup-card h2{font-size:clamp(24px,4vw,34px);margin-bottom:8px}
-#christmasSledCanvas{width:min(400px,100%);height:300px;margin:18px auto;border:3px solid #23465b;border-radius:12px;background:linear-gradient(#c9efff 0 68%,#fff 68%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#christmasSledCanvas{width:min(400px,100%);height:300px;position:relative;margin:18px auto;border:3px solid #23465b;border-radius:12px;background:linear-gradient(#c9efff 0 68%,#fff 68%);display:flex;align-items:center;justify-content:center;overflow:hidden}\n#christmasSledRider{position:absolute;z-index:3;left:50%;top:105px;width:88px;height:88px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 3px 3px #23465b55)}
 #christmasSledSvg{display:block;filter:drop-shadow(0 8px 5px #23465b33)}
 .christmas-sled-options{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px auto}
 .christmas-sled-options button{min-width:120px;padding:12px;border:2px solid #94a3b8;background:#eaf4fa;color:#163047;font-weight:bold}
@@ -4467,7 +4467,7 @@ body {
   <path d="M87 92 L93 73 L204 73 L218 94" fill="#f4f7fa" stroke="#64748b" stroke-width="5" stroke-linejoin="round"/>
   <path d="M103 73 L103 56 M190 73 L190 56" stroke="#8b5a35" stroke-width="7" stroke-linecap="round"/>
   <path d="M95 55 L198 55" stroke="#8b5a35" stroke-width="9" stroke-linecap="round"/>
-</svg></div><div class="christmas-sled-options"><button type="button" data-sled-color="red" onclick="selectChristmasSled('red')">🟥 赤いソリ</button><button type="button" data-sled-color="blue" onclick="selectChristmasSled('blue')">🟦 青いソリ</button><button type="button" data-sled-color="green" onclick="selectChristmasSled('green')">🟩 緑のソリ</button></div><p id="christmasSledMessage" aria-live="polite">選択中：赤いソリ</p><button type="button" id="christmasMissionStartButton" onclick="startChristmasMission()">🎄 クリスマスミッションスタート</button><button type="button" class="christmas-back-button" onclick="setScreen('mapSelect')">マップ選択に戻る</button></div></div>
+</svg><canvas id="christmasSledRider" width="88" height="88" aria-label="使用中のスキン"></canvas></div><div class="christmas-sled-options"><button type="button" data-sled-color="red" onclick="selectChristmasSled('red')">🟥 赤いソリ</button><button type="button" data-sled-color="blue" onclick="selectChristmasSled('blue')">🟦 青いソリ</button><button type="button" data-sled-color="green" onclick="selectChristmasSled('green')">🟩 緑のソリ</button></div><p id="christmasSledMessage" aria-live="polite">選択中：赤いソリ</p><button type="button" id="christmasMissionStartButton" onclick="startChristmasMission()">🎄 クリスマスミッションスタート</button><button type="button" class="christmas-back-button" onclick="setScreen('mapSelect')">マップ選択に戻る</button></div></div>
 <div id="mapTutorialConfirm" class="hidden" role="dialog" aria-modal="true"><div class="map-confirm-card"><h2>📘 チュートリアル</h2><p>チュートリアルを見ますか？</p><button onclick="confirmMapTutorial(true)">はい</button><button onclick="confirmMapTutorial(false)">いいえ</button></div></div>
 
 <div id="storyCodeGate" class="story-screen hidden" role="dialog" aria-modal="true" aria-label="ストーリーモード認証">
@@ -14764,6 +14764,28 @@ function advanceStep2Mode(){
     setScreen("christmasSetup");
     window.selectChristmasSled(selected);
   };
+  window.renderChristmasSledRider=function(){
+    const canvas=document.getElementById("christmasSledRider");
+    if(!canvas)return;
+    const ctx=canvas.getContext("2d");
+    if(!ctx)return;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    let drawn=false;
+    const skinId=typeof window.getSelectedSkinId==="function"?window.getSelectedSkinId():"default";
+    try{drawn=!!(typeof window.drawSelectedSkin==="function"&&window.drawSelectedSkin(ctx,44,42,66));}catch(e){drawn=false;}
+    if(!drawn){
+      const emoji=typeof window.getSelectedSkinEmoji==="function"?window.getSelectedSkinEmoji():"😂";
+      ctx.font="58px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(emoji,44,43);
+      const img=skinId==="streamer_drawing_battle"?window.__streamerDrawingBattleSkinImage:(window.__secretSkinImages&&window.__secretSkinImages[skinId]);
+      if(img&&!img.complete){img.addEventListener("load",()=>window.renderChristmasSledRider(),{once:true});}
+    }
+  };
+  const previousSetScreen=window.setScreen;
+  if(typeof previousSetScreen==="function"&&!window.__christmasRiderScreenHooked){
+    window.setScreen=function(screen){previousSetScreen(screen);if(screen==="christmasSetup")window.renderChristmasSledRider();};
+    window.__christmasRiderScreenHooked=true;
+  }
+  window.renderChristmasSledRider();
   window.selectChristmasSled=function(color){
     if(!COLORS[color])return;
     selected=color;

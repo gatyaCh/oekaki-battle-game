@@ -14988,11 +14988,13 @@ function advanceStep2Mode(){
   function renderChristmasRewardOdds(){
     const root=document.getElementById("christmasRewardOdds");if(!root)return;
     root.innerHTML="";
-    const pool=CHRISTMAS_REWARD_TABLE.slice(),choices=[];
-    while(choices.length<3&&pool.length){
-      const total=pool.reduce((n,r)=>n+r.weight,0);let roll=Math.random()*total,sum=0,index=pool.length-1;
-      for(let i=0;i<pool.length;i++){sum+=pool[i].weight;if(roll<sum){index=i;break;}}
-      choices.push(pool.splice(index,1)[0]);
+    const choices=[];
+    // 3枠それぞれ独立して抽選するため、同じ報酬が複数回出ることがある。
+    const total=CHRISTMAS_REWARD_TABLE.reduce((n,r)=>n+r.weight,0);
+    for(let slot=0;slot<3;slot++){
+      let roll=Math.random()*total,sum=0,chosen=CHRISTMAS_REWARD_TABLE[CHRISTMAS_REWARD_TABLE.length-1];
+      for(const reward of CHRISTMAS_REWARD_TABLE){sum+=reward.weight;if(roll<sum){chosen=reward;break;}}
+      choices.push(chosen);
     }
     mission.rewardChoices=choices;
     choices.forEach((reward,index)=>{

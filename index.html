@@ -8045,8 +8045,7 @@ const stageObstacles = {
     { x: 510, y: 120, w: 60, h: 40, type: "🚙" },
     { x: 700, y: 275, w: 60, h: 40, type: "🚙" },
     { x: 560, y: 360, w: 60, h: 40, type: "🚙" },
-    { x: 250, y: 365, w: 60, h: 40, type: "🚙" },
-    { x: 120, y: 220, w: 60, h: 40, type: "🚙" }
+    { x: 250, y: 365, w: 60, h: 40, type: "🚙" }
   ],
   4: [
     { x: 115, y: 105, w: 45, h: 70, type: "🏛️" },
@@ -13870,6 +13869,16 @@ if(fusionObserverRoot){const mo=new MutationObserver(()=>{const btn=$("adminAbus
 })();
 
 /* STEP 2：惑星編。STEP 1とは独立した敵・ギミック・進行状態で動作する。 */
+// STEP 2専用の移動入力保持。既存キー設定や他UIのイベント処理に左右されないよう捕捉する。
+const step2HeldKeys = Object.create(null);
+document.addEventListener("keydown",e=>{
+  if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return;
+  const k=e.key.toLowerCase();
+  step2HeldKeys[k]=true;
+  if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
+},true);
+document.addEventListener("keyup",e=>{step2HeldKeys[e.key.toLowerCase()]=false;},true);
+window.addEventListener("blur",()=>{Object.keys(step2HeldKeys).forEach(k=>step2HeldKeys[k]=false);});
 const step2Mode = {
   active:false, index:1, clearedStages:[], elapsed:0, windTimer:0, windBurst:0, bossAttack:0, rangedTimer:0,
   pits:[], hazards:[], bullets:[], craters:[], windX:0, windY:0, windDirTimer:0,
@@ -13922,7 +13931,7 @@ function setupStep2Stage(n){
 function startStep2Mode(n){
   if(!step2Mode.active && Number(n)===1){step2Mode.clearedStages=[];step2ClearBonusPending=false;}
   // STEP 1の保管庫・ポーズ画面から移動してもSTEP 2の戦闘更新が停止しないよう解除。
-  window.gameSavePaused=false;keys={};charging=false;charge=0;window.adminPanelInteracting=false;
+  window.gameSavePaused=false;keys={};Object.keys(step2HeldKeys).forEach(k=>step2HeldKeys[k]=false);charging=false;charge=0;window.adminPanelInteracting=false;
   step2Mode.active=true;
   document.body.classList.add("step2-admin-enabled");
   resetStep2BattleStats();
@@ -14040,12 +14049,16 @@ function updateStep2Mode(){
     if(!carHitThisDash&&Math.hypot(p.x-enemy.x,p.y-enemy.y)<55){damageEnemy(getDamage());carHitThisDash=true;}
   }
   if(slowDebuffTimer>0)slowDebuffTimer=Math.max(0,slowDebuffTimer-dt);
-  let dx=0,dy=0;const ck=window.controlKeys||{};
-  if(keys[String(ck.up||"w").toLowerCase()])dy--;
-  if(keys[String(ck.down||"s").toLowerCase()])dy++;
-  if(keys[String(ck.left||"a").toLowerCase()])dx--;
-  if(keys[String(ck.right||"d").toLowerCase()])dx++;
-  if(deviceMode==="mobile"){if(keys.arrowup)dy--;if(keys.arrowdown)dy++;if(keys.arrowleft)dx--;if(keys.arrowright)dx++;}
+  let dx=0,dy=0;const ck=window.controlKeys||{},held=step2HeldKeys;
+  const pressed=k=>!!(keys[k]||held[k]);
+  const upKeys=[String(ck.up||"w").toLowerCase(),"w","arrowup"];
+  const downKeys=[String(ck.down||"s").toLowerCase(),"s","arrowdown"];
+  const leftKeys=[String(ck.left||"a").toLowerCase(),"a","arrowleft"];
+  const rightKeys=[String(ck.right||"d").toLowerCase(),"d","arrowright"];
+  if(upKeys.some(pressed))dy--;
+  if(downKeys.some(pressed))dy++;
+  if(leftKeys.some(pressed))dx--;
+  if(rightKeys.some(pressed))dx++;
   const len=Math.hypot(dx,dy)||1;
   const onCrater=(cfg.kind==="moon"||cfg.kind==="mercury")&&step2Mode.craters.some(o=>{
     const cx=o.x+o.w/2,cy=o.y+o.h/2;

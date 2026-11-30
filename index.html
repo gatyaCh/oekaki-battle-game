@@ -14945,7 +14945,7 @@ function advanceStep2Mode(){
     mission.hazards.forEach(o=>{o.x-=o.vx*dt;o.y+=o.vy*dt;});
     mission.hazards=mission.hazards.filter(o=>o.x>-60);
     mission.targets.forEach(t=>t.x-=(205+(mission.stage-1)*20)*dt);
-    mission.targets=mission.targets.filter(t=>t.x>-60||!t.delivered);
+    mission.targets=mission.targets.filter(t=>t.x>-60&&!t.delivered);
     const hit=mission.hazards.some(o=>Math.hypot(o.x-mission.playerX,o.y-mission.y)<o.r+24);
     if(hit){mission.hits++;endChristmasMission(false,"障害物にぶつかった");}
     const delivered=mission.targets.filter(t=>t.delivered).length+mission.deliveredCount;

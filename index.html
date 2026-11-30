@@ -4034,7 +4034,8 @@ html body #draw:not(.hidden) #gearBtn {
 #christmasSetupScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:linear-gradient(150deg,#dff5ff,#f8fbff 48%,#d9f2e3);color:#163047}
 .christmas-setup-card{width:min(760px,100%);padding:24px;border:2px solid #9bc7d8;border-radius:20px;background:#ffffffed;box-shadow:0 12px 36px #17405b22}
 .christmas-setup-card h2{font-size:clamp(24px,4vw,34px);margin-bottom:8px}
-#christmasSledCanvas{width:min(400px,100%);height:300px;position:relative;margin:18px auto;border:3px solid #23465b;border-radius:12px;background:linear-gradient(#c9efff 0 68%,#fff 68%);display:flex;align-items:center;justify-content:center;overflow:hidden}\n#christmasSledRider{position:absolute;z-index:3;left:50%;top:105px;width:88px;height:88px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 3px 3px #23465b55)}
+#christmasSledCanvas{width:min(400px,100%);height:300px;position:relative;margin:18px auto;border:3px solid #23465b;border-radius:12px;background:linear-gradient(#c9efff 0 68%,#fff 68%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#christmasSledRider{position:absolute;z-index:5;left:calc(50% - 44px);top:76px;width:88px;height:88px;display:block;transform:none;pointer-events:none;filter:drop-shadow(0 3px 3px #23465b55)}
 #christmasSledSvg{display:block;filter:drop-shadow(0 8px 5px #23465b33)}
 .christmas-sled-options{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px auto}
 .christmas-sled-options button{min-width:120px;padding:12px;border:2px solid #94a3b8;background:#eaf4fa;color:#163047;font-weight:bold}
@@ -14770,12 +14771,12 @@ function advanceStep2Mode(){
     const ctx=canvas.getContext("2d");
     if(!ctx)return;
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    let drawn=false;
     const skinId=typeof window.getSelectedSkinId==="function"?window.getSelectedSkinId():"default";
-    try{drawn=!!(typeof window.drawSelectedSkin==="function"&&window.drawSelectedSkin(ctx,44,42,66));}catch(e){drawn=false;}
+    let drawn=false;
+    try{drawn=!!(typeof window.drawSelectedSkin==="function"&&window.drawSelectedSkin(ctx,44,44,76));}catch(e){drawn=false;}
     if(!drawn){
       const emoji=typeof window.getSelectedSkinEmoji==="function"?window.getSelectedSkinEmoji():"😂";
-      ctx.font="58px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(emoji,44,43);
+      ctx.font="58px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(emoji,44,44);
       const img=skinId==="streamer_drawing_battle"?window.__streamerDrawingBattleSkinImage:(window.__secretSkinImages&&window.__secretSkinImages[skinId]);
       if(img&&!img.complete){img.addEventListener("load",()=>window.renderChristmasSledRider(),{once:true});}
     }

@@ -14868,7 +14868,7 @@ function advanceStep2Mode(){
     `;
     document.head.appendChild(style);
     const screens=[
-      '<div id="christmasMissionScreen" class="christmas-play-screen hidden"><div class="christmas-play-card"><h2>🎅 第1ステージ：プレゼント配達</h2><p>CPUの近くまでソリで移動して「🎁 配達！」を押そう！5人全員に届けたらクリア！</p><div class="christmas-mission-hud"><span id="christmasMissionProgress">配達 0 / 5</span><span>移動：WASD / 矢印キー</span></div><canvas id="christmasMissionCanvas" width="900" height="500"></canvas><div class="christmas-mission-controls"><button type="button" data-drive="up">▲</button><button type="button" data-drive="left">◀</button><button type="button" data-drive="down">▼</button><button type="button" data-drive="right">▶</button><button type="button" class="deliver" id="christmasDeliverButton">🎁 配達！</button></div><p id="christmasMissionMessage" aria-live="polite">CPUに近づいてプレゼントを渡そう！</p><button type="button" onclick="window.cancelChristmasMission()">ミッションを中断</button></div></div>',
+      '<div id="christmasMissionScreen" class="christmas-play-screen hidden"><div class="christmas-play-card"><h2>🎅 第1ステージ：サンタの配達大作戦</h2><p>ソリは画面左側！上下に動かして、右から飛んでくる障害物を避けよう。CPUが近づいたら攻撃ボタンでプレゼントを届けよう！</p><div class="christmas-mission-hud"><span id="christmasMissionProgress">配達 0 / 5</span><span id="christmasMissionTime">残り 60秒</span><span>上下移動：W/S・↑/↓</span></div><canvas id="christmasMissionCanvas" width="900" height="500"></canvas><div class="christmas-mission-controls"><button type="button" data-drive="up">▲ 上へ</button><button type="button" data-drive="down">▼ 下へ</button><button type="button" class="deliver" id="christmasDeliverButton">🎁 攻撃・配達！</button></div><p id="christmasMissionMessage" aria-live="polite">障害物を避けながらCPUにプレゼントを届けよう！</p><button type="button" onclick="window.cancelChristmasMission()">ミッションを中断</button></div></div>',
       '<div id="christmasRewardChoiceScreen" class="christmas-play-screen hidden"><div class="christmas-play-card"><h2>🎁 報酬を選ぼう！</h2><p>クリア報酬は1つ選んで受け取れるよ。</p><div class="christmas-reward-options"><button class="christmas-reward-choice" onclick="window.chooseChristmasMissionReward(0)">🪙<br>ゴールド 300</button><button class="christmas-reward-choice" onclick="window.chooseChristmasMissionReward(1)">💎<br>ダイヤ ×1</button><button class="christmas-reward-choice" onclick="window.chooseChristmasMissionReward(2)">🪙<br>ゴールド 150<br>＋ 💎 ×1</button></div></div></div>',
       '<div id="christmasMissionResultScreen" class="christmas-play-screen hidden"><div class="christmas-play-card"><h2>🏆 第1ステージ 戦績</h2><div id="christmasMissionRecord" style="font-size:18px;line-height:2;margin:18px"></div><p id="christmasMissionRewardText"></p><button type="button" class="christmas-mission-controls deliver" onclick="window.finishChristmasMission()">終了する</button></div></div>'
     ];
@@ -14877,58 +14877,81 @@ function advanceStep2Mode(){
   function drawChristmasMission(){
     const canvas=document.getElementById("christmasMissionCanvas");if(!canvas||!mission)return;
     const g=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
-    g.clearRect(0,0,w,h);g.fillStyle="#dff3ff";g.fillRect(0,0,w,h);
-    g.fillStyle="#fff";for(let i=0;i<34;i++){const x=(i*137)%w,y=(i*83)%h;g.beginPath();g.arc(x,y,2+(i%3),0,Math.PI*2);g.fill();}
-    g.fillStyle="#d9f0d0";g.fillRect(0,290,w,210);
-    g.strokeStyle="#b7d7e5";g.lineWidth=5;g.strokeRect(18,18,w-36,h-36);
-    g.font="26px serif";g.textAlign="center";g.textBaseline="middle";
-    cpuSpots.forEach((spot,i)=>{g.fillStyle="#fff";g.beginPath();g.arc(spot.x,spot.y,32,0,Math.PI*2);g.fill();g.fillStyle="#183047";g.fillText(mission.delivered[i]?"✅":"🧑",spot.x,spot.y-2);g.font="15px sans-serif";g.fillText("CPU "+(i+1),spot.x,spot.y+47);g.font="26px serif";});
-    g.save();g.translate(mission.x,mission.y);
+    g.clearRect(0,0,w,h);
+    const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#9eddf5");sky.addColorStop(.68,"#eaf8ff");sky.addColorStop(.69,"#f8fdff");sky.addColorStop(1,"#dceef7");g.fillStyle=sky;g.fillRect(0,0,w,h);
+    g.fillStyle="#fff";for(let i=0;i<48;i++){const x=((i*137-mission.elapsed*mission.scrollSpeed*.55)% (w+30)+w+30)%(w+30),y=(i*83)%h;g.beginPath();g.arc(x,y,1.5+(i%3),0,Math.PI*2);g.fill();}
+    g.fillStyle="#d7edcf";g.fillRect(0,410,w,90);
+    g.fillStyle="#b9d9e8";g.fillRect(0,404,w,6);
+    // 遠景のクリスマスツリー
+    for(let i=0;i<7;i++){const x=((i*177-mission.elapsed*22)%(w+100)+w+100)%(w+100)-30;g.fillStyle="#397c62";g.beginPath();g.moveTo(x,300);g.lineTo(x-30,375);g.lineTo(x+30,375);g.closePath();g.fill();g.fillStyle="#76513b";g.fillRect(x-5,375,10,28);}
+    // 飛来する雪玉・氷のかたまり
+    mission.hazards.forEach(o=>{g.save();g.translate(o.x,o.y);if(o.type==="snowball"){g.fillStyle="#fff";g.strokeStyle="#79b7d2";g.lineWidth=4;g.beginPath();g.arc(0,0,o.r,0,Math.PI*2);g.fill();g.stroke();g.fillStyle="#c8e9f7";g.beginPath();g.arc(-o.r*.3,-o.r*.35,o.r*.28,0,Math.PI*2);g.fill();}else{g.fillStyle="#80b9d0";g.strokeStyle="#477f9a";g.lineWidth=3;g.beginPath();g.moveTo(-o.r,o.r);g.lineTo(-o.r*.7,-o.r*.55);g.lineTo(0,-o.r);g.lineTo(o.r*.75,-o.r*.4);g.lineTo(o.r,o.r);g.closePath();g.fill();g.stroke();}g.restore();});
+    // CPUは右から流れてくる。プレイヤーと高さを合わせて配達
+    mission.targets.forEach(t=>{g.font="34px serif";g.textAlign="center";g.textBaseline="middle";g.fillText(t.delivered?"🎁":"🧑",t.x,t.y);g.font="14px sans-serif";g.fillStyle="#173047";g.fillText(t.delivered?"配達済み":"CPU",t.x,t.y+27);});
+    // ソリと装備中スキン（プレイヤーは左側に固定）
+    g.save();g.translate(mission.playerX,mission.y);
     g.strokeStyle="#70452c";g.lineWidth=8;g.lineCap="round";g.beginPath();g.moveTo(-38,13);g.quadraticCurveTo(0,28,38,13);g.stroke();
     g.fillStyle=COLORS[selected].paint;g.beginPath();g.moveTo(-34,-8);g.lineTo(28,-8);g.quadraticCurveTo(43,-8,40,-24);g.quadraticCurveTo(52,-7,35,1);g.lineTo(-30,1);g.closePath();g.fill();
     let skinDrawn=false;try{skinDrawn=!!(typeof window.drawSelectedSkin==="function"&&window.drawSelectedSkin(g,0,-29,38,true));}catch(e){}
     if(!skinDrawn){g.font="30px serif";g.fillText(mission.skinEmoji||"😂",0,-24);}
     g.restore();
-    g.fillStyle="#173047";g.font="bold 20px sans-serif";g.fillText("🎄 クリスマスの町",w/2,42);
+    g.fillStyle="#173047";g.font="bold 20px sans-serif";g.textAlign="center";g.fillText("🎄 クリスマスの町",w/2,34);
+    g.textAlign="left";g.font="bold 15px sans-serif";g.fillText("衝突に注意！",24,474);
   }
-  function endChristmasMission(){
+  function endChristmasMission(success,reason){
     if(!mission||mission.ended)return;
-    mission.ended=true;cancelAnimationFrame(missionRaf);
+    mission.ended=true;mission.success=!!success;mission.endReason=reason||"";cancelAnimationFrame(missionRaf);
+    const msg=document.getElementById("christmasMissionMessage");
+    if(msg)msg.textContent=success?"🎉 配達完了！":"ミッション終了："+(reason||"時間切れ");
     setScreen("christmasReward");
   }
   function updateChristmasMission(now){
     if(!mission||mission.ended)return;
     const dt=Math.min(.04,(now-missionLast)/1000||0);missionLast=now;
-    const speed=230;let dx=0,dy=0;
-    if(mission.keys.up||mission.keys.w||mission.keys.arrowup)dy--;
-    if(mission.keys.down||mission.keys.s||mission.keys.arrowdown)dy++;
-    if(mission.keys.left||mission.keys.a||mission.keys.arrowleft)dx--;
-    if(mission.keys.right||mission.keys.d||mission.keys.arrowright)dx++;
-    if(dx&&dy){dx*=.7071;dy*=.7071;}
-    mission.x=Math.max(48,Math.min(852,mission.x+dx*speed*dt));
-    mission.y=Math.max(80,Math.min(452,mission.y+dy*speed*dt));
-    mission.elapsed+=dt;drawChristmasMission();
-    missionRaf=requestAnimationFrame(updateChristmasMission);
+    if(mission.keys.up||mission.keys.w||mission.keys.arrowup)mission.y-=mission.speed*dt;
+    if(mission.keys.down||mission.keys.s||mission.keys.arrowdown)mission.y+=mission.speed*dt;
+    mission.y=Math.max(92,Math.min(390,mission.y));
+    mission.elapsed+=dt;mission.timeLeft=Math.max(0,60-mission.elapsed);
+    mission.spawnHazard-=dt;mission.spawnTarget-=dt;
+    if(mission.spawnHazard<=0){
+      const type=Math.random()<.62?"snowball":"ice";
+      mission.hazards.push({type,x:930,y:105+Math.random()*285,r:type==="snowball"?17+Math.random()*9:19+Math.random()*9,vx:300+Math.random()*150,vy:(Math.random()-.5)*55});
+      mission.spawnHazard=1.0+Math.random()*.65;
+    }
+    if(mission.spawnTarget<=0&&mission.targets.length<2){
+      mission.targets.push({x:940,y:110+Math.random()*270,delivered:false});
+      mission.spawnTarget=4.2+Math.random()*1.3;
+    }
+    mission.hazards.forEach(o=>{o.x-=o.vx*dt;o.y+=o.vy*dt;});
+    mission.hazards=mission.hazards.filter(o=>o.x>-60);
+    mission.targets.forEach(t=>t.x-=205*dt);
+    mission.targets=mission.targets.filter(t=>t.x>-60||!t.delivered);
+    const hit=mission.hazards.some(o=>Math.hypot(o.x-mission.playerX,o.y-mission.y)<o.r+24);
+    if(hit){mission.hits++;endChristmasMission(false,"障害物にぶつかった");}
+    const delivered=mission.targets.filter(t=>t.delivered).length+mission.deliveredCount;
+    const time=document.getElementById("christmasMissionTime");if(time)time.textContent="残り "+Math.ceil(mission.timeLeft)+"秒";
+    mission.elapsedTotal=mission.elapsed;
+    drawChristmasMission();
+    if(!mission.ended&&mission.timeLeft<=0)endChristmasMission(false,"時間切れ");
+    if(!mission.ended)missionRaf=requestAnimationFrame(updateChristmasMission);
   }
   function deliverChristmasGift(){
     if(!mission||mission.ended)return;
-    let nearest=-1,dist=Infinity;
-    cpuSpots.forEach((p,i)=>{if(mission.delivered[i])return;const d=Math.hypot(mission.x-p.x,mission.y-p.y);if(d<dist){dist=d;nearest=i;}});
+    const target=mission.targets.find(t=>!t.delivered&&Math.abs(t.x-mission.playerX)<90&&Math.abs(t.y-mission.y)<58);
     const message=document.getElementById("christmasMissionMessage");
-    if(nearest<0)return;
-    if(dist>78){if(message)message.textContent="もう少しCPUに近づいてね！";return;}
-    mission.delivered[nearest]=true;
-    const count=mission.delivered.filter(Boolean).length;
-    const progress=document.getElementById("christmasMissionProgress");if(progress)progress.textContent="配達 "+count+" / 5";
-    if(message)message.textContent="🎁 CPU "+(nearest+1)+" にプレゼントを届けた！";
-    if(count===5)endChristmasMission();
+    if(!target){if(message)message.textContent="CPUが近づいたタイミングで配達してね！";return;}
+    target.delivered=true;mission.deliveredCount++;
+    const progress=document.getElementById("christmasMissionProgress");if(progress)progress.textContent="配達 "+mission.deliveredCount+" / 5";
+    if(message)message.textContent="🎁 CPUにプレゼントを届けた！";
+    if(mission.deliveredCount>=5)endChristmasMission(true,"5人に配達完了");
   }
   window.startChristmasMission=function(){
     if(!testUnlocked){window.openChristmasCodeGate();return;}
     ensureChristmasMissionScreens();
-    mission={x:450,y:250,delivered:[false,false,false,false,false],elapsed:0,keys:Object.create(null),ended:false,skinEmoji:typeof window.getSelectedSkinEmoji==="function"?window.getSelectedSkinEmoji():"😂"};
+    mission={playerX:130,y:245,deliveredCount:0,hits:0,elapsed:0,timeLeft:60,speed:245,scrollSpeed:210,spawnHazard:.8,spawnTarget:1.8,hazards:[],targets:[],keys:Object.create(null),ended:false,skinEmoji:typeof window.getSelectedSkinEmoji==="function"?window.getSelectedSkinEmoji():"😂"};
     const progress=document.getElementById("christmasMissionProgress");if(progress)progress.textContent="配達 0 / 5";
-    const message=document.getElementById("christmasMissionMessage");if(message)message.textContent="CPUに近づいてプレゼントを渡そう！";
+    const time=document.getElementById("christmasMissionTime");if(time)time.textContent="残り 60秒";
+    const message=document.getElementById("christmasMissionMessage");if(message)message.textContent="障害物を避けながら、CPUが近づいたら攻撃ボタンで配達！";
     setScreen("christmasMission");missionLast=performance.now();drawChristmasMission();missionRaf=requestAnimationFrame(updateChristmasMission);
   };
   window.chooseChristmasMissionReward=function(index){
@@ -14938,7 +14961,7 @@ function advanceStep2Mode(){
     else if(index===2){coins+=150;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);window.addMADiamonds(1);mission.reward="ゴールド150 ＋ 💎×1";}
     const delivered=mission.delivered.filter(Boolean).length;
     const record=document.getElementById("christmasMissionRecord");
-    if(record)record.innerHTML="🎁 配達成功："+delivered+" / 5<br>⏱️ プレイ時間："+Math.floor(mission.elapsed)+"秒<br>🛷 使用ソリ："+COLORS[selected].name;
+    if(record)record.innerHTML="🎁 配達成功："+(mission.deliveredCount||0)+" / 5<br>💥 障害物との接触："+(mission.hits||0)+"回<br>⏱️ プレイ時間："+Math.floor(mission.elapsed)+"秒<br>結果："+(mission.success?"クリア":"終了") +"<br>🛷 使用ソリ："+COLORS[selected].name;
     const reward=document.getElementById("christmasMissionRewardText");if(reward)reward.textContent="獲得報酬："+mission.reward;
     setScreen("christmasResult");
   };
@@ -14949,7 +14972,7 @@ function advanceStep2Mode(){
   window.cancelChristmasMission=function(){
     if(mission)mission.ended=true;cancelAnimationFrame(missionRaf);mission=null;setScreen("christmasSetup");
   };
-  document.addEventListener("keydown",e=>{if(!mission||mission.ended)return;const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){mission.keys[k]=true;e.preventDefault();}if(k==="e"||k===" "){deliverChristmasGift();e.preventDefault();}},true);
+  document.addEventListener("keydown",e=>{if(!mission||mission.ended)return;const k=e.key.toLowerCase();if(["w","s","arrowup","arrowdown"].includes(k)){mission.keys[k]=true;e.preventDefault();}if(k==="e"||k===" "){deliverChristmasGift();e.preventDefault();}},true);
   document.addEventListener("keyup",e=>{if(mission)mission.keys[e.key.toLowerCase()]=false;},true);
   document.addEventListener("click",e=>{const b=e.target.closest("[data-drive]");if(!b||!mission||mission.ended)return;const dir=b.dataset.drive;mission.keys[dir]=true;setTimeout(()=>{if(mission)mission.keys[dir]=false;},180);});
   document.addEventListener("pointerdown",e=>{const b=e.target.closest("[data-drive]");if(!b||!mission||mission.ended)return;mission.keys[b.dataset.drive]=true;});

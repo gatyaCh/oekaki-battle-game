@@ -14869,7 +14869,7 @@ function advanceStep2Mode(){
     document.head.appendChild(style);
     const screens=[
       '<div id="christmasMissionScreen" class="christmas-play-screen hidden"><div class="christmas-play-card"><h2>🎅 第1ステージ：サンタの配達大作戦</h2><p>ソリは画面左側！上下に動かして、右から飛んでくる障害物を避けよう。CPUが近づいたら攻撃ボタンでプレゼントを届けよう！</p><div class="christmas-mission-hud"><span id="christmasMissionProgress">配達 0 / 5</span><span id="christmasMissionTime">残り 60秒</span><span>上下移動：W/S・↑/↓</span></div><canvas id="christmasMissionCanvas" width="900" height="500"></canvas><div class="christmas-mission-controls"><button type="button" data-drive="up">▲ 上へ</button><button type="button" data-drive="down">▼ 下へ</button><button type="button" class="deliver" id="christmasDeliverButton">🎁 攻撃・配達！</button></div><p id="christmasMissionMessage" aria-live="polite">障害物を避けながらCPUにプレゼントを届けよう！</p><button type="button" onclick="window.cancelChristmasMission()">ミッションを中断</button></div></div>',
-      '<div id="christmasRewardChoiceScreen" class="christmas-play-screen hidden"><div class="christmas-play-card"><h2>🎁 報酬を選ぼう！</h2><p>クリア報酬は1つ選んで受け取れるよ。</p><div class="christmas-reward-options"><button class="christmas-reward-choice" onclick="window.chooseChristmasMissionReward(0)">🪙<br>ゴールド 300</button><button class="christmas-reward-choice" onclick="window.chooseChristmasMissionReward(1)">💎<br>ダイヤ ×1</button><button class="christmas-reward-choice" onclick="window.chooseChristmasMissionReward(2)">🪙<br>ゴールド 150<br>＋ 💎 ×1</button></div></div></div>',
+      '<div id="christmasRewardChoiceScreen" class="christmas-play-screen hidden"><div class="christmas-play-card"><h2>🎁 ランダム報酬抽選！</h2><p>抽選で報酬を1つ獲得できるよ。</p><div id="christmasRewardOdds" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;text-align:left;margin:12px auto;max-width:680px;font-size:13px"></div><button type="button" class="christmas-reward-choice" id="christmasDrawRewardButton" onclick="window.drawChristmasMissionReward()">🎲 報酬を抽選する</button><p id="christmasDrawResult" aria-live="polite"></p></div></div>',
       '<div id="christmasMissionResultScreen" class="christmas-play-screen hidden"><div class="christmas-play-card"><h2>🏆 第1ステージ 戦績</h2><div id="christmasMissionRecord" style="font-size:18px;line-height:2;margin:18px"></div><p id="christmasMissionRewardText"></p><button type="button" class="christmas-mission-controls deliver" onclick="window.finishChristmasMission()">終了する</button></div></div>'
     ];
     screens.forEach(html=>{const t=document.createElement("template");t.innerHTML=html;document.body.appendChild(t.content);});
@@ -14903,6 +14903,7 @@ function advanceStep2Mode(){
     mission.ended=true;mission.success=!!success;mission.endReason=reason||"";cancelAnimationFrame(missionRaf);
     const msg=document.getElementById("christmasMissionMessage");
     if(msg)msg.textContent=success?"🎉 配達完了！":"ミッション終了："+(reason||"時間切れ");
+    renderChristmasRewardOdds();const odds=document.getElementById("christmasRewardOdds");if(odds)odds.style.display="grid";const btn=document.getElementById("christmasDrawRewardButton");if(btn)btn.disabled=false;const result=document.getElementById("christmasDrawResult");if(result)result.textContent="";
     setScreen("christmasReward");
   }
   function updateChristmasMission(now){
@@ -14954,15 +14955,34 @@ function advanceStep2Mode(){
     const message=document.getElementById("christmasMissionMessage");if(message)message.textContent="障害物を避けながら、CPUが近づいたら攻撃ボタンで配達！";
     setScreen("christmasMission");missionLast=performance.now();drawChristmasMission();missionRaf=requestAnimationFrame(updateChristmasMission);
   };
-  window.chooseChristmasMissionReward=function(index){
+  const CHRISTMAS_REWARD_TABLE=[
+    {label:"🪙 ゴールド100",weight:25.8,type:"gold",amount:100},
+    {label:"🪙 ゴールド500",weight:24,type:"gold",amount:500},
+    {label:"🪙 ゴールド1,000",weight:14,type:"gold",amount:1000},
+    {label:"💎 ダイヤ3個",weight:9,type:"diamond",amount:3},
+    {label:"💎 ダイヤ7個",weight:9,type:"diamond",amount:7},
+    {label:"💎 ダイヤ10個",weight:9,type:"diamond",amount:10},
+    {label:"🎨 限定スキン①",weight:6,type:"skin",id:"christmas_limited_1"},
+    {label:"🎨 限定スキン②",weight:1,type:"skin",id:"christmas_limited_2"},
+    {label:"🎨 限定スキン③",weight:.9,type:"skin",id:"christmas_limited_3"},
+    {label:"🏷️ 限定称号①",weight:.7,type:"title",id:"christmas_limited_title_1"},
+    {label:"🏷️ 限定称号②",weight:.5,type:"title",id:"christmas_limited_title_2"},
+    {label:"💎 ダイヤ100個",weight:.1,type:"diamond",amount:100}
+  ];
+  function renderChristmasRewardOdds(){const root=document.getElementById("christmasRewardOdds");if(root)root.innerHTML=CHRISTMAS_REWARD_TABLE.map(r=>'<span style="display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:6px;background:#eaf3f8;color:#173047">'+r.label+'<b>'+r.weight+'%</b></span>').join("");}
+  window.drawChristmasMissionReward=function(){
     if(!mission||!mission.ended||mission.rewardClaimed)return;
-    if(![0,1,2].includes(index))return;
-    mission.rewardClaimed=true;
-    if(index===0){coins+=300;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);mission.reward="ゴールド 300";}
-    else if(index===1){window.addMADiamonds(1);mission.reward="💎 ×1";}
-    else if(index===2){coins+=150;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);window.addMADiamonds(1);mission.reward="ゴールド150 ＋ 💎×1";}
-    const record=document.getElementById("christmasMissionRecord");
-    if(record)record.innerHTML="🎁 配達成功："+(mission.deliveredCount||0)+" / 5<br>💥 障害物との接触："+(mission.hits||0)+"回<br>⏱️ プレイ時間："+Math.floor(mission.elapsed)+"秒<br>結果："+(mission.success?"クリア":"終了")+"<br>🛷 使用ソリ："+COLORS[selected].name;
+    let roll=Math.random()*100,sum=0,chosen=CHRISTMAS_REWARD_TABLE[CHRISTMAS_REWARD_TABLE.length-1];
+    for(const r of CHRISTMAS_REWARD_TABLE){sum+=r.weight;if(roll<sum){chosen=r;break;}}
+    mission.rewardClaimed=true;mission.reward=chosen.label;
+    if(chosen.type==="gold"){coins+=chosen.amount;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);}
+    else if(chosen.type==="diamond")window.addMADiamonds(chosen.amount);
+    else if(chosen.type==="skin"){try{const k="christmasPendingCosmeticRewards",v=JSON.parse(localStorage.getItem(k)||"[]");if(!v.includes(chosen.id))v.push(chosen.id);localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+    else if(chosen.type==="title"){try{const k="christmasLimitedTitles",v=JSON.parse(localStorage.getItem(k)||"[]");if(!v.includes(chosen.id))v.push(chosen.id);localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+    const odds=document.getElementById("christmasRewardOdds");if(odds)odds.style.display="none";
+    const btn=document.getElementById("christmasDrawRewardButton");if(btn)btn.disabled=true;
+    const result=document.getElementById("christmasDrawResult");if(result)result.textContent="🎉 当選！ "+chosen.label;
+    const record=document.getElementById("christmasMissionRecord");if(record)record.innerHTML="🎁 配達成功："+(mission.deliveredCount||0)+" / 5<br>💥 障害物との接触："+(mission.hits||0)+"回<br>⏱️ プレイ時間："+Math.floor(mission.elapsed)+"秒<br>結果："+(mission.success?"クリア":"終了")+"<br>🛷 使用ソリ："+COLORS[selected].name;
     const reward=document.getElementById("christmasMissionRewardText");if(reward)reward.textContent="獲得報酬："+mission.reward;
     setScreen("christmasResult");
   };

@@ -14908,7 +14908,6 @@ function advanceStep2Mode(){
     mission.x=Math.max(48,Math.min(852,mission.x+dx*speed*dt));
     mission.y=Math.max(80,Math.min(452,mission.y+dy*speed*dt));
     mission.elapsed+=dt;drawChristmasMission();
-    if(mission.elapsed>=180){mission.message="時間切れ！配達できた分の記録を残すよ。";endChristmasMission();return;}
     missionRaf=requestAnimationFrame(updateChristmasMission);
   }
   function deliverChristmasGift(){

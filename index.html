@@ -14916,13 +14916,8 @@ function advanceStep2Mode(){
     christmasRunStats.delivered+=mission.deliveredCount;
     christmasRunStats.hits+=mission.hits;
     christmasRunStats.elapsed+=mission.elapsed;
-    if(mission.stage<4){
-      currentChristmasStage=mission.stage+1;
-      mission=null;
-      window.startChristmasMission();
-      return;
-    }
     renderChristmasRewardOdds();const odds=document.getElementById("christmasRewardOdds");if(odds)odds.style.display="grid";const btn=document.getElementById("christmasDrawRewardButton");if(btn)btn.disabled=false;const result=document.getElementById("christmasDrawResult");if(result)result.textContent="";
+    const retire=document.getElementById("christmasRetireButton");if(retire)retire.style.display="block";
     setScreen("christmasReward");
   }
   function updateChristmasMission(now){

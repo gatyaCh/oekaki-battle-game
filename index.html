@@ -10637,6 +10637,9 @@ return origUpdate.apply(this,arguments)};
  const skins=[
    {id:'default',name:'デフォルト',icon:'😂',category:'コモン'},
    {id:'secret_nebula',name:'ネビュラ',icon:'🌌',condition:'ストーリーモードの秘密のお店で180Gで購入すると解放！',category:'限定スキン2'},
+   {id:'christmas_reindeer',name:'トナカイ',icon:'🦌',condition:'クリスマスマップのランダム報酬で獲得！',category:'限定スキン2'},
+   {id:'christmas_sled',name:'ソリ',icon:'🛷',condition:'クリスマスマップのランダム報酬で獲得！',category:'限定スキン2'},
+   {id:'christmas_santa_suit',name:'サンタ',icon:'🎅',condition:'クリスマスマップのランダム報酬で獲得！',category:'限定スキン2'},
    {id:'white',name:'ホワイト',icon:'⚪️',condition:'最初から使用可能！',category:'コモン'},
    {id:'blue',name:'ブルー',icon:'🔵',condition:'最初から使用可能！',category:'コモン'},
    {id:'black',name:'ブラック',icon:'⚫️',condition:'最初から使用可能！',category:'コモン'},
@@ -14546,7 +14549,9 @@ function advanceStep2Mode(){
   {id:"legendary_hero",name:"⚔️ 伝説の勇者",desc:"通常マップのステージ1〜8を剣でクリアする"},
   {id:"ultimate_upgrader",name:"💪 すべてにおいての最高者",desc:"強化ショップのすべての項目をレベルMAXにする"},
   {id:"evasion_master",name:"💨 回避の達人",desc:"通常マップの最初のステージを敵の攻撃を受けずに10回クリアする"},
-  {id:"battle_master",name:"🎨 バトルマスター",desc:"すべての実績と、バトルマスター以外の称号を獲得する"}
+  {id:"christmas_snowman",name:"☃️ スノーマン",desc:"クリスマスマップで遊ぶ"},
+  {id:"christmas_santa_title",name:"🎅 サンタさん",desc:"クリスマスマップで遊ぶ"},
+  {id:"battle_master",name:"🎨 バトルマスター",desc:"すべての実績と、バトルマスター以外の通常称号を獲得する"}
  ];
  const byId=id=>defs.find(x=>x.id===id);
  const readArray=key=>{try{const a=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}};
@@ -14577,7 +14582,7 @@ function advanceStep2Mode(){
   if(!list)return;
   list.innerHTML="";
   const wearing=equipped();
-  if(message)message.textContent="獲得済み："+earned.length+" / 10　｜　装着は最大3つまで";
+  if(message)message.textContent="獲得済み："+earned.length+" / "+defs.length+"　｜　装着は最大3つまで";
   defs.forEach((d,index)=>{
    const isEarned=earned.includes(d.name);
    const row=document.createElement("div");
@@ -14618,6 +14623,7 @@ function advanceStep2Mode(){
   if(id!=="battle_master")checkBattleMaster();
   return true;
  }
+ window.unlockPlayerTitle=function(id){return award(id);};
  function achievementsComplete(){
   const a=readObject("oekakiBattleAchievementsV1");
   const done=Array.isArray(a.completed)?a.completed:[];
@@ -14627,7 +14633,7 @@ function advanceStep2Mode(){
  function checkBattleMaster(){
   if(checkingMaster||earned.includes(byId("battle_master").name))return;
   checkingMaster=true;
-  const allOtherTitles=defs.filter(d=>d.id!=="battle_master").every(d=>earned.includes(d.name));
+  const allOtherTitles=defs.filter(d=>d.id!=="battle_master"&&!d.id.startsWith("christmas_")).every(d=>earned.includes(d.name));
   if(allOtherTitles&&achievementsComplete())award("battle_master");
   checkingMaster=false;
  }
@@ -14948,6 +14954,7 @@ function advanceStep2Mode(){
   }
   window.startChristmasMission=function(){
     if(!testUnlocked){window.openChristmasCodeGate();return;}
+    if(typeof window.unlockPlayerTitle==="function"){window.unlockPlayerTitle("christmas_snowman");window.unlockPlayerTitle("christmas_santa_title");}
     ensureChristmasMissionScreens();
     mission={playerX:130,y:245,deliveredCount:0,hits:0,elapsed:0,timeLeft:60,speed:245,scrollSpeed:210,spawnHazard:.8,spawnTarget:1.8,hazards:[],targets:[],keys:Object.create(null),ended:false,skinEmoji:typeof window.getSelectedSkinEmoji==="function"?window.getSelectedSkinEmoji():"😂"};
     const progress=document.getElementById("christmasMissionProgress");if(progress)progress.textContent="配達 0 / 5";
@@ -14977,8 +14984,8 @@ function advanceStep2Mode(){
     mission.rewardClaimed=true;mission.reward=chosen.label;
     if(chosen.type==="gold"){coins+=chosen.amount;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);}
     else if(chosen.type==="diamond")window.addMADiamonds(chosen.amount);
-    else if(chosen.type==="skin"){try{const k="christmasPendingCosmeticRewards",v=JSON.parse(localStorage.getItem(k)||"[]");if(!v.includes(chosen.id))v.push(chosen.id);localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-    else if(chosen.type==="title"){try{const k="christmasLimitedTitles",v=JSON.parse(localStorage.getItem(k)||"[]");if(!v.includes(chosen.id))v.push(chosen.id);localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+    else if(chosen.type==="skin"){const skinIds={christmas_limited_1:"christmas_reindeer",christmas_limited_2:"christmas_sled",christmas_limited_3:"christmas_santa_suit"};const skinId=skinIds[chosen.id];if(skinId&&typeof window.unlockGameSkin==="function")window.unlockGameSkin(skinId);}
+    else if(chosen.type==="title"){const titleIds={christmas_limited_title_1:"christmas_snowman",christmas_limited_title_2:"christmas_santa_title"};const titleId=titleIds[chosen.id];if(titleId&&typeof window.unlockPlayerTitle==="function")window.unlockPlayerTitle(titleId);}
     const odds=document.getElementById("christmasRewardOdds");if(odds)odds.style.display="none";
     const btn=document.getElementById("christmasDrawRewardButton");if(btn)btn.disabled=true;
     const result=document.getElementById("christmasDrawResult");if(result)result.textContent="🎉 当選！ "+chosen.label;

@@ -14815,6 +14815,7 @@ function advanceStep2Mode(){
       return;
     }
     testUnlocked=true;
+    if(typeof resetChristmasRunStats==="function")resetChristmasRunStats();
     window.closeChristmasCodeGate();
     window.halloweenWaveActive=false;
     window.halloweenMapActive=false;
@@ -14855,7 +14856,10 @@ function advanceStep2Mode(){
   };
   let mission=null,missionFrame=0,missionLast=0,missionRaf=0,currentChristmasStage=1,christmasRunStats={delivered:0,hits:0,bossHits:0,elapsed:0};
   let christmasStageRecords=[];
-  function resetChristmasRunStats(){christmasRunStats={delivered:0,hits:0,bossHits:0,elapsed:0};christmasStageRecords=[];}
+  let christmasLives=3;
+  function christmasHeartText(){return "❤️".repeat(Math.max(0,christmasLives))+"♡".repeat(Math.max(0,3-christmasLives));}
+  function updateChristmasHeartDisplays(){const text=christmasHeartText();const hud=document.getElementById("christmasLifeHud");if(hud)hud.textContent="ストック "+text;const confirm=document.getElementById("christmasLifeConfirmHearts");if(confirm)confirm.textContent=text;}
+  function resetChristmasRunStats(){christmasRunStats={delivered:0,hits:0,bossHits:0,elapsed:0};christmasStageRecords=[];christmasLives=3;updateChristmasHeartDisplays();}
   function renderChristmasRunRecord(prefix){
     const rows=christmasStageRecords.map(r=>`<div style="padding:6px 10px;margin:5px 0;background:#eaf6fb;border-radius:8px"><b>第${r.stage}ステージ</b>　🎁 ${r.delivered}人　💥 ${r.hits}回　☃️ ${r.bossHits}回　⏱️ ${Math.floor(r.elapsed)}秒</div>`).join("");
     return `${prefix}<h3 style="margin:10px 0">ステージ別戦績（${christmasStageRecords.length}ステージ）</h3>${rows}<hr style="border:0;border-top:1px solid #aac5d2;margin:12px 0"><b>合計</b><br>🎁 配達成功：${christmasRunStats.delivered}人<br>☃️ ボスへの雪玉命中：${christmasRunStats.bossHits}回<br>💥 障害物との接触：${christmasRunStats.hits}回<br>⏱️ 合計プレイ時間：${Math.floor(christmasRunStats.elapsed)}秒<br>🛷 使用ソリ：${COLORS[selected].name}`;
@@ -14870,7 +14874,7 @@ function advanceStep2Mode(){
       .christmas-play-card{width:min(980px,100%);background:#ffffffed;border:2px solid #83b9cc;border-radius:18px;padding:14px;box-shadow:0 12px 34px #1235;box-sizing:border-box;text-align:center}
       .christmas-play-card h2{margin:4px 0 8px}.christmas-play-card p{margin:5px}
       #christmasMissionCanvas{width:100%;max-height:62vh;aspect-ratio:900/500;display:block;border:2px solid #6b9db1;border-radius:12px;background:#e7f6ff;touch-action:none}
-      .christmas-mission-hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:900;margin:6px 2px}
+      .christmas-mission-hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:900;margin:6px 2px}#christmasLifeHud{color:#b91c1c;font-size:19px;font-weight:1000;text-shadow:0 1px 0 #fff;white-space:nowrap}.christmas-life-confirm{position:fixed;inset:0;z-index:2000200;display:none;align-items:center;justify-content:center;padding:16px;background:#071525d9}.christmas-life-confirm-card{width:min(460px,96vw);padding:24px 18px;border:3px solid #8ec9df;border-radius:18px;background:linear-gradient(145deg,#fff,#e8f7ff);color:#173047;text-align:center;box-shadow:0 12px 40px #0008}.christmas-life-confirm-hearts{font-size:42px;letter-spacing:5px;margin:18px 0;animation:christmasHeartPulse .7s ease-in-out}.christmas-life-confirm-card button{margin:7px;padding:11px 20px;border:0;border-radius:10px;background:#176b9b;color:#fff;font-weight:900;font-size:16px}.christmas-life-confirm-card button.secondary{background:#64748b}@keyframes christmasHeartPulse{0%{transform:scale(.8);opacity:.5}65%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
       .christmas-mission-controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}
       .christmas-mission-controls button,.christmas-reward-choice{padding:12px 18px;border:0;border-radius:10px;background:#176b9b;color:white;font-weight:900;font-size:16px;touch-action:none}
       .christmas-mission-controls .deliver{background:#16834a;min-width:150px}
@@ -14880,10 +14884,11 @@ function advanceStep2Mode(){
     `;
     document.head.appendChild(style);
     const screens=[
-      '<div id="christmasMissionScreen" class="christmas-play-screen hidden"><div class="christmas-play-card"><h2 id="christmasMissionHeading">🎅 第1ステージ：サンタの配達大作戦</h2><p id="christmasMissionGuide">ソリは画面左側！上下に動かして、右から飛んでくる障害物を避けよう。CPUが近づいたら攻撃ボタンでプレゼントを届けよう！</p><div class="christmas-mission-hud"><span id="christmasMissionProgress">配達 0 / 5</span><span>上下移動：W/S・↑/↓</span></div><canvas id="christmasMissionCanvas" width="900" height="500"></canvas><div class="christmas-mission-controls"><button type="button" data-drive="up">▲ 上へ</button><button type="button" data-drive="down">▼ 下へ</button><button type="button" class="deliver" id="christmasDeliverButton">🎁 攻撃・配達！</button></div><p id="christmasMissionMessage" aria-live="polite">障害物を避けながらCPUにプレゼントを届けよう！</p><button type="button" id="christmasRetryStageButton" onclick="window.retryChristmasStage()" style="display:none">このステージを再挑戦</button><button type="button" onclick="window.cancelChristmasMission()">ミッションを中断</button></div></div>',
+      '<div id="christmasMissionScreen" class="christmas-play-screen hidden"><div class="christmas-play-card"><h2 id="christmasMissionHeading">🎅 第1ステージ：サンタの配達大作戦</h2><p id="christmasMissionGuide">ソリは画面左側！上下に動かして、右から飛んでくる障害物を避けよう。CPUが近づいたら攻撃ボタンでプレゼントを届けよう！</p><div class="christmas-mission-hud"><span id="christmasLifeHud">ストック ❤️❤️❤️</span><span id="christmasMissionProgress">配達 0 / 5</span><span>上下移動：W/S・↑/↓</span></div><canvas id="christmasMissionCanvas" width="900" height="500"></canvas><div class="christmas-mission-controls"><button type="button" data-drive="up">▲ 上へ</button><button type="button" data-drive="down">▼ 下へ</button><button type="button" class="deliver" id="christmasDeliverButton">🎁 攻撃・配達！</button></div><p id="christmasMissionMessage" aria-live="polite">障害物を避けながらCPUにプレゼントを届けよう！</p><button type="button" id="christmasRetryStageButton" onclick="window.retryChristmasStage()" style="display:none">このステージを再挑戦</button><button type="button" onclick="window.cancelChristmasMission()">ミッションを中断</button></div></div>',
       '<div id="christmasRewardChoiceScreen" class="christmas-play-screen hidden"><div class="christmas-play-card"><h2 id="christmasRewardChoiceHeading">🎁 報酬を1つ選ぼう！</h2><p id="christmasRewardChoiceDescription">ランダムに選ばれた3つの報酬から、好きなものを1つ選んでね。</p><div id="christmasRewardOdds" class="christmas-reward-options" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center;margin:16px auto;max-width:760px"></div><p id="christmasDrawResult" aria-live="polite"></p><button type="button" class="christmas-mission-controls" id="christmasRetireButton" onclick="window.retireChristmasMission()" style="margin:14px auto 0;background:#64748b;color:#fff;padding:11px 24px;border:0;border-radius:10px;font-weight:900;font-size:16px">🏳️ リタイアする</button></div></div>',
       '<div id="christmasMissionResultScreen" class="christmas-play-screen hidden"><div class="christmas-play-card"><h2 id="christmasMissionResultHeading">🏆 クリスマスマップ戦績</h2><div id="christmasMissionRecord" style="font-size:18px;line-height:2;margin:18px"></div><p id="christmasMissionRewardText"></p><button type="button" class="christmas-mission-controls deliver" id="christmasMissionNextButton" onclick="window.continueChristmasMission()">元の画面に戻る</button></div></div>'
     ];
+    screens.push('<div id="christmasLifeConfirm" class="christmas-life-confirm"><div class="christmas-life-confirm-card"><h2 id="christmasLifeConfirmHeading">💥 障害物にぶつかった！</h2><p id="christmasLifeConfirmText">ストックが1つ減ったよ。</p><div id="christmasLifeConfirmHearts" class="christmas-life-confirm-hearts">❤️❤️❤️</div><p id="christmasLifeConfirmHint">残りのストックを使って再挑戦できるよ。</p><button type="button" id="christmasLifeRetryButton" onclick="window.retryChristmasStage()">このステージを再挑戦</button><button type="button" class="secondary" onclick="window.returnChristmasToSledSetup()">ソリの色選択に戻る</button></div></div>');
     screens.forEach(html=>{const t=document.createElement("template");t.innerHTML=html;document.body.appendChild(t.content);});
   }
   function drawChristmasMission(){
@@ -14934,8 +14939,19 @@ function advanceStep2Mode(){
     mission.ended=true;mission.success=!!success;mission.endReason=reason||"";cancelAnimationFrame(missionRaf);
     const msg=document.getElementById("christmasMissionMessage");
     if(!success){
-      if(msg)msg.textContent="💥 "+(reason||"失敗")+"！このステージをもう一度挑戦しよう。";
-      const retry=document.getElementById("christmasRetryStageButton");if(retry)retry.style.display="inline-block";
+      christmasLives=Math.max(0,christmasLives-1);
+      christmasStageRecords.push({stage:mission.stage,delivered:mission.deliveredCount,hits:mission.hits,bossHits:mission.bossHits||0,elapsed:mission.elapsed});
+      christmasRunStats.delivered+=mission.deliveredCount;christmasRunStats.hits+=mission.hits;christmasRunStats.bossHits+=(mission.bossHits||0);christmasRunStats.elapsed+=mission.elapsed;
+      updateChristmasHeartDisplays();
+      if(msg)msg.textContent="💥 "+(reason||"失敗")+"！ストックが1つ減ったよ。";
+      const retry=document.getElementById("christmasRetryStageButton");if(retry)retry.style.display="none";
+      const overlay=document.getElementById("christmasLifeConfirm");
+      const heading=document.getElementById("christmasLifeConfirmHeading");const detail=document.getElementById("christmasLifeConfirmText");const hint=document.getElementById("christmasLifeConfirmHint");const retryButton=document.getElementById("christmasLifeRetryButton");
+      if(heading)heading.textContent=christmasLives>0?"💥 障害物にぶつかった！":"🏁 ストックがなくなった！";
+      if(detail)detail.textContent=christmasLives>0?"ストックを1つ失ったよ。":"3つのストックをすべて使い切ったよ。";
+      if(hint)hint.textContent=christmasLives>0?"残りのストックで、このステージに再挑戦できるよ。":"今回の挑戦はここで終了。ソリの色選択に戻ろう。";
+      if(retryButton)retryButton.style.display=christmasLives>0?"inline-block":"none";
+      if(overlay)overlay.style.display="flex";
       return;
     }
     christmasStageRecords.push({stage:mission.stage,delivered:mission.deliveredCount,hits:mission.hits,bossHits:mission.bossHits||0,elapsed:mission.elapsed});
@@ -15035,6 +15051,8 @@ function advanceStep2Mode(){
     const progress=document.getElementById("christmasMissionProgress");if(progress)progress.textContent=currentChristmasStage===8?"☃️ ボスHP 10 / 10":"配達 0 / "+config.goal;const guide=document.getElementById("christmasMissionGuide");if(guide)guide.textContent=currentChristmasStage===8?"障害物を避けよう！🎁に触れるとボーナス。特別な雪玉が近づいたら攻撃ボタンで跳ね返してボスに当てよう。":"右から飛んでくる障害物を避けよう！たまに飛んでくる🎁に触れるとボーナスを獲得。CPUが近づいたら攻撃ボタンで配達！";
     const retry=document.getElementById("christmasRetryStageButton");if(retry)retry.style.display="none";
     const message=document.getElementById("christmasMissionMessage");if(message)message.textContent="障害物を避けよう！たまに飛んでくる🎁に触れるとボーナス！";
+    const lifeOverlay=document.getElementById("christmasLifeConfirm");if(lifeOverlay)lifeOverlay.style.display="none";
+    updateChristmasHeartDisplays();
     setScreen("christmasMission");missionLast=performance.now();drawChristmasMission();missionRaf=requestAnimationFrame(updateChristmasMission);
   };
   const CHRISTMAS_REWARD_TABLE=[
@@ -15131,7 +15149,8 @@ function advanceStep2Mode(){
     setScreen("christmasResult");
   };
   window.returnChristmasToSledSetup=function(){
-    window.christmasRetired=false;cancelAnimationFrame(missionRaf);mission=null;currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");
+    const overlay=document.getElementById("christmasLifeConfirm");if(overlay)overlay.style.display="none";
+    window.christmasRetired=false;window.christmasFinalResults=false;cancelAnimationFrame(missionRaf);mission=null;currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");
   };
   window.continueChristmasMission=function(){
     if(window.christmasRetired||window.christmasFinalResults){window.christmasRetired=false;window.christmasFinalResults=false;cancelAnimationFrame(missionRaf);mission=null;currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");return;}

@@ -14853,7 +14853,13 @@ function advanceStep2Mode(){
     if(message)message.textContent="選択中："+COLORS[color].name;
     document.querySelectorAll(".christmas-sled-options button").forEach(b=>b.classList.toggle("active",b.dataset.sledColor===color));
   };
-  let mission=null,missionFrame=0,missionLast=0,missionRaf=0,currentChristmasStage=1,christmasRunStats={delivered:0,hits:0,bossHits:0,elapsed:0};
+  let mission=null,missionFrame=0,missionLast=0,missionRaf=0,currentChristmasStage=1,resetChristmasRunStats();
+  let christmasStageRecords=[];
+  function resetChristmasRunStats(){christmasRunStats={delivered:0,hits:0,bossHits:0,elapsed:0};christmasStageRecords=[];}
+  function renderChristmasRunRecord(prefix){
+    const rows=christmasStageRecords.map(r=>`<div style="padding:6px 10px;margin:5px 0;background:#eaf6fb;border-radius:8px"><b>第${r.stage}ステージ</b>　🎁 ${r.delivered}人　💥 ${r.hits}回　☃️ ${r.bossHits}回　⏱️ ${Math.floor(r.elapsed)}秒</div>`).join("");
+    return `${prefix}<h3 style="margin:10px 0">ステージ別戦績（${christmasStageRecords.length}ステージ）</h3>${rows}<hr style="border:0;border-top:1px solid #aac5d2;margin:12px 0"><b>合計</b><br>🎁 配達成功：${christmasRunStats.delivered}人<br>☃️ ボスへの雪玉命中：${christmasRunStats.bossHits}回<br>💥 障害物との接触：${christmasRunStats.hits}回<br>⏱️ 合計プレイ時間：${Math.floor(christmasRunStats.elapsed)}秒<br>🛷 使用ソリ：${COLORS[selected].name}`;
+  }
   const cpuSpots=[{x:150,y:120},{x:430,y:100},{x:740,y:135},{x:230,y:385},{x:650,y:390}];
   function ensureChristmasMissionScreens(){
     if(document.getElementById("christmasMissionScreen"))return;
@@ -14932,6 +14938,7 @@ function advanceStep2Mode(){
       const retry=document.getElementById("christmasRetryStageButton");if(retry)retry.style.display="inline-block";
       return;
     }
+    christmasStageRecords.push({stage:mission.stage,delivered:mission.deliveredCount,hits:mission.hits,bossHits:mission.bossHits||0,elapsed:mission.elapsed});
     christmasRunStats.delivered+=mission.deliveredCount;
     christmasRunStats.hits+=mission.hits;
     christmasRunStats.bossHits+=(mission.bossHits||0);
@@ -15093,7 +15100,7 @@ function advanceStep2Mode(){
     const record=document.getElementById("christmasMissionRecord");
     const rewardText=document.getElementById("christmasMissionRewardText");
     if(mission.stage>=8){
-      if(record)record.innerHTML="🎁 全ステージ配達成功："+christmasRunStats.delivered+"人<br>☃️ ボスへの雪玉命中："+christmasRunStats.bossHits+"回<br>💥 障害物との接触："+christmasRunStats.hits+"回<br>⏱️ 合計プレイ時間："+Math.floor(christmasRunStats.elapsed)+"秒<br>🛷 使用ソリ："+COLORS[selected].name;
+      if(record)record.innerHTML=renderChristmasRunRecord("🎉 全8ステージクリア！");
       if(rewardText)rewardText.textContent="今回の獲得報酬："+mission.reward;
       const heading=document.getElementById("christmasMissionResultHeading");if(heading)heading.textContent="🏆 クリスマスマップ 全8ステージ戦績";
       const next=document.getElementById("christmasMissionNextButton");if(next)next.textContent="元の画面に戻る";
@@ -15110,13 +15117,13 @@ function advanceStep2Mode(){
     setScreen("christmasReward");
   };
   window.finishChristmasMission=function(){
-    cancelAnimationFrame(missionRaf);mission=null;currentChristmasStage=1;christmasRunStats={delivered:0,hits:0,bossHits:0,elapsed:0};
+    cancelAnimationFrame(missionRaf);mission=null;currentChristmasStage=1;resetChristmasRunStats();
     setScreen("mapSelect");
   };
   window.retireChristmasMission=function(){
     if(!mission||!mission.ended||!mission.success||mission.rewardClaimed)return;
     const record=document.getElementById("christmasMissionRecord");
-    if(record)record.innerHTML="🏳️ リタイア時点の戦績<br>🎁 配達成功："+christmasRunStats.delivered+"人<br>💥 障害物との接触："+christmasRunStats.hits+"回<br>⏱️ 合計プレイ時間："+Math.floor(christmasRunStats.elapsed)+"秒<br>🛷 使用ソリ："+COLORS[selected].name;
+    if(record)record.innerHTML=renderChristmasRunRecord("🏳️ 第"+mission.stage+"ステージ終了時点でリタイア");
     const reward=document.getElementById("christmasMissionRewardText");if(reward)reward.textContent="今回は報酬を受け取らずにリタイアしました。";
     const heading=document.getElementById("christmasMissionResultHeading");if(heading)heading.textContent="🏳️ クリスマスマップ リタイア戦績";
     const next=document.getElementById("christmasMissionNextButton");if(next)next.textContent="ソリの色選択に戻る";
@@ -15124,13 +15131,13 @@ function advanceStep2Mode(){
     setScreen("christmasResult");
   };
   window.returnChristmasToSledSetup=function(){
-    window.christmasRetired=false;cancelAnimationFrame(missionRaf);mission=null;currentChristmasStage=1;christmasRunStats={delivered:0,hits:0,bossHits:0,elapsed:0};setScreen("christmasSetup");
+    window.christmasRetired=false;cancelAnimationFrame(missionRaf);mission=null;currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");
   };
   window.continueChristmasMission=function(){
-    if(window.christmasRetired||window.christmasFinalResults){window.christmasRetired=false;window.christmasFinalResults=false;cancelAnimationFrame(missionRaf);mission=null;currentChristmasStage=1;christmasRunStats={delivered:0,hits:0,bossHits:0,elapsed:0};setScreen("christmasSetup");return;}
+    if(window.christmasRetired||window.christmasFinalResults){window.christmasRetired=false;window.christmasFinalResults=false;cancelAnimationFrame(missionRaf);mission=null;currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");return;}
     if(!mission||!mission.ended)return;
     const finishedStage=mission.stage;cancelAnimationFrame(missionRaf);mission=null;
-    if(finishedStage>=8){currentChristmasStage=1;christmasRunStats={delivered:0,hits:0,bossHits:0,elapsed:0};setScreen("christmasSetup");return;}
+    if(finishedStage>=8){currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");return;}
     currentChristmasStage=finishedStage+1;window.startChristmasMission();
   };
   window.retryChristmasStage=function(){if(!mission||!mission.ended||mission.success)return;mission=null;window.startChristmasMission();};

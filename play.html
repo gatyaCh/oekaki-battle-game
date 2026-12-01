@@ -103,6 +103,18 @@
     body[data-theme="greentea"] hr { background:linear-gradient(90deg,transparent,#9cbd68,#e0d49a,#719b57,transparent); box-shadow:0 0 12px rgba(155,190,103,.3); }
     body[data-theme="greentea"] .qr-card { background:linear-gradient(155deg,rgba(35,69,43,.94),rgba(18,43,29,.96)); border-color:#91b86b; box-shadow:0 0 20px rgba(130,180,91,.16),inset 0 0 22px rgba(196,218,139,.06); }
     body[data-theme="greentea"] .qr-card a { color:#d4efa9; }
+    /* クリスマス：雪の森とソリの冬景色 */
+    body[data-theme="christmas"] { color:#f4fbff; background:radial-gradient(ellipse at 18% 12%,rgba(150,220,255,.22),transparent 38%),radial-gradient(ellipse at 85% 24%,rgba(80,170,220,.18),transparent 42%),linear-gradient(180deg,#102b49 0%,#1d4968 55%,#d9edf4 100%); }
+    body[data-theme="christmas"]::before { opacity:.5; background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1.4px,transparent 2px),radial-gradient(circle,rgba(220,245,255,.85) 0 1px,transparent 2px); background-size:47px 53px,83px 91px; background-position:0 0,23px 37px; mask-image:linear-gradient(to bottom,black,transparent 92%); }
+    body[data-theme="christmas"]::after { width:560px;height:320px;right:auto;left:50%;bottom:-210px;transform:translateX(-50%);background:rgba(205,239,255,.42);filter:blur(75px); }
+    body[data-theme="christmas"] h1, body[data-theme="christmas"] h2 { color:#f5fcff; text-shadow:0 2px 8px rgba(4,30,52,.8),0 0 18px rgba(150,220,255,.4); }
+    body[data-theme="christmas"] a { color:#b9edff; }
+    body[data-theme="christmas"] a:hover { color:#fff1b8; }
+    body[data-theme="christmas"] hr { background:linear-gradient(90deg,transparent,#b9eaff,#fff,#b9eaff,transparent);box-shadow:0 0 14px rgba(190,235,255,.5); }
+    body[data-theme="christmas"] .qr-card { background:linear-gradient(155deg,rgba(13,43,67,.92),rgba(25,67,91,.94));border-color:#9bdcf3;box-shadow:0 0 22px rgba(145,220,255,.16); }
+    body[data-theme="christmas"] .qr-card a { color:#c8f2ff; }
+    .christmas-background-art { display:none;position:fixed;z-index:-1;pointer-events:none;left:50%;bottom:0;transform:translateX(-50%);width:min(1500px,100vw);height:min(48vh,520px);min-height:250px;opacity:.72;filter:drop-shadow(0 8px 18px rgba(5,28,45,.22)); }
+    body[data-theme="christmas"] .christmas-background-art { display:block; }
     .appearance-settings { width:min(560px,94vw); margin:0 auto 18px; padding:12px 16px; border:1px solid rgba(120,150,180,.65); border-radius:12px; background:rgba(255,255,255,.88); color:#20242c; box-shadow:0 4px 16px rgba(0,0,0,.12); }
     body:not([data-theme="white"]) .appearance-settings { background:rgba(12,18,35,.88); color:#fff; border-color:rgba(120,210,255,.45); }
     .appearance-settings summary { cursor:pointer; font-weight:bold; }
@@ -144,6 +156,31 @@
 </head>
 <body data-theme="white">
   <div class="gatya-machine-art" aria-hidden="true"><div class="gatya-machine-dome"><span class="gatya-capsule"></span><span class="gatya-capsule"></span><span class="gatya-capsule"></span><span class="gatya-capsule"></span><span class="gatya-capsule"></span></div><div class="gatya-machine-base"></div><div class="gatya-machine-label">GATYA CAPSULE</div><div class="gatya-machine-slot"></div><div class="gatya-machine-knob"></div></div>
+  <div class="christmas-background-art" aria-hidden="true">
+    <svg viewBox="0 0 1500 520" width="100%" height="100%" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="winterHill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8fdff"/><stop offset="1" stop-color="#a9d2e2"/></linearGradient>
+        <linearGradient id="pine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#276b65"/><stop offset="1" stop-color="#123f49"/></linearGradient>
+      </defs>
+      <path d="M0 390 Q180 315 350 390 T700 375 T1050 390 T1500 360 V520 H0Z" fill="url(#winterHill)"/>
+      <path d="M0 450 Q220 390 430 445 T850 435 T1220 445 T1500 420 V520 H0Z" fill="#e9f7fb" opacity=".9"/>
+      <g fill="url(#pine)" stroke="#d9f2fa" stroke-width="7" stroke-linejoin="round">
+        <path d="M85 420 L170 180 L255 420Z"/><path d="M52 300 Q115 290 170 180 Q206 275 288 305 L250 313 L275 365 L65 365Z" fill="#f6fcff" stroke="none"/>
+        <path d="M330 430 L430 135 L530 430Z"/><path d="M290 285 Q375 270 430 135 Q480 270 570 300 L525 315 L550 375 L310 375Z" fill="#f7fdff" stroke="none"/>
+        <path d="M1090 425 L1185 155 L1280 425Z"/><path d="M1050 295 Q1135 280 1185 155 Q1235 280 1320 310 L1275 325 L1300 380 L1070 380Z" fill="#f7fdff" stroke="none"/>
+        <path d="M1300 430 L1380 205 L1460 430Z"/><path d="M1265 325 Q1340 315 1380 205 Q1420 315 1490 340 L1455 350 L1475 395 L1280 395Z" fill="#f7fdff" stroke="none"/>
+      </g>
+      <g fill="#fff" opacity=".9"><circle cx="280" cy="110" r="4"/><circle cx="650" cy="180" r="3"/><circle cx="900" cy="95" r="5"/><circle cx="1040" cy="220" r="3"/><circle cx="740" cy="300" r="4"/><circle cx="570" cy="75" r="3"/></g>
+      <g transform="translate(650 355)">
+        <path d="M0 60 Q115 82 235 48 L255 58 Q150 112 18 82Z" fill="#6b3828" stroke="#f7fbff" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M24 43 L218 43 L196 59 L45 59Z" fill="#b83d3d" stroke="#7d292b" stroke-width="5"/>
+        <path d="M65 40 Q92 -8 150 12 Q181 22 188 44Z" fill="#e04c4c" stroke="#f8fbff" stroke-width="6"/>
+        <path d="M75 10 Q112 -5 155 13" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+        <path d="M155 13 L177 5" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+        <path d="M35 90 Q130 117 245 76" fill="none" stroke="#5b3428" stroke-width="9" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
   <h1>🎨 お絵かきバトルVer1.00</h1>
   <details class="appearance-settings" id="appearanceSettings">
     <summary>⚙️ 背景・色の設定</summary>
@@ -156,6 +193,7 @@
       <button type="button" data-theme-choice="gatya" aria-pressed="false">🎰 GATYA仕様</button>
       <button type="button" data-theme-choice="neon" aria-pressed="false">✨ ネオン仕様</button>
        <button type="button" data-theme-choice="greentea" aria-pressed="false">🍵 緑茶</button>
+      <button type="button" data-theme-choice="christmas" aria-pressed="false">🎄 クリスマス</button>
     </div>
     <p style="margin:10px 0 0;font-size:13px">選んだ背景はこのブラウザに保存され、次回も引き継がれます。QRコードは読み取りやすい白黒表示のままです。</p>
   </details>
@@ -215,7 +253,7 @@
 </div>
 <script>
 (()=>{
-  const allowed=["white","red","blue","black","neon","galaxy","gatya","greentea"];
+  const allowed=["white","red","blue","black","neon","galaxy","gatya","greentea","christmas"];
   const buttons=[...document.querySelectorAll("[data-theme-choice]")];
   function applyTheme(theme){
     if(!allowed.includes(theme)) theme="white";

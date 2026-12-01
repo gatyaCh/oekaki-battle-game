@@ -12279,7 +12279,7 @@ body.special-code-open #adminAbuseDialogue.active{
    introLines=introLinesByStage[id];introIndex=0;
    const intro=$("storyIntro");
    if(intro.parentElement!==document.body)document.body.appendChild(intro);
-   intro.classList.remove("hidden");intro.style.display="flex";intro.style.visibility="visible";
+   intro.classList.remove("hidden");intro.hidden=false;intro.style.setProperty("display","flex","important");intro.style.setProperty("visibility","visible","important");intro.style.setProperty("opacity","1","important");intro.style.setProperty("position","fixed","important");intro.style.setProperty("inset","0","important");intro.style.setProperty("z-index","2147483005","important");intro.style.setProperty("pointer-events","auto","important");
    intro.querySelector("h2").textContent=cfg[id].title;
    $("storyIntro").setAttribute("aria-label",cfg[id].title+" オープニング");
    showIntroLine();

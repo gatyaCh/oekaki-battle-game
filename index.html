@@ -14965,7 +14965,7 @@ function advanceStep2Mode(){
         const baseSpeed=(300+Math.random()*150)*mission.hazardSpeedMultiplier*(fast?1.25:1);
         mission.hazards.push({type:fast?"fastIce":type,x:930,y:105+Math.random()*285,r:type==="snowball"?17+Math.random()*9:19+Math.random()*9,vx:baseSpeed,vy:(Math.random()-.5)*55});
       }
-      mission.spawnHazard=Math.max(.42,(1.0+Math.random()*.65)*mission.hazardIntervalMultiplier);
+      mission.spawnHazard=Math.max(.38,(.65+Math.random()*.25)*mission.hazardIntervalMultiplier);
     }
     if(mission.stage!==8&&mission.spawnTarget<=0&&mission.targets.length<2){
       mission.targets.push({x:940,y:110+Math.random()*270,delivered:false});

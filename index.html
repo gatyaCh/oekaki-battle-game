@@ -14853,7 +14853,7 @@ function advanceStep2Mode(){
     if(message)message.textContent="選択中："+COLORS[color].name;
     document.querySelectorAll(".christmas-sled-options button").forEach(b=>b.classList.toggle("active",b.dataset.sledColor===color));
   };
-  let mission=null,missionFrame=0,missionLast=0,missionRaf=0,currentChristmasStage=1,resetChristmasRunStats();
+  let mission=null,missionFrame=0,missionLast=0,missionRaf=0,currentChristmasStage=1,christmasRunStats={delivered:0,hits:0,bossHits:0,elapsed:0};
   let christmasStageRecords=[];
   function resetChristmasRunStats(){christmasRunStats={delivered:0,hits:0,bossHits:0,elapsed:0};christmasStageRecords=[];}
   function renderChristmasRunRecord(prefix){

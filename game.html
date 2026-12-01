@@ -9561,7 +9561,7 @@ loop();
       msg.textContent="👑 ADMIN ABUSEコード確認！次の試合開始時に攻撃力＆スピード2倍（30秒間）";return;
     }
     if (code === "0303") { codeInput.value = ""; codeMsg.textContent = ""; codeBox.classList.add("hidden");if(window.gameSavePaused&&currentScreen==="game"&&window.returnToBattlePauseMenu)window.returnToBattlePauseMenu(); document.getElementById("weaponCodeChoice").classList.remove("hidden"); return; }
-    if (code === "strm" || code === "hp20" || code === "lucky boost" || code === "ryokutya" || code === "special code" || code === "skip" || code === "1101" || code === "carracing" || code === "skin" || code === "2026" || code === "1108" || code === "retry" || code === "kabocha" || code === "3879" || code === "9999") {
+    if (code === "1225" || code === "strm" || code === "hp20" || code === "lucky boost" || code === "ryokutya" || code === "special code" || code === "skip" || code === "1101" || code === "carracing" || code === "skin" || code === "2026" || code === "1108" || code === "retry" || code === "kabocha" || code === "3879" || code === "9999") {
       if (typeof window.useSpecialCode === "function" && window.useSpecialCode(code)) {
         codeInput.value = "";
         codeMsg.textContent = "✅ コードが承認されました！";
@@ -10940,8 +10940,8 @@ return origUpdate.apply(this,arguments)};
  const hasAttributeTestAccess=()=>{try{return sessionStorage.getItem('oekakiAttributeGachaTestAccessV1')==='1';}catch(e){return false;}};
  const refreshAttributeGacha=()=>{
    const lock=document.getElementById('skinAttributeGachaLockLabel'),btn=document.getElementById('skinAttributeGachaSpinLocked');
-   const unlocked=hasAttributeTestAccess();if(lock)lock.textContent=unlocked?'🔓 テスト利用中':'🔒 テスト解放で利用可能';
-   if(btn){btn.disabled=!unlocked;btn.textContent=unlocked?'🎰 ガチャ画面を開く':'🔒 ガチャを回す';}
+   const unlocked=hasAttributeTestAccess();if(lock)lock.textContent=unlocked?'🔓 テスト利用中':'🔐 テストコードを入力して利用';
+   if(btn){btn.disabled=false;btn.textContent='🎰 ガチャを回す';}
    const count=document.getElementById('attributeGachaDiamondCount');if(count)count.textContent=String(typeof window.getMADiamonds==='function'?window.getMADiamonds():0);
  };
  const modal=document.createElement('div');modal.id='skinAttributeGachaPanel';modal.innerHTML=
@@ -10961,7 +10961,11 @@ return origUpdate.apply(this,arguments)};
  const skinSelect=modal.querySelector('#attributeGachaSkin'),costSelect=modal.querySelector('#attributeGachaCost'),result=modal.querySelector('#attributeGachaResult');
  const populateGachaSkins=()=>{const prior=skinSelect.value;skinSelect.innerHTML='';const list=commonSkins();list.forEach(sk=>{const o=document.createElement('option');o.value=sk.id;o.textContent=sk.icon+' '+sk.name+(skinAttributes[sk.id]&&skinAttributes[sk.id]!=='normal'?'（'+(skinAttributes[sk.id]==='silver'?'シルバー':'ダイヤ')+'属性）':'');skinSelect.appendChild(o);});if(list.some(sk=>sk.id===prior))skinSelect.value=prior;if(!list.length){const o=document.createElement('option');o.value='';o.textContent='選択できるコモンスキンがありません';skinSelect.appendChild(o);}};
  window.openAttributeGachaPanel=()=>{if(!hasAttributeTestAccess()){refreshAttributeGacha();return false;}populateGachaSkins();refreshAttributeGacha();result.textContent='対象スキンと💎の数を選んでね。';modal.classList.add('open');return true;};
- document.getElementById('skinAttributeGachaSpinLocked')?.addEventListener('click',()=>window.openAttributeGachaPanel());
+ document.getElementById('skinAttributeGachaSpinLocked')?.addEventListener('click',()=>{
+   if(hasAttributeTestAccess()){window.openAttributeGachaPanel();return;}
+   if(typeof window.openSpecialCodeBox==='function')window.openSpecialCodeBox();
+   else{const box=document.getElementById('specialCodeBox');if(box){box.classList.remove('hidden');const input=document.getElementById('specialCodeInput');if(input)input.focus();}}
+ });
  modal.querySelector('#attributeGachaClose').addEventListener('click',()=>modal.classList.remove('open'));
  modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
  costSelect.addEventListener('change',()=>{const n=Number(costSelect.value),have=typeof window.getMADiamonds==='function'?window.getMADiamonds():0;result.textContent=have<n?'💎が足りません。現在 '+have+'個':'💎'+n+'個を使います。';});

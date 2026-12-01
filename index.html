@@ -12279,8 +12279,14 @@ body.special-code-open #adminAbuseDialogue.active{
    e.guard=0;e.dodge=0;
    const roll=Math.random();
    if(stage==="3-3"){
-    if(playerDodge>0&&Math.random()*100<playerDodge){fx("💨 回避成功！","dodge");messages.push(e.name+"の攻撃を回避した！");}
-    else{let damage=e.attack;if(playerGuard>0)damage=Math.ceil(damage*(1-playerGuard/100));hp=Math.max(0,hp-damage);fx("💥 -"+damage+" HP","hit");messages.push(e.name+"が攻撃！"+damage+"ダメージ。");}
+    if(roll<.55){
+     if(playerDodge>0&&Math.random()*100<playerDodge){fx("💨 回避成功！","dodge");messages.push(e.name+"の攻撃を回避した！");}
+     else{let damage=e.attack;if(playerGuard>0)damage=Math.ceil(damage*(1-playerGuard/100));hp=Math.max(0,hp-damage);fx("💥 -"+damage+" HP","hit");messages.push(e.name+"が攻撃！"+damage+"ダメージ。");}
+    }else if(roll<.80){
+     e.guard=30;enemyFx(i,"🛡️ 防御！","defend");messages.push(e.name+"は岩の体を固めて防御！次の攻撃を30%軽減する。");
+    }else{
+     e.dodge=30;enemyFx(i,"💨 回避準備！","dodge");messages.push(e.name+"は素早く身構えた！次の攻撃を30%の確率で回避する。");
+    }
    }else if(e.hp<=e.max*.65&&roll<.24){
     const amount=Math.min(21,e.max-e.hp);e.hp+=amount;enemyFx(i,"💚 +"+amount,"heal");messages.push(e.name+"は回復！HPが"+amount+"回復した。");
    }else if(roll<.43){

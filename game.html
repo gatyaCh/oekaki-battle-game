@@ -4734,8 +4734,8 @@ body {
       <div class="attribute-gacha-knob"><span></span></div>
     </div>
     <div class="attribute-gacha-base"></div>
-    <div class="attribute-gacha-lock">🔒 準備中</div>
-    <button id="skinAttributeGachaSpinLocked" type="button" disabled aria-disabled="true">🔒 ガチャを回す</button>
+    <div class="attribute-gacha-lock" id="skinAttributeGachaLockLabel">🔒 テスト解放で利用可能</div>
+    <button id="skinAttributeGachaSpinLocked" type="button">🎰 ガチャ画面を開く</button>
   </div>
   <h2>狙う武器を選択して描こう！</h2>
   <button id="gearBtn" title="キー設定">⚙️</button>
@@ -6881,6 +6881,7 @@ const initialDiamondHud=document.getElementById("diamondText");if(initialDiamond
 function saveMADiamonds(){try{localStorage.setItem(MA_DIAMOND_STORAGE_KEY,String(maDiamonds));}catch(e){}}
 window.addMADiamonds=(amount=1)=>{const n=Math.max(0,Math.floor(Number(amount)||0));maDiamonds+=n;saveMADiamonds();const hud=document.getElementById("diamondText");if(hud)hud.textContent=maDiamonds;if(typeof renderUpgradeShop==="function")renderUpgradeShop();if(typeof window.renderPlayerTitleProfile==="function")window.renderPlayerTitleProfile();return maDiamonds;};
 window.getMADiamonds=()=>maDiamonds;
+window.spendMADiamonds=(amount=1)=>{const n=Math.max(0,Math.floor(Number(amount)||0));if(maDiamonds<n)return false;maDiamonds-=n;saveMADiamonds();const hud=document.getElementById("diamondText");if(hud)hud.textContent=maDiamonds;if(typeof renderUpgradeShop==="function")renderUpgradeShop();if(typeof window.renderPlayerTitleProfile==="function")window.renderPlayerTitleProfile();return true;};
 let p = { x: 100, y: 250, hp: 150, max: 150, r: 20, invincibility: 0 };
 // Boss specs for 8 Stages
 const stageBosses = [
@@ -9897,6 +9898,12 @@ loop();
 
   window.useSpecialCode = function useSpecialCode(code){
     const c = String(code || "").trim().toLowerCase();
+    if (c === "1225") {
+      try { sessionStorage.setItem("oekakiAttributeGachaTestAccessV1","1"); } catch(e) {}
+      if (typeof window.openAttributeGachaPanel === "function") window.openAttributeGachaPanel();
+      msg.textContent = "🎰 属性ガチャのテスト利用が有効になりました！";
+      return true;
+    }
     if (c === "strm") {
       if (typeof window.openStrmAbilityPanel !== "function") { msg.textContent = "⚠️ 能力簡易管理者パネルを読み込めませんでした。"; return false; }
       // strmは描画画面用コード。コード入力レイヤーを閉じた後に
@@ -10909,7 +10916,7 @@ return origUpdate.apply(this,arguments)};
  if(skinShopMode==='normal'){
  note.textContent=cat.note;const items=skins.filter(sk=>sk.category===cat.name&&!isConsumed(sk.id));
  if(items.length)for(const sk of items){const placeholder=isUnconfiguredLimited2Skin(sk.id),ok=!placeholder&&isUnlocked(sk.id),card=document.createElement('div');card.className='skin-card'+(data.selected===sk.id?' selected':'')+(!ok?' locked':'');const avatar=document.createElement('div');avatar.className='skin-avatar';
- if(sk.image&&ok){const image=document.createElement('img');image.src=sk.image;image.alt=sk.name;image.className='skin-avatar-image';avatar.appendChild(image);}else if(sk.id==='streamer_capsule'&&ok){avatar.classList.add('streamer-capsule-avatar');avatar.setAttribute('aria-label','上半分が発光する水色、下半分が赤色のカプセル');}else if(sk.id==='streamer_drawing_battle'&&ok){avatar.classList.add('streamer-drawing-battle-avatar');avatar.setAttribute('aria-label','送られたイラストの10人のキャラクターをそのまま使ったスキン');}else avatar.textContent=ok?sk.icon:'？';card.appendChild(avatar);
+ if(sk.image&&ok){const image=document.createElement('img');image.src=sk.image;image.alt=sk.name;image.className='skin-avatar-image';avatar.appendChild(image);}else if(sk.id==='streamer_capsule'&&ok){avatar.classList.add('streamer-capsule-avatar');avatar.setAttribute('aria-label','上半分が発光する水色、下半分が赤色のカプセル');}else if(sk.id==='streamer_drawing_battle'&&ok){avatar.classList.add('streamer-drawing-battle-avatar');avatar.setAttribute('aria-label','送られたイラストの10人のキャラクターをそのまま使ったスキン');}else avatar.textContent=ok?sk.icon:'？';if(ok&&skinAttributes[sk.id]==='silver')avatar.classList.add('attribute-silver-avatar');if(ok&&skinAttributes[sk.id]==='diamond')avatar.classList.add('attribute-diamond-avatar');card.appendChild(avatar);
  const label=document.createElement('div');label.textContent=placeholder?'未追加':((sk.achievement&&!ok)?'？？？':sk.name);card.appendChild(label);
  if(sk.id==='streamer_drawing_battle'){const condition=document.createElement('div');condition.className='skin-card-condition';condition.style.cssText='white-space:pre-line;font-size:12px;line-height:1.55;color:#334155;margin:6px 2px;text-align:left';condition.textContent='解放条件：\\n'+sk.condition;card.appendChild(condition);}
  const b=document.createElement('button');if(placeholder){b.textContent='近日追加';b.disabled=true;}else if(ok){b.textContent=data.selected===sk.id?'選択中':'選択する';b.disabled=data.selected===sk.id;b.onclick=()=>{data.selected=sk.id;save();render();};}else{b.textContent='🔒 未解放';const reveal=()=>{const m=document.getElementById('skinMessage');m.textContent=sk.id==='streamer_drawing_battle'?'解放条件：①管理者パネルの「全スキン解放」で使用可能！ ②通常マップのステージ8をクリアすると解放！':((sk.achievement&&sk.achievementId===12&&!isUnlocked(sk.id))?'隠し実績を解除すると解放！':(sk.condition||'今後のアップデートで追加予定です'));};b.addEventListener('pointerenter',reveal);b.addEventListener('click',reveal);}card.appendChild(b);cards.appendChild(card);}
@@ -10924,6 +10931,78 @@ return origUpdate.apply(this,arguments)};
  }
  section.append(note,cards);grid.appendChild(section);if(typeof window.renderPlayerTitleProfile==='function')window.renderPlayerTitleProfile();
  }
+
+ // コモンスキン属性ガチャ：属性データは通常の解放・選択データと分離して保存する。
+ const ATTRIBUTE_KEY='oekakiBattleSkinAttributesV1';
+ let skinAttributes={};try{skinAttributes=JSON.parse(localStorage.getItem(ATTRIBUTE_KEY)||'{}')||{};}catch(e){skinAttributes={};}
+ const saveSkinAttributes=()=>{try{localStorage.setItem(ATTRIBUTE_KEY,JSON.stringify(skinAttributes));}catch(e){}};
+ const commonSkins=()=>skins.filter(sk=>sk.category==='コモン'&&isUnlocked(sk.id)&&!isConsumed(sk.id)&&!isUnconfiguredLimited2Skin(sk.id));
+ const hasAttributeTestAccess=()=>{try{return sessionStorage.getItem('oekakiAttributeGachaTestAccessV1')==='1';}catch(e){return false;}};
+ const refreshAttributeGacha=()=>{
+   const lock=document.getElementById('skinAttributeGachaLockLabel'),btn=document.getElementById('skinAttributeGachaSpinLocked');
+   const unlocked=hasAttributeTestAccess();if(lock)lock.textContent=unlocked?'🔓 テスト利用中':'🔒 テスト解放で利用可能';
+   if(btn){btn.disabled=!unlocked;btn.textContent=unlocked?'🎰 ガチャ画面を開く':'🔒 ガチャを回す';}
+   const count=document.getElementById('attributeGachaDiamondCount');if(count)count.textContent=String(typeof window.getMADiamonds==='function'?window.getMADiamonds():0);
+ };
+ const modal=document.createElement('div');modal.id='skinAttributeGachaPanel';modal.innerHTML=
+   '<section class="attribute-gacha-dialog" role="dialog" aria-modal="true" aria-labelledby="attributeGachaHeading">'+
+   '<h2 id="attributeGachaHeading">🌈 スキン属性ガチャ</h2>'+
+   '<p class="attribute-gacha-owned">現在の💎所持数：<b id="attributeGachaDiamondCount">0</b>個</p>'+
+   '<label for="attributeGachaSkin">属性を付けるコモンスキン</label><select id="attributeGachaSkin"></select>'+
+   '<label for="attributeGachaCost">使用する💎の数</label><select id="attributeGachaCost"><option value="1">💎 1個</option><option value="3">💎 3個</option><option value="7">💎 7個</option><option value="10">💎 10個</option></select>'+
+   '<div class="attribute-gacha-rates">1個：ノーマル90% / シルバー9% / ダイヤ1%<br>3個：ノーマル80% / シルバー15% / ダイヤ5%<br>7個：ノーマル70% / シルバー20% / ダイヤ10%<br>10個：ノーマル60% / シルバー25% / ダイヤ15%</div>'+
+   '<p id="attributeGachaResult" role="status" aria-live="polite">対象スキンと💎の数を選んでね。</p>'+
+   '<div class="attribute-gacha-actions"><button type="button" id="attributeGachaSpin">🎰 ガチャを回す</button><button type="button" id="attributeGachaClose">閉じる</button></div>'+
+   '</section>';
+ document.body.appendChild(modal);
+ const style=document.createElement('style');style.textContent=
+ '#skinAttributeGachaPanel{display:none;position:fixed;inset:0;z-index:30000;background:#020617d9;align-items:center;justify-content:center;padding:14px}#skinAttributeGachaPanel.open{display:flex}.attribute-gacha-dialog{width:min(440px,96vw);max-height:90vh;overflow:auto;padding:18px;border:2px solid #67e8f9;border-radius:16px;background:linear-gradient(150deg,#172554,#111827);color:#f8fafc;text-align:left;box-shadow:0 12px 40px #000c}.attribute-gacha-dialog h2{text-align:center;margin:0 0 12px}.attribute-gacha-owned{text-align:center;padding:9px;border-radius:9px;background:#0e7490;color:#ecfeff;margin-bottom:12px}.attribute-gacha-dialog label{display:block;font-weight:800;margin:12px 0 5px}.attribute-gacha-dialog select{width:100%;padding:10px;border-radius:8px;background:#f8fafc;color:#111827;font-size:15px}.attribute-gacha-rates{margin-top:12px;padding:10px;border:1px solid #475569;border-radius:9px;background:#0f172a;font-size:12px;line-height:1.8;color:#dbeafe}.attribute-gacha-actions{display:flex;gap:8px;margin-top:14px}.attribute-gacha-actions button{flex:1;padding:11px 6px;border-radius:9px;font-weight:900}.attribute-gacha-actions #attributeGachaSpin{background:linear-gradient(100deg,#0891b2,#4f46e5);color:white;border:1px solid #67e8f9}.attribute-gacha-actions #attributeGachaClose{background:#334155;color:white;border:1px solid #64748b}#attributeGachaResult{min-height:26px;margin-top:10px;text-align:center;font-weight:800;color:#fde68a}.skin-avatar.attribute-silver-avatar{background:radial-gradient(ellipse at 28% 18%,#ffffff55,transparent 35%),repeating-linear-gradient(135deg,#ffffff12 0 3px,#64748b10 3px 7px);filter:drop-shadow(0 0 5px #cbd5e1)}.skin-avatar.attribute-diamond-avatar{background:radial-gradient(ellipse at 35% 20%,#ffffff66,transparent 35%),repeating-linear-gradient(135deg,#67e8f955 0 2px,#164e6355 2px 6px);filter:drop-shadow(0 0 7px #67e8f9)}';
+ document.head.appendChild(style);
+ const skinSelect=modal.querySelector('#attributeGachaSkin'),costSelect=modal.querySelector('#attributeGachaCost'),result=modal.querySelector('#attributeGachaResult');
+ const populateGachaSkins=()=>{const prior=skinSelect.value;skinSelect.innerHTML='';const list=commonSkins();list.forEach(sk=>{const o=document.createElement('option');o.value=sk.id;o.textContent=sk.icon+' '+sk.name+(skinAttributes[sk.id]&&skinAttributes[sk.id]!=='normal'?'（'+(skinAttributes[sk.id]==='silver'?'シルバー':'ダイヤ')+'属性）':'');skinSelect.appendChild(o);});if(list.some(sk=>sk.id===prior))skinSelect.value=prior;if(!list.length){const o=document.createElement('option');o.value='';o.textContent='選択できるコモンスキンがありません';skinSelect.appendChild(o);}};
+ window.openAttributeGachaPanel=()=>{if(!hasAttributeTestAccess()){refreshAttributeGacha();return false;}populateGachaSkins();refreshAttributeGacha();result.textContent='対象スキンと💎の数を選んでね。';modal.classList.add('open');return true;};
+ document.getElementById('skinAttributeGachaSpinLocked')?.addEventListener('click',()=>window.openAttributeGachaPanel());
+ modal.querySelector('#attributeGachaClose').addEventListener('click',()=>modal.classList.remove('open'));
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
+ costSelect.addEventListener('change',()=>{const n=Number(costSelect.value),have=typeof window.getMADiamonds==='function'?window.getMADiamonds():0;result.textContent=have<n?'💎が足りません。現在 '+have+'個':'💎'+n+'個を使います。';});
+ modal.querySelector('#attributeGachaSpin').addEventListener('click',()=>{
+   if(!hasAttributeTestAccess()){result.textContent='🔒 テスト利用が必要です。';return;}
+   const id=skinSelect.value,sk=skins.find(x=>x.id===id),cost=Number(costSelect.value),have=typeof window.getMADiamonds==='function'?window.getMADiamonds():0;
+   if(!sk||sk.category!=='コモン'||!isUnlocked(id)||isConsumed(id)){result.textContent='このスキンは選択できません。';populateGachaSkins();return;}
+   if(![1,3,7,10].includes(cost)){result.textContent='使用数を選び直してね。';return;}
+   if(have<cost){result.textContent='💎が足りません。現在 '+have+'個です。';return;}
+   const rates={1:[90,9,1],3:[80,15,5],7:[70,20,10],10:[60,25,15]}[cost];
+   if(!window.spendMADiamonds||!window.spendMADiamonds(cost)){result.textContent='💎の消費に失敗しました。';refreshAttributeGacha();return;}
+   const roll=Math.random()*100;let attribute=roll<rates[0]?'normal':roll<rates[0]+rates[1]?'silver':'diamond';
+   if(attribute==='normal')delete skinAttributes[id];else skinAttributes[id]=attribute;
+   saveSkinAttributes();const label=attribute==='normal'?'ノーマル':attribute==='silver'?'🥈 シルバー属性':'💎 ダイヤ属性';
+   result.textContent='🎉 '+sk.name+' の結果：'+label+'！';
+   populateGachaSkins();refreshAttributeGacha();render();
+ });
+ const baseDrawSelectedSkin=window.drawSelectedSkin;
+ window.drawSelectedSkin=(ctx,x,y,size=36,removeOutline=false)=>{
+   const sk=skins.find(item=>item.id===data.selected),attr=skinAttributes[data.selected];
+   if(!attr||attr==='normal'||!sk||sk.category!=='コモン')return baseDrawSelectedSkin(ctx,x,y,size,removeOutline);
+   ctx.save();const r=size*.48;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=(size*.94)+'px serif';
+   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();ctx.fillText(sk.icon,x,y+size*.025);
+   ctx.globalCompositeOperation='source-atop';
+   if(attr==='silver'){
+     const grad=ctx.createLinearGradient(x-r,y-r,x+r,y+r);grad.addColorStop(0,'rgba(255,255,255,.52)');grad.addColorStop(.22,'rgba(148,163,184,.18)');grad.addColorStop(.48,'rgba(255,255,255,.36)');grad.addColorStop(.72,'rgba(71,85,105,.28)');grad.addColorStop(1,'rgba(241,245,249,.48)');ctx.fillStyle=grad;ctx.fillRect(x-r,y-r,r*2,r*2);
+     ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=Math.max(1,size*.025);for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(x-r,y+i*r*.55);ctx.lineTo(x+r,y+i*r*.55-r*.25);ctx.stroke();}
+   }else{
+     const grad=ctx.createLinearGradient(x-r,y-r,x+r,y+r);grad.addColorStop(0,'rgba(224,251,255,.62)');grad.addColorStop(.3,'rgba(34,211,238,.28)');grad.addColorStop(.62,'rgba(8,145,178,.38)');grad.addColorStop(1,'rgba(207,250,254,.68)');ctx.fillStyle=grad;ctx.fillRect(x-r,y-r,r*2,r*2);
+     ctx.strokeStyle='rgba(236,254,255,.8)';ctx.lineWidth=Math.max(1,size*.035);ctx.beginPath();ctx.moveTo(x-r*.55,y+r*.62);ctx.lineTo(x-r*.1,y-r*.68);ctx.lineTo(x+r*.08,y+r*.05);ctx.lineTo(x+r*.52,y-r*.5);ctx.moveTo(x-r*.1,y-r*.68);ctx.lineTo(x+r*.52,y-r*.5);ctx.moveTo(x-r*.1,y-r*.68);ctx.lineTo(x+r*.08,y+r*.05);ctx.stroke();
+     ctx.fillStyle='rgba(255,255,255,.38)';ctx.beginPath();ctx.moveTo(x-r*.1,y-r*.68);ctx.lineTo(x+r*.08,y+r*.05);ctx.lineTo(x-r*.55,y+r*.62);ctx.closePath();ctx.fill();
+   }
+   ctx.globalCompositeOperation='source-over';
+   if(!removeOutline){ctx.shadowColor=attr==='silver'?'#e2e8f0':'#67e8f9';ctx.shadowBlur=size*.2;ctx.lineWidth=Math.max(1.5,size*.055);ctx.strokeStyle=attr==='silver'?'#e2e8f0':'#a5f3fc';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();}
+   ctx.restore();return true;
+ };
+ // 属性の種類は通常カテゴリー表示にも反映する。
+ const originalRenderForAttributes=render;
+ window.getSkinAttribute=(id)=>skinAttributes[id]||'normal';
+ refreshAttributeGacha();
+
  window.renderSkinShop=render;
  const originalNext=window.nextStage;if(typeof originalNext==='function')window.nextStage=function(){const wasStage=typeof stage!=='undefined'?stage:0;const out=originalNext.apply(this,arguments);if(wasStage===4)unlock('gold');return out;};
  const originalResult=window.showResult;if(typeof originalResult==='function')window.showResult=function(cleared){const wasStage=typeof stage!=='undefined'?stage:0;const noDamage=typeof totalDamageTaken!=='undefined'&&totalDamageTaken===0;if(!cleared&&wasStage===8)unlock('halloween_coffin');const out=originalResult.apply(this,arguments);if(cleared&&wasStage===1&&noDamage)unlock('gamer');try{if(typeof resultData!=='undefined'&&resultData){const achievedRank=String(resultData.rank||'').toUpperCase();if(achievedRank.includes('GATYA'))unlock('streamer_capsule');if(achievedRank.includes('A'))unlock('magic');}}catch(e){}return out;};

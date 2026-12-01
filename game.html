@@ -10731,7 +10731,7 @@ return origUpdate.apply(this,arguments)};
    {id:'streamer_drawing_battle',name:'ゆっくり緑茶',icon:'🌸',condition:'①管理者パネルの「全スキン解放」で使用可能！\n②通常マップのステージ8をクリアすると解放！',category:'ストリーマー'},
    {id:'carracing',name:'カーレース',icon:'🏎️',condition:'ADMIN ABUSE配布コード carracing で解放！',category:'限定スキン2'},
    {id:'retry',name:'リトライ',icon:'🔄',condition:'二日目のADMIN ABUSE配布コード retry で解放！',category:'限定スキン2'},
-   {id:'santa',name:'Santa',icon:'🎄',condition:'ADMIN ABUSEミッション2のコード santa で解放！',category:'期間限定'},
+   {id:'santa',name:'Santa',icon:'🎄',condition:'ADMIN ABUSEミッション2のコード santa で解放！',category:'限定スキン3'},
    {id:'fuse_egg',name:'エッグ',icon:'🥚',condition:'ヒューズで🥚を引くと獲得！',category:'ヒューズ限定'},
    {id:'fuse_tree',name:'ツリー',icon:'🌲',condition:'ヒューズで🌲を引くと獲得！',category:'ヒューズ限定'},
    {id:'fuse_otter',name:'ラッコ',icon:'🦦',condition:'ヒューズで🦦を引くと獲得！',category:'ヒューズ限定'},
@@ -10847,7 +10847,7 @@ return origUpdate.apply(this,arguments)};
  let currentCategoryIndex=0,skinShopMode='normal';
  function render(){
  const grid=document.getElementById('skinGrid');if(!grid)return;grid.innerHTML='';
- const categories=[{name:'コモン',note:'今使えるスキン',slots:9},{name:'実績解除１',note:'今後追加予定（全6枠）',slots:6},{name:'実績解除２',note:'今後追加予定（全6枠）',slots:6},{name:'期間限定',title:'限定スキン１',note:'過去の期間限定スキン'},{name:'限定スキン2',title:'限定スキン２',note:'特別な条件で解放する限定スキン'},{name:'ヒューズ限定',title:'ヒューズ限定',note:'通常のヒューズ報酬スキン',slots:9},{name:'ヒューズ限定２',title:'ヒューズ限定２',note:'3つの素材を組み合わせて作る特別な融合スキン',slots:3},{name:'ストリーマー',note:'1枠目：ランクGATYAに到達すると解放！ 2枠目「ゆっくり緑茶」：①管理者パネルの全スキン解放 ②通常マップのステージ8クリア',slots:6}];
+ const categories=[{name:'コモン',note:'今使えるスキン',slots:9},{name:'実績解除１',note:'今後追加予定（全6枠）',slots:6},{name:'実績解除２',note:'今後追加予定（全6枠）',slots:6},{name:'期間限定',title:'限定スキン１',note:'過去の期間限定スキン'},{name:'限定スキン2',title:'限定スキン２',note:'特別な条件で解放する限定スキン'},{name:'限定スキン3',title:'限定スキン３',note:'新しい期間限定スキン'},{name:'ヒューズ限定',title:'ヒューズ限定',note:'通常のヒューズ報酬スキン',slots:9},{name:'ヒューズ限定２',title:'ヒューズ限定２',note:'3つの素材を組み合わせて作る特別な融合スキン',slots:3},{name:'ストリーマー',note:'1枠目：ランクGATYAに到達すると解放！ 2枠目「ゆっくり緑茶」：①管理者パネルの全スキン解放 ②通常マップのステージ8クリア',slots:6}];
  if(currentCategoryIndex>=categories.length)currentCategoryIndex=0;
  const cat=categories[currentCategoryIndex],section=document.createElement('section');section.className='skin-category';
  const top=document.createElement('div');top.style.cssText='display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;width:min(1000px,98%);margin:0 auto 14px';

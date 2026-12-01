@@ -15159,9 +15159,9 @@ function advanceStep2Mode(){
     if(finishedStage>=8){currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");return;}
     currentChristmasStage=finishedStage+1;window.startChristmasMission();
   };
-  window.retryChristmasStage=function(){if(!mission||!mission.ended||mission.success)return;mission=null;window.startChristmasMission();};
+  window.retryChristmasStage=function(){if(!mission||!mission.ended||mission.success||christmasLives<=0)return;const overlay=document.getElementById("christmasLifeConfirm");if(overlay)overlay.style.display="none";mission=null;window.startChristmasMission();};
   window.cancelChristmasMission=function(){
-    if(mission)mission.ended=true;cancelAnimationFrame(missionRaf);mission=null;setScreen("christmasSetup");
+    if(mission)mission.ended=true;cancelAnimationFrame(missionRaf);mission=null;const overlay=document.getElementById("christmasLifeConfirm");if(overlay)overlay.style.display="none";currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");
   };
   document.addEventListener("keydown",e=>{if(!mission||mission.ended)return;const k=e.key.toLowerCase();if(["w","s","arrowup","arrowdown"].includes(k)){mission.keys[k]=true;e.preventDefault();}if(k==="e"||k===" "){deliverChristmasGift();e.preventDefault();}},true);
   document.addEventListener("keyup",e=>{if(mission)mission.keys[e.key.toLowerCase()]=false;},true);

@@ -3949,6 +3949,37 @@ progress {
 /* Story battle cinematic + action feedback */
 .story-intro{position:fixed;inset:0;z-index:15040;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at center,#182b3e 0%,#050a13 78%);color:#fff}
 .story-intro.hidden{display:none!important}.story-intro-card{width:min(760px,96vw);padding:18px;border:1px solid #64748b;border-radius:18px;background:#111c2d;box-shadow:0 18px 70px #000b;text-align:center}
+
+/* World 3-3: rocket departure interrupted by crystal-rock enemies */
+.story-intro-scene.scene-space-travel{background:linear-gradient(180deg,#06152c 0%,#102b49 58%,#26394d 59%,#101b2a 100%);}
+.story-intro-scene.scene-space-travel:before{content:"";position:absolute;left:0;right:0;bottom:17%;height:3px;background:#6ee7f9;box-shadow:0 0 18px #38bdf8;}
+.w33-rocket{position:absolute;right:9%;bottom:19%;font-size:clamp(56px,10vw,92px);opacity:0;transform:translateX(80px);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 0 16px #60a5fa);}
+.w33-rocket small{font-size:11px;color:#dbeafe;background:#0f2744;padding:3px 7px;border-radius:6px;white-space:nowrap;}
+.w33-hero{position:absolute;left:13%;bottom:18%;font-size:clamp(42px,8vw,68px);opacity:0;}
+.w33-radar{position:absolute;left:50%;top:12%;font-size:48px;opacity:0;transform:translateX(-50%);}
+.w33-incoming{position:absolute;right:-15%;top:24%;font-size:64px;opacity:0;}
+.w33-enemies{position:absolute;right:8%;bottom:18%;display:flex;gap:12px;font-size:clamp(34px,7vw,58px);opacity:0;}
+.w33-enemies span{filter:drop-shadow(0 0 12px #a855f7);}
+.w33-alert{position:absolute;top:9%;left:50%;transform:translateX(-50%);font-weight:1000;letter-spacing:4px;color:#fecaca;background:#7f1d1d;padding:7px 18px;border:2px solid #f87171;border-radius:8px;opacity:0;}
+.story-intro-scene.rocket-bay .w33-rocket{opacity:1;transform:translateX(0);transition:all .8s ease;}
+.story-intro-scene.rocket-bay .w33-hero{opacity:1;transition:opacity .4s .2s;}
+.story-intro-scene.rocket-approach .w33-rocket{opacity:1;transform:translateX(0);}
+.story-intro-scene.rocket-approach .w33-hero{opacity:1;animation:w33Walk 1.5s ease-in-out infinite alternate;}
+.story-intro-scene.radar-warning .w33-rocket,.story-intro-scene.meteor-incoming .w33-rocket{opacity:1;}
+.story-intro-scene.radar-warning .w33-hero,.story-intro-scene.meteor-incoming .w33-hero{opacity:1;}
+.story-intro-scene.radar-warning .w33-radar{opacity:1;animation:w33Radar .7s ease-in-out infinite alternate;}
+.story-intro-scene.radar-warning .w33-alert,.story-intro-scene.meteor-incoming .w33-alert{opacity:1;animation:w33Blink .55s steps(2,end) infinite;}
+.story-intro-scene.meteor-incoming .w33-incoming{opacity:1;animation:w33Meteor .9s ease-in forwards;}
+.story-intro-scene.enemy-emerge .w33-rocket,.story-intro-scene.enemy-charge .w33-rocket{opacity:.45;}
+.story-intro-scene.enemy-emerge .w33-enemies{opacity:1;animation:w33Rise .9s ease-out both;}
+.story-intro-scene.enemy-charge .w33-enemies{opacity:1;animation:w33Charge .8s ease-in-out infinite alternate;}
+.story-intro-scene.enemy-emerge .w33-hero,.story-intro-scene.enemy-charge .w33-hero{opacity:1;}
+@keyframes w33Walk{to{transform:translateX(45px)}}
+@keyframes w33Radar{to{transform:translateX(-50%) scale(1.2);filter:drop-shadow(0 0 16px #38bdf8)}}
+@keyframes w33Blink{to{filter:brightness(1.8);}}
+@keyframes w33Meteor{0%{right:-15%;top:24%;transform:rotate(20deg) scale(.6)}100%{right:35%;top:55%;transform:rotate(20deg) scale(1.35)}}
+@keyframes w33Rise{from{transform:translateY(70px) scale(.5);filter:blur(8px)}to{transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes w33Charge{to{transform:translateX(-45px) scale(1.08)}}
 .story-intro-scene{height:clamp(190px,34vh,300px);position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(#08152d 0 65%,#416b3c 65% 100%)}
 .story-intro-stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:37px 31px;opacity:.65}
 .story-intro-meteor{position:absolute;left:70%;top:-30%;font-size:58px;filter:drop-shadow(0 0 14px #ff9b39);transform:rotate(25deg)}
@@ -4612,7 +4643,7 @@ body {
  <div id="storyIntro" class="story-intro hidden" role="dialog" aria-modal="true" aria-label="ステージオープニング">
   <div class="story-intro-card">
    <h2>ステージオープニング</h2>
-   <div id="storyIntroScene" class="story-intro-scene"><div class="story-intro-stars"></div><div class="story-intro-meteor">☄️</div><div class="story-intro-black">🌑</div></div>
+   <div id="storyIntroScene" class="story-intro-scene"><div class="story-intro-stars"></div><div class="story-intro-meteor">☄️</div><div class="story-intro-black">🌑</div><div class="w33-rocket">🚀<small>調査用ロケット</small></div><div class="w33-hero">🧑‍🚀</div><div class="w33-radar">📡</div><div class="w33-incoming">☄️</div><div class="w33-enemies"><span>🪨⬛</span><span>🪨⬛</span><span>🪨⬛</span></div><div class="w33-alert">WARNING</div></div>
    <div class="story-intro-dialogue"><div id="storyIntroName" class="story-intro-name">ナレーション</div><div id="storyIntroText">ステージ情報を読み込んでいます。</div></div>
    <div class="story-intro-controls"><button type="button" id="storyIntroSkip">スキップ</button><button type="button" id="storyIntroNext">次へ ▶</button></div>
   </div>
@@ -12193,7 +12224,14 @@ body.special-code-open #adminAbuseDialogue.active{
  "2-3":[["ナレーション","次の浮島には、緑色の結晶が建物や地面に広がっていた。","","crystal-green"],["主人公","この島の結晶は、さっきの赤いものとは違う……。","","crystal-green"],["ナレーション","結晶の陰から、3体の影の敵が姿を現した。","shadow-rise","crystal-green"],["主人公","緑の結晶を持つ敵がいる。動きに注意しよう！","crystal-glow","crystal-green"]],
  "2-4":[["ナレーション","さらに奥の浮島へ進むと、水色の結晶が街全体を覆っていた。","","crystal-cyan"],["主人公","結晶が壁みたいになっている……。かなり頑丈そうだ。","","crystal-cyan"],["ナレーション","4体の影の敵が行く手をふさいだ。そのうち1体は大きな水色の結晶を身につけている。","shadow-rise","crystal-cyan"],["主人公","あの結晶を持つ敵は、ほかより体力が高そうだ……！","crystal-glow","crystal-cyan"]],
  "2-5":[["ナレーション","最後の浮島は、黒い結晶に深く覆われていた。周囲の空気まで重く感じる。","","crystal-black"],["主人公","この黒い結晶……今まで見たものと何か違う。","","crystal-black"],["ナレーション","5体の影の敵が現れた。その中心には、ひときわ大きな黒い結晶を持つ敵がいる。","shadow-rise","crystal-black"],["主人公","あいつから強い気配を感じる……。油断しないでいこう！","crystal-glow","crystal-black"]],
- "3-3":[["ナレーション","宇宙船で調査を進めていると、黒い結晶をまとった隕石が近くを漂っていた。","","space-travel"],["主人公","あの隕石……表面に黒い結晶がついている。近づいて調べよう。","","space-travel"],["ナレーション","隕石の岩が砕け、中から黒い結晶をまとった岩の敵が3体現れた。","reveal","space-travel"],["主人公","3体ともこちらに向かってくる！迎え撃とう！","reveal","space-travel"]]
+ "3-3":[
+  ["ナレーション","主人公は宇宙船の発着区画へ向かい、調査用ロケットに乗り込もうとしていた。","rocket-bay","space-travel"],
+  ["主人公","ロケットの準備はもうすぐだ。あれに乗って、隕石を近くで調べよう。","rocket-approach","space-travel"],
+  ["ナレーション","そのとき、格納庫のレーダーに突然反応が現れた。","radar-warning","space-travel"],
+  ["主人公","前方から何か来る……！隕石がこっちへ向かっている！？","meteor-incoming","space-travel"],
+  ["ナレーション","隕石が格納庫の近くで砕け散り、黒い結晶をまとった岩の敵が3体姿を現した！","enemy-emerge","space-travel"],
+  ["主人公","ロケットへ向かうのは後だ！3体を倒して突破しよう！","enemy-charge","space-travel"]
+ ]
  };
  let introLines=[];
  let stage="",hp=300,enemies=[],target=0,action="",strokes=[],drawing=false,last=null,introIndex=0,playerGuard=0,playerDodge=0,turnBusy=false,rewardShown=false,absorptionTriggered=false;

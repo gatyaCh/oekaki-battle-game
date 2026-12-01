@@ -284,6 +284,9 @@
   let selectedDate=null;
 
   function getUpdateEvent(date){
+    if(date.getFullYear()===2026 && date.getMonth()===11 && date.getDay()===6){
+      return {mark:"👑", title:"ADMIN ABUSE", description:"管理者イベントです"};
+    }
     if(date.getFullYear()===2026 && date.getMonth()===10 && date.getDay()===6){
       return {mark:"👑", title:"ADMIN ABUSE", description:"ADMIN ABUSEの予定です。"};
     }

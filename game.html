@@ -10962,6 +10962,7 @@ return origUpdate.apply(this,arguments)};
  document.head.appendChild(style);
  const skinChoices=modal.querySelector('#attributeGachaSkinChoices'),costChoices=modal.querySelector('#attributeGachaCostChoices'),result=modal.querySelector('#attributeGachaResult');
  let selectedSkinId='',selectedCost=1;
+ let attributeGachaHideTimer=null;
  const populateGachaSkins=()=>{
    const prior=selectedSkinId;skinChoices.innerHTML='';const list=commonSkins();
    list.forEach(sk=>{const b=document.createElement('button');b.type='button';b.dataset.skinId=sk.id;b.textContent=sk.icon+' '+sk.name+(skinAttributes[sk.id]&&skinAttributes[sk.id]!=='normal'?'（'+(skinAttributes[sk.id]==='silver'?'🥈':'💎')+'）':'');if(sk.id===prior)b.classList.add('selected');b.addEventListener('click',()=>{if(modal.dataset.spinning==='1')return;selectedSkinId=sk.id;skinChoices.querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x.dataset.skinId===selectedSkinId));result.textContent=sk.name+' を選択中';});skinChoices.appendChild(b);});
@@ -10987,6 +10988,7 @@ return origUpdate.apply(this,arguments)};
    if(modal.dataset.spinning==='1')return;
    if(!window.spendMADiamonds||!window.spendMADiamonds(cost)){result.textContent='💎の消費に失敗しました。';refreshAttributeGacha();return;}
    modal.dataset.spinning='1';
+   if(attributeGachaHideTimer){clearTimeout(attributeGachaHideTimer);attributeGachaHideTimer=null;}
    const spinButton=modal.querySelector('#attributeGachaSpin'),closeButton=modal.querySelector('#attributeGachaClose'),mix=modal.querySelector('#attributeGachaMix'),orb=mix.querySelector('.gacha-orb'),caption=mix.querySelector('.gacha-stage-caption');
    spinButton.disabled=true;closeButton.disabled=true;skinChoices.querySelectorAll('button').forEach(b=>b.disabled=true);costChoices.querySelectorAll('button').forEach(b=>b.disabled=true);
    mix.className='attribute-gacha-mix active mixing';orb.textContent='🔮';caption.textContent='カプセルを混ぜています……';result.textContent='🎰 属性を抽選中！';refreshAttributeGacha();
@@ -11000,6 +11002,8 @@ return origUpdate.apply(this,arguments)};
      else{orb.textContent='💔';caption.textContent='ノーマル……';result.textContent='💨 属性は付かなかった……';}
      setTimeout(()=>{
        result.textContent='🎉 '+sk.name+' の結果：'+(attribute==='normal'?'ノーマル（失敗）':attribute==='silver'?'🥈 シルバー属性！':'💎 ダイヤ属性！');
+       if(attributeGachaHideTimer)clearTimeout(attributeGachaHideTimer);
+       attributeGachaHideTimer=setTimeout(()=>{mix.classList.remove('active','mixing','silver','diamond','normal');mix.querySelector('.gacha-orb').textContent='🔮';mix.querySelector('.gacha-stage-caption').textContent='ガチャ準備中';attributeGachaHideTimer=null;},5000);
        populateGachaSkins();refreshAttributeGacha();render();
        spinButton.disabled=false;closeButton.disabled=false;skinChoices.querySelectorAll('button').forEach(b=>b.disabled=false);costChoices.querySelectorAll('button').forEach(b=>b.disabled=false);modal.dataset.spinning='0';
      },1700);

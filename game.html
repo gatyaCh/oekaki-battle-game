@@ -4539,11 +4539,10 @@ body {
         <button class="map-tutorial-button" onclick="askMapTutorial('normal')">📘 チュートリアル</button>
       </div>
       <div class="map-option map-story-option" id="storyModeOption"><h2>📖 ストーリーモード</h2><p>謎解き・戦闘・探索の新しい冒険</p><span class="map-lock-label">🌌 第1ワールド制作中</span><button type="button" id="storyModeOpen" onclick="openStoryExplore()">ストーリーモードを開く</button></div>
-      <div class="map-option" id="christmasMapOption"><h2>🎄 クリスマスマップ</h2><p>サンタになって冬のミッションに挑戦！</p><span class="map-lock-label">🔒 テストコードが必要</span><button type="button" onclick="openChristmasCodeGate()">🎅 クリスマスマップで遊ぶ</button></div>
+      <div class="map-option" id="christmasMapOption"><h2>🎄 クリスマスマップ</h2><p>サンタになって冬のミッションに挑戦！</p><span class="map-lock-label" style="color:#16a34a">🎉 公開中！だれでも遊べるよ</span><button type="button" onclick="openChristmasMapSetup()">🎅 クリスマスマップで遊ぶ</button></div>
     </div>
   </div>
 </div>
-<div id="christmasCodeGate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="christmasCodeTitle"><div class="map-confirm-card"><h2 id="christmasCodeTitle">🎄 クリスマスマップ テストコード入力</h2><p>テストコードを入力してください</p><input id="christmasTestCode" type="password" autocomplete="off" placeholder="テストコード" style="width:100%;margin:12px 0;padding:10px;border-radius:8px;color:#111"><p id="christmasCodeMessage" role="status" style="min-height:22px;color:#ef4444"></p><button type="button" onclick="submitChristmasTestCode()">確認</button><button type="button" onclick="closeChristmasCodeGate()">戻る</button></div></div>
 <div id="christmasSetupScreen" class="hidden" aria-label="クリスマスマップ準備画面"><div class="christmas-setup-card"><h2>🎅 クリスマスミッション</h2><p>好きな色のソリを選んでね！</p><div id="christmasSledCanvas" aria-label="選択中のソリ">
 <svg id="christmasSledSvg" viewBox="0 0 320 190" role="img" aria-label="色を変更できるソリ" style="width:min(340px,92%);height:auto;overflow:visible">
   <ellipse cx="157" cy="158" rx="125" ry="12" fill="#23465b" opacity=".13"/>
@@ -15110,7 +15109,7 @@ function advanceStep2Mode(){
 </script>
 
 
-<script id="christmas-map-test-entry-v1">
+<script id="christmas-map-public-entry-v2">
 (function(){
   "use strict";
   const COLORS={
@@ -15119,35 +15118,8 @@ function advanceStep2Mode(){
     green:{name:"緑のソリ",paint:"#23965b"}
   };
   let selected="red";
-  let testUnlocked=false;
-  window.openChristmasCodeGate=function(){
-    const gate=document.getElementById("christmasCodeGate");
-    const input=document.getElementById("christmasTestCode");
-    const message=document.getElementById("christmasCodeMessage");
-    if(message)message.textContent="";
-    if(input)input.value="";
-    if(gate)gate.classList.remove("hidden");
-    setTimeout(()=>input&&input.focus(),0);
-  };
-  window.closeChristmasCodeGate=function(){
-    const gate=document.getElementById("christmasCodeGate");
-    if(gate)gate.classList.add("hidden");
-  };
-  // ゲーム画面にはコードを表示せず、入力値だけを照合する簡易テスト認証。
-  // 注意：GitHub Pagesの公開ソースを調べれば、この値を確認できる方式です。
-  const CHRISTMAS_TEST_CODE="santa";
-  window.submitChristmasTestCode=function(){
-    const input=document.getElementById("christmasTestCode");
-    const message=document.getElementById("christmasCodeMessage");
-    const code=String(input&&input.value||"").trim().toLowerCase();
-    if(code!==CHRISTMAS_TEST_CODE){
-      if(message)message.textContent="コードが違います。もう一度確認してね。";
-      if(input){input.value="";input.focus();}
-      return;
-    }
-    testUnlocked=true;
+  window.openChristmasMapSetup=function(){
     if(typeof resetChristmasRunStats==="function")resetChristmasRunStats();
-    window.closeChristmasCodeGate();
     window.halloweenWaveActive=false;
     window.halloweenMapActive=false;
     setScreen("christmasSetup");
@@ -15363,7 +15335,6 @@ function advanceStep2Mode(){
     if(mission.deliveredCount>=mission.goal)endChristmasMission(true,mission.goal+"人に配達完了");
   }
   window.startChristmasMission=function(){
-    if(!testUnlocked){window.openChristmasCodeGate();return;}
     if(typeof window.unlockPlayerTitle==="function"){window.unlockPlayerTitle("christmas_snowman");window.unlockPlayerTitle("christmas_santa_title");}
     ensureChristmasMissionScreens();
     const stageSettings={

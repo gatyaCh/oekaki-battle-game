@@ -7276,8 +7276,8 @@ function spawnBox() {
 }
 function getEquippedSkinAttributeMultiplier(attribute, multiplier) {
   const skinId = typeof window.getSelectedSkinId === "function" ? window.getSelectedSkinId() : null;
-  const currentAttribute = skinId && typeof window.getSkinAttribute === "function" ? window.getSkinAttribute(skinId) : "normal";
-  return currentAttribute === attribute ? multiplier : 1;
+  const currentAttributes = skinId && typeof window.getSkinAttribute === "function" ? window.getSkinAttribute(skinId) : null;
+  return currentAttributes && currentAttributes[attribute] ? multiplier : 1;
 }
 function getDamage() {
   const halloweenFx = window.halloweenEffects || {};
@@ -10945,6 +10945,7 @@ return origUpdate.apply(this,arguments)};
  Object.keys(skinAttributes).forEach(id=>{const value=skinAttributes[id];if(value==='silver')skinAttributes[id]={silver:true,diamond:false};else if(value==='diamond')skinAttributes[id]={silver:false,diamond:true};else if(!value||typeof value!=='object')delete skinAttributes[id];else skinAttributes[id]={silver:!!value.silver,diamond:!!value.diamond};});
  const hasSkinAttribute=(id,attribute)=>!!(skinAttributes[id]&&skinAttributes[id][attribute]);
  const saveSkinAttributes=()=>{try{localStorage.setItem(ATTRIBUTE_KEY,JSON.stringify(skinAttributes));}catch(e){}};
+ saveSkinAttributes();
  const ATTRIBUTE_SKIN_CATEGORIES=['コモン','実績解除１','実績解除２','期間限定','限定スキン2','限定スキン3'];
  const attributeSkinsForCategory=category=>skins.filter(sk=>sk.category===category&&isUnlocked(sk.id)&&!isConsumed(sk.id)&&!isUnconfiguredLimited2Skin(sk.id));
  const hasAttributeTestAccess=()=>{try{return sessionStorage.getItem('oekakiAttributeGachaTestAccessV1')==='1';}catch(e){return false;}};
@@ -11056,7 +11057,7 @@ return origUpdate.apply(this,arguments)};
  };
  // 属性の種類は通常カテゴリー表示にも反映する。
  const originalRenderForAttributes=render;
- window.getSkinAttribute=(id)=>skinAttributes[id]||'normal';
+ window.getSkinAttribute=(id)=>({silver:hasSkinAttribute(id,'silver'),diamond:hasSkinAttribute(id,'diamond')});
  refreshAttributeGacha();
 
  window.renderSkinShop=render;

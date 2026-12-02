@@ -11006,23 +11006,39 @@ return origUpdate.apply(this,arguments)};
    },900);
  });
  const baseDrawSelectedSkin=window.drawSelectedSkin;
+ // 絵文字のアルファ形状だけを残し、絵文字そのものを金属色・結晶色に再着色する。
+ const attributeEmojiCanvas=document.createElement('canvas');
+ const attributeEmojiCtx=attributeEmojiCanvas.getContext('2d');
  window.drawSelectedSkin=(ctx,x,y,size=36,removeOutline=false)=>{
    const sk=skins.find(item=>item.id===data.selected),attr=skinAttributes[data.selected];
    if(!attr||attr==='normal'||!sk||sk.category!=='コモン')return baseDrawSelectedSkin(ctx,x,y,size,removeOutline);
-   ctx.save();const r=size*.48;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=(size*.94)+'px serif';
-   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();ctx.fillText(sk.icon,x,y+size*.025);
-   ctx.globalCompositeOperation='source-atop';
+   const pad=Math.ceil(size*.12),d=Math.ceil(size+pad*2);
+   if(attributeEmojiCanvas.width!==d||attributeEmojiCanvas.height!==d){attributeEmojiCanvas.width=d;attributeEmojiCanvas.height=d;}
+   const a=attributeEmojiCtx;a.clearRect(0,0,d,d);a.save();a.textAlign='center';a.textBaseline='middle';
+   a.font=(size*.94)+'px serif';a.fillText(sk.icon,d/2,d/2+size*.025);
+   a.globalCompositeOperation='source-in';
+   const grad=a.createLinearGradient(pad,pad,pad+size,pad+size);
    if(attr==='silver'){
-     const grad=ctx.createLinearGradient(x-r,y-r,x+r,y+r);grad.addColorStop(0,'rgba(255,255,255,.52)');grad.addColorStop(.22,'rgba(148,163,184,.18)');grad.addColorStop(.48,'rgba(255,255,255,.36)');grad.addColorStop(.72,'rgba(71,85,105,.28)');grad.addColorStop(1,'rgba(241,245,249,.48)');ctx.fillStyle=grad;ctx.fillRect(x-r,y-r,r*2,r*2);
-     ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=Math.max(1,size*.025);for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(x-r,y+i*r*.55);ctx.lineTo(x+r,y+i*r*.55-r*.25);ctx.stroke();}
+     grad.addColorStop(0,'#ffffff');grad.addColorStop(.16,'#dbe2eb');grad.addColorStop(.32,'#78889c');grad.addColorStop(.48,'#f8fafc');grad.addColorStop(.64,'#9aa8b8');grad.addColorStop(.82,'#eef2f7');grad.addColorStop(1,'#64748b');
    }else{
-     const grad=ctx.createLinearGradient(x-r,y-r,x+r,y+r);grad.addColorStop(0,'rgba(224,251,255,.62)');grad.addColorStop(.3,'rgba(34,211,238,.28)');grad.addColorStop(.62,'rgba(8,145,178,.38)');grad.addColorStop(1,'rgba(207,250,254,.68)');ctx.fillStyle=grad;ctx.fillRect(x-r,y-r,r*2,r*2);
-     ctx.strokeStyle='rgba(236,254,255,.8)';ctx.lineWidth=Math.max(1,size*.035);ctx.beginPath();ctx.moveTo(x-r*.55,y+r*.62);ctx.lineTo(x-r*.1,y-r*.68);ctx.lineTo(x+r*.08,y+r*.05);ctx.lineTo(x+r*.52,y-r*.5);ctx.moveTo(x-r*.1,y-r*.68);ctx.lineTo(x+r*.52,y-r*.5);ctx.moveTo(x-r*.1,y-r*.68);ctx.lineTo(x+r*.08,y+r*.05);ctx.stroke();
-     ctx.fillStyle='rgba(255,255,255,.38)';ctx.beginPath();ctx.moveTo(x-r*.1,y-r*.68);ctx.lineTo(x+r*.08,y+r*.05);ctx.lineTo(x-r*.55,y+r*.62);ctx.closePath();ctx.fill();
+     grad.addColorStop(0,'#f0fdff');grad.addColorStop(.18,'#a5f3fc');grad.addColorStop(.38,'#22d3ee');grad.addColorStop(.58,'#0891b2');grad.addColorStop(.78,'#67e8f9');grad.addColorStop(1,'#164e9b');
    }
-   ctx.globalCompositeOperation='source-over';
-   if(!removeOutline){ctx.shadowColor=attr==='silver'?'#e2e8f0':'#67e8f9';ctx.shadowBlur=size*.2;ctx.lineWidth=Math.max(1.5,size*.055);ctx.strokeStyle=attr==='silver'?'#e2e8f0':'#a5f3fc';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();}
-   ctx.restore();return true;
+   a.fillStyle=grad;a.fillRect(0,0,d,d);
+   // 絵文字の透明部分には描かず、表面にだけ細い反射光を加える。
+   a.globalCompositeOperation='source-atop';
+   if(attr==='silver'){
+     a.fillStyle='rgba(255,255,255,.28)';a.fillRect(0,0,d,d);
+     a.strokeStyle='rgba(255,255,255,.42)';a.lineWidth=Math.max(1,size*.035);
+     a.beginPath();a.moveTo(pad+size*.16,pad+size*.22);a.lineTo(pad+size*.78,pad+size*.22);a.stroke();
+   }else{
+     a.fillStyle='rgba(255,255,255,.18)';a.fillRect(0,0,d,d);
+     a.strokeStyle='rgba(240,253,255,.72)';a.lineWidth=Math.max(1,size*.035);
+     a.beginPath();a.moveTo(pad+size*.25,pad+size*.72);a.lineTo(pad+size*.43,pad+size*.2);a.lineTo(pad+size*.73,pad+size*.58);a.stroke();
+   }
+   a.restore();
+   ctx.save();ctx.shadowColor=attr==='silver'?'rgba(226,232,240,.65)':'rgba(34,211,238,.8)';ctx.shadowBlur=size*.12;
+   ctx.drawImage(attributeEmojiCanvas,x-d/2,y-d/2,d,d);ctx.restore();
+   return true;
  };
  // 属性の種類は通常カテゴリー表示にも反映する。
  const originalRenderForAttributes=render;

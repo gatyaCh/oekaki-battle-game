@@ -7274,6 +7274,11 @@ function spawnBox() {
     }
   }
 }
+function getEquippedSkinAttributeMultiplier(attribute, multiplier) {
+  const skinId = typeof window.getSelectedSkinId === "function" ? window.getSelectedSkinId() : null;
+  const currentAttribute = skinId && typeof window.getSkinAttribute === "function" ? window.getSkinAttribute(skinId) : "normal";
+  return currentAttribute === attribute ? multiplier : 1;
+}
 function getDamage() {
   const halloweenFx = window.halloweenEffects || {};
   const halloweenCandyMul = halloweenFx.candy > 0 ? 1.8 : 1;
@@ -7282,7 +7287,7 @@ function getDamage() {
   const sougoAtkMul = window.sougoBoostActive ? 3 : 1;
   const adminRankMul = adminRankAbility === "damage4" ? 4.0 : 1;
   const weaponSpecialBuffMul = Date.now() < weaponSpecialBuffUntil ? 1.5 : 1;
-  return (10 + charge / 8) * atkBuff * (1 + drawAttackBonus) * 1.03 * kizuku2AtkMul * sougoAtkMul * adminRankMul * halloweenCandyMul * halloweenZombieMul * weaponSpecialBuffMul * (1 + upgradeLevels.atk * 0.04);
+  return (10 + charge / 8) * atkBuff * (1 + drawAttackBonus) * 1.03 * kizuku2AtkMul * sougoAtkMul * adminRankMul * halloweenCandyMul * halloweenZombieMul * weaponSpecialBuffMul * (1 + upgradeLevels.atk * 0.04) * getEquippedSkinAttributeMultiplier("silver", 1.05);
 }
 function damageEnemy(amount) {
   if (window.adminAbuseActive) amount *= Math.max(1, Number(window.adminAbuseAttackMultiplier) || 1);
@@ -8683,7 +8688,7 @@ function update() {
   if (bigSlashAnimTimer > 0) bigSlashAnimTimer--;
   let speedMult = slowDebuffTimer > 0 ? 0.5 : 1.0;
   if (stage === 5) speedMult *= 0.85;
-  let sp = (charging ? 2 : 4) * speedMult * (kizuku2Active ? 2.0 : 1) * (1 + upgradeLevels.speed * 0.05) * (Date.now() < Number(window.adminAbuseRewardBoostUntil || 0) ? 2 : 1) * (Date.now() < weaponSpecialBuffUntil ? 1.35 : 1) * (window.adminAbuseActive ? (Number(window.adminAbuseSpeedMultiplier) || 1) : 1) * (window.adminAbuseActive ? (Number(window.adminAbusePlayerSpeedMultiplier) || 1) : 1);
+  let sp = (charging ? 2 : 4) * speedMult * (kizuku2Active ? 2.0 : 1) * getEquippedSkinAttributeMultiplier("diamond", 1.1) * (1 + upgradeLevels.speed * 0.05) * (Date.now() < Number(window.adminAbuseRewardBoostUntil || 0) ? 2 : 1) * (Date.now() < weaponSpecialBuffUntil ? 1.35 : 1) * (window.adminAbuseActive ? (Number(window.adminAbuseSpeedMultiplier) || 1) : 1) * (window.adminAbuseActive ? (Number(window.adminAbusePlayerSpeedMultiplier) || 1) : 1);
   const ku = window.controlKeys.up, kd = window.controlKeys.down, kl = window.controlKeys.left, kr = window.controlKeys.right;
   let dx = 0, dy = 0;
   const halloweenFx = window.halloweenEffects || {};
@@ -14403,7 +14408,7 @@ function updateStep2Mode(){
     const cx=o.x+o.w/2,cy=o.y+o.h/2;
     return Math.hypot(p.x-cx,p.y-cy)<Math.max(o.w,o.h)/2+p.r;
   });
-  let speed=3.2*(1+upgradeLevels.speed*0.05)*(slowDebuffTimer>0?0.8:1)*(onCrater?0.7:1)*(step2Mode.effects.rocket>0?3:1);
+  let speed=3.2*getEquippedSkinAttributeMultiplier("diamond",1.1)*(1+upgradeLevels.speed*0.05)*(slowDebuffTimer>0?0.8:1)*(onCrater?0.7:1)*(step2Mode.effects.rocket>0?3:1);
   if(cfg.kind==="jupiter"&&step2Mode.windBurst>0)speed*=0.12;
   const playerBeforeMove={x:p.x,y:p.y};
   step2Move(p,dx/len*speed,dy/len*speed,p.r);

@@ -10929,7 +10929,7 @@ return origUpdate.apply(this,arguments)};
  if(cat.slots){for(let i=items.length;i<cat.slots;i++){const c=document.createElement('div');c.className='skin-card locked skin-placeholder';const a=document.createElement('div');a.className='skin-avatar';a.textContent='？';c.appendChild(a);const l=document.createElement('div');l.textContent=cat.name==='ヒューズ限定'&&i===8?'近日公開':(cat.name==='コモン'&&i===8?'未定':'未獲得');c.appendChild(l);const b=document.createElement('button');b.textContent=cat.name==='ヒューズ限定'&&i===8?'近日公開':(cat.name==='コモン'&&i===8?'未定':'ヒューズで獲得');b.disabled=true;c.appendChild(b);cards.appendChild(c);}}
  else if(!items.length){const empty=document.createElement('p');empty.className='skin-category-empty';empty.textContent=cat.name==='期間限定'||cat.name==='限定スキン2'?'限定スキンは現在ありません':'このカテゴリーのスキンはありません';cards.appendChild(empty);}
  }else{
- note.textContent='ガチャで獲得した属性スキンが表示されます。コモン・実績解除１・実績解除２が対象です。';
+ note.textContent='ガチャで獲得した属性スキンが表示されます。コモン・実績解除１・実績解除２・限定スキン１〜３が対象です。';
  const attributeItems=skins.filter(sk=>sk.category===cat.name&&!isConsumed(sk.id));
  attributeItems.forEach(sk=>{const owned=ATTRIBUTE_SKIN_CATEGORIES.includes(cat.name)&&isUnlocked(sk.id)&&skinAttributes[sk.id]===(skinShopMode==='silver'?'silver':'diamond');const card=document.createElement('div');card.className='skin-card'+(owned?'':' locked skin-placeholder');const avatar=document.createElement('div');avatar.className='skin-avatar';if(owned){avatar.textContent=sk.icon;avatar.classList.add(skinShopMode==='silver'?'attribute-silver-avatar':'attribute-diamond-avatar');}else avatar.textContent='？';card.appendChild(avatar);const label=document.createElement('div');label.textContent=owned?sk.name+(skinShopMode==='silver'?' 🥈':' 💎'):'未獲得';card.appendChild(label);const b=document.createElement('button');if(owned){b.textContent=data.selected===sk.id?'選択中':'選択する';b.disabled=data.selected===sk.id;b.onclick=()=>{data.selected=sk.id;save();render();if(typeof window.redrawCanvas==='function')window.redrawCanvas();};}else{b.textContent='🔒 未解放';b.disabled=true;}card.appendChild(b);cards.appendChild(card);});
  if(cat.slots){for(let i=attributeItems.length;i<cat.slots;i++){const card=document.createElement('div');card.className='skin-card locked skin-placeholder';const avatar=document.createElement('div');avatar.className='skin-avatar';avatar.textContent='？';card.appendChild(avatar);const label=document.createElement('div');label.textContent='未獲得';card.appendChild(label);const b=document.createElement('button');b.textContent='🔒 未解放';b.disabled=true;card.appendChild(b);cards.appendChild(card);}}
@@ -10938,11 +10938,11 @@ return origUpdate.apply(this,arguments)};
  section.append(note,cards);grid.appendChild(section);if(typeof window.renderPlayerTitleProfile==='function')window.renderPlayerTitleProfile();
  }
 
- // コモンスキン属性ガチャ：属性データは通常の解放・選択データと分離して保存する。
+ // 属性ガチャ：属性データは通常の解放・選択データと分離して保存する。
  const ATTRIBUTE_KEY='oekakiBattleSkinAttributesV1';
  let skinAttributes={};try{skinAttributes=JSON.parse(localStorage.getItem(ATTRIBUTE_KEY)||'{}')||{};}catch(e){skinAttributes={};}
  const saveSkinAttributes=()=>{try{localStorage.setItem(ATTRIBUTE_KEY,JSON.stringify(skinAttributes));}catch(e){}};
- const ATTRIBUTE_SKIN_CATEGORIES=['コモン','実績解除１','実績解除２'];
+ const ATTRIBUTE_SKIN_CATEGORIES=['コモン','実績解除１','実績解除２','期間限定','限定スキン2','限定スキン3'];
  const attributeSkinsForCategory=category=>skins.filter(sk=>sk.category===category&&isUnlocked(sk.id)&&!isConsumed(sk.id)&&!isUnconfiguredLimited2Skin(sk.id));
  const hasAttributeTestAccess=()=>{try{return sessionStorage.getItem('oekakiAttributeGachaTestAccessV1')==='1';}catch(e){return false;}};
  const refreshAttributeGacha=()=>{
@@ -10955,7 +10955,7 @@ return origUpdate.apply(this,arguments)};
    '<section class="attribute-gacha-dialog" role="dialog" aria-modal="true" aria-labelledby="attributeGachaHeading">'+
    '<h2 id="attributeGachaHeading">🌈 スキン属性ガチャ</h2>'+
    '<p class="attribute-gacha-owned">現在の💎所持数：<b id="attributeGachaDiamondCount">0</b>個</p>'+
-   '<label>属性を付けるスキン</label><div id="attributeGachaCategoryChoices" class="attribute-gacha-categories" role="group" aria-label="スキンカテゴリー"><button type="button" data-category="コモン" class="selected">🙂 コモン</button><button type="button" data-category="実績解除１">🏆 実績解除１</button><button type="button" data-category="実績解除２">🏆 実績解除２</button></div><div id="attributeGachaSkinChoices" class="attribute-gacha-choices" role="group" aria-label="スキン選択"></div>'+
+   '<label>属性を付けるスキン</label><div id="attributeGachaCategoryChoices" class="attribute-gacha-categories" role="group" aria-label="スキンカテゴリー"><button type="button" data-category="コモン" class="selected">🙂 コモン</button><button type="button" data-category="実績解除１">🏆 実績解除１</button><button type="button" data-category="実績解除２">🏆 実績解除２</button><button type="button" data-category="期間限定">🎃 限定スキン１</button><button type="button" data-category="限定スキン2">🎁 限定スキン２</button><button type="button" data-category="限定スキン3">🎄 限定スキン３</button></div><div id="attributeGachaSkinChoices" class="attribute-gacha-choices" role="group" aria-label="スキン選択"></div>'+
    '<label>使用する💎の数</label><div id="attributeGachaCostChoices" class="attribute-gacha-costs" role="group" aria-label="ダイヤ数選択"><button type="button" data-cost="1" class="selected">💎 1個</button><button type="button" data-cost="3">💎 3個</button><button type="button" data-cost="7">💎 7個</button><button type="button" data-cost="10">💎 10個</button></div>'+
    '<div class="attribute-gacha-rates">1個：ノーマル90% / シルバー9% / ダイヤ1%<br>3個：ノーマル80% / シルバー15% / ダイヤ5%<br>7個：ノーマル70% / シルバー20% / ダイヤ10%<br>10個：ノーマル60% / シルバー25% / ダイヤ15%</div>'+
    '<div id="attributeGachaMix" class="attribute-gacha-mix" aria-live="polite"><div class="gacha-stage-art"><span class="gacha-orb">🔮</span><span class="gacha-flare">✦</span></div><b class="gacha-stage-caption">ガチャ準備中</b></div>'+
@@ -15372,11 +15372,11 @@ function advanceStep2Mode(){
     {label:"💎 ダイヤ3個",weight:9,type:"diamond",amount:3},
     {label:"💎 ダイヤ7個",weight:9,type:"diamond",amount:7},
     {label:"💎 ダイヤ10個",weight:9,type:"diamond",amount:10},
-    {label:"🎨 限定スキン①",weight:6,type:"skin",id:"christmas_limited_1"},
-    {label:"🎨 限定スキン②",weight:1,type:"skin",id:"christmas_limited_2"},
-    {label:"🎨 限定スキン③",weight:.9,type:"skin",id:"christmas_limited_3"},
-    {label:"🏷️ 限定称号①",weight:.7,type:"title",id:"christmas_limited_title_1"},
-    {label:"🏷️ 限定称号②",weight:.5,type:"title",id:"christmas_limited_title_2"},
+    {label:"🎨 トナカイ（限定スキン①）",weight:6,type:"skin",id:"limited2_unknown2"},
+    {label:"🛷 ソリ（限定スキン②）",weight:1,type:"skin",id:"limited2_unknown3"},
+    {label:"🎅 サンタ（限定スキン③）",weight:.9,type:"skin",id:"limited2_unknown4"},
+    {label:"☃️ スノーマン（限定称号①）",weight:.7,type:"title",id:"christmas_snowman"},
+    {label:"🎅 サンタさん（限定称号②）",weight:.5,type:"title",id:"christmas_santa_title"},
     {label:"💎 ダイヤ100個",weight:.1,type:"diamond",amount:100}
   ];
   function renderChristmasRewardOdds(){
@@ -15404,8 +15404,8 @@ function advanceStep2Mode(){
   function applyChristmasReward(chosen){
     if(chosen.type==="gold"){coins+=chosen.amount;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);}
     else if(chosen.type==="diamond")window.addMADiamonds(chosen.amount);
-    else if(chosen.type==="skin"){const skinIds={christmas_limited_1:"limited2_unknown2",christmas_limited_2:"limited2_unknown3",christmas_limited_3:"limited2_unknown4"};const skinId=skinIds[chosen.id];if(skinId&&typeof window.unlockGameSkin==="function")window.unlockGameSkin(skinId);}
-    else if(chosen.type==="title"){const titleIds={christmas_limited_title_1:"christmas_snowman",christmas_limited_title_2:"christmas_santa_title"};const titleId=titleIds[chosen.id];if(titleId&&typeof window.unlockPlayerTitle==="function")window.unlockPlayerTitle(titleId);}
+    else if(chosen.type==="skin"){if(typeof window.unlockGameSkin==="function")window.unlockGameSkin(chosen.id);}
+    else if(chosen.type==="title"){if(typeof window.unlockPlayerTitle==="function")window.unlockPlayerTitle(chosen.id);}
   }
   window.chooseChristmasMissionReward=function(index){
     if(!mission||!mission.ended||!mission.success||mission.rewardClaimed||!mission.rewardChoices||!mission.rewardChoices[index])return;

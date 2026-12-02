@@ -11021,37 +11021,45 @@ return origUpdate.apply(this,arguments)};
    },900);
  });
  const baseDrawSelectedSkin=window.drawSelectedSkin;
- // 絵文字のアルファ形状だけを残し、絵文字そのものを金属色・結晶色に再着色する。
+ // 元の絵文字の色・明暗・顔のパーツを残し、属性色を自然になじませる。
  const attributeEmojiCanvas=document.createElement('canvas');
- const attributeEmojiCtx=attributeEmojiCanvas.getContext('2d');
+ const attributeEmojiCtx=attributeEmojiCanvas.getContext('2d',{willReadFrequently:true});
  window.drawSelectedSkin=(ctx,x,y,size=36,removeOutline=false)=>{
-   const sk=skins.find(item=>item.id===data.selected),attr=skinAttributes[data.selected];
-   if(!attr||attr==='normal'||!sk||!ATTRIBUTE_SKIN_CATEGORIES.includes(sk.category))return baseDrawSelectedSkin(ctx,x,y,size,removeOutline);
+   const sk=skins.find(item=>item.id===data.selected);
+   const attr=skinAttributes[data.selected];
+   const hasSilver=!!(attr&&typeof attr==='object'&&attr.silver);
+   const hasDiamond=!!(attr&&typeof attr==='object'&&attr.diamond);
+   if((!hasSilver&&!hasDiamond)||!sk||!ATTRIBUTE_SKIN_CATEGORIES.includes(sk.category))return baseDrawSelectedSkin(ctx,x,y,size,removeOutline);
    const pad=Math.ceil(size*.12),d=Math.ceil(size+pad*2);
    if(attributeEmojiCanvas.width!==d||attributeEmojiCanvas.height!==d){attributeEmojiCanvas.width=d;attributeEmojiCanvas.height=d;}
    const a=attributeEmojiCtx;a.clearRect(0,0,d,d);a.save();a.textAlign='center';a.textBaseline='middle';
-   a.font=(size*.94)+'px serif';a.fillText(sk.icon,d/2,d/2+size*.025);
-   a.globalCompositeOperation='source-in';
-   const grad=a.createLinearGradient(pad,pad,pad+size,pad+size);
-   if(attr==='silver'){
-     grad.addColorStop(0,'#ffffff');grad.addColorStop(.16,'#dbe2eb');grad.addColorStop(.32,'#78889c');grad.addColorStop(.48,'#f8fafc');grad.addColorStop(.64,'#9aa8b8');grad.addColorStop(.82,'#eef2f7');grad.addColorStop(1,'#64748b');
-   }else{
-     grad.addColorStop(0,'#f0fdff');grad.addColorStop(.18,'#a5f3fc');grad.addColorStop(.38,'#22d3ee');grad.addColorStop(.58,'#0891b2');grad.addColorStop(.78,'#67e8f9');grad.addColorStop(1,'#164e9b');
+   a.font=(size*.94)+'px serif';a.fillText(sk.icon,d/2,d/2+size*.025);a.restore();
+   // アルファだけでなく元画像の輝度・色も参照し、目や口などの暗い部分を残す。
+   const image=a.getImageData(0,0,d,d),pixels=image.data;
+   for(let py=0;py<d;py++){
+     for(let px=0;px<d;px++){
+       const i=(py*d+px)*4,alpha=pixels[i+3];
+       if(!alpha)continue;
+       const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+       const luminance=(r*.2126+g*.7152+b*.0722)/255;
+       const silver=[198,210,225],diamond=[40,190,220];
+       const useDiamond=hasDiamond&&(!hasSilver||((px+py)%Math.max(2,Math.floor(size/5))<Math.floor(size/10)));
+       const tint=useDiamond?diamond:silver;
+       // 明るい部分ほど属性色を強く、暗い部分ほど元の色を残す。
+       const amount=.22+.48*luminance;
+       const shade=.62+.38*luminance;
+       pixels[i]=Math.round((r*(1-amount)+tint[0]*amount)*shade);
+       pixels[i+1]=Math.round((g*(1-amount)+tint[1]*amount)*shade);
+       pixels[i+2]=Math.round((b*(1-amount)+tint[2]*amount)*shade);
+     }
    }
-   a.fillStyle=grad;a.fillRect(0,0,d,d);
-   // 絵文字の透明部分には描かず、表面にだけ細い反射光を加える。
-   a.globalCompositeOperation='source-atop';
-   if(attr==='silver'){
-     a.fillStyle='rgba(255,255,255,.28)';a.fillRect(0,0,d,d);
-     a.strokeStyle='rgba(255,255,255,.42)';a.lineWidth=Math.max(1,size*.035);
-     a.beginPath();a.moveTo(pad+size*.16,pad+size*.22);a.lineTo(pad+size*.78,pad+size*.22);a.stroke();
-   }else{
-     a.fillStyle='rgba(255,255,255,.18)';a.fillRect(0,0,d,d);
-     a.strokeStyle='rgba(240,253,255,.72)';a.lineWidth=Math.max(1,size*.035);
-     a.beginPath();a.moveTo(pad+size*.25,pad+size*.72);a.lineTo(pad+size*.43,pad+size*.2);a.lineTo(pad+size*.73,pad+size*.58);a.stroke();
-   }
+   a.putImageData(image,0,0);
+   // 反射は控えめに重ね、絵文字の顔や模様を覆わない。
+   a.save();a.globalCompositeOperation='source-atop';
+   if(hasSilver){const grad=a.createLinearGradient(pad,pad,pad+size,pad+size);grad.addColorStop(0,'rgba(255,255,255,.22)');grad.addColorStop(.5,'rgba(255,255,255,.02)');grad.addColorStop(1,'rgba(100,116,139,.12)');a.fillStyle=grad;a.fillRect(0,0,d,d);}
+   if(hasDiamond){a.strokeStyle='rgba(224,251,255,.34)';a.lineWidth=Math.max(1,size*.022);a.beginPath();a.moveTo(pad+size*.25,pad+size*.72);a.lineTo(pad+size*.43,pad+size*.2);a.lineTo(pad+size*.73,pad+size*.58);a.stroke();}
    a.restore();
-   ctx.save();ctx.shadowColor=attr==='silver'?'rgba(226,232,240,.65)':'rgba(34,211,238,.8)';ctx.shadowBlur=size*.12;
+   ctx.save();ctx.shadowColor=hasDiamond?'rgba(34,211,238,.55)':'rgba(226,232,240,.45)';ctx.shadowBlur=size*.1;
    ctx.drawImage(attributeEmojiCanvas,x-d/2,y-d/2,d,d);ctx.restore();
    return true;
  };

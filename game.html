@@ -11030,37 +11030,78 @@ return origUpdate.apply(this,arguments)};
    const hasSilver=!!(attr&&typeof attr==='object'&&attr.silver);
    const hasDiamond=!!(attr&&typeof attr==='object'&&attr.diamond);
    if((!hasSilver&&!hasDiamond)||!sk||!ATTRIBUTE_SKIN_CATEGORIES.includes(sk.category))return baseDrawSelectedSkin(ctx,x,y,size,removeOutline);
-   const pad=Math.ceil(size*.12),d=Math.ceil(size+pad*2);
+   const pad=Math.ceil(size*.14),d=Math.ceil(size+pad*2);
    if(attributeEmojiCanvas.width!==d||attributeEmojiCanvas.height!==d){attributeEmojiCanvas.width=d;attributeEmojiCanvas.height=d;}
-   const a=attributeEmojiCtx;a.clearRect(0,0,d,d);a.save();a.textAlign='center';a.textBaseline='middle';
+   const a=attributeEmojiCtx;
+   a.clearRect(0,0,d,d);a.save();a.textAlign='center';a.textBaseline='middle';
    a.font=(size*.94)+'px serif';a.fillText(sk.icon,d/2,d/2+size*.025);a.restore();
-   // アルファだけでなく元画像の輝度・色も参照し、目や口などの暗い部分を残す。
+
+   // 目・口などの濃いパーツは元の色を保ち、肌や外側だけを属性色へ変える。
    const image=a.getImageData(0,0,d,d),pixels=image.data;
    for(let py=0;py<d;py++){
      for(let px=0;px<d;px++){
        const i=(py*d+px)*4,alpha=pixels[i+3];
-       if(!alpha)continue;
+       if(alpha<12)continue;
        const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
-       const luminance=(r*.2126+g*.7152+b*.0722)/255;
-       const silver=[198,210,225],diamond=[40,190,220];
-       const useDiamond=hasDiamond&&(!hasSilver||((px+py)%Math.max(2,Math.floor(size/5))<Math.floor(size/10)));
-       const tint=useDiamond?diamond:silver;
-       // 明るい部分ほど属性色を強く、暗い部分ほど元の色を残す。
-       const amount=.22+.48*luminance;
-       const shade=.62+.38*luminance;
-       pixels[i]=Math.round((r*(1-amount)+tint[0]*amount)*shade);
-       pixels[i+1]=Math.round((g*(1-amount)+tint[1]*amount)*shade);
-       pixels[i+2]=Math.round((b*(1-amount)+tint[2]*amount)*shade);
+       const lum=(r*.2126+g*.7152+b*.0722)/255;
+       const darkest=Math.max(0,Math.min(1,(lum-.16)/.23));
+       const preserve=1-darkest; // 黒い目・口・輪郭はほぼそのまま
+       const strength=.78*darkest;
+       if(hasSilver){
+         // 銀：白銀のハイライトから青みのある鋼色へ
+         const target=[174+72*lum,190+58*lum,207+48*lum];
+         pixels[i]=Math.round(r*(1-strength)+target[0]*strength);
+         pixels[i+1]=Math.round(g*(1-strength)+target[1]*strength);
+         pixels[i+2]=Math.round(b*(1-strength)+target[2]*strength);
+       }
+       if(hasDiamond){
+         // ダイヤ：深い青からシアンへ。暗い顔パーツは色を乗せない。
+         const target=[18+48*lum,112+116*lum,174+78*lum];
+         const diamondStrength=.82*darkest;
+         pixels[i]=Math.round(pixels[i]*(1-diamondStrength)+target[0]*diamondStrength);
+         pixels[i+1]=Math.round(pixels[i+1]*(1-diamondStrength)+target[1]*diamondStrength);
+         pixels[i+2]=Math.round(pixels[i+2]*(1-diamondStrength)+target[2]*diamondStrength);
+       }
+       // ほんの少しだけ暗部を締め、金属・宝石らしい立体感を出す
+       const shade=.78+.22*lum;
+       pixels[i]=Math.round(pixels[i]*shade);
+       pixels[i+1]=Math.round(pixels[i+1]*shade);
+       pixels[i+2]=Math.round(pixels[i+2]*shade);
      }
    }
    a.putImageData(image,0,0);
-   // 反射は控えめに重ね、絵文字の顔や模様を覆わない。
+
+   // 元の絵文字の輪郭内だけに、属性ごとの光沢を重ねる。
    a.save();a.globalCompositeOperation='source-atop';
-   if(hasSilver){const grad=a.createLinearGradient(pad,pad,pad+size,pad+size);grad.addColorStop(0,'rgba(255,255,255,.22)');grad.addColorStop(.5,'rgba(255,255,255,.02)');grad.addColorStop(1,'rgba(100,116,139,.12)');a.fillStyle=grad;a.fillRect(0,0,d,d);}
-   if(hasDiamond){a.strokeStyle='rgba(224,251,255,.34)';a.lineWidth=Math.max(1,size*.022);a.beginPath();a.moveTo(pad+size*.25,pad+size*.72);a.lineTo(pad+size*.43,pad+size*.2);a.lineTo(pad+size*.73,pad+size*.58);a.stroke();}
+   if(hasSilver){
+     const metal=a.createLinearGradient(pad,pad+size*.12,pad+size*.9,pad+size*.9);
+     metal.addColorStop(0,'rgba(255,255,255,.55)');
+     metal.addColorStop(.22,'rgba(230,239,249,.08)');
+     metal.addColorStop(.52,'rgba(71,91,119,.16)');
+     metal.addColorStop(.76,'rgba(255,255,255,.24)');
+     metal.addColorStop(1,'rgba(113,132,157,.22)');
+     a.fillStyle=metal;a.fillRect(0,0,d,d);
+     a.strokeStyle='rgba(255,255,255,.72)';a.lineWidth=Math.max(1,size*.035);
+     a.beginPath();a.moveTo(pad+size*.22,pad+size*.2);a.quadraticCurveTo(pad+size*.42,pad+size*.08,pad+size*.62,pad+size*.19);a.stroke();
+   }
+   if(hasDiamond){
+     const crystal=a.createLinearGradient(pad,pad+size*.12,pad+size*.92,pad+size*.92);
+     crystal.addColorStop(0,'rgba(190,250,255,.42)');
+     crystal.addColorStop(.28,'rgba(32,196,238,.08)');
+     crystal.addColorStop(.62,'rgba(18,73,181,.2)');
+     crystal.addColorStop(1,'rgba(74,235,255,.34)');
+     a.fillStyle=crystal;a.fillRect(0,0,d,d);
+     // 宝石のカット面を細い光として表現（顔の中心は避ける）
+     a.strokeStyle='rgba(220,255,255,.52)';a.lineWidth=Math.max(1,size*.025);
+     a.beginPath();a.moveTo(pad+size*.16,pad+size*.62);a.lineTo(pad+size*.34,pad+size*.18);a.lineTo(pad+size*.53,pad+size*.34);a.stroke();
+     a.beginPath();a.moveTo(pad+size*.72,pad+size*.16);a.lineTo(pad+size*.86,pad+size*.52);a.stroke();
+   }
    a.restore();
-   ctx.save();ctx.shadowColor=hasDiamond?'rgba(34,211,238,.55)':'rgba(226,232,240,.45)';ctx.shadowBlur=size*.1;
-   ctx.drawImage(attributeEmojiCanvas,x-d/2,y-d/2,d,d);ctx.restore();
+   ctx.save();
+   ctx.shadowColor=hasDiamond?'rgba(34,211,238,.72)':'rgba(203,220,242,.62)';
+   ctx.shadowBlur=size*.18;
+   ctx.drawImage(attributeEmojiCanvas,x-d/2,y-d/2,d,d);
+   ctx.restore();
    return true;
  };
  // 属性の種類は通常カテゴリー表示にも反映する。

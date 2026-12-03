@@ -10968,7 +10968,7 @@ return origUpdate.apply(this,arguments)};
  }else{
  note.textContent='ガチャで獲得した属性スキンが表示されます。コモン・実績解除１・実績解除２・限定スキン１〜３・ヒューズ限定①②が対象です。';
  const attributeItems=skins.filter(sk=>sk.category===cat.name&&!isConsumed(sk.id));
- attributeItems.forEach(sk=>{const owned=ATTRIBUTE_SKIN_CATEGORIES.includes(cat.name)&&isUnlocked(sk.id)&&hasSkinAttribute(sk.id,skinShopMode==='silver'?'silver':'diamond');const card=document.createElement('div');card.className='skin-card'+(owned?'':' locked skin-placeholder');const avatar=document.createElement('div');avatar.className='skin-avatar';if(owned){avatar.classList.add(skinShopMode==='silver'?'attribute-silver-avatar':'attribute-diamond-avatar');if(sk.image){const image=document.createElement('img');image.src=sk.image;image.alt=sk.name;image.className='skin-attribute-image';if(skinShopMode==='silver')image.style.setProperty('filter','grayscale(1) saturate(0) brightness(1.18) contrast(1.08)','important');avatar.appendChild(image);}else avatar.textContent=sk.icon;}else avatar.textContent='？';card.appendChild(avatar);const label=document.createElement('div');label.textContent=owned?sk.name+(skinShopMode==='silver'?' 🥈':' 💎'):'未獲得';card.appendChild(label);const b=document.createElement('button');if(owned){b.textContent=data.selected===sk.id?'選択中':'選択する';b.disabled=data.selected===sk.id;b.onclick=()=>{data.selected=sk.id;try{localStorage.setItem('oekakiBattleSelectedSkinAttributeV1',skinShopMode==='silver'?'silver':'diamond');}catch(e){}save();render();if(typeof window.redrawCanvas==='function')window.redrawCanvas();};}else{b.textContent='🔒 未解放';b.disabled=true;}card.appendChild(b);cards.appendChild(card);});
+ attributeItems.forEach(sk=>{const owned=ATTRIBUTE_SKIN_CATEGORIES.includes(cat.name)&&isUnlocked(sk.id)&&hasSkinAttribute(sk.id,skinShopMode==='silver'?'silver':'diamond');const card=document.createElement('div');card.className='skin-card'+(owned?'':' locked skin-placeholder');const avatar=document.createElement('div');avatar.className='skin-avatar';if(owned){avatar.classList.add(skinShopMode==='silver'?'attribute-silver-avatar':'attribute-diamond-avatar');if(sk.image){const image=document.createElement('img');image.src=sk.image;image.alt=sk.name;image.className='skin-attribute-image';if(skinShopMode==='silver')image.style.setProperty('filter','grayscale(1) saturate(0) brightness(1.18) contrast(1.08)','important');avatar.appendChild(image);}else{avatar.textContent=sk.icon;if(skinShopMode==='silver')avatar.style.setProperty('filter','grayscale(1) saturate(0) brightness(1.18) contrast(1.08) drop-shadow(0 0 5px #cbd5e1)','important');}}else avatar.textContent='？';card.appendChild(avatar);const label=document.createElement('div');label.textContent=owned?sk.name+(skinShopMode==='silver'?' 🥈':' 💎'):'未獲得';card.appendChild(label);const b=document.createElement('button');if(owned){b.textContent=data.selected===sk.id?'選択中':'選択する';b.disabled=data.selected===sk.id;b.onclick=()=>{data.selected=sk.id;try{localStorage.setItem('oekakiBattleSelectedSkinAttributeV1',skinShopMode==='silver'?'silver':'diamond');}catch(e){}save();render();if(typeof window.redrawCanvas==='function')window.redrawCanvas();};}else{b.textContent='🔒 未解放';b.disabled=true;}card.appendChild(b);cards.appendChild(card);});
  if(cat.slots){for(let i=attributeItems.length;i<cat.slots;i++){const card=document.createElement('div');card.className='skin-card locked skin-placeholder';const avatar=document.createElement('div');avatar.className='skin-avatar';avatar.textContent='？';card.appendChild(avatar);const label=document.createElement('div');label.textContent='未獲得';card.appendChild(label);const b=document.createElement('button');b.textContent='🔒 未解放';b.disabled=true;card.appendChild(b);cards.appendChild(card);}}
  else if(!attributeItems.length){const empty=document.createElement('p');empty.className='skin-category-empty';empty.textContent='このカテゴリーの属性スキンは今後追加予定です';cards.appendChild(empty);}
  }
@@ -11043,7 +11043,12 @@ return origUpdate.apply(this,arguments)};
    setTimeout(()=>{
      const rates={1:[90,9,1],3:[80,15,5],7:[70,20,10],10:[60,25,15]}[cost];
      const roll=Math.random()*100;let attribute=roll<rates[0]?'normal':roll<rates[0]+rates[1]?'silver':'diamond';
-     if(attribute!=='normal'){if(!skinAttributes[id]||typeof skinAttributes[id]!=='object')skinAttributes[id]={silver:false,diamond:false};skinAttributes[id][attribute]=true;}
+     if(attribute!=='normal'){
+       if(!skinAttributes[id]||typeof skinAttributes[id]!=='object')skinAttributes[id]={silver:false,diamond:false};
+       skinAttributes[id][attribute]=true;
+       // ガチャで出た属性を今回の表示属性として優先する。
+       try{localStorage.setItem('oekakiBattleSelectedSkinAttributeV1',attribute);}catch(e){}
+     }
      saveSkinAttributes();mix.className='attribute-gacha-mix active '+attribute;
      if(attribute==='silver'){orb.textContent='🥈';caption.textContent='✨ SILVER EVOLUTION ✨';result.textContent='銀色の光がスキンを包み込む！';}
      else if(attribute==='diamond'){orb.textContent='💎';caption.textContent='💎 DIAMOND AWAKENING 💎';result.textContent='まばゆい結晶の力が覚醒！';}
@@ -11064,8 +11069,15 @@ return origUpdate.apply(this,arguments)};
  window.drawSelectedSkin=(ctx,x,y,size=36,removeOutline=false)=>{
    const sk=skins.find(item=>item.id===data.selected);
    const attr=skinAttributes[data.selected];
-   const hasSilver=!!(attr&&typeof attr==='object'&&attr.silver);
-   const hasDiamond=!!(attr&&typeof attr==='object'&&attr.diamond);
+   const ownsSilver=!!(attr&&typeof attr==='object'&&attr.silver);
+   const ownsDiamond=!!(attr&&typeof attr==='object'&&attr.diamond);
+   // 両方所持していても、最後に選択・獲得した属性の片方だけを描画する。
+   let activeAttribute='';try{activeAttribute=localStorage.getItem('oekakiBattleSelectedSkinAttributeV1')||'';}catch(e){}
+   if(activeAttribute!=='silver'&&activeAttribute!=='diamond'){
+     activeAttribute=ownsSilver?'silver':ownsDiamond?'diamond':'';
+   }
+   const hasSilver=ownsSilver&&activeAttribute==='silver';
+   const hasDiamond=ownsDiamond&&activeAttribute==='diamond';
    if((!hasSilver&&!hasDiamond)||!sk||!ATTRIBUTE_SKIN_CATEGORIES.includes(sk.category))return baseDrawSelectedSkin(ctx,x,y,size,removeOutline);
    // 画像素材のヒューズ限定スキンは、元画像を保ったまま属性の色味と光沢を重ねる。
    if(sk.image){

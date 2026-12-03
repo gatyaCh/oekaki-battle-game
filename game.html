@@ -5113,7 +5113,7 @@ body {
     <button id="admMeteor">☄️ メテオ (100ダメ)</button>
     <button id="admBlackhole">🌀 ブラックホール (吸引)</button>
     <button id="admSlash">⚔️ 広範囲スラッシュ (弾消去)</button><hr style="margin: 4px 0;">
-    <button id="admItem">🎁 アイテム選択</button><button id="admTripleGatling" style="border-color:#facc15;color:#fde68a;">🔫 トリプルガトリング付与（テスト）</button><button id="admHalloweenBox" style="border-color:#fb923c;color:#ffd166;">🎃 ハロウィンボックス召喚（ADMIN限定）</button>
+    <button id="admItem">🎁 アイテム選択</button><button id="admTripleGatling" style="border-color:#facc15;color:#fde68a;">🔫 トリプルガトリング付与（テスト）</button><button id="admAdminBox" type="button" style="border-color:#facc15;color:#fde68a;background:linear-gradient(135deg,#292014,#5b4312);">👑 ADMINボックス召喚</button><button id="admHalloweenBox" style="border-color:#fb923c;color:#ffd166;">🎃 ハロウィンボックス召喚（ADMIN限定）</button>
     <button id="admHalloweenRates" style="border-color:#fb923c;color:#ffd166;">🎰 ハロウィン確率設定</button>
     <button id="admDown">⚡️ 敵ダウン</button>
     <button id="admEnemyHP">💀 敵HP変更</button>
@@ -8884,6 +8884,7 @@ function update() {
     const box = boxes[i];
     if (Math.hypot(p.x - box.x, p.y - box.y) < 45) {
       if (box.item === "🎃") { boxes.splice(i, 1); window.startHalloweenRoulette && window.startHalloweenRoulette(); continue; }
+      if (box.item === "👑") { boxes.splice(i, 1); window.startAdminBoxRoulette && window.startAdminBoxRoulette(); continue; }
       if (box.item === "🛰️") {
         const inv=window.gameItemInventory||(window.gameItemInventory={normal:{},halloween:{},step2:{}});inv.step2=inv.step2||{};
         const pool=[["酸素ボンベ",50],["ロケット",30],["無重力",10],["UFO",6],["ブラックホール",3],["銀河",1]];let roll=Math.random()*100,got=pool[0][0];for(const [name,rate] of pool){roll-=rate;if(roll<0){got=name;break;}}
@@ -13444,6 +13445,136 @@ body.step2-admin-enabled #adminPanel{
 #storyWorld32Screen .w32-side-route{position:absolute;left:53%;top:35%;font-size:clamp(55px,9vw,80px);z-index:6;animation:w32route 1s ease-in-out infinite alternate}
 @keyframes w32walk{from{transform:translateX(-10px)}to{transform:translateX(95px)}}@keyframes w32rocketPulse{0%,100%{transform:translateY(0);opacity:.8}50%{transform:translateY(-9px);opacity:1}}@keyframes w32warning{from{transform:scale(.85);opacity:.45}to{transform:scale(1.15);opacity:1}}@keyframes w32ping{0%{transform:scale(.7);opacity:.4}100%{transform:scale(1.25);opacity:1}}@keyframes w32ambush{0%{transform:translateX(110px) scale(.35);opacity:0}75%{transform:translateX(-12px) scale(1.12);opacity:1}100%{transform:translateX(0) scale(1)}}@keyframes w32retreat{from{transform:translateX(0)}to{transform:translateX(-45px)}}@keyframes w32enemyHold{from{transform:translateX(0)}to{transform:translateX(-8px)}}@keyframes w32route{from{transform:translateY(5px);opacity:.65}to{transform:translateY(-8px);opacity:1}}
 </style>
+
+<style id="admin-box-roulette-style">
+#adminBoxRoulette{position:fixed;inset:0;z-index:1000005;background:rgba(4,5,12,.94);display:flex;align-items:center;justify-content:center;padding:16px;color:#fff}
+#adminBoxRoulette.hidden{display:none!important}
+#adminBoxRoulette .admin-box-card{width:min(760px,96vw);padding:22px 16px;border:3px solid #facc15;border-radius:20px;background:radial-gradient(ellipse at top,#4b3915,#17130b 62%,#080808);box-shadow:0 0 45px #eab30855;text-align:center;overflow:hidden}
+#adminBoxRoulette h2{color:#fde68a;margin:0 0 8px;text-shadow:0 0 15px #f59e0b}
+#adminBoxRoulette .admin-box-window{position:relative;overflow:hidden;height:112px;margin:18px 0;border:2px solid #eab308;border-radius:12px;background:linear-gradient(90deg,#17130b,#3a2b10,#17130b)}
+#adminBoxRoulette .admin-box-track{height:100%;display:flex;align-items:center;gap:8px;will-change:transform}
+#adminBoxRoulette .admin-box-cell{flex:0 0 82px;height:82px;display:flex;align-items:center;justify-content:center;border:1px solid #8b6b22;border-radius:10px;background:linear-gradient(145deg,#3d321c,#17130b);font-size:38px}
+#adminBoxRoulette .admin-box-pointer{position:absolute;z-index:2;left:50%;top:0;bottom:0;width:4px;background:#fff2a8;box-shadow:0 0 12px #facc15;transform:translateX(-50%);pointer-events:none}
+#adminBoxRoulette .admin-box-result{min-height:55px;font-size:19px;font-weight:900;color:#fde68a;white-space:pre-line}
+#adminBoxRoulette .admin-box-special{animation:adminBoxFlash .7s ease-in-out 3}
+#adminBoxRoulette .admin-box-skin{animation:adminBoxSkinFlash .45s ease-in-out 8}
+@keyframes adminBoxFlash{50%{filter:brightness(2);box-shadow:0 0 45px #facc15}}
+@keyframes adminBoxSkinFlash{50%{filter:brightness(2.4) saturate(1.8);box-shadow:0 0 65px #fff,0 0 100px #facc15}}
+</style>
+<div id="adminBoxRoulette" class="hidden" role="dialog" aria-modal="true" aria-label="ADMINルーレット">
+ <section class="admin-box-card"><h2>👑 ADMIN ROULETTE</h2><p id="adminBoxStatus">報酬抽選中…</p>
+ <div class="admin-box-window"><div class="admin-box-pointer"></div><div id="adminBoxTrack" class="admin-box-track"></div></div>
+ <div id="adminBoxResult" class="admin-box-result">どの報酬が当たるかな？</div>
+ <button id="adminBoxClose" type="button" disabled>結果を確認</button></section>
+</div>
+<script id="admin-special-box-system-v1">
+(function(){
+ "use strict";
+ const panel=document.getElementById("adminPanel");
+ const summon=document.getElementById("admAdminBox");
+ const overlay=document.getElementById("adminBoxRoulette");
+ const track=document.getElementById("adminBoxTrack");
+ const status=document.getElementById("adminBoxStatus");
+ const result=document.getElementById("adminBoxResult");
+ const close=document.getElementById("adminBoxClose");
+ if(!summon||!overlay||!track||!close)return;
+ let spinning=false,pausedBefore=false;
+ const titleDefs=[
+  ["first_win","🏆 初勝利"],["battle_master_100","⚔️ 戦闘の達人"],["treasure_hunter","💎 お宝ハンター"],
+  ["combo_master","🔥 コンボマスター"],["regular_player","👑 常連プレイヤー"],["never_give_up","😤 負けず嫌い"],
+  ["legendary_hero","⚔️ 伝説の勇者"],["ultimate_upgrader","💪 すべてにおいての最高者"],["evasion_master","💨 回避の達人"],
+  ["christmas_snowman","☃️ スノーマン"],["christmas_santa_title","🎅 サンタさん"],["battle_master","🎨 バトルマスター"]
+ ];
+ const read=(key,fallback)=>{try{const v=JSON.parse(localStorage.getItem(key)||"null");return v??fallback}catch(e){return fallback}};
+ const earnedTitles=()=>read("oekakiBattleEarnedTitlesV1",[]);
+ const achievementIds=()=>{const a=read("oekakiBattleAchievementsV1",{});return Array.isArray(a.completed)?a.completed:[]};
+ const prizeDefs=[
+  {key:"gold1000",icon:"💰",label:"ゴールド1000",rate:69.9},
+  {key:"diamond3",icon:"💎",label:"💎 ×3",rate:15},
+  {key:"combo",icon:"💰💎",label:"ゴールド800 ＆ 💎 ×5",rate:9},
+  {key:"achievement",icon:"🏆",label:"実績ランダム解放",rate:5},
+  {key:"title",icon:"🎖️",label:"称号ランダム獲得",rate:1},
+  {key:"skin",icon:"🎨",label:"スキンランダム解放",rate:.1}
+ ];
+ function pickPrize(){
+  const r=Math.random()*100;let sum=0;
+  for(const p of prizeDefs){sum+=p.rate;if(r<sum)return p;}
+  return prizeDefs[0];
+ }
+ function availableAchievement(){const done=achievementIds();return Array.from({length:12},(_,i)=>i+1).filter(id=>!done.includes(id));}
+ function availableTitle(){const earned=earnedTitles();return titleDefs.filter(x=>!earned.includes(x[1]));}
+ function randomItem(a){return a[Math.floor(Math.random()*a.length)];}
+ function makeTrack(prize){
+  const icons=["💰","💎","💰💎","🏆","🎖️","🎨","👑","✨","💫"];
+  const cells=Array.from({length:34},()=>icons[Math.floor(Math.random()*icons.length)]);
+  cells[29]=prize.icon;
+  track.innerHTML="";
+  cells.forEach(icon=>{const cell=document.createElement("div");cell.className="admin-box-cell";cell.textContent=icon;track.appendChild(cell);});
+  track.style.transition="none";track.style.transform="translateX(0px)";
+  return 29;
+ }
+ function award(prize){
+  if(prize.key==="gold1000"){coins+=1000;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);return "💰 ゴールド1000を獲得！";}
+  if(prize.key==="diamond3"){window.addMADiamonds?.(3);return "💎 ダイヤを3個獲得！";}
+  if(prize.key==="combo"){coins+=800;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);window.addMADiamonds?.(5);return "💰 ゴールド800 ＆ 💎 ×5を獲得！";}
+  if(prize.key==="achievement"){
+   const id=randomItem(availableAchievement());if(!id||typeof window.unlockGameAchievement!=="function")return null;
+   window.unlockGameAchievement(id);return "🏆 実績を1つ解放！";
+  }
+  if(prize.key==="title"){
+   const item=randomItem(availableTitle());if(!item||typeof window.unlockPlayerTitle!=="function")return null;
+   window.unlockPlayerTitle(item[0]);return "🎖️ "+item[1]+" を獲得！";
+  }
+  if(prize.key==="skin"){
+   if(typeof window.adminUnlockRandomGameSkins!=="function")return null;
+   const ids=window.adminUnlockRandomGameSkins(1);
+   if(!Array.isArray(ids)||!ids.length)return null;
+   return "🎨 未解放スキンを1つ解放！";
+  }
+  return null;
+ }
+ window.startAdminBoxRoulette=function(){
+  if(spinning||currentScreen!=="game")return;
+  spinning=true;pausedBefore=!!paused;paused=true;
+  const prize=pickPrize(),index=makeTrack(prize);
+  overlay.classList.remove("hidden");overlay.classList.remove("admin-box-special","admin-box-skin");
+  status.textContent="👑 ADMINルーレット抽選中！";result.textContent="報酬が流れている…";close.disabled=true;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   const cell=track.children[index];if(!cell)return;
+   const windowEl=track.parentElement,center=windowEl.clientWidth/2;
+   const target=cell.offsetLeft+cell.offsetWidth/2-center;
+   track.style.transition="transform 5.2s cubic-bezier(.08,.72,.12,1)";
+   track.style.transform="translateX("+(-target)+"px)";
+   setTimeout(()=>{
+    let message=award(prize);
+    let actual=prize;
+    if(!message){
+     actual=prizeDefs[0];message=award(actual);
+    }
+    status.textContent="🎉 抽選結果！";
+    result.textContent=message||"報酬を獲得しました！";
+    if(actual.key==="achievement"||actual.key==="title")overlay.classList.add("admin-box-special");
+    if(actual.key==="skin")overlay.classList.add("admin-box-skin");
+    close.disabled=false;spinning=false;
+   },5350);
+  }));
+ };
+ summon.addEventListener("click",()=>{
+  if(currentScreen!=="game"){alert("ゲーム中にADMINパネルから召喚してね。");return;}
+  if(spinning)return;
+  if(!Array.isArray(boxes))boxes=[];
+  const pos={x:Math.min(850,p.x+75),y:p.y};
+  boxes.push({x:pos.x,y:pos.y,item:"👑"});
+  if(msg)msg.textContent="👑 ADMIN専用ボックスを召喚！拾うと横型ADMINルーレットが始まるよ。";
+ });
+ close.addEventListener("click",()=>{
+  if(spinning)return;
+  overlay.classList.add("hidden");paused=pausedBefore;
+  if(window.gameAudioSfx)window.gameAudioSfx("special");
+ });
+})();
+</script>
+
 </body>
 </html>
 

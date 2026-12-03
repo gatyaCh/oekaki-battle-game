@@ -10929,7 +10929,7 @@ return origUpdate.apply(this,arguments)};
  if(cat.slots){for(let i=items.length;i<cat.slots;i++){const c=document.createElement('div');c.className='skin-card locked skin-placeholder';const a=document.createElement('div');a.className='skin-avatar';a.textContent='？';c.appendChild(a);const l=document.createElement('div');l.textContent=cat.name==='ヒューズ限定'&&i===8?'近日公開':(cat.name==='コモン'&&i===8?'未定':'未獲得');c.appendChild(l);const b=document.createElement('button');b.textContent=cat.name==='ヒューズ限定'&&i===8?'近日公開':(cat.name==='コモン'&&i===8?'未定':'ヒューズで獲得');b.disabled=true;c.appendChild(b);cards.appendChild(c);}}
  else if(!items.length){const empty=document.createElement('p');empty.className='skin-category-empty';empty.textContent=cat.name==='期間限定'||cat.name==='限定スキン2'?'限定スキンは現在ありません':'このカテゴリーのスキンはありません';cards.appendChild(empty);}
  }else{
- note.textContent='ガチャで獲得した属性スキンが表示されます。コモン・実績解除１・実績解除２・限定スキン１〜３が対象です。';
+ note.textContent='ガチャで獲得した属性スキンが表示されます。コモン・実績解除１・実績解除２・限定スキン１〜３・ヒューズ限定①②が対象です。';
  const attributeItems=skins.filter(sk=>sk.category===cat.name&&!isConsumed(sk.id));
  attributeItems.forEach(sk=>{const owned=ATTRIBUTE_SKIN_CATEGORIES.includes(cat.name)&&isUnlocked(sk.id)&&hasSkinAttribute(sk.id,skinShopMode==='silver'?'silver':'diamond');const card=document.createElement('div');card.className='skin-card'+(owned?'':' locked skin-placeholder');const avatar=document.createElement('div');avatar.className='skin-avatar';if(owned){avatar.textContent=sk.icon;avatar.classList.add(skinShopMode==='silver'?'attribute-silver-avatar':'attribute-diamond-avatar');}else avatar.textContent='？';card.appendChild(avatar);const label=document.createElement('div');label.textContent=owned?sk.name+(skinShopMode==='silver'?' 🥈':' 💎'):'未獲得';card.appendChild(label);const b=document.createElement('button');if(owned){b.textContent=data.selected===sk.id?'選択中':'選択する';b.disabled=data.selected===sk.id;b.onclick=()=>{data.selected=sk.id;save();render();if(typeof window.redrawCanvas==='function')window.redrawCanvas();};}else{b.textContent='🔒 未解放';b.disabled=true;}card.appendChild(b);cards.appendChild(card);});
  if(cat.slots){for(let i=attributeItems.length;i<cat.slots;i++){const card=document.createElement('div');card.className='skin-card locked skin-placeholder';const avatar=document.createElement('div');avatar.className='skin-avatar';avatar.textContent='？';card.appendChild(avatar);const label=document.createElement('div');label.textContent='未獲得';card.appendChild(label);const b=document.createElement('button');b.textContent='🔒 未解放';b.disabled=true;card.appendChild(b);cards.appendChild(card);}}
@@ -10946,7 +10946,7 @@ return origUpdate.apply(this,arguments)};
  const hasSkinAttribute=(id,attribute)=>!!(skinAttributes[id]&&skinAttributes[id][attribute]);
  const saveSkinAttributes=()=>{try{localStorage.setItem(ATTRIBUTE_KEY,JSON.stringify(skinAttributes));}catch(e){}};
  saveSkinAttributes();
- const ATTRIBUTE_SKIN_CATEGORIES=['コモン','実績解除１','実績解除２','期間限定','限定スキン2','限定スキン3'];
+ const ATTRIBUTE_SKIN_CATEGORIES=['コモン','実績解除１','実績解除２','期間限定','限定スキン2','限定スキン3','ヒューズ限定','ヒューズ限定２'];
  const attributeSkinsForCategory=category=>skins.filter(sk=>sk.category===category&&isUnlocked(sk.id)&&!isConsumed(sk.id)&&!isUnconfiguredLimited2Skin(sk.id));
  const hasAttributeTestAccess=()=>{try{return sessionStorage.getItem('oekakiAttributeGachaTestAccessV1')==='1';}catch(e){return false;}};
  const refreshAttributeGacha=()=>{

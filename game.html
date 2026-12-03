@@ -13550,7 +13550,7 @@ body.step2-admin-enabled #adminPanel{
  }
  window.startAdminBoxRoulette=function(){
   if(spinning||currentScreen!=="game")return;
-  spinning=true;pausedBefore=!!paused;paused=true;
+  spinning=true;pausedBefore=!!window.gameSavePaused;window.gameSavePaused=true;
   const prize=pickPrize(),index=makeTrack(prize);
   overlay.classList.remove("hidden");overlay.classList.remove("admin-box-special","admin-box-skin");
   status.textContent="👑 ADMINルーレット抽選中！";result.textContent="報酬が流れている…";close.disabled=true;
@@ -13590,7 +13590,7 @@ body.step2-admin-enabled #adminPanel{
  });
  close.addEventListener("click",()=>{
   if(spinning)return;
-  overlay.classList.add("hidden");paused=pausedBefore;
+  overlay.classList.add("hidden");window.gameSavePaused=pausedBefore;
   if(window.gameAudioSfx)window.gameAudioSfx("special");
  });
 })();

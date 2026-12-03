@@ -13504,11 +13504,11 @@ body.step2-admin-enabled #adminPanel{
  const earnedTitles=()=>read("oekakiBattleEarnedTitlesV1",[]);
  const achievementIds=()=>{const a=read("oekakiBattleAchievementsV1",{});return Array.isArray(a.completed)?a.completed:[]};
  const prizeDefs=[
-  {key:"gold1000",icon:"💰",label:"ゴールド1000",rate:69.9},
-  {key:"diamond3",icon:"💎",label:"💎 ×3",rate:15},
-  {key:"combo",icon:"💰💎",label:"ゴールド800 ＆ 💎 ×5",rate:9},
-  {key:"achievement",icon:"🏆",label:"実績ランダム解放",rate:5},
-  {key:"title",icon:"🎖️",label:"称号ランダム獲得",rate:1},
+  {key:"gold1000",icon:"💰",label:"ゴールド1000",rate:74.3},
+  {key:"diamond3",icon:"💎",label:"💎 ×3",rate:18},
+  {key:"diamond5gold700",icon:"💎💰",label:"💎 ×5 ＆ ゴールド700",rate:4},
+  {key:"achievement",icon:"🏆",label:"実績ランダム解放",rate:3},
+  {key:"title",icon:"🎖️",label:"称号ランダム解放",rate:.6},
   {key:"skin",icon:"🎨",label:"スキンランダム解放",rate:.1}
  ];
  function pickPrize(){

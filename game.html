@@ -14341,8 +14341,8 @@ const originalChooseDevice=chooseDevice;chooseDevice=function(mode){originalChoo
 "use strict";
 const $=id=>document.getElementById(id),confirm=$("adminAbuseConfirmScreen"),end=$("adminAbuseEndScreen");
 let active=false,startAt=0,interval=null,scheduled=[],token=0,testMode=false,boost={luck:1,attack:1,speed:1,soul:1,points:1},originalEventDamagePlayer=null,missionTimer=null,temporarySkinPrevious=null,temporarySkinActive=false;
-const from=Date.parse("2026-11-28T21:50:00+09:00"),until=Date.parse("2026-11-28T22:30:00+09:00"),duration=1200,expireAt=Date.parse("2026-11-29T21:00:00+09:00");
-const missionKey="adminAbuseMissions_20261127";
+const from=Date.parse("2026-12-05T22:00:00+09:00"),until=Date.parse("2026-12-05T22:25:00+09:00"),duration=1500,expireAt=Date.parse("2026-12-06T21:00:00+09:00");
+const missionKey="adminAbuseMissions_20261205";
 const codeReleaseAt={3879:Date.parse("2026-11-27T22:17:10+09:00"),9999:Date.parse("2026-11-27T22:17:24+09:00")};
 let mission={one:false,oneFailed:false,oneState:"waiting",oneEnd:0};
 function activeMissionKey(){return testMode?missionKey+"_test":missionKey}
@@ -14379,7 +14379,7 @@ function begin(){
  if(active||(!testMode&&(Date.now()<from||Date.now()>=until)))return;
  hide(confirm);hide(end);active=true;window.adminAbuseActive=true;window.adminAbuseFusionNoConsume=true;window.adminAbuseFusionSkipActive=false;window.adminAbuseEventInvincibleUntil=0;startAt=Date.now();missionLoad();missionStatus();
  setBoost({luck:1,attack:1,speed:1,soul:1,points:1});
- if($("adminAbuseTimer")){$("adminAbuseTimer").textContent="👑 ADMIN ABUSE　20:00";$("adminAbuseTimer").classList.add("active");}
+ if($("adminAbuseTimer")){$("adminAbuseTimer").textContent="👑 ADMIN ABUSE　25:00";$("adminAbuseTimer").classList.add("active");}
  interval=setInterval(tick,250);missionTimer=setInterval(missionTick,200);tick();
  if(!originalEventDamagePlayer){originalEventDamagePlayer=damagePlayer;damagePlayer=function(dmg){const before=Number(p.hp)||0;originalEventDamagePlayer.apply(this,arguments);missionDamageCheck(before,Number(p.hp)||0)}}
  lines.forEach(([t,line],i)=>later(t,()=>{say(line,t);const my=token,next=lines[i+1],d=next?Math.max(2,next[0]-t):8;scheduled.push(setTimeout(()=>{if(active&&token===my&&$("adminAbuseDialogue"))$("adminAbuseDialogue").classList.remove("active")},d*1000))}));
@@ -14422,9 +14422,9 @@ function start(){
  missionLoad();missionStatus();window.adminAbuseCountdownPending=true;
 }
 window.adminAbuseStartOnCountdown=function(){if(window.adminAbuseCountdownPending&&!active){window.adminAbuseCountdownPending=false;begin()}};
-function updateButton(){const b=$("adminAbuseOpenBtn");if(!b)return;const now=Date.now(),open=now>=from&&now<until,ended=now>=until;b.disabled=!open;b.textContent=open?"👑 ADMIN ABUSE　開催中":ended?"👑 ADMIN ABUSE　終了":"👑 ADMIN ABUSE　11/28 21:50〜22:30";b.title=open?"開催中！クリックして参加":ended?"今回の開催時間は終了しました":"開催時刻までお待ちください";b.style.background=open?"linear-gradient(135deg,#a5f3fc,#67e8f9)":"linear-gradient(135deg,#e5e7eb,#9ca3af)";b.style.borderColor=open?"#0891b2":"#6b7280";b.style.color=open?"#164e63":"#374151";b.style.opacity=open?"1":"0.65";b.style.cursor=open?"pointer":"not-allowed"}
+function updateButton(){const b=$("adminAbuseOpenBtn");if(!b)return;const now=Date.now(),open=now>=from&&now<until,ended=now>=until;b.disabled=!open;b.textContent=open?"👑 ADMIN ABUSE　開催中":ended?"👑 ADMIN ABUSE　終了":"👑 ADMIN ABUSE　12/05　22:00~22:25";b.title=open?"開催中！クリックして参加":ended?"今回の開催時間は終了しました":"開催時刻までお待ちください";b.style.background=open?"linear-gradient(135deg,#a5f3fc,#67e8f9)":"linear-gradient(135deg,#e5e7eb,#9ca3af)";b.style.borderColor=open?"#0891b2":"#6b7280";b.style.color=open?"#164e63":"#374151";b.style.opacity=open?"1":"0.65";b.style.cursor=open?"pointer":"not-allowed"}
 updateButton();setInterval(updateButton,1000);if($("adminAbuseScheduleTimer"))$("adminAbuseScheduleTimer").style.display="none";
-$("adminAbuseOpenBtn")?.addEventListener("click",()=>{const now=Date.now();if(now<from||now>=until)return;testMode=false;window.adminAbuseTestMode=false;if($("adminAbuseConfirmScreen")){$("adminAbuseConfirmScreen").querySelector("h2").textContent="👑 ADMIN ABUSEをしますか？";$("adminAbuseConfirmScreen").querySelector("p").textContent="20分間の特別イベントを開始します。"}show(confirm)});
+$("adminAbuseOpenBtn")?.addEventListener("click",()=>{const now=Date.now();if(now<from||now>=until)return;testMode=false;window.adminAbuseTestMode=false;if($("adminAbuseConfirmScreen")){$("adminAbuseConfirmScreen").querySelector("h2").textContent="👑 ADMIN ABUSEをしますか？";$("adminAbuseConfirmScreen").querySelector("p").textContent="25分間の特別イベントを開始します。"}show(confirm)});
 $("adminAbuseYesV2")?.addEventListener("click",()=>start());
 $("adminAbuseNoV2")?.addEventListener("click",()=>{hide(confirm);if(testMode){testMode=false;window.adminAbuseTestMode=false;if($("adminAbuseConfirmScreen")){$("adminAbuseConfirmScreen").querySelector("h2").textContent="👑 ADMIN ABUSEをしますか？";$("adminAbuseConfirmScreen").querySelector("p").textContent="20分間の特別イベントを開始します。"}}});
 $("adminAbuseEndOkV2")?.addEventListener("click",()=>location.reload());

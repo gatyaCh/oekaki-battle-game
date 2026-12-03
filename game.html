@@ -11034,8 +11034,8 @@ return origUpdate.apply(this,arguments)};
    if(sk.image){
      window.__secretSkinImages=window.__secretSkinImages||{};
      let img=window.__secretSkinImages[data.selected];
-     if(!img){img=new Image();img.src=sk.image;window.__secretSkinImages[data.selected]=img;}
-     if(!img.complete||!img.naturalWidth)return false;
+     if(!img){img=new Image();img.crossOrigin='anonymous';img.src=sk.image;window.__secretSkinImages[data.selected]=img;}
+     if(!img.complete||!img.naturalWidth){if(img&&!img.__attributeLoadHook){img.__attributeLoadHook=true;img.addEventListener('load',()=>{if(typeof window.renderSkinShop==='function')window.renderSkinShop();});}return false;}
      const cacheKey=data.selected+'_'+(hasSilver?'s':'')+(hasDiamond?'d':'')+'_'+img.naturalWidth+'x'+img.naturalHeight;
      window.__attributeImageCache=window.__attributeImageCache||{};
      let tinted=window.__attributeImageCache[cacheKey];

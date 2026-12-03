@@ -10868,10 +10868,15 @@ return origUpdate.apply(this,arguments)};
        if(l<48)continue;
        const strength=Math.min(.88,Math.max(.12,(l-35)/210)*.72);
        if(silver){
-         const sr=205+(l/255)*48,sg=216+(l/255)*34,sb=232+(l/255)*23;
-         d[i]=r*(1-strength*.72)+sr*strength*.72;
-         d[i+1]=g*(1-strength*.72)+sg*strength*.72;
-         d[i+2]=b*(1-strength*.72)+sb*strength*.72;
+         // Silver is a strong metallic grayscale conversion, not a light overlay.
+         const metal=Math.max(0,Math.min(255,(l-18)*1.08));
+         const sr=Math.min(255,metal*.94+12);
+         const sg=Math.min(255,metal*.98+16);
+         const sb=Math.min(255,metal*1.04+25);
+         const mix=Math.min(.96,Math.max(.78,strength+.32));
+         d[i]=r*(1-mix)+sr*mix;
+         d[i+1]=g*(1-mix)+sg*mix;
+         d[i+2]=b*(1-mix)+sb*mix;
        }
        if(diamond){
          const ds=Math.min(.9,strength*.92),blue=l>205?255:Math.min(255,155+l*.42),cyan=l>205?255:Math.min(255,205+l*.19);

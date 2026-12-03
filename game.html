@@ -11037,7 +11037,7 @@ return origUpdate.apply(this,arguments)};
    a.font=(size*.94)+'px serif';a.fillText(sk.icon,d/2,d/2+size*.025);a.restore();
 
    // 目・口などの濃いパーツは元の色を保ち、肌や外側だけを属性色へ変える。
-   const image=a.getImageData(0,0,d,d),pixels=image.data;
+   const image=a.getImageData(0,0,d,d),pixels=image.data,originalPixels=new Uint8ClampedArray(image.data);
    for(let py=0;py<d;py++){
      for(let px=0;px<d;px++){
        const i=(py*d+px)*4,alpha=pixels[i+3];
@@ -11097,6 +11097,16 @@ return origUpdate.apply(this,arguments)};
      a.beginPath();a.moveTo(pad+size*.72,pad+size*.16);a.lineTo(pad+size*.86,pad+size*.52);a.stroke();
    }
    a.restore();
+   // 光沢レイヤーが重なった後も、暗い目・口・眉などは元の色に戻す。
+   const finished=a.getImageData(0,0,d,d),fp=finished.data;
+   for(let i=0;i<fp.length;i+=4){
+     if(originalPixels[i+3]<12)continue;
+     const originalLum=(originalPixels[i]*.2126+originalPixels[i+1]*.7152+originalPixels[i+2]*.0722)/255;
+     if(originalLum<.34){
+       fp[i]=originalPixels[i];fp[i+1]=originalPixels[i+1];fp[i+2]=originalPixels[i+2];
+     }
+   }
+   a.putImageData(finished,0,0);
    ctx.save();
    ctx.shadowColor=hasDiamond?'rgba(34,211,238,.72)':'rgba(203,220,242,.62)';
    ctx.shadowBlur=size*.18;

@@ -11030,6 +11030,52 @@ return origUpdate.apply(this,arguments)};
    const hasSilver=!!(attr&&typeof attr==='object'&&attr.silver);
    const hasDiamond=!!(attr&&typeof attr==='object'&&attr.diamond);
    if((!hasSilver&&!hasDiamond)||!sk||!ATTRIBUTE_SKIN_CATEGORIES.includes(sk.category))return baseDrawSelectedSkin(ctx,x,y,size,removeOutline);
+   // 画像素材のヒューズ限定スキンは、元画像を保ったまま属性の色味と光沢を重ねる。
+   if(sk.image){
+     window.__secretSkinImages=window.__secretSkinImages||{};
+     let img=window.__secretSkinImages[data.selected];
+     if(!img){img=new Image();img.src=sk.image;window.__secretSkinImages[data.selected]=img;}
+     if(!img.complete||!img.naturalWidth)return false;
+     const cacheKey=data.selected+'_'+(hasSilver?'s':'')+(hasDiamond?'d':'')+'_'+img.naturalWidth+'x'+img.naturalHeight;
+     window.__attributeImageCache=window.__attributeImageCache||{};
+     let tinted=window.__attributeImageCache[cacheKey];
+     if(!tinted){
+       const side=128,off=document.createElement('canvas');off.width=off.height=side;
+       const oc=off.getContext('2d',{willReadFrequently:true});
+       oc.clearRect(0,0,side,side);oc.save();oc.beginPath();oc.arc(side/2,side/2,side*.48,0,Math.PI*2);oc.clip();
+       const scale=Math.min(side*.96/img.naturalWidth,side*.96/img.naturalHeight);
+       const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+       oc.drawImage(img,(side-dw)/2,(side-dh)/2,dw,dh);oc.restore();
+       try{
+         const frame=oc.getImageData(0,0,side,side),px=frame.data;
+         for(let yy=0;yy<side;yy++)for(let xx=0;xx<side;xx++){
+           const q=(yy*side+xx)*4,alpha=px[q+3];if(alpha<8)continue;
+           const r=px[q],gg=px[q+1],b=px[q+2],lum=(r*.2126+gg*.7152+b*.0722)/255;
+           // 暗い目・輪郭・模様ほど元の色を残す。
+           const amount=Math.max(0,Math.min(1,(lum-.10)/.48));
+           const edge=xx/side,shine=Math.max(0,1-Math.abs((yy/side)-(.22+edge*.12))/.12);
+           if(hasSilver){
+             const mix=.62*amount;
+             const target=[Math.min(255,166+70*lum+24*shine),Math.min(255,181+65*lum+28*shine),Math.min(255,198+57*lum+34*shine)];
+             px[q]=r*(1-mix)+target[0]*mix;px[q+1]=gg*(1-mix)+target[1]*mix;px[q+2]=b*(1-mix)+target[2]*mix;
+           }
+           if(hasDiamond){
+             const mix=.68*amount;
+             const target=[20+48*lum+18*shine,94+112*lum+42*shine,158+88*lum+48*shine];
+             px[q]=px[q]*(1-mix)+target[0]*mix;px[q+1]=px[q+1]*(1-mix)+target[1]*mix;px[q+2]=px[q+2]*(1-mix)+target[2]*mix;
+           }
+         }
+         oc.putImageData(frame,0,0);
+         tinted=off;window.__attributeImageCache[cacheKey]=off;
+       }catch(e){return baseDrawSelectedSkin(ctx,x,y,size,removeOutline);}
+     }
+     ctx.save();const radius=size*.48;
+     if(!removeOutline){ctx.shadowColor=hasDiamond?'#45dfff':'#dcecff';ctx.shadowBlur=size*.22;}
+     ctx.drawImage(tinted,x-radius,y-radius,radius*2,radius*2);
+     ctx.shadowBlur=0;
+     if(!removeOutline){ctx.lineWidth=Math.max(1.5,size*.055);ctx.strokeStyle=hasDiamond?'#8cecff':'#f4fbff';ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.stroke();}
+     ctx.restore();return true;
+   }
    const pad=Math.ceil(size*.14),d=Math.ceil(size+pad*2);
    if(attributeEmojiCanvas.width!==d||attributeEmojiCanvas.height!==d){attributeEmojiCanvas.width=d;attributeEmojiCanvas.height=d;}
    const a=attributeEmojiCtx;

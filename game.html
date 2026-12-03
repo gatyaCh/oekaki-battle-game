@@ -9065,7 +9065,22 @@ function draw() {
     ctx.fillStyle = `hsl(${hue}, 100%, 50%)`; ctx.fillRect(barX, barY, barW * ratio, barH);
   });
   ctx.font = "32px serif";
-  boxes.forEach(box => ctx.fillText(box.item === "🎃" ? "🎃" : (box.item === "🛰️" ? "🛰️" : "🎁"), box.x, box.y));
+  boxes.forEach(box => {
+    const icon = box.item === "👑" ? "👑" : box.item === "🎃" ? "🎃" : box.item === "🛰️" ? "🛰️" : "🎁";
+    if (box.item === "👑") {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(box.x, box.y - 12, 23, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 196, 0, 0.22)"; ctx.fill();
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.font = "32px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.shadowColor = "#facc15"; ctx.shadowBlur = 14;
+      ctx.fillText("👑", box.x, box.y - 12);
+      ctx.restore();
+    } else {
+      ctx.font = "32px serif"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      ctx.fillText(icon, box.x, box.y);
+    }
+  });
   /* 🌪️ リーフ・テンペスト：軽量な強風エフェクト（ゲーム停止防止） */
   if (bossSpecialState && bossSpecialState.stage === 1 && bossSpecialState.phase === "active") {
     const wt = bossSpecialState.elapsed;
@@ -13563,9 +13578,15 @@ body.step2-admin-enabled #adminPanel{
   if(currentScreen!=="game"){alert("ゲーム中にADMINパネルから召喚してね。");return;}
   if(spinning)return;
   if(!Array.isArray(boxes))boxes=[];
-  const pos={x:Math.min(850,p.x+75),y:p.y};
+  const playerX = Number(p && p.x) || 450;
+  const playerY = Number(p && p.y) || 250;
+  const pos = {
+   x: Math.max(35, Math.min(CANVAS_WIDTH - 35, playerX + 90)),
+   y: Math.max(55, Math.min(CANVAS_HEIGHT - 35, playerY - 55))
+  };
+  // ADMIN専用ボックスは通常ボックスと区別して、マップ上に👑で直接表示する。
   boxes.push({x:pos.x,y:pos.y,item:"👑"});
-  if(msg)msg.textContent="👑 ADMIN専用ボックスを召喚！拾うと横型ADMINルーレットが始まるよ。";
+  if(msg)msg.textContent="👑 ADMIN専用ボックスをマップに召喚！近づいて拾うと横型ADMINルーレットが始まるよ。";
  });
  close.addEventListener("click",()=>{
   if(spinning)return;

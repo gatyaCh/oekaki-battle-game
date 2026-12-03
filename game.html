@@ -10852,9 +10852,41 @@ return origUpdate.apply(this,arguments)};
  let adminGrantedSkinIds=[];try{const ag=JSON.parse(localStorage.getItem('oekakiBattleAdminGrantedAllSkinsV1')||'[]');if(Array.isArray(ag))adminGrantedSkinIds=ag;}catch(e){} const isUnlocked=id=>data.unlocked.includes(id)||adminGrantedSkinIds.includes(id); const isConsumed=id=>Array.isArray(data.consumed)&&data.consumed.includes(id); window.isGameSkinConsumed=isConsumed; window.consumeGameSkin=(id)=>{if(!skins.some(sk=>sk.id===id))return false;data.consumed=Array.isArray(data.consumed)?data.consumed:[];if(!data.consumed.includes(id))data.consumed.push(id);data.consumedProgress=data.consumedProgress||{};data.consumedProgress[id]=0;data.unlocked=data.unlocked.filter(x=>x!==id);if(data.selected===id)data.selected=data.unlocked.includes('white')?'white':'default';save();render();return true;}; window.restoreConsumedGameSkin=(id)=>{data.consumed=(data.consumed||[]).filter(x=>x!==id);if(data.consumedProgress)delete data.consumedProgress[id];if(!data.unlocked.includes(id))data.unlocked.push(id);try{const fk='oekakiBattleFusionV1',fd=JSON.parse(localStorage.getItem(fk)||'{}')||{};fd.fused=(Array.isArray(fd.fused)?fd.fused:[]).filter(x=>x!==id);localStorage.setItem(fk,JSON.stringify(fd));}catch(e){}save();render();return true;};
  window.getSelectedSkinEmoji=()=>isUnconfiguredLimited2Skin(data.selected)?'⚪️':(skins.find(x=>x.id===data.selected)?.icon||'⚪️');
  window.getSelectedSkinId=()=>data.selected;
+ window.__getAttributedSecretSkinCanvas=(skin,img)=>{
+   const silver=hasSkinAttribute(skin.id,'silver'),diamond=hasSkinAttribute(skin.id,'diamond');
+   if(!silver&&!diamond)return img;
+   window.__attributedSecretSkinCache=window.__attributedSecretSkinCache||{};
+   const key=skin.id+':'+(silver?'s':'')+(diamond?'d':'');
+   if(window.__attributedSecretSkinCache[key])return window.__attributedSecretSkinCache[key];
+   try{
+     const canvas=document.createElement('canvas');canvas.width=img.naturalWidth||img.width;canvas.height=img.naturalHeight||img.height;
+     const cx=canvas.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0,canvas.width,canvas.height);
+     const pixels=cx.getImageData(0,0,canvas.width,canvas.height),d=pixels.data;
+     for(let i=0;i<d.length;i+=4){
+       if(d[i+3]===0)continue;
+       const r=d[i],g=d[i+1],b=d[i+2],l=r*.299+g*.587+b*.114;
+       if(l<48)continue;
+       const strength=Math.min(.88,Math.max(.12,(l-35)/210)*.72);
+       if(silver){
+         const sr=205+(l/255)*48,sg=216+(l/255)*34,sb=232+(l/255)*23;
+         d[i]=r*(1-strength*.72)+sr*strength*.72;
+         d[i+1]=g*(1-strength*.72)+sg*strength*.72;
+         d[i+2]=b*(1-strength*.72)+sb*strength*.72;
+       }
+       if(diamond){
+         const ds=Math.min(.9,strength*.92),blue=l>205?255:Math.min(255,155+l*.42),cyan=l>205?255:Math.min(255,205+l*.19);
+         d[i]=r*(1-ds)+Math.min(100,l*.28)*ds;
+         d[i+1]=g*(1-ds)+cyan*ds;
+         d[i+2]=b*(1-ds)+blue*ds;
+       }
+     }
+     cx.putImageData(pixels,0,0);
+     window.__attributedSecretSkinCache[key]=canvas;return canvas;
+   }catch(e){return img;}
+ };
  window.drawSelectedSkin=(ctx,x,y,size=36,removeOutline=false)=>{
    const selectedSkin=skins.find(sk=>sk.id===data.selected);
-   if(selectedSkin&&selectedSkin.image){let img=window.__secretSkinImages&&window.__secretSkinImages[data.selected];if(!img){window.__secretSkinImages=window.__secretSkinImages||{};img=new Image();img.src=selectedSkin.image;window.__secretSkinImages[data.selected]=img;}if(!img.complete||!img.naturalWidth)return false;ctx.save();const r=size*0.48;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();if(!removeOutline){ctx.shadowColor=data.selected==='secret_neon_fusion'?'#00eaff':data.selected==='secret_shield_evolved'?'#ffbf36':'#55e58a';ctx.shadowBlur=size*.22;}ctx.drawImage(img,x-r,y-r,r*2,r*2);ctx.shadowBlur=0;if(!removeOutline){ctx.lineWidth=Math.max(1.5,size*.055);ctx.strokeStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();}ctx.restore();return true;}
+   if(selectedSkin&&selectedSkin.image){let img=window.__secretSkinImages&&window.__secretSkinImages[data.selected];if(!img){window.__secretSkinImages=window.__secretSkinImages||{};img=new Image();img.src=selectedSkin.image;window.__secretSkinImages[data.selected]=img;}if(!img.complete||!img.naturalWidth)return false;ctx.save();const r=size*0.48;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();if(!removeOutline){ctx.shadowColor=data.selected==='secret_neon_fusion'?'#00eaff':data.selected==='secret_shield_evolved'?'#ffbf36':'#55e58a';ctx.shadowBlur=size*.22;}const displayImage=window.__getAttributedSecretSkinCanvas?window.__getAttributedSecretSkinCanvas(selectedSkin,img):img;ctx.drawImage(displayImage,x-r,y-r,r*2,r*2);ctx.shadowBlur=0;if(!removeOutline){ctx.lineWidth=Math.max(1.5,size*.055);ctx.strokeStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();}ctx.restore();return true;}
    if(data.selected==='streamer_drawing_battle'){
      let img=window.__streamerDrawingBattleSkinImage;
      if(!img){img=new Image();img.src='assets/streamer_drawing_battle.svg';window.__streamerDrawingBattleSkinImage=img;}

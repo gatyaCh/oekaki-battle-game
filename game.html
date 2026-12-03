@@ -10968,7 +10968,7 @@ return origUpdate.apply(this,arguments)};
  }else{
  note.textContent='ガチャで獲得した属性スキンが表示されます。コモン・実績解除１・実績解除２・限定スキン１〜３・ヒューズ限定①②が対象です。';
  const attributeItems=skins.filter(sk=>sk.category===cat.name&&!isConsumed(sk.id));
- attributeItems.forEach(sk=>{const owned=ATTRIBUTE_SKIN_CATEGORIES.includes(cat.name)&&isUnlocked(sk.id)&&hasSkinAttribute(sk.id,skinShopMode==='silver'?'silver':'diamond');const card=document.createElement('div');card.className='skin-card'+(owned?'':' locked skin-placeholder');const avatar=document.createElement('div');avatar.className='skin-avatar';if(owned){avatar.classList.add(skinShopMode==='silver'?'attribute-silver-avatar':'attribute-diamond-avatar');if(sk.image){const image=document.createElement('img');image.src=sk.image;image.alt=sk.name;image.className='skin-attribute-image';if(skinShopMode==='silver')image.style.setProperty('filter','grayscale(1) saturate(0) brightness(1.18) contrast(1.08)','important');avatar.appendChild(image);}else{avatar.textContent=sk.icon;if(skinShopMode==='silver')avatar.style.setProperty('filter','grayscale(1) saturate(0) brightness(1.18) contrast(1.08) drop-shadow(0 0 5px #cbd5e1)','important');}}else avatar.textContent='？';card.appendChild(avatar);const label=document.createElement('div');label.textContent=owned?sk.name+(skinShopMode==='silver'?' 🥈':' 💎'):'未獲得';card.appendChild(label);const b=document.createElement('button');if(owned){b.textContent=data.selected===sk.id?'選択中':'選択する';b.disabled=data.selected===sk.id;b.onclick=()=>{data.selected=sk.id;try{localStorage.setItem('oekakiBattleSelectedSkinAttributeV1',skinShopMode==='silver'?'silver':'diamond');}catch(e){}save();render();if(typeof window.redrawCanvas==='function')window.redrawCanvas();};}else{b.textContent='🔒 未解放';b.disabled=true;}card.appendChild(b);cards.appendChild(card);});
+ attributeItems.forEach(sk=>{const owned=ATTRIBUTE_SKIN_CATEGORIES.includes(cat.name)&&isUnlocked(sk.id)&&hasSkinAttribute(sk.id,skinShopMode==='silver'?'silver':'diamond');const card=document.createElement('div');card.className='skin-card'+(owned?'':' locked skin-placeholder');const avatar=document.createElement('div');avatar.className='skin-avatar';if(owned){avatar.classList.add(skinShopMode==='silver'?'attribute-silver-avatar':'attribute-diamond-avatar');if(sk.image){const image=document.createElement('img');image.src=sk.image;image.alt=sk.name;image.className='skin-attribute-image';if(skinShopMode==='silver')image.style.setProperty('filter','grayscale(1) saturate(0) brightness(1.18) contrast(1.08)','important');avatar.appendChild(image);}else{const emoji=document.createElement('span');emoji.textContent=sk.icon;emoji.style.display='inline-block';if(skinShopMode==='silver')emoji.style.setProperty('filter','grayscale(1) saturate(0) brightness(1.2) contrast(1.05) drop-shadow(0 0 5px #cbd5e1)','important');else emoji.style.setProperty('filter','saturate(1.35) hue-rotate(165deg) brightness(1.12)','important');avatar.appendChild(emoji);}}else avatar.textContent='？';card.appendChild(avatar);const label=document.createElement('div');label.textContent=owned?sk.name+(skinShopMode==='silver'?' 🥈':' 💎'):'未獲得';card.appendChild(label);const b=document.createElement('button');if(owned){b.textContent=data.selected===sk.id?'選択中':'選択する';b.disabled=data.selected===sk.id;b.onclick=()=>{data.selected=sk.id;try{localStorage.setItem('oekakiBattleSelectedSkinAttributeV1',skinShopMode==='silver'?'silver':'diamond');}catch(e){}save();render();if(typeof window.redrawCanvas==='function')window.redrawCanvas();};}else{b.textContent='🔒 未解放';b.disabled=true;}card.appendChild(b);cards.appendChild(card);});
  if(cat.slots){for(let i=attributeItems.length;i<cat.slots;i++){const card=document.createElement('div');card.className='skin-card locked skin-placeholder';const avatar=document.createElement('div');avatar.className='skin-avatar';avatar.textContent='？';card.appendChild(avatar);const label=document.createElement('div');label.textContent='未獲得';card.appendChild(label);const b=document.createElement('button');b.textContent='🔒 未解放';b.disabled=true;card.appendChild(b);cards.appendChild(card);}}
  else if(!attributeItems.length){const empty=document.createElement('p');empty.className='skin-category-empty';empty.textContent='このカテゴリーの属性スキンは今後追加予定です';cards.appendChild(empty);}
  }
@@ -11131,73 +11131,68 @@ return origUpdate.apply(this,arguments)};
    a.clearRect(0,0,d,d);a.save();a.textAlign='center';a.textBaseline='middle';
    a.font=(size*.94)+'px serif';a.fillText(sk.icon,d/2,d/2+size*.025);a.restore();
 
-   // 目・口などの濃いパーツは元の色を保ち、肌や外側だけを属性色へ変える。
-   const image=a.getImageData(0,0,d,d),pixels=image.data,originalPixels=new Uint8ClampedArray(image.data);
-   for(let py=0;py<d;py++){
-     for(let px=0;px<d;px++){
-       const i=(py*d+px)*4,alpha=pixels[i+3];
-       if(alpha<12)continue;
-       const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
-       const lum=(r*.2126+g*.7152+b*.0722)/255;
-       const darkest=Math.max(0,Math.min(1,(lum-.16)/.23));
-       const preserve=1-darkest; // 黒い目・口・輪郭はほぼそのまま
-       const strength=.78*darkest;
-       if(hasSilver){
-         // 銀：白銀のハイライトから青みのある鋼色へ
-         const target=[174+72*lum,190+58*lum,207+48*lum];
-         pixels[i]=Math.round(r*(1-strength)+target[0]*strength);
-         pixels[i+1]=Math.round(g*(1-strength)+target[1]*strength);
-         pixels[i+2]=Math.round(b*(1-strength)+target[2]*strength);
-       }
-       if(hasDiamond){
-         // ダイヤ：深い青からシアンへ。暗い顔パーツは色を乗せない。
-         const target=[18+48*lum,112+116*lum,174+78*lum];
-         const diamondStrength=.82*darkest;
-         pixels[i]=Math.round(pixels[i]*(1-diamondStrength)+target[0]*diamondStrength);
-         pixels[i+1]=Math.round(pixels[i+1]*(1-diamondStrength)+target[1]*diamondStrength);
-         pixels[i+2]=Math.round(pixels[i+2]*(1-diamondStrength)+target[2]*diamondStrength);
-       }
-       // ほんの少しだけ暗部を締め、金属・宝石らしい立体感を出す
-       const shade=.78+.22*lum;
-       pixels[i]=Math.round(pixels[i]*shade);
-       pixels[i+1]=Math.round(pixels[i+1]*shade);
-       pixels[i+2]=Math.round(pixels[i+2]*shade);
+   // Gamer skin's silver look is the reference: grayscale steel, bright chrome highlights and deep graphite shadows.
+   const image=a.getImageData(0,0,d,d),pixels=image.data;
+   const originalPixels=new Uint8ClampedArray(pixels);
+   for(let i=0;i<pixels.length;i+=4){
+     if(pixels[i+3]<12)continue;
+     const r=originalPixels[i],g=originalPixels[i+1],b=originalPixels[i+2];
+     const lum=(r*.2126+g*.7152+b*.0722)/255;
+     const maxChannel=Math.max(r,g,b);
+     // Keep only near-black facial lines untouched; dark reds/purples must still become silver.
+     if(maxChannel<48)continue;
+     if(hasSilver){
+       const contrast=Math.max(0,Math.min(1,(lum-.035)/.88));
+       const steel=18+contrast*224;
+       const shine=Math.max(0,1-Math.abs(lum-.78)/.22);
+       const shade=Math.max(0,1-Math.abs(lum-.24)/.2);
+       pixels[i]=Math.min(255,steel*.94+shine*26+shade*3);
+       pixels[i+1]=Math.min(255,steel*.98+shine*29+shade*4);
+       pixels[i+2]=Math.min(255,steel+shine*34+shade*7);
+     }else if(hasDiamond){
+       const contrast=Math.max(0,Math.min(1,(lum-.035)/.88));
+       const crystal=contrast*220;
+       const shine=Math.max(0,1-Math.abs(lum-.8)/.2);
+       pixels[i]=Math.min(255,10+crystal*.22+shine*22);
+       pixels[i+1]=Math.min(255,42+crystal*.78+shine*45);
+       pixels[i+2]=Math.min(255,92+crystal*.9+shine*58);
      }
    }
    a.putImageData(image,0,0);
-
-   // 元の絵文字の輪郭内だけに、属性ごとの光沢を重ねる。
+   // Metallic bands and sharp specular glints make silver read as polished metal, not flat gray.
    a.save();a.globalCompositeOperation='source-atop';
    if(hasSilver){
-     const metal=a.createLinearGradient(pad,pad+size*.12,pad+size*.9,pad+size*.9);
-     metal.addColorStop(0,'rgba(255,255,255,.55)');
-     metal.addColorStop(.22,'rgba(230,239,249,.08)');
-     metal.addColorStop(.52,'rgba(71,91,119,.16)');
-     metal.addColorStop(.76,'rgba(255,255,255,.24)');
-     metal.addColorStop(1,'rgba(113,132,157,.22)');
+     const metal=a.createLinearGradient(pad,pad+size*.05,pad+size*.95,pad+size*.98);
+     metal.addColorStop(0,'rgba(255,255,255,.78)');
+     metal.addColorStop(.16,'rgba(222,232,244,.18)');
+     metal.addColorStop(.34,'rgba(80,96,119,.30)');
+     metal.addColorStop(.52,'rgba(250,253,255,.48)');
+     metal.addColorStop(.72,'rgba(125,143,165,.24)');
+     metal.addColorStop(.88,'rgba(255,255,255,.62)');
+     metal.addColorStop(1,'rgba(55,69,89,.25)');
      a.fillStyle=metal;a.fillRect(0,0,d,d);
-     a.strokeStyle='rgba(255,255,255,.72)';a.lineWidth=Math.max(1,size*.035);
-     a.beginPath();a.moveTo(pad+size*.22,pad+size*.2);a.quadraticCurveTo(pad+size*.42,pad+size*.08,pad+size*.62,pad+size*.19);a.stroke();
+     a.strokeStyle='rgba(255,255,255,.95)';a.lineWidth=Math.max(1.4,size*.045);
+     a.beginPath();a.moveTo(pad+size*.18,pad+size*.24);a.quadraticCurveTo(pad+size*.42,pad+size*.04,pad+size*.68,pad+size*.2);a.stroke();
+     a.strokeStyle='rgba(255,255,255,.55)';a.lineWidth=Math.max(1,size*.018);
+     a.beginPath();a.moveTo(pad+size*.22,pad+size*.78);a.quadraticCurveTo(pad+size*.52,pad+size*.62,pad+size*.82,pad+size*.74);a.stroke();
    }
    if(hasDiamond){
-     const crystal=a.createLinearGradient(pad,pad+size*.12,pad+size*.92,pad+size*.92);
-     crystal.addColorStop(0,'rgba(190,250,255,.42)');
-     crystal.addColorStop(.28,'rgba(32,196,238,.08)');
-     crystal.addColorStop(.62,'rgba(18,73,181,.2)');
-     crystal.addColorStop(1,'rgba(74,235,255,.34)');
+     const crystal=a.createLinearGradient(pad,pad+size*.08,pad+size*.92,pad+size*.94);
+     crystal.addColorStop(0,'rgba(210,252,255,.58)');
+     crystal.addColorStop(.3,'rgba(32,196,238,.08)');
+     crystal.addColorStop(.62,'rgba(18,73,181,.24)');
+     crystal.addColorStop(1,'rgba(74,235,255,.42)');
      a.fillStyle=crystal;a.fillRect(0,0,d,d);
-     // 宝石のカット面を細い光として表現（顔の中心は避ける）
-     a.strokeStyle='rgba(220,255,255,.52)';a.lineWidth=Math.max(1,size*.025);
+     a.strokeStyle='rgba(230,255,255,.7)';a.lineWidth=Math.max(1,size*.025);
      a.beginPath();a.moveTo(pad+size*.16,pad+size*.62);a.lineTo(pad+size*.34,pad+size*.18);a.lineTo(pad+size*.53,pad+size*.34);a.stroke();
      a.beginPath();a.moveTo(pad+size*.72,pad+size*.16);a.lineTo(pad+size*.86,pad+size*.52);a.stroke();
    }
    a.restore();
-   // 光沢レイヤーが重なった後も、暗い目・口・眉などは元の色に戻す。
+   // Restore only genuinely dark eyes/mouth/outline, not dark-colored emoji surfaces.
    const finished=a.getImageData(0,0,d,d),fp=finished.data;
    for(let i=0;i<fp.length;i+=4){
      if(originalPixels[i+3]<12)continue;
-     const originalLum=(originalPixels[i]*.2126+originalPixels[i+1]*.7152+originalPixels[i+2]*.0722)/255;
-     if(originalLum<.34){
+     if(Math.max(originalPixels[i],originalPixels[i+1],originalPixels[i+2])<48){
        fp[i]=originalPixels[i];fp[i+1]=originalPixels[i+1];fp[i+2]=originalPixels[i+2];
      }
    }

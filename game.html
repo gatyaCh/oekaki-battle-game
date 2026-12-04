@@ -8456,7 +8456,8 @@ function updateBossSpecial(dt) {
     /* プレイヤーを狙う葉っぱ。ただし一発ずつ間隔を空け、進行方向に逃げ道を残す */
     if(Math.floor(t*4.5)!==Math.floor((t-dt)*4.5) && s.specialCount<22){
       const fromRight=Math.floor(s.specialCount/3)%2===0;
-      const x=fromRight?CANVAS_WIDTH+12:-12;
+      // 画面の内側から発射する。画面外スタートだと弾の境界判定で即消滅していた。
+      const x=fromRight?CANVAS_WIDTH-3:3;
       const y=Math.max(45,Math.min(CANVAS_HEIGHT-45,p.y+(Math.random()-0.5)*150));
       const dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy)||1;
       const spread=((s.specialCount%3)-1)*0.16;
@@ -9082,26 +9083,44 @@ function draw() {
       ctx.fillText(icon, box.x, box.y);
     }
   });
-  /* 🌪️ リーフ・テンペスト：軽量な強風エフェクト（ゲーム停止防止） */
+  /* 🌪️ リーフ・テンペスト：画面全体に見える強風演出 */
   if (bossSpecialState && bossSpecialState.stage === 1 && bossSpecialState.phase === "active") {
     const wt = bossSpecialState.elapsed;
-    const fromRight = wt < 5;
     ctx.save();
     ctx.lineCap = "round";
-    ctx.strokeStyle = "rgba(210,245,255,0.55)";
-    ctx.lineWidth = 3;
-    for (let i = 0; i < 7; i++) {
-      const y = 70 + i * 60;
-      const travel = (wt * 180 + i * 110) % (CANVAS_WIDTH + 240);
-      const x = fromRight ? CANVAS_WIDTH + 80 - travel : travel - 240;
+    ctx.lineJoin = "round";
+    // 風の流れを示す太い帯状の軌跡
+    for (let i = 0; i < 11; i++) {
+      const y = 38 + i * 43;
+      const travel = (wt * 310 + i * 137) % (CANVAS_WIDTH + 260);
+      const x = CANVAS_WIDTH + 130 - travel;
+      const length = 95 + (i % 3) * 32;
+      ctx.strokeStyle = i % 2 ? "rgba(190,235,255,0.72)" : "rgba(235,250,255,0.88)";
+      ctx.lineWidth = i % 3 === 0 ? 7 : 4;
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.lineTo(x + (fromRight ? -105 : 105), y);
+      ctx.bezierCurveTo(x - length * 0.3, y - 13, x - length * 0.7, y + 13, x - length, y);
       ctx.stroke();
     }
-    ctx.font = "bold 22px sans-serif";
-    ctx.fillStyle = "rgba(220,250,255,0.95)";
-    ctx.fillText(fromRight ? "🌪️ 強風 →→→" : "←←← 強風 🌪️", CANVAS_WIDTH / 2 - 95, 92);
+    // 画面中央にも風の渦を表示
+    ctx.translate(CANVAS_WIDTH * 0.52, CANVAS_HEIGHT * 0.5);
+    ctx.rotate(Math.sin(wt * 2.4) * 0.12);
+    ctx.strokeStyle = "rgba(180,230,255,0.35)";
+    ctx.lineWidth = 5;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 110 + i * 34, 32 + i * 13, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.font = "bold 26px sans-serif";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "rgba(15,45,75,0.8)";
+    ctx.fillStyle = "#e0f7ff";
+    ctx.strokeText("🌪️ リーフ・テンペスト", CANVAS_WIDTH / 2, 42);
+    ctx.fillText("🌪️ リーフ・テンペスト", CANVAS_WIDTH / 2, 42);
     ctx.restore();
   }
 

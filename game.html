@@ -8453,6 +8453,10 @@ function updateBossSpecial(dt) {
   const t=s.elapsed;
 
   if(s.stage===1){
+    /* リーフ・テンペストの風圧：プレイヤーを左方向へ押し流す。葉っぱのダメージ値は変更しない */
+    const gust = 1.15 + Math.sin(t * 7) * 0.35;
+    p.x = Math.max(24, Math.min(CANVAS_WIDTH - 24, p.x - gust));
+    p.y = Math.max(24, Math.min(CANVAS_HEIGHT - 24, p.y + Math.sin(t * 5.5) * 0.22));
     /* プレイヤーを狙う葉っぱ。ただし一発ずつ間隔を空け、進行方向に逃げ道を残す */
     if(Math.floor(t*4.5)!==Math.floor((t-dt)*4.5) && s.specialCount<22){
       const fromRight=Math.floor(s.specialCount/3)%2===0;

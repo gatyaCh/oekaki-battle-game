@@ -14392,8 +14392,8 @@ function begin(){
  later(512,()=>{spawnSatelliteBoxes(3);spawnBoxes(3,"👑")});
  later(533,()=>{spawnBoxes(5,"🎃");spawnBoxes(5,"🎁")});
  later(574,()=>{mission.one=false;mission.oneFailed=false;mission.oneState="waiting";missionSave();startMissionOne()});
- later(616,()=>{window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased.wrty=true});
- later(637,()=>{window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased.diy=true});
+ later(616,()=>{window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased.wrty=true;try{localStorage.setItem("adminAbuseCodeReleased_20261205_wrty","true")}catch(e){}});
+ later(637,()=>{window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased.diy=true;try{localStorage.setItem("adminAbuseCodeReleased_20261205_diy","true")}catch(e){}});
  later(665,()=>{invincible(180);setBoost({speed:2.4})});
  later(725,()=>setBoost({speed:1}));
  later(931,()=>invincible(Math.max(0,duration-Math.floor((Date.now()-startAt)/1000))));
@@ -14451,7 +14451,7 @@ if(previousCodeHandler&&!previousCodeHandler.__adminAbuseDec4){
  const codeHandler=function(code){
   const value=String(code||"").trim().toLowerCase();
   if(value==="wrty"||value==="diy"){
-   if(!window.adminAbuseCodesReleased||!window.adminAbuseCodesReleased[value]){if($("msg"))$("msg").textContent="🔒 このコードはまだ公開されていません。";return false;}
+   let released=!!(window.adminAbuseCodesReleased&&window.adminAbuseCodesReleased[value]);try{released=released||localStorage.getItem("adminAbuseCodeReleased_20261205_"+value)==="true"}catch(e){}if(!released){if($("msg"))$("msg").textContent="🔒 このコードはまだ公開されていません。";return false;}
    const usedKey="adminAbuseCodeUsed_20261205_"+value;
    try{if(localStorage.getItem(usedKey)==="true"){if($("msg"))$("msg").textContent="⚠️ このコードは使用済みです";return false;}}catch(e){}
    try{localStorage.setItem(usedKey,"true")}catch(e){}

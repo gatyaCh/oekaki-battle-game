@@ -11001,10 +11001,10 @@ return origUpdate.apply(this,arguments)};
  saveSkinAttributes();
  const ATTRIBUTE_SKIN_CATEGORIES=['コモン','実績解除１','実績解除２','期間限定','限定スキン2','限定スキン3','ヒューズ限定','ヒューズ限定２'];
  const attributeSkinsForCategory=category=>skins.filter(sk=>sk.category===category&&isUnlocked(sk.id)&&!isConsumed(sk.id)&&!isUnconfiguredLimited2Skin(sk.id));
- const hasAttributeTestAccess=()=>{try{return sessionStorage.getItem('oekakiAttributeGachaTestAccessV1')==='1';}catch(e){return false;}};
+ const hasAttributeTestAccess=()=>true;
  const refreshAttributeGacha=()=>{
    const lock=document.getElementById('skinAttributeGachaLockLabel'),btn=document.getElementById('skinAttributeGachaSpinLocked');
-   const unlocked=hasAttributeTestAccess();if(lock)lock.textContent=unlocked?'🔓 テスト利用中':'🔐 テストコードを入力して利用';
+   if(lock)lock.textContent='🔓 誰でも利用可能';
    if(btn){btn.disabled=false;btn.textContent='🎰 ガチャを回す';}
    const count=document.getElementById('attributeGachaDiamondCount');if(count)count.textContent=String(typeof window.getMADiamonds==='function'?window.getMADiamonds():0);
  };
@@ -11035,16 +11035,12 @@ return origUpdate.apply(this,arguments)};
  };
  categoryChoices.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(modal.dataset.spinning==='1')return;selectedGachaCategory=b.dataset.category;categoryChoices.querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));selectedSkinId='';populateGachaSkins();result.textContent=selectedGachaCategory+' のスキンを選んでね。';}));
  costChoices.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(modal.dataset.spinning==='1')return;selectedCost=Number(b.dataset.cost);costChoices.querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b));const have=typeof window.getMADiamonds==='function'?window.getMADiamonds():0;result.textContent=have<selectedCost?'💎が足りません。現在 '+have+'個':'💎'+selectedCost+'個を使います。';}));
- window.openAttributeGachaPanel=()=>{if(!hasAttributeTestAccess()){refreshAttributeGacha();return false;}populateGachaSkins();refreshAttributeGacha();result.textContent='スキンと💎の数を選んでね。';modal.classList.add('open');return true;};
- document.getElementById('skinAttributeGachaSpinLocked')?.addEventListener('click',()=>{
-   if(hasAttributeTestAccess()){window.openAttributeGachaPanel();return;}
-   if(typeof window.openSpecialCodeBox==='function')window.openSpecialCodeBox();
-   else{const box=document.getElementById('specialCodeBox');if(box){box.classList.remove('hidden');const input=document.getElementById('specialCodeInput');if(input)input.focus();}}
- });
+ window.openAttributeGachaPanel=()=>{populateGachaSkins();refreshAttributeGacha();result.textContent='スキンと💎の数を選んでね。';modal.classList.add('open');return true;};
+ document.getElementById('skinAttributeGachaSpinLocked')?.addEventListener('click',()=>window.openAttributeGachaPanel());
  modal.querySelector('#attributeGachaClose').addEventListener('click',()=>modal.classList.remove('open'));
  modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
  modal.querySelector('#attributeGachaSpin').addEventListener('click',()=>{
-   if(!hasAttributeTestAccess()){result.textContent='🔒 テスト利用が必要です。';return;}
+   
    const id=selectedSkinId,sk=skins.find(x=>x.id===id),cost=selectedCost,have=typeof window.getMADiamonds==='function'?window.getMADiamonds():0;
    if(!sk||!ATTRIBUTE_SKIN_CATEGORIES.includes(sk.category)||sk.category!==selectedGachaCategory||!isUnlocked(id)||isConsumed(id)){result.textContent='このスキンは選択できません。';populateGachaSkins();return;}
    if(![1,3,7,10].includes(cost)){result.textContent='使用数を選び直してね。';return;}

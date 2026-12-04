@@ -8883,7 +8883,7 @@ function update() {
   for (let i = boxes.length - 1; i >= 0; i--) {
     const box = boxes[i];
     if (Math.hypot(p.x - box.x, p.y - box.y) < 45) {
-      if(box.item==="adminAbuseGold5000"){coins+=5000;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);showBattlePickupNotice("💰 ゴールド5000G GET！");boxes.splice(i,1);continue;}
+      if(box.adminAbuseGold5000||box.item==="adminAbuseGold5000"){coins+=5000;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);showBattlePickupNotice("💰 ゴールド5000G GET！");boxes.splice(i,1);continue;}
       if (box.item === "🎃") { boxes.splice(i, 1); window.startHalloweenRoulette && window.startHalloweenRoulette(); continue; }
       if (box.item === "👑") { boxes.splice(i, 1); window.startAdminBoxRoulette && window.startAdminBoxRoulette(); continue; }
       if (box.item === "🛰️") {
@@ -14403,7 +14403,7 @@ function begin(){
  later(966,()=>restoreTemporarySkin());
  later(1024,()=>setBoost({luck:2.5,attack:2.5,speed:2.5,soul:2.5,points:2.5}));
  later(1115,()=>giveDiamonds(7));
- later(1150,()=>{if(Array.isArray(boxes))boxes.push({x:420,y:250,item:"adminAbuseGold5000"})});
+ later(1150,()=>{if(Array.isArray(boxes))boxes.push({x:420,y:250,item:"💰",adminAbuseGold5000:true})});
 
 }
 function tick(){const left=Math.max(0,duration-Math.floor((Date.now()-startAt)/1000));if($("adminAbuseTimer"))$("adminAbuseTimer").textContent="👑 ADMIN ABUSE　"+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");const fusionTimer=$("adminAbuseFusionTimer"),fusionLeft=Math.max(0,Math.ceil(((Number(window.adminAbuseFusionTimerUntil)||0)-Date.now())/1000));if(fusionTimer&&fusionTimer.classList.contains("active")){fusionTimer.textContent="⚗️ ヒューズマシン　"+String(Math.floor(fusionLeft/60)).padStart(2,"0")+":"+String(fusionLeft%60).padStart(2,"0");if(!fusionLeft)fusionTimer.classList.remove("active")}updateInvincibleHud();if(!left)finish()}

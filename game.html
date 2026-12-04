@@ -14388,7 +14388,7 @@ function begin(){
  later(386,()=>{if(typeof window.getSkinAttribute==="function"&&typeof window.setSkinAttribute==="function"){santaAttributePrevious=window.getSkinAttribute("santa");window.setSkinAttribute("santa","silver",true)}});
  later(393,()=>{if(typeof window.setSkinAttribute==="function")window.setSkinAttribute("santa","diamond",true)});
  later(400,()=>{if(santaAttributePrevious&&typeof window.setSkinAttribute==="function"){window.setSkinAttribute("santa","silver",!!santaAttributePrevious.silver);window.setSkinAttribute("santa","diamond",!!santaAttributePrevious.diamond)}santaAttributePrevious=null;restoreTemporarySkin()});
- later(421,()=>{if(typeof window.addInventoryItem==="function"){for(let i=0;i<5;i++)window.addInventoryItem("zombie")}});
+ later(421,()=>{if(typeof window.addInventoryItem==="function"){for(let i=0;i<5;i++)window.addInventoryItem("🎃:zombie")}});
  later(512,()=>{spawnSatelliteBoxes(3);spawnBoxes(3,"👑")});
  later(533,()=>{spawnBoxes(5,"🎃");spawnBoxes(5,"🎁")});
  later(574,()=>{mission.one=false;mission.oneFailed=false;mission.oneState="waiting";missionSave();startMissionOne()});

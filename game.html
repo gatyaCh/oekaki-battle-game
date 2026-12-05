@@ -7144,7 +7144,10 @@ function loop() {
     if (msg) msg.textContent = "描画エラー：" + String(err && err.message || err);
   }
   }
-  requestAnimationFrame(loop);
+  // 戦闘中は毎フレーム更新。待機中は150ms間隔に落として、
+  // 画面を開いたままでも不要な60fpsの処理を続けない。
+  if (gameplayVisible) requestAnimationFrame(loop);
+  else setTimeout(loop, 150);
 }
 loop();
 // Admin & Special Code System
@@ -8315,7 +8318,7 @@ function drawAdminRankBullets(){
   const origCountdown=window.startCountdown;
   if(typeof origCountdown==="function")window.startCountdown=function(){const r=origCountdown.apply(this,arguments);syncBgm();return r;};
   const obs=new MutationObserver(syncBgm);obs.observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]});
-  setInterval(syncBgm,700);
+  // 画面クラスのMutationObserverと画面遷移フックで同期するため、定期ポーリングは不要。
   window.gameAudioSfx=sfx;
   window.gameAudioSync=syncBgm;
 })();
@@ -9827,7 +9830,7 @@ body{ -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }bu
   }
   applyRetirement();
   window.addEventListener("DOMContentLoaded",applyRetirement,{once:true});
-  setInterval(applyRetirement,1000);
+  // 終了日時を過ぎた旧イベントのため、毎秒の監視は行わない。
 })();
 </script>
 

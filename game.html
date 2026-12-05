@@ -3528,7 +3528,7 @@ body{
         <button onclick="selectNormalMap()">通常マップで遊ぶ</button>
         <button class="map-tutorial-button" onclick="askMapTutorial('normal')">📘 チュートリアル</button>
       </div>
-      <div class="map-option map-story-option" id="storyModeOption"><h2>📖 ストーリーモード</h2><p>ワールド1〜3の物語をアニメーションで振り返る</p><span class="map-lock-label">🌌 第1ワールド制作中</span><button type="button" id="storyModeOpen" onclick="openStorySummary()">ストーリーモードを開く</button></div>
+      <div class="map-option map-story-option" id="storyModeOption"><h2>📖 ストーリーモード</h2><p>ワールド1〜3の物語をアニメーションで振り返る</p><span class="map-lock-label">🌌 ワールド1〜3収録</span><button type="button" id="storyModeOpen" onclick="openStorySummary()">ストーリーモードを開く</button></div>
       <div class="map-option" id="christmasMapOption"><h2>🎄 クリスマスマップ</h2><p>サンタになって冬のミッションに挑戦！</p><span class="map-lock-label" style="color:#16a34a">🎉 公開中！だれでも遊べるよ</span><button type="button" onclick="openChristmasMapSetup()">🎅 クリスマスマップで遊ぶ</button></div>
     </div>
   </div>
@@ -3565,7 +3565,7 @@ const scenes=[
 let index=-1,timer=0;function stop(){if(timer)clearTimeout(timer);timer=0;}function close(){stop();overlay.classList.add("hidden");document.body.style.overflow="";}
 function render(){const s=scenes[index];if(!s)return;$("chronicleKicker").textContent=s.tag;$("chronicleTitle").textContent=s.title;$("chronicleText").textContent=s.text;$("chronicleArt").innerHTML=s.art.map(x=>"<span>"+x+"</span>").join("");card.style.background=s.bg;$("chronicleProgress").innerHTML=scenes.slice(0,3).map((_,i)=>'<span class="chronicle-dot '+(i===index?"active":"")+'"></span>').join("");card.classList.remove("is-changing");void card.offsetWidth;card.classList.add("is-changing");$("chronicleNext").textContent=index===scenes.length-1?"マップ選択に戻る":"次へ ▶";$("chronicleSkip").style.display=index===scenes.length-1?"none":"inline-block";}
 function autoAdvance(){if(index<scenes.length-1){index++;render();timer=setTimeout(autoAdvance,6500);}else stop();}
-function open(){stop();index=-1;overlay.classList.remove("hidden");document.body.style.overflow="hidden";$("chronicleNext").textContent="再生する ▶";$("chronicleSkip").style.display="inline-block";$("chronicleKicker").textContent="THE STORY SO FAR";$("chronicleTitle").textContent="3つのワールドの物語";$("chronicleText").textContent="ワールド1からワールド3まで、これまでの冒険を振り返ろう。";$("chronicleArt").innerHTML="<span>🌍</span><span>🌌</span><span>🛰️</span>";card.style.background="";}
+function open(){stop();index=0;overlay.classList.remove("hidden");document.body.style.overflow="hidden";$("chronicleSkip").style.display="inline-block";render();timer=setTimeout(autoAdvance,6500);}
 $("chronicleNext").addEventListener("click",()=>{if(index===-1){index=0;render();timer=setTimeout(autoAdvance,6500);return;}stop();if(index>=scenes.length-1){close();return;}index++;render();timer=setTimeout(autoAdvance,6500);});$("chronicleSkip").addEventListener("click",()=>{stop();index=scenes.length-1;render();});$("chronicleClose").addEventListener("click",close);overlay.addEventListener("click",e=>{if(e.target===overlay)close();});window.openStorySummary=open;})();
 </script>
 <script id="admin-abuse-public-code-panel">

@@ -9615,15 +9615,14 @@ loop();
       msg.textContent="👑 ADMIN ABUSEコード確認！次の試合開始時に攻撃力＆スピード2倍（30秒間）";return;
     }
     if (code === "0303") { codeInput.value = ""; codeMsg.textContent = ""; codeBox.classList.add("hidden");if(window.gameSavePaused&&currentScreen==="game"&&window.returnToBattlePauseMenu)window.returnToBattlePauseMenu(); document.getElementById("weaponCodeChoice").classList.remove("hidden"); return; }
-    if (code === "0612" || code === "1024" || code === "1212" || code === "1225" || code === "strm" || code === "hp20" || code === "lucky boost" || code === "ryokutya" || code === "special code" || code === "skip" || code === "1101" || code === "carracing" || code === "skin" || code === "2026" || code === "1108" || code === "retry" || code === "kabocha" || code === "3879" || code === "9999") {
+    if (code === "0612" || code === "1024" || code === "1212"  || code === "strm" || code === "hp20" || code === "lucky boost" || code === "ryokutya" || code === "special code" || code === "skip" || code === "1101" || code === "carracing" || code === "skin" || code === "2026" || code === "1108" || code === "retry" || code === "kabocha" || code === "3879" || code === "9999") {
       if (typeof window.useSpecialCode === "function" && window.useSpecialCode(code)) {
         codeInput.value = "";
         codeMsg.textContent = "✅ コードが承認されました！";
         // strmはキャンバス画面上で使うため、hiddenだけで閉じず
         // 専用終了処理でspecial-code-openと入力レイヤー制御も解除する。
-        if((code === "strm" || code === "1225") && typeof window.closeSpecialCodeBox === "function"){
+        if((code === "strm" ) && typeof window.closeSpecialCodeBox === "function"){
           window.closeSpecialCodeBox();
-          if(code === "1225" && typeof window.openAttributeGachaPanel === "function") window.openAttributeGachaPanel();
         }else{
           codeBox.classList.add("hidden");
         }
@@ -9632,16 +9631,6 @@ loop();
         return;
       }
       codeMsg.textContent = "❌ コードが違います";
-      return;
-    }
-
-    if (code === "1031") {
-      try{localStorage.setItem("oekakiHalloween1031Unlocked","true");}catch(e){}
-      if(typeof window.openHalloweenRateEditorForMatch==="function"){
-        codeInput.value="";codeMsg.textContent="";codeBox.classList.add("hidden");if(window.gameSavePaused&&currentScreen==="game"&&window.returnToBattlePauseMenu)window.returnToBattlePauseMenu();
-        window.openHalloweenRateEditorForMatch();
-        msg.textContent="🎃 1031：このマッチの🎃ボックス当選確率を設定してね。";
-      }else{codeMsg.textContent="⚠️ 確率設定画面を開けませんでした。";}
       return;
     }
 
@@ -9973,13 +9962,6 @@ loop();
       ready[c]=false;try{localStorage.setItem(readyKey,JSON.stringify(ready));}catch(e){}
       return true;
     }
-
-    if (c === "1225") {
-      try { sessionStorage.setItem("oekakiAttributeGachaTestAccessV1","1"); } catch(e) {}
-      if (typeof window.openAttributeGachaPanel === "function") window.openAttributeGachaPanel();
-      msg.textContent = "🎰 属性ガチャのテスト利用が有効になりました！";
-      return true;
-    }
     if (c === "strm") {
       if (typeof window.openStrmAbilityPanel !== "function") { msg.textContent = "⚠️ 能力簡易管理者パネルを読み込めませんでした。"; return false; }
       // strmは描画画面用コード。コード入力レイヤーを閉じた後に
@@ -10111,9 +10093,6 @@ loop();
   function updateCodeUI(){
     const found=document.getElementById("specialCodeDiscovered");
     if(found) found.style.display=specialCodes.specialFound ? "inline" : "none";
-    const label=document.getElementById("halloween1031Label");
-    let unlocked=false;try{unlocked=localStorage.getItem("oekakiHalloween1031Unlocked")==="true";}catch(e){}
-    if(label)label.textContent=unlocked?"1031":"ハロウィンマップをプレイ！";
   }
 
   function showSpecialFound(){
@@ -10777,10 +10756,7 @@ window.adminPanelInteracting=false;
 if(adminPanelEl){adminPanelEl.addEventListener("mouseenter",()=>{window.adminPanelInteracting=true});adminPanelEl.addEventListener("mouseleave",()=>{window.adminPanelInteracting=false});adminPanelEl.addEventListener("focusin",()=>{window.adminPanelInteracting=true});adminPanelEl.addEventListener("focusout",e=>{if(!adminPanelEl.contains(e.relatedTarget)&&!adminPanelEl.matches(":hover"))window.adminPanelInteracting=false});}
 function pick(){const rates=Array.isArray(window.halloweenMatchRates)&&window.halloweenMatchRates.length===pool.length?window.halloweenMatchRates:pool.map(a=>a.rate);let r=Math.random()*100;for(let i=0;i<pool.length;i++){r-=rates[i];if(r<0)return {...pool[i],rate:rates[i]}}return {...pool[pool.length-1],rate:rates[rates.length-1]}}
 window.clearHalloweenMatchRates=function(){window.halloweenMatchRates=null;};
-window.openHalloweenRateEditorForMatch=function(){
-  let unlocked=false;try{unlocked=localStorage.getItem("oekakiHalloween1031Unlocked")==="true";}catch(e){}
-  if(!unlocked){msg.textContent="🔒 1031はまだ解放されていません。";return;}
-  const current=Array.isArray(window.halloweenMatchRates)&&window.halloweenMatchRates.length===pool.length?window.halloweenMatchRates:pool.map(a=>a.rate);
+window.openHalloweenRateEditorForMatch=function(){ const current=Array.isArray(window.halloweenMatchRates)&&window.halloweenMatchRates.length===pool.length?window.halloweenMatchRates:pool.map(a=>a.rate);
   matchRateEditorMode=true;
   rateInputs.innerHTML="";
   pool.forEach((item,i)=>{const label=document.createElement("label");const name=document.createElement("span");name.textContent=item.name;const input=document.createElement("input");input.type="number";input.min="0";input.max="100";input.step="1";input.value=current[i];input.dataset.index=i;input.setAttribute("aria-label",item.name+"の確率");input.addEventListener("input",updateRateTotal);label.append(name,input);rateInputs.appendChild(label)});

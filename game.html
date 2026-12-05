@@ -14552,9 +14552,9 @@ function refreshFusionSkipButton(){
  let credits=0;try{credits=Number(localStorage.getItem(fusionCreditKey))||0}catch(e){}
  let button=$("adminAbuseFusionSkipBtn");
  if(!button){button=document.createElement("button");button.id="adminAbuseFusionSkipBtn";button.type="button";button.style.cssText="display:block;width:100%;margin-top:8px;padding:10px;border:1px solid #facc15;border-radius:9px;background:#713f12;color:#fff;font-weight:900";cooldown.insertAdjacentElement("afterend",button)}
- const label="🎟️ ADMIN ABUSEスキップ権を使う（残り："+credits+"回）";if(button.textContent!==label)button.textContent=label;
+ const label="🎟️ ヒューズスキップ権を使う（残り："+credits+"回）";if(button.textContent!==label)button.textContent=label;
  button.style.display=credits>0&&!window.adminAbuseFusionSkipActive?"block":"none";
- button.onclick=()=>{let n=0;try{n=Number(localStorage.getItem(fusionCreditKey))||0}catch(e){}if(n<1||typeof window.skipFusionCooldown!=="function"||!window.skipFusionCooldown()){if($("msg"))$("msg").textContent="⚠️ スキップできるヒューズ合成がありません。";return}n--;try{localStorage.setItem(fusionCreditKey,String(n))}catch(e){}refreshFusionSkipButton();if($("msg"))$("msg").textContent="⚗️ ADMIN ABUSEスキップ権を1回使用しました！"};
+ button.onclick=()=>{let n=0;try{n=Number(localStorage.getItem(fusionCreditKey))||0}catch(e){}if(n<1||typeof window.skipFusionCooldown!=="function"||!window.skipFusionCooldown()){if($("msg"))$("msg").textContent="⚠️ スキップできるヒューズ合成がありません。";return}n--;try{localStorage.setItem(fusionCreditKey,String(n))}catch(e){}refreshFusionSkipButton();if($("msg"))$("msg").textContent="⚗️ ヒューズスキップ権を1回使用しました！"};
  let luckCredits=0;try{luckCredits=Number(localStorage.getItem("oekakiLoginFuseLuckCreditsV1"))||0}catch(e){}
  let luckButton=$("loginFuseLuckBtn");
  if(!luckButton){luckButton=document.createElement("button");luckButton.id="loginFuseLuckBtn";luckButton.type="button";luckButton.style.cssText="display:block;width:100%;margin-top:8px;padding:10px;border:1px solid #a78bfa;border-radius:9px;background:#4c1d95;color:#fff;font-weight:900";cooldown.insertAdjacentElement("afterend",luckButton);}

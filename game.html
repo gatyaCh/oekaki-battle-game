@@ -4760,7 +4760,7 @@ body {
 
 <button id="christmasRewardBtn" type="button" title="毎日報酬（準備中）" aria-label="毎日報酬（準備中）" style="display:none;visibility:hidden;pointer-events:none" disabled>🎄</button>
 <button id="achievementLockBtn" type="button" title="実績機能" aria-label="実績機能（ロック中）" style="display:none;visibility:hidden;pointer-events:none" disabled>🏆️</button>
-<div id="christmasRewardPanel" class="hidden" role="dialog" aria-modal="true" aria-labelledby="christmasRewardTitle"><div class="christmas-reward-inner"><h2 id="christmasRewardTitle">🎄 毎日報酬</h2><p>報酬はまだ公開されていません。</p><div class="christmas-reward-grid"><div class="christmas-reward-slot" aria-label="1日目の報酬：未公開"><b>？</b><span>1日目</span></div><div class="christmas-reward-slot" aria-label="2日目の報酬：未公開"><b>？</b><span>2日目</span></div><div class="christmas-reward-slot" aria-label="3日目の報酬：未公開"><b>？</b><span>3日目</span></div><div class="christmas-reward-slot" aria-label="4日目の報酬：未公開"><b>？</b><span>4日目</span></div><div class="christmas-reward-slot" aria-label="5日目の報酬：未公開"><b>？</b><span>5日目</span></div><div class="christmas-reward-slot" aria-label="6日目の報酬：未公開"><b>？</b><span>6日目</span></div><div class="christmas-reward-slot" aria-label="7日目の報酬：未公開"><b>？</b><span>7日目</span></div><div class="christmas-reward-slot" aria-label="8日目の報酬：未公開"><b>？</b><span>8日目</span></div><div class="christmas-reward-slot" aria-label="9日目の報酬：未公開"><b>？</b><span>9日目</span></div><div class="christmas-reward-slot" aria-label="10日目の報酬：未公開"><b>？</b><span>10日目</span></div><div class="christmas-reward-slot" aria-label="11日目の報酬：未公開"><b>？</b><span>11日目</span></div><div class="christmas-reward-slot" aria-label="12日目の報酬：未公開"><b>？</b><span>12日目</span></div><div class="christmas-reward-slot" aria-label="13日目の報酬：未公開"><b>？</b><span>13日目</span></div><div class="christmas-reward-slot" aria-label="14日目の報酬：未公開"><b>？</b><span>14日目</span></div><div class="christmas-reward-slot" aria-label="15日目の報酬：未公開"><b>？</b><span>15日目</span></div></div><section class="christmas-special-calendar" aria-labelledby="christmasSpecialCalendarTitle"><h2 id="christmasSpecialCalendarTitle">🎁 特定日数ボーナスカレンダー</h2><p>12月12日スタート・プレイ日数に応じた特別報酬</p><div id="christmasLoginCycleTimer" class="christmas-login-cycle-timer" role="timer" aria-live="off"><span id="christmasLoginCycleLabel">開始まで</span><strong id="christmasLoginCycleValue">--:--:--</strong></div><div class="christmas-special-grid"><div class="christmas-special-slot"><b>？</b><span>3日目</span></div><div class="christmas-special-slot"><b>？</b><span>7日目</span></div><div class="christmas-special-slot"><b>？</b><span>11日目</span></div><div class="christmas-special-slot"><b>？</b><span>15日目</span></div></div></section><button id="christmasRewardCloseBtn" type="button">閉じる</button></div></div>
+<div id="christmasRewardPanel" class="hidden" role="dialog" aria-modal="true" aria-labelledby="christmasRewardTitle"><div class="christmas-reward-inner"><h2 id="christmasRewardTitle">🎄 15日間ログイン報酬</h2><p>報酬は日付が来ると公開されます。通常報酬と特定日ボーナスは、それぞれ手動で受け取ってね。</p><div id="christmasLoginCycleTimer" class="christmas-login-cycle-timer" role="timer" aria-live="off"><span id="christmasLoginCycleLabel">開始まで</span><strong id="christmasLoginCycleValue">--:--:--</strong></div><div class="christmas-reward-grid"></div><section class="christmas-special-calendar" aria-labelledby="christmasSpecialCalendarTitle"><h2 id="christmasSpecialCalendarTitle">🎁 特定日数ボーナス</h2><p>通常報酬とは別に受け取れる特別報酬</p><div class="christmas-special-grid"></div></section><p id="christmasLoginCodeInfo" style="color:#fde68a;font-weight:bold"></p><button id="christmasRewardCloseBtn" type="button">閉じる</button></div></div>
 <div id="achievementLockNotice" class="hidden" role="status">🔒 ロックされています</div>
 <div id="rankPointOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="ランク・ポイント表">
   <section id="rankPointView">
@@ -6873,6 +6873,7 @@ let tutorialDelayTimer = null;
 let tutorialSpecialUsed = false;
 let stage = 1;
 let coins = 0;
+window.addLoginRewardGold=(amount=0)=>{const n=Math.max(0,Math.floor(Number(amount)||0));coins+=n;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);return coins;};
 // MAダイヤ：所持数を保存。報酬処理から window.addMADiamonds() で追加できる。
 const MA_DIAMOND_STORAGE_KEY="oekakiBattleMADiamondsV1";
 let maDiamonds=0;
@@ -7287,7 +7288,7 @@ function getDamage() {
   const sougoAtkMul = window.sougoBoostActive ? 3 : 1;
   const adminRankMul = adminRankAbility === "damage4" ? 4.0 : 1;
   const weaponSpecialBuffMul = Date.now() < weaponSpecialBuffUntil ? 1.5 : 1;
-  return (10 + charge / 8) * atkBuff * (1 + drawAttackBonus) * 1.03 * kizuku2AtkMul * sougoAtkMul * adminRankMul * halloweenCandyMul * halloweenZombieMul * weaponSpecialBuffMul * (1 + upgradeLevels.atk * 0.04) * getEquippedSkinAttributeMultiplier("silver", 1.05);
+  return (10 + charge / 8) * atkBuff * (1 + drawAttackBonus) * 1.03 * kizuku2AtkMul * sougoAtkMul * adminRankMul * halloweenCandyMul * halloweenZombieMul * weaponSpecialBuffMul * (1 + upgradeLevels.atk * 0.04) * getEquippedSkinAttributeMultiplier("silver", 1.05) * (Date.now() < Number(window.loginRewardAttackUntil||0) ? (Number(window.loginRewardAttackMultiplier)||1) : 1);
 }
 function damageEnemy(amount) {
   if (window.adminAbuseActive) amount *= Math.max(1, Number(window.adminAbuseAttackMultiplier) || 1);
@@ -8693,7 +8694,7 @@ function update() {
   if (bigSlashAnimTimer > 0) bigSlashAnimTimer--;
   let speedMult = slowDebuffTimer > 0 ? 0.5 : 1.0;
   if (stage === 5) speedMult *= 0.85;
-  let sp = (charging ? 2 : 4) * speedMult * (kizuku2Active ? 2.0 : 1) * getEquippedSkinAttributeMultiplier("diamond", 1.1) * (1 + upgradeLevels.speed * 0.05) * (Date.now() < Number(window.adminAbuseRewardBoostUntil || 0) ? 2 : 1) * (Date.now() < weaponSpecialBuffUntil ? 1.35 : 1) * (window.adminAbuseActive ? (Number(window.adminAbuseSpeedMultiplier) || 1) : 1) * (window.adminAbuseActive ? (Number(window.adminAbusePlayerSpeedMultiplier) || 1) : 1);
+  let sp = (charging ? 2 : 4) * speedMult * (kizuku2Active ? 2.0 : 1) * getEquippedSkinAttributeMultiplier("diamond", 1.1) * (1 + upgradeLevels.speed * 0.05) * (Date.now() < Number(window.adminAbuseRewardBoostUntil || 0) ? 2 : 1) * (Date.now() < weaponSpecialBuffUntil ? 1.35 : 1) * (window.adminAbuseActive ? (Number(window.adminAbuseSpeedMultiplier) || 1) : 1) * (window.adminAbuseActive ? (Number(window.adminAbusePlayerSpeedMultiplier) || 1) : 1) * (Date.now() < Number(window.loginRewardSpeedUntil||0) ? (Number(window.loginRewardSpeedMultiplier)||1) : 1);
   const ku = window.controlKeys.up, kd = window.controlKeys.down, kl = window.controlKeys.left, kr = window.controlKeys.right;
   let dx = 0, dy = 0;
   const halloweenFx = window.halloweenEffects || {};
@@ -9606,7 +9607,7 @@ loop();
       msg.textContent="👑 ADMIN ABUSEコード確認！次の試合開始時に攻撃力＆スピード2倍（30秒間）";return;
     }
     if (code === "0303") { codeInput.value = ""; codeMsg.textContent = ""; codeBox.classList.add("hidden");if(window.gameSavePaused&&currentScreen==="game"&&window.returnToBattlePauseMenu)window.returnToBattlePauseMenu(); document.getElementById("weaponCodeChoice").classList.remove("hidden"); return; }
-    if (code === "1225" || code === "strm" || code === "hp20" || code === "lucky boost" || code === "ryokutya" || code === "special code" || code === "skip" || code === "1101" || code === "carracing" || code === "skin" || code === "2026" || code === "1108" || code === "retry" || code === "kabocha" || code === "3879" || code === "9999") {
+    if (code === "0612" || code === "1024" || code === "1212" || code === "1225" || code === "strm" || code === "hp20" || code === "lucky boost" || code === "ryokutya" || code === "special code" || code === "skip" || code === "1101" || code === "carracing" || code === "skin" || code === "2026" || code === "1108" || code === "retry" || code === "kabocha" || code === "3879" || code === "9999") {
       if (typeof window.useSpecialCode === "function" && window.useSpecialCode(code)) {
         codeInput.value = "";
         codeMsg.textContent = "✅ コードが承認されました！";
@@ -9943,6 +9944,27 @@ loop();
   }
 
   window.useSpecialCode = function useSpecialCode(code){
+    if(c==="0612"||c==="1024"||c==="1212"){
+      const readyKey="oekakiLoginRewardCodesV1",usedKey="oekakiLoginRewardCodeUsedV1";
+      let ready={},used={};try{ready=JSON.parse(localStorage.getItem(readyKey)||"{}")||{};used=JSON.parse(localStorage.getItem(usedKey)||"{}")||{};}catch(e){}
+      if(!ready[c]||used[c]){msg.textContent="🔒 このコードは未獲得か、使用済みです。";return false;}
+      if(c==="0612"){window.loginRewardAttackMultiplier=2;window.loginRewardAttackUntil=Date.now()+60000;msg.textContent="⚔️ 攻撃力アップ！次の戦闘で60秒間、攻撃力2倍！";}
+      if(c==="1024"){window.loginRewardSpeedMultiplier=1.5;window.loginRewardSpeedUntil=Date.now()+60000;msg.textContent="💨 速度アップ！次の戦闘で60秒間、移動速度1.5倍！";}
+      if(c==="1212"){
+        const ids=["limited2_unknown2","limited2_unknown3","limited2_unknown4","carracing","retry"];
+        let skins={};try{skins=JSON.parse(localStorage.getItem("oekakiBattleSkinsV1")||"{}");}catch(e){}
+        const unlocked=Array.isArray(skins.unlocked)?skins.unlocked:[];
+        const pool=ids.filter(id=>!unlocked.includes(id));
+        if(!pool.length){msg.textContent="🎁 対象スキンはすべて解放済みです。";return false;}
+        const id=pool[Math.floor(Math.random()*pool.length)];
+        if(typeof window.unlockGameSkin!=="function")return false;
+        window.unlockGameSkin(id);msg.textContent="🎁 ランダムスキンを解放しました！";
+      }
+      used[c]=true;try{localStorage.setItem(usedKey,JSON.stringify(used));}catch(e){}
+      ready[c]=false;try{localStorage.setItem(readyKey,JSON.stringify(ready));}catch(e){}
+      return true;
+    }
+
     const c = String(code || "").trim().toLowerCase();
     if (c === "1225") {
       try { sessionStorage.setItem("oekakiAttributeGachaTestAccessV1","1"); } catch(e) {}
@@ -13420,49 +13442,84 @@ body.step2-admin-enabled #adminPanel{
 </style>
 
 
-<script id="christmas-daily-reward-placeholder">
+<script id="christmas-daily-reward-system-v2">
 (function(){
   const button=document.getElementById("christmasRewardBtn");
   const panel=document.getElementById("christmasRewardPanel");
   const close=document.getElementById("christmasRewardCloseBtn");
-  if(button&&panel)button.addEventListener("click",()=>panel.classList.remove("hidden"));
+  if(button&&panel)button.addEventListener("click",()=>{panel.classList.remove("hidden");render();});
   if(close&&panel)close.addEventListener("click",()=>panel.classList.add("hidden"));
   if(panel)panel.addEventListener("click",e=>{if(e.target===panel)panel.classList.add("hidden");});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&panel)panel.classList.add("hidden");});
 
-  // 日本時間の2026年12月12日21:00から、24時間周期を15回繰り返す表示専用タイマー。
-  const label=document.getElementById("christmasLoginCycleLabel");
-  const value=document.getElementById("christmasLoginCycleValue");
-  const startUtc=Date.UTC(2026,11,12,12,0,0); // 21:00 JST
-  const dayMs=24*60*60*1000;
-  const totalCycles=15;
-  function updateLoginCycleTimer(){
-    if(!label||!value)return;
-    const now=Date.now();
-    if(now<startUtc){
-      label.textContent="開始まで";
-      renderTime(startUtc-now);
-      return;
-    }
-    const elapsed=now-startUtc;
-    const cycle=Math.floor(elapsed/dayMs);
-    if(cycle>=totalCycles){
-      label.textContent="15日目までのカウント終了";
-      value.textContent="00:00:00";
-      return;
-    }
-    label.textContent=(cycle+1)+"日目の残り時間";
-    renderTime(dayMs-(elapsed%dayMs));
+  const START=Date.UTC(2026,11,12,12,0,0), DAY=86400000, END=Date.UTC(2027,0,5,14,59,59);
+  const CLAIM_KEY="oekakiLoginRewardsClaimedV2", BONUS_KEY="oekakiLoginBonusClaimedV2", CODE_KEY="oekakiLoginRewardCodesV1";
+  const FUSE_KEY="adminAbuseFusionSkipCreditsV1", LUCK_KEY="oekakiLoginFuseLuckCreditsV1";
+  const daily=[
+    ["💰 50 G", "gold",50],["💰 70 G","gold",70],["⚗️ ヒューズスキップ券","fuse",1],
+    ["💰 80 G","gold",80],["💎 1個","diamond",1],["⚔️ 攻撃アップコード","code","0612"],
+    ["🎄 スキン","skin","santa"],["💰 120 G","gold",120],["💰 150 G","gold",150],
+    ["💨 速度アップコード","code","1024"],["💎 2個","diamond",2],["🎁 ランダムスキン解放コード","code","1212"],
+    ["💎 3個","diamond",3],["⚗️ スキップ券＋運UP券","fuseLuck",1],
+    ["💎 5個＋💰 2000 G","final",null]
+  ];
+  const bonuses={3:["💰 500 G","gold",500],7:["💰 1000 G","gold",1000],11:["💎 1個","diamond",1],15:["🎁 限定スキン＋💎 10個","limited",null]};
+  function read(key,def){try{return JSON.parse(localStorage.getItem(key)||"null")||def;}catch(e){return def;}}
+  function write(key,val){try{localStorage.setItem(key,JSON.stringify(val));}catch(e){}}
+  function state(){const now=Date.now();return {now,day:now<START?0:Math.min(15,Math.floor((now-START)/DAY)+1),ended:now>END};}
+  function grantGold(n){if(typeof window.addLoginRewardGold==="function")window.addLoginRewardGold(n);else if(typeof window.addLoginGold==="function")window.addLoginGold(n);else{try{let q=Number(localStorage.getItem("oekakiLoginPendingGoldV1")||0);localStorage.setItem("oekakiLoginPendingGoldV1",String(q+n));}catch(e){}}}
+  function addFuseCredit(n){try{let q=Number(localStorage.getItem(FUSE_KEY)||0);localStorage.setItem(FUSE_KEY,String(q+n));}catch(e){}}
+  function claimReward(day){
+    const s=state();if(s.ended||day>s.day||day<1||day>15)return;
+    const claimed=read(CLAIM_KEY,{});if(claimed[day])return;
+    const r=daily[day-1];
+    if(r[1]==="gold")grantGold(r[2]);
+    else if(r[1]==="diamond")window.addMADiamonds&&window.addMADiamonds(r[2]);
+    else if(r[1]==="fuse")addFuseCredit(1);
+    else if(r[1]==="code"){const codes=read(CODE_KEY,{});codes[r[2]]=true;write(CODE_KEY,codes);}
+    else if(r[1]==="skin"){if(window.unlockGameSkin)window.unlockGameSkin(r[2]);}
+    else if(r[1]==="fuseLuck"){addFuseCredit(1);try{localStorage.setItem(LUCK_KEY,String(Number(localStorage.getItem(LUCK_KEY)||0)+1));}catch(e){}}
+    else if(r[1]==="final"){window.addMADiamonds&&window.addMADiamonds(5);grantGold(2000);}
+    claimed[day]=true;write(CLAIM_KEY,claimed);render();
   }
-  function renderTime(ms){
-    const total=Math.max(0,Math.ceil(ms/1000));
-    const h=String(Math.floor(total/3600)).padStart(2,"0");
-    const m=String(Math.floor((total%3600)/60)).padStart(2,"0");
-    const sec=String(total%60).padStart(2,"0");
-    value.textContent=h+":"+m+":"+sec;
+  function claimBonus(day){
+    const s=state();if(s.ended||day>s.day)return;
+    const claimed=read(BONUS_KEY,{});if(claimed[day])return;
+    const r=bonuses[day];if(!r)return;
+    if(r[1]==="gold")grantGold(r[2]);
+    else if(r[1]==="diamond")window.addMADiamonds&&window.addMADiamonds(r[2]);
+    else if(r[1]==="limited"){
+      const ids=["limited2_unknown2","limited2_unknown3","limited2_unknown4"];
+      let skins={};try{skins=JSON.parse(localStorage.getItem("oekakiBattleSkinsV1")||"{}");}catch(e){}
+      const unlocked=Array.isArray(skins.unlocked)?skins.unlocked:[];
+      const pool=ids.filter(id=>!unlocked.includes(id));
+      const chosen=(pool.length?pool:ids)[Math.floor(Math.random()*(pool.length||ids.length))];
+      if(window.unlockGameSkin)window.unlockGameSkin(chosen);
+      window.addMADiamonds&&window.addMADiamonds(10);
+    }
+    claimed[day]=true;write(BONUS_KEY,claimed);render();
   }
-  updateLoginCycleTimer();
-  setInterval(updateLoginCycleTimer,1000);
+  function render(){
+    if(!panel)return;
+    const s=state(),claimed=read(CLAIM_KEY,{}),bonusClaimed=read(BONUS_KEY,{});
+    const codes=read(CODE_KEY,{});
+    const label=document.getElementById("christmasLoginCycleLabel"),value=document.getElementById("christmasLoginCycleValue");
+    if(s.ended){if(label)label.textContent="受け取り期間終了";if(value)value.textContent="";panel.querySelectorAll(".christmas-reward-slot,.christmas-special-slot").forEach(el=>el.style.display="none");return;}
+    if(label)label.textContent=s.day===0?"開始まで":s.day+"日目まで解放";
+    if(value){const next=s.day===0?START:Math.min(START+s.day*DAY,START+15*DAY);let left=Math.max(0,next-s.now);const sec=Math.ceil(left/1000);value.textContent=String(Math.floor(sec/3600)).padStart(2,"0")+":"+String(Math.floor(sec%3600/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");}
+    const grid=panel.querySelector(".christmas-reward-grid");
+    if(grid){grid.innerHTML="";daily.forEach((r,i)=>{const day=i+1,available=day<=s.day,done=!!claimed[day],el=document.createElement("div");el.className="christmas-reward-slot"+(done?" reward-set":"");const b=document.createElement("b"),sp=document.createElement("span"),btn=document.createElement("button");b.textContent=available?r[0]:"？";sp.textContent=day+"日目";btn.type="button";btn.textContent=done?"受取済み":available?"受け取る":"未解放";btn.disabled=!available||done;btn.addEventListener("click",()=>claimReward(day));el.append(b,sp,btn);grid.appendChild(el);});}
+    const bonusGrid=panel.querySelector(".christmas-special-grid");
+    if(bonusGrid){bonusGrid.innerHTML="";Object.keys(bonuses).forEach(k=>{const day=Number(k),r=bonuses[day],available=day<=s.day,done=!!bonusClaimed[day],el=document.createElement("div");el.className="christmas-special-slot"+(done?" reward-set":"");const b=document.createElement("b"),sp=document.createElement("span"),btn=document.createElement("button");b.textContent=available?r[0]:"？";sp.textContent=day+"日目ボーナス";btn.type="button";btn.textContent=done?"受取済み":available?"ボーナスを受け取る":"未解放";btn.disabled=!available||done;btn.addEventListener("click",()=>claimBonus(day));el.append(b,sp,btn);bonusGrid.appendChild(el);});}
+    const codeInfo=document.getElementById("christmasLoginCodeInfo");
+    if(codeInfo){const ready=Object.keys(codes).filter(k=>codes[k]);codeInfo.textContent=ready.length?"獲得したコード："+ready.join("・")+"（特殊コード入力画面で使用）":"コード報酬は受け取るとここに表示されます。";}
+  }
+  const codeInfo=document.getElementById("christmasLoginCodeInfo");if(codeInfo)codeInfo.textContent="コード報酬は受け取るとここに表示されます。";
+  if(button){button.disabled=false;button.style.display="block";button.style.visibility="visible";button.style.pointerEvents="auto";button.style.filter="none";button.style.opacity="1";button.title="ログイン報酬";}
+  render();setInterval(render,1000);
+  window.claimChristmasLoginReward=claimReward;
+  window.claimChristmasLoginBonus=claimBonus;
+  window.getChristmasLoginRewardCodes=()=>read(CODE_KEY,{});
 })();
 </script>
 

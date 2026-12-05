@@ -9492,7 +9492,12 @@ function updateRikuUI() {
   holdKeyButton(chestBtn, window.controlKeys.chest);
 })();
 function loop() {
-  // ゲーム画面では、閉じた管理者パネル由来の入力ロックを残さない。
+  const step2Active = typeof step2Mode !== "undefined" && step2Mode.active;
+  const gameplayVisible = currentScreen === "game" || step2Active;
+  // 戦闘画面が表示されていない間は、戦闘Canvas・HUDの毎フレーム更新を止める。
+  // 描画画面の drawCanvas やクリスマス専用Canvasには影響しない。
+  if (gameplayVisible) {
+    // ゲーム画面では、閉じた管理者パネル由来の入力ロックを残さない。
   if (currentScreen === "game" && window.adminPanelInteracting) {
     const adminPanel = document.getElementById("adminPanel");
     if (!adminPanel || adminPanel.classList.contains("hidden") || getComputedStyle(adminPanel).display === "none") window.adminPanelInteracting = false;
@@ -9543,6 +9548,7 @@ function loop() {
     // 描画失敗の原因を画面上でも確認できるようにする（調査用）。
     window.__oekakiLastDrawError = String(err && (err.stack || err.message) || err);
     if (msg) msg.textContent = "描画エラー：" + String(err && err.message || err);
+  }
   }
   requestAnimationFrame(loop);
 }
@@ -13516,7 +13522,15 @@ body.step2-admin-enabled #adminPanel{
   }
   const codeInfo=document.getElementById("christmasLoginCodeInfo");if(codeInfo)codeInfo.textContent="コード報酬は受け取るとここに表示されます。";
   if(button){button.disabled=false;button.style.display="block";button.style.visibility="visible";button.style.pointerEvents="auto";button.style.filter="none";button.style.opacity="1";button.title="ログイン報酬";}
-  render();setInterval(render,1000);
+  // 一覧の再生成はパネルを開いたとき・受け取り時だけ。閉じている間は何もしない。
+  setInterval(()=>{
+    if(!panel || panel.classList.contains("hidden"))return;
+    const s=state();
+    const label=document.getElementById("christmasLoginCycleLabel"),value=document.getElementById("christmasLoginCycleValue");
+    if(s.ended){render();return;}
+    if(label)label.textContent=s.day===0?"開始まで":s.day+"日目まで解放";
+    if(value){const next=s.day===0?START:Math.min(START+s.day*DAY,START+15*DAY);const sec=Math.ceil(Math.max(0,next-s.now)/1000);value.textContent=String(Math.floor(sec/3600)).padStart(2,"0")+":"+String(Math.floor(sec%3600/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");}
+  },1000);
   window.claimChristmasLoginReward=claimReward;
   window.claimChristmasLoginBonus=claimBonus;
   window.getChristmasLoginRewardCodes=()=>read(CODE_KEY,{});

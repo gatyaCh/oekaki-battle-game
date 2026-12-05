@@ -10392,10 +10392,14 @@ loop();
     }
   }
 
+  // body全体のstyle変更を監視すると、このapply自身のstyle更新まで拾って
+  // MutationObserverが連続実行されるため、必要なclass変更だけを監視する。
   const observer=new MutationObserver(apply);
-  observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:["class","style"]});
-  setInterval(apply,500);
-  document.addEventListener("DOMContentLoaded",apply);
+  observer.observe(document.body,{attributes:true,attributeFilter:["class"]});
+  const gameAreaForLayout=document.getElementById("gameArea");
+  if(gameAreaForLayout) observer.observe(gameAreaForLayout,{attributes:true,attributeFilter:["class"]});
+  // 500msごとの定期確認は不要。初回・画面切替・サイズ変更時だけ反映する。
+  apply();
   window.addEventListener("resize",apply);
   window.addEventListener("orientationchange",()=>setTimeout(apply,200));
 })();

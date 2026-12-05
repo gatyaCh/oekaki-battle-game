@@ -9521,8 +9521,7 @@ function loop() {
       if(damageText)damageText.textContent="予想ダメージ："+Math.round(20+30*c/150);
     }
   }
-  // 描画の取りこぼしを避けるため、Canvas描画は従来どおり毎フレーム実行する。
-  // update()側でタイトル画面・描画画面などの戦闘外処理は停止判定する。
+  // 戦闘画面が表示されている間だけ、戦闘Canvasを毎フレーム描画する。
   try { update(); }
   catch (err) { console.error("[OekakiBattle] update error:", err); }
 

@@ -9944,6 +9944,7 @@ loop();
   }
 
   window.useSpecialCode = function useSpecialCode(code){
+    const c = String(code || "").trim().toLowerCase();
     if(c==="0612"||c==="1024"||c==="1212"){
       const readyKey="oekakiLoginRewardCodesV1",usedKey="oekakiLoginRewardCodeUsedV1";
       let ready={},used={};try{ready=JSON.parse(localStorage.getItem(readyKey)||"{}")||{};used=JSON.parse(localStorage.getItem(usedKey)||"{}")||{};}catch(e){}
@@ -9965,7 +9966,6 @@ loop();
       return true;
     }
 
-    const c = String(code || "").trim().toLowerCase();
     if (c === "1225") {
       try { sessionStorage.setItem("oekakiAttributeGachaTestAccessV1","1"); } catch(e) {}
       if (typeof window.openAttributeGachaPanel === "function") window.openAttributeGachaPanel();

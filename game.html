@@ -8561,14 +8561,7 @@ function triggerBossSpecialAttack() {
 
 let halloweenWaveActive = false;
 window.halloweenWaveActive = false;
-let halloweenWave = 1, halloweenSouls = 0, halloweenEnemies = [], halloweenShopOpen = false, halloweenTransition = 0, halloweenCooldown = 0;
-let halloweenMinionSpawnTimer = 0, halloweenMinionsSummoned = 0;
-let halloweenPlayFrames = 0, halloweenWave1DamageTaken = 0, halloweenBossWavesDefeated = [];
-let halloweenIntroFrame = -1, halloweenItemBox = {x:450,y:250,opened:false,item:"🎃"}, halloweenItemBoxes = [];
-let halloweenBuff = { speed: 1, damage: 1, reduction: 1 }, halloweenLevels = { attack: 0, defense: 0, speed: 0 };
-const halloweenSoulCosts = [2,4,6,8,10,13,16,20,25,30];
-let halloweenShieldFrames = 0, halloweenStartBanner = 0, halloweenResultShown = false;
-let halloweenPlayerBullets = [], halloweenEnemyBullets = [], halloweenMagicOrbs = [];
+const halloweenResultShown = false;
 function update() {
   if (typeof step2Mode !== "undefined" && step2Mode.active) { updateStep2Mode(); return; }
   if (window.gameSavePaused) return;
@@ -11789,10 +11782,7 @@ body.mobile-mode #battlePickupNotice {
       bigSlashAnimTimer, isPausedForSpecial, bossSpecialTimer, bossSpecialState, bossSpecialUses, bossSpecialCooldown,
       bossSpecialObjects, bossSpecialMinion, dmgText, boxes, enemyBullets, magmaZones, slashTimer, dashTimer, dashVX,
       dashVY, carHitThisDash, attackCooldown, gameOver, stageClear, enemyShootTimer, rushTimer, rushDownTimer, enemyRushing,
-      enemySpeedMul, weapon, halloweenWaveActive, halloweenWave, halloweenSouls, halloweenPlayFrames, halloweenWave1DamageTaken, halloweenBossWavesDefeated, halloweenEnemies, halloweenShopOpen,
-      halloweenTransition, halloweenCooldown, halloweenMinionSpawnTimer, halloweenMinionsSummoned, halloweenIntroFrame, halloweenItemBox, halloweenItemBoxes, halloweenBuff, halloweenLevels,
-      halloweenShieldFrames, halloweenStartBanner, halloweenResultShown, halloweenPlayerBullets, halloweenEnemyBullets,
-      halloweenMagicOrbs, itemInventory: window.gameItemInventory || null, adminState: window.admin || {}, adminUnlocked: !!window.adminUnlocked, adminNoCooldown: !!window.adminNoCooldown, adminBoxCount: window.adminBoxCount, halloweenEffects: window.halloweenEffects || {}
+      enemySpeedMul, weapon, halloweenWaveActive, itemInventory: window.gameItemInventory || null, adminState: window.admin || {}, adminUnlocked: !!window.adminUnlocked, adminNoCooldown: !!window.adminNoCooldown, adminBoxCount: window.adminBoxCount, halloweenEffects: window.halloweenEffects || {}
     };
     return JSON.parse(JSON.stringify(state));
   }
@@ -11809,10 +11799,7 @@ body.mobile-mode #battlePickupNotice {
       "specialGaugeMaxed","isGatlingActive","gatlingTimer","isBlackholeActive","blackholeTimer","bigSlashAnimTimer","isPausedForSpecial",
       "bossSpecialTimer","bossSpecialState","bossSpecialUses","bossSpecialCooldown","bossSpecialObjects","bossSpecialMinion","dmgText",
       "boxes","enemyBullets","magmaZones","slashTimer","dashTimer","dashVX","dashVY","carHitThisDash","attackCooldown","gameOver",
-      "stageClear","enemyShootTimer","rushTimer","rushDownTimer","enemyRushing","enemySpeedMul","weapon","halloweenWave","halloweenSouls",
-      "halloweenPlayFrames","halloweenWave1DamageTaken","halloweenBossWavesDefeated","halloweenEnemies","halloweenShopOpen","halloweenTransition","halloweenCooldown","halloweenMinionSpawnTimer","halloweenMinionsSummoned","halloweenIntroFrame","halloweenItemBox","halloweenItemBoxes","halloweenBuff",
-      "halloweenLevels","halloweenShieldFrames","halloweenStartBanner","halloweenResultShown","halloweenPlayerBullets","halloweenEnemyBullets",
-      "halloweenMagicOrbs"
+      "stageClear","enemyShootTimer","rushTimer","rushDownTimer","enemyRushing","enemySpeedMul","weapon"
     ];
     const setters = {
       stage:v=>stage=v,coins:v=>coins=v,p:v=>p=v,enemy:v=>enemy=v,minions:v=>minions=v,stage8TotalSummoned:v=>stage8TotalSummoned=v,
@@ -11836,12 +11823,7 @@ body.mobile-mode #battlePickupNotice {
       dmgText:v=>dmgText=v,boxes:v=>boxes=v,enemyBullets:v=>enemyBullets=v,magmaZones:v=>magmaZones=v,slashTimer:v=>slashTimer=v,dashTimer:v=>dashTimer=v,
       dashVX:v=>dashVX=v,dashVY:v=>dashVY=v,carHitThisDash:v=>carHitThisDash=v,attackCooldown:v=>attackCooldown=v,gameOver:v=>gameOver=v,stageClear:v=>stageClear=v,
       enemyShootTimer:v=>enemyShootTimer=v,rushTimer:v=>rushTimer=v,rushDownTimer:v=>rushDownTimer=v,enemyRushing:v=>enemyRushing=v,enemySpeedMul:v=>enemySpeedMul=v,
-      weapon:v=>weapon=v,halloweenWave:v=>halloweenWave=v,halloweenSouls:v=>halloweenSouls=v,halloweenPlayFrames:v=>halloweenPlayFrames=v,
-      halloweenWave1DamageTaken:v=>halloweenWave1DamageTaken=v,halloweenBossWavesDefeated:v=>halloweenBossWavesDefeated=Array.isArray(v)?v:[],halloweenEnemies:v=>halloweenEnemies=v,
-      halloweenShopOpen:v=>halloweenShopOpen=v,halloweenTransition:v=>halloweenTransition=v,halloweenCooldown:v=>halloweenCooldown=v,halloweenMinionSpawnTimer:v=>halloweenMinionSpawnTimer=v,halloweenMinionsSummoned:v=>halloweenMinionsSummoned=v,halloweenIntroFrame:v=>halloweenIntroFrame=v,
-      halloweenItemBox:v=>halloweenItemBox=v,halloweenItemBoxes:v=>halloweenItemBoxes=Array.isArray(v)?v:(v?[v]:[]),halloweenBuff:v=>halloweenBuff=v,halloweenLevels:v=>halloweenLevels=v,halloweenShieldFrames:v=>halloweenShieldFrames=v,
-      halloweenStartBanner:v=>halloweenStartBanner=v,halloweenResultShown:v=>halloweenResultShown=v,halloweenPlayerBullets:v=>halloweenPlayerBullets=v,
-      halloweenEnemyBullets:v=>halloweenEnemyBullets=v,halloweenMagicOrbs:v=>halloweenMagicOrbs=v
+      weapon:v=>weapon=v
     };
     for(const k of fields) if(Object.prototype.hasOwnProperty.call(d,k)&&setters[k]) setters[k](d[k]);
     currentScreen="game";
@@ -11862,7 +11844,7 @@ body.mobile-mode #battlePickupNotice {
     const gameArea=document.getElementById("gameArea");if(gameArea)gameArea.classList.remove("hidden");
     syncScreenVisibility();
     
-    const label=document.getElementById("stageLabel");if(label)label.style.display=halloweenWaveActive?"none":"";
+    
     updateSpecialGauge();
   }
   function renderRecords(){
@@ -11870,8 +11852,8 @@ body.mobile-mode #battlePickupNotice {
     if(!list.length){body.innerHTML='<p>まだセーブ記録がありません。</p><p style="color:#cbd5e1;font-size:13px">戦闘中に⏸️ →「セーブする」から保存できます。</p>';return;}
     body.innerHTML=list.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).map(rec=>{
       const d=rec.data||{};
-      const mapName=d.halloweenWaveActive?"🎃 ハロウィンマップ":"🌿 通常マップ";
-      const stageText=d.halloweenWaveActive?"Wave "+(d.halloweenWave||1):"Stage "+(d.stage||1);
+      const mapName="🌿 通常マップ";
+      const stageText="Stage "+(d.stage||1);
       const defaultTitle=mapName+" / "+stageText;
       const saveTitle=String(rec.title||defaultTitle);
       return '<article class="game-save-record"><strong>💾 '+esc(saveTitle)+'</strong><p>'+esc(formatDate(rec.createdAt))+'</p><p>'+esc(mapName)+' / '+esc(stageText)+'</p><div class="game-save-actions"><button data-load="'+esc(rec.id)+'">ロード</button><button data-rename="'+esc(rec.id)+'">タイトル変更</button><button data-delete="'+esc(rec.id)+'">削除</button></div></article>';
@@ -11935,7 +11917,7 @@ body.mobile-mode #battlePickupNotice {
     if(t.id==="gameSaveStartSaveBtn"){confirmSave();return;}
     if(t.id==="gameSaveConfirmNo"){showPauseMenu();return;}
     if(t.id==="gameSaveConfirmYes"){commitSave();return;}
-    if(t.dataset.load){const rec=readSaves().find(x=>x.id===t.dataset.load);if(!rec)return;const d=rec.data||{};const label=d.halloweenWaveActive?"ハロウィンマップ Wave "+d.halloweenWave:"通常マップ Stage "+d.stage;showOverlay("ロード確認",'<p>このセーブデータをロードしますか？</p><p>'+esc(formatDate(rec.createdAt))+'</p><p>'+esc(label)+'</p><div class="game-save-actions"><button data-load-confirm="'+esc(rec.id)+'">ロードする</button><button id="gameSaveLoadNo">しない</button></div>',false);return;}
+    if(t.dataset.load){const rec=readSaves().find(x=>x.id===t.dataset.load);if(!rec)return;const d=rec.data||{};const label="通常マップ Stage "+d.stage;showOverlay("ロード確認",'<p>このセーブデータをロードしますか？</p><p>'+esc(formatDate(rec.createdAt))+'</p><p>'+esc(label)+'</p><div class="game-save-actions"><button data-load-confirm="'+esc(rec.id)+'">ロードする</button><button id="gameSaveLoadNo">しない</button></div>',false);return;}
     if(t.id==="gameSaveLoadNo"){renderRecords();return;}
     if(t.dataset.loadConfirm){const rec=readSaves().find(x=>x.id===t.dataset.loadConfirm);if(rec)beginLoad(rec);return;}
     if(t.dataset.rename){

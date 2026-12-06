@@ -3581,6 +3581,42 @@ body{
         <button onclick="selectNormalMap()">通常マップで遊ぶ</button>
         <button class="map-tutorial-button" onclick="askMapTutorial('normal')">📘 チュートリアル</button>
       </div>
+<div id="draw" class="hidden">
+  <div id="skinAttributeGachaMachine" aria-label="スキン属性ガチャ（準備中）">
+    <div class="attribute-gacha-title">🌈 スキン属性ガチャ</div>
+    <div class="attribute-gacha-globe">
+      <div class="attribute-gacha-capsules"><i>🔴</i><i>🔵</i><i>🟡</i><i>🟣</i><i>🟢</i><i>⚪</i></div>
+      <div class="attribute-gacha-globe-shine"></div>
+    </div>
+    <div class="attribute-gacha-body">
+      <div class="attribute-gacha-dispenser"><span>🎁</span></div>
+      <div class="attribute-gacha-coin">COIN</div>
+      <div class="attribute-gacha-knob"><span></span></div>
+    </div>
+    <div class="attribute-gacha-base"></div>
+    <div class="attribute-gacha-lock" id="skinAttributeGachaLockLabel">🔒 テスト解放で利用可能</div>
+    <button id="skinAttributeGachaSpinLocked" type="button">🎰 ガチャ画面を開く</button>
+  </div>
+  <h2>狙う武器を選択して描こう！</h2>
+  <button id="gearBtn" title="キー設定">⚙️</button>
+  <div class="weapon-select-box">
+    <p style="margin-bottom:8px; font-size:14px;"><b>【狙う武器を選択（ガイド付き）】</b></p>
+    <button id="btnWand" onclick="selectTargetWeapon('🪄')">🪄 魔法の杖</button>
+    <button id="btnSword" onclick="selectTargetWeapon('⚔️')">⚔️ 剣</button>
+    <button id="btnFree" class="active" onclick="selectTargetWeapon('FREE')">🎨 自由描画</button>
+  </div>
+  <p id="guideInstruction" style="color:#ffcc00; font-size:14px; margin-bottom:8px;">★マークを丁寧になぞろう！ずれると他の武器になっちゃうぞ！</p>
+  <canvas id="drawCanvas" width="400" height="400"></canvas>
+  <div id="skinControls"><div id="skinControlButtons" style="display:flex;gap:6px;width:100%;"><button id="skinToggleBtn" type="button" style="flex:1;min-width:0;">🎨 スキン選択</button><button id="skinResetDefaultBtn" type="button" title="スキンを😂に戻す" style="flex:1;min-width:0;background:#7c3aed;color:#fff;border:1px solid #c4b5fd;">😂 に戻す</button></div><button id="fusionCodeBtn" type="button" style="width:100%;margin-top:6px;background:#334155;border:1px solid #94a3b8;color:#f8fafc;">⚗️ ヒューズスキンマシン</button><div id="skinPanel" class="hidden" role="dialog" aria-label="スキン選択"><h3>🎨 スキン選択</h3><div id="skinGrid"></div><p id="skinMessage" aria-live="polite"></p><button id="skinCloseBtn" type="button">閉じる</button></div></div>
+  <button id="expandDrawBtn" type="button">🔍 大きくする</button>
+  <button id="closeDrawExpandBtn" type="button">✕ 閉じる</button><br>
+  <button id="judgeBtn">武器決定（やり直し不可！）</button>
+  <button id="clearBtn">描き直す</button>
+  <p id="result" style="margin: 10px 0; font-size: 20px; font-weight:bold;"></p>
+  <button id="tutorialReplayBtn type="button" onclick="startTutorialFromDraw()">📘 チュートリアル</button>
+  <button id="battleBtn" class="hidden" style="font-size: 18px; background: #28a745;">戦闘開始</button>
+</div>
+
       <div class="map-option map-story-option" id="storyModeOption"><h2>📖 ストーリーモード</h2><p>ワールド1〜3の物語をアニメーションで振り返る</p><span class="map-lock-label">🌌 ワールド1〜3収録</span><button type="button" id="storyModeOpen" onclick="openStorySummary()">ストーリーモードを開く</button></div>
       <div class="map-option" id="christmasMapOption"><h2>🎄 クリスマスマップ</h2><p>サンタになって冬のミッションに挑戦！</p><span class="map-lock-label" style="color:#16a34a">🎉 公開中！だれでも遊べるよ</span><button type="button" onclick="openChristmasMapSetup()">🎅 クリスマスマップで遊ぶ</button></div>
     </div>
@@ -3597,7 +3633,79 @@ body{
   <path d="M103 73 L103 56 M190 73 L190 56" stroke="#8b5a35" stroke-width="7" stroke-linecap="round"/>
   <path d="M95 55 L198 55" stroke="#8b5a35" stroke-width="9" stroke-linecap="round"/>
 </svg><canvas id="christmasSledRider" width="88" height="88" aria-label="使用中のスキン"></canvas></div><div class="christmas-sled-options"><button type="button" data-sled-color="red" onclick="selectChristmasSled('red')">🟥 赤いソリ</button><button type="button" data-sled-color="blue" onclick="selectChristmasSled('blue')">🟦 青いソリ</button><button type="button" data-sled-color="green" onclick="selectChristmasSled('green')">🟩 緑のソリ</button></div><p id="christmasSledMessage" aria-live="polite">選択中：赤いソリ</p><button type="button" id="christmasMissionStartButton" onclick="startChristmasMission()">🎄 クリスマスミッションスタート</button><button type="button" class="christmas-back-button" onclick="setScreen('mapSelect')">マップ選択に戻る</button></div></div>
-<div id="mapTutorialConfirm" class="hidden" role="dialog" aria-modal="true"><div class="map-confirm-card"><h2>📘 チュートリアル</h2><p>チュートリアルを見ますか？</p><button onclick="confirmMapTutorial(true)">はい</button><button onclick="confirmMapTutorial(false)">いいえ</button></div></div>
+<div id="mapTutorialConfirm" class="hidden" role="dialog" aria-modal="true"><div class="map-confirm-card"><h2>📘 チュートリアル</h2><p>チュートリアルを見ますか？</p><button onclick="confirmMapTutorial(true)">はい</button><button onclick="confirmMapTutorial(false)">いいえ</button></div>
+<div id="count" class="hidden" style="margin-top: 100px;"><h1 id="countText" style="font-size: 72px;">3</h1></div>
+<div id="gameArea" class="hidden">
+  <h2 id="stageLabel">🌳 Stage 1</h2>
+  <div id="specialGaugeContainer" aria-label="必殺技チャージゲージ" style="margin:2px auto 4px;">
+    <span>必殺技チャージ</span>
+    <progress id="specialGauge" max="1" value="0"></progress>
+    <span id="specialGaugePercent">0%</span>
+  </div>
+  <div style="margin: 8px 0;">
+    HP:<span id="hp">150</span>/<span id="maxHpText">150</span> 敵HP:<span id="ehp">200</span> 💰:<span id="coinText">0</span> <span id="diamondHud" style="color:#67e8f9;font-weight:800;">💎:<span id="diamondText">0</span></span> 攻撃×<span id="atkText">1.0</span> 🛡️:<span id="shieldText">0.0s</span> 🗿:<span id="reviveText">なし</span>
+  </div>
+  <div id="chargeContainer">Charge <progress id="charge" max="150" value="0" style="width: 200px; height: 20px;"></progress></div>
+<div id="sougoHammerHud" class="hidden" style="position:fixed;top:64px;left:8px;z-index:99988;background:rgba(35,12,60,.94);border:2px solid #c084fc;border-radius:12px;padding:8px 12px;color:#fff;min-width:210px;box-shadow:0 0 12px #9333ea;font-size:14px">
+  <div style="font-size:18px;font-weight:bold">⚒️ ハンマーチャージ</div>
+  <div style="display:flex;justify-content:space-between;gap:12px"><span>チャージ</span><b id="sougoHammerChargeText">0%</b></div>
+  <progress id="sougoHammerChargeBar" max="150" value="0" style="width:100%;height:14px;accent-color:#c084fc"></progress>
+  <div style="display:flex;justify-content:space-between;gap:12px;margin-top:4px"><span>次の攻撃まで</span><b id="sougoHammerCooldownText">攻撃可能</b></div>
+  <progress id="sougoHammerCooldownBar" max="7" value="0" style="width:100%;height:10px;accent-color:#f59e0b"></progress>
+  <div id="sougoHammerDamageText" style="text-align:center;margin-top:3px">予想ダメージ：20</div>
+</div>
+  <div id="msg"></div>
+  <canvas id="game" width="900" height="500"></canvas>
+  <p id="guideText">設定キーで移動 / 攻撃キー長押し→離して攻撃 (右クリックでチャージキャンセル) / <b>[Q] キーで必殺技</b></p>
+</div>
+<div id="resultScreen" class="hidden" aria-label="ゲーム結果">
+  <div id="resultViewport">
+    <div id="resultTrack">
+      <section class="resultPage">
+        <h1>🎮 ゲーム結果</h1>
+        <div class="resultStatus" id="resultStatus">CLEAR!</div>
+        <div class="resultScore"><span id="resultTotal">0</span><small>pt</small></div>
+        <div class="resultRank" id="resultRank">C</div>
+        <div class="resultBreakdown" id="resultBreakdown"></div>
+        <div class="resultAdmin" id="resultAdmin"></div>
+        <button id="resultToTitle" class="resultMainBtn">タイトルへ戻る</button>
+        <div class="resultSwipeHint">← 結果　　右へスライド →　制度表</div>
+      </section>
+      <section class="resultPage">
+        <h1>📊 ポイント制度表</h1>
+        <div class="resultRules">
+          <h3>基本ポイント</h3>
+          <p>👾 敵撃破：+2pt</p>
+          <p>👑 ボス撃破：+40pt</p>
+          <p>🪙 コイン：普通 +2 / レア +5 / 超レア +14 / 激レア +20</p>
+          <p>🎁 宝箱：+7pt</p>
+          <p>❤️ 残りHP：100%以上 +50 / 80～99% +30 / 60～79% +25 / 40～59% +18 / 20～39% +7 / 1～19% +5 / 0 +0</p>
+          <p>💥 総ダメージ：0 +70 / 1～20 +40 / 21～40 +35 / 41～60 +25 / 61～80 +20 / 81～100 +15 / 101～150 +10 / 151～200 +6 / 201以上 +0</p>
+          <p>🏆 全8ステージクリア：+60pt</p>
+          <p>🔒 必殺技を一度も使用せずクリア：+50pt</p>
+          <p>🪐 STEP 2・4ステージクリア：+50pt</p>
+          <h3>🏆 ランク</h3>
+          <p>C：0～79　 B：80～159　 A：160～239　 AA：240～299</p>
+          <p>S：300～399　 Z：400～499　 UR：500～599</p>
+          <p>🌟 BEST：600～729　 💎 GATYA：730～850　 👑 Admin Rank：特殊条件</p>
+          <p class="resultNote">※ Stage 4は最初の6体まで敵撃破ポイント対象。</p>
+        </div>
+        <button id="resultBackBtn" class="resultMainBtn">結果画面へ戻る</button>
+        <div class="resultSwipeHint">← 左へスライド　　制度表 →</div>
+      </section>
+    </div>
+  </div>
+</div>
+<div id="mobileControls" aria-label="スマホ操作パネル">
+  <div id="mobileHint">左：移動　右：照準　攻撃：タップ</div>
+  <div id="moveStick" class="mobile-stick"><div class="stick-knob"></div></div>
+  <div id="aimStick" class="mobile-stick"><div class="stick-knob"></div></div>
+  <button id="mobileAttack" class="mobile-btn">⚔️<br>攻撃</button>
+  <button id="mobileSpecial" class="mobile-btn">Q<br>必殺</button>
+  <button id="mobileShield" class="mobile-btn">🛡️<br>盾</button>
+  <button id="mobileChest" class="mobile-btn">📦<br>宝箱</button>
+</div>
+</div>
 
 <div id="chronicleOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="ストーリーモードまとめ">
 <style id="chronicle-summary-style">#chronicleOverlay{position:fixed;inset:0;z-index:2147483600;background:#050914;color:#f8fafc;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;font-family:inherit}#chronicleOverlay.hidden{display:none}#chronicleOverlay .chronicle-card{position:relative;width:min(900px,96vw);min-height:min(600px,88vh);border:1px solid #64748b;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#1e3a5f 0%,#0b1629 52%,#030712 100%);box-shadow:0 24px 90px #000b;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:28px;box-sizing:border-box}#chronicleOverlay .chronicle-stars{position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#93c5fd 1px,transparent 1px);background-size:53px 53px,79px 79px;background-position:0 0,24px 31px;animation:chronicleDrift 18s linear infinite}#chronicleOverlay .chronicle-head,#chronicleOverlay .chronicle-content,#chronicleOverlay .chronicle-controls{position:relative;z-index:1;width:100%;text-align:center}#chronicleOverlay .chronicle-kicker{font-size:12px;letter-spacing:5px;color:#93c5fd;font-weight:900}#chronicleOverlay .chronicle-title{font-size:clamp(25px,5vw,42px);font-weight:1000;margin:10px 0;text-shadow:0 4px 24px #38bdf866}#chronicleOverlay .chronicle-art{height:clamp(150px,30vh,245px);display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,42px);font-size:clamp(48px,9vw,92px);filter:drop-shadow(0 8px 20px #0008)}#chronicleOverlay .chronicle-art span{display:inline-block;animation:chronicleFloat 2.8s ease-in-out infinite}#chronicleOverlay .chronicle-art span:nth-child(2){animation-delay:.25s}#chronicleOverlay .chronicle-art span:nth-child(3){animation-delay:.5s}#chronicleOverlay .chronicle-text{max-width:680px;margin:0 auto;color:#dbeafe;font-size:clamp(15px,2.3vw,19px);line-height:1.9}#chronicleOverlay .chronicle-progress{display:flex;justify-content:center;gap:9px;margin-top:22px}#chronicleOverlay .chronicle-dot{width:9px;height:9px;border-radius:50%;background:#475569}#chronicleOverlay .chronicle-dot.active{background:#7dd3fc;box-shadow:0 0 14px #38bdf8}#chronicleOverlay .chronicle-controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:22px}#chronicleOverlay .chronicle-controls button{border:1px solid #93c5fd;border-radius:12px;padding:11px 20px;background:#164e63;color:white;font-weight:900;cursor:pointer}#chronicleOverlay .chronicle-controls button.primary{background:linear-gradient(135deg,#2563eb,#0e7490)}#chronicleOverlay .chronicle-close{position:absolute;right:14px;top:14px;z-index:2;background:#1e293b!important}#chronicleOverlay .chronicle-card.is-changing .chronicle-content{animation:chronicleReveal .65s ease both}

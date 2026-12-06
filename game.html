@@ -3581,6 +3581,13 @@ body{
         <button onclick="selectNormalMap()">通常マップで遊ぶ</button>
         <button class="map-tutorial-button" onclick="askMapTutorial('normal')">📘 チュートリアル</button>
       </div>
+
+
+      <div class="map-option map-story-option" id="storyModeOption"><h2>📖 ストーリーモード</h2><p>ワールド1〜3の物語をアニメーションで振り返る</p><span class="map-lock-label">🌌 ワールド1〜3収録</span><button type="button" id="storyModeOpen" onclick="openStorySummary()">ストーリーモードを開く</button></div>
+      <div class="map-option" id="christmasMapOption"><h2>🎄 クリスマスマップ</h2><p>サンタになって冬のミッションに挑戦！</p><span class="map-lock-label" style="color:#16a34a">🎉 公開中！だれでも遊べるよ</span><button type="button" onclick="openChristmasMapSetup()">🎅 クリスマスマップで遊ぶ</button></div>
+    </div>
+  </div>
+</div>
 <div id="draw" class="hidden">
   <div id="skinAttributeGachaMachine" aria-label="スキン属性ガチャ（準備中）">
     <div class="attribute-gacha-title">🌈 スキン属性ガチャ</div>
@@ -3617,11 +3624,6 @@ body{
   <button id="battleBtn" class="hidden" style="font-size: 18px; background: #28a745;">戦闘開始</button>
 </div>
 
-      <div class="map-option map-story-option" id="storyModeOption"><h2>📖 ストーリーモード</h2><p>ワールド1〜3の物語をアニメーションで振り返る</p><span class="map-lock-label">🌌 ワールド1〜3収録</span><button type="button" id="storyModeOpen" onclick="openStorySummary()">ストーリーモードを開く</button></div>
-      <div class="map-option" id="christmasMapOption"><h2>🎄 クリスマスマップ</h2><p>サンタになって冬のミッションに挑戦！</p><span class="map-lock-label" style="color:#16a34a">🎉 公開中！だれでも遊べるよ</span><button type="button" onclick="openChristmasMapSetup()">🎅 クリスマスマップで遊ぶ</button></div>
-    </div>
-  </div>
-</div>
 <div id="christmasSetupScreen" class="hidden" aria-label="クリスマスマップ準備画面"><div class="christmas-setup-card"><h2>🎅 クリスマスミッション</h2><p>好きな色のソリを選んでね！</p><div id="christmasSledCanvas" aria-label="選択中のソリ">
 <svg id="christmasSledSvg" viewBox="0 0 320 190" role="img" aria-label="色を変更できるソリ" style="width:min(340px,92%);height:auto;overflow:visible">
   <ellipse cx="157" cy="158" rx="125" ry="12" fill="#23465b" opacity=".13"/>
@@ -3634,6 +3636,7 @@ body{
   <path d="M95 55 L198 55" stroke="#8b5a35" stroke-width="9" stroke-linecap="round"/>
 </svg><canvas id="christmasSledRider" width="88" height="88" aria-label="使用中のスキン"></canvas></div><div class="christmas-sled-options"><button type="button" data-sled-color="red" onclick="selectChristmasSled('red')">🟥 赤いソリ</button><button type="button" data-sled-color="blue" onclick="selectChristmasSled('blue')">🟦 青いソリ</button><button type="button" data-sled-color="green" onclick="selectChristmasSled('green')">🟩 緑のソリ</button></div><p id="christmasSledMessage" aria-live="polite">選択中：赤いソリ</p><button type="button" id="christmasMissionStartButton" onclick="startChristmasMission()">🎄 クリスマスミッションスタート</button><button type="button" class="christmas-back-button" onclick="setScreen('mapSelect')">マップ選択に戻る</button></div></div>
 <div id="mapTutorialConfirm" class="hidden" role="dialog" aria-modal="true"><div class="map-confirm-card"><h2>📘 チュートリアル</h2><p>チュートリアルを見ますか？</p><button onclick="confirmMapTutorial(true)">はい</button><button onclick="confirmMapTutorial(false)">いいえ</button></div>
+
 <div id="count" class="hidden" style="margin-top: 100px;"><h1 id="countText" style="font-size: 72px;">3</h1></div>
 <div id="gameArea" class="hidden">
   <h2 id="stageLabel">🌳 Stage 1</h2>
@@ -3706,6 +3709,7 @@ body{
   <button id="mobileChest" class="mobile-btn">📦<br>宝箱</button>
 </div>
 </div>
+
 
 <div id="chronicleOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="ストーリーモードまとめ">
 <style id="chronicle-summary-style">#chronicleOverlay{position:fixed;inset:0;z-index:2147483600;background:#050914;color:#f8fafc;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;font-family:inherit}#chronicleOverlay.hidden{display:none}#chronicleOverlay .chronicle-card{position:relative;width:min(900px,96vw);min-height:min(600px,88vh);border:1px solid #64748b;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#1e3a5f 0%,#0b1629 52%,#030712 100%);box-shadow:0 24px 90px #000b;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:28px;box-sizing:border-box}#chronicleOverlay .chronicle-stars{position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#93c5fd 1px,transparent 1px);background-size:53px 53px,79px 79px;background-position:0 0,24px 31px;animation:chronicleDrift 18s linear infinite}#chronicleOverlay .chronicle-head,#chronicleOverlay .chronicle-content,#chronicleOverlay .chronicle-controls{position:relative;z-index:1;width:100%;text-align:center}#chronicleOverlay .chronicle-kicker{font-size:12px;letter-spacing:5px;color:#93c5fd;font-weight:900}#chronicleOverlay .chronicle-title{font-size:clamp(25px,5vw,42px);font-weight:1000;margin:10px 0;text-shadow:0 4px 24px #38bdf866}#chronicleOverlay .chronicle-art{height:clamp(150px,30vh,245px);display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,42px);font-size:clamp(48px,9vw,92px);filter:drop-shadow(0 8px 20px #0008)}#chronicleOverlay .chronicle-art span{display:inline-block;animation:chronicleFloat 2.8s ease-in-out infinite}#chronicleOverlay .chronicle-art span:nth-child(2){animation-delay:.25s}#chronicleOverlay .chronicle-art span:nth-child(3){animation-delay:.5s}#chronicleOverlay .chronicle-text{max-width:680px;margin:0 auto;color:#dbeafe;font-size:clamp(15px,2.3vw,19px);line-height:1.9}#chronicleOverlay .chronicle-progress{display:flex;justify-content:center;gap:9px;margin-top:22px}#chronicleOverlay .chronicle-dot{width:9px;height:9px;border-radius:50%;background:#475569}#chronicleOverlay .chronicle-dot.active{background:#7dd3fc;box-shadow:0 0 14px #38bdf8}#chronicleOverlay .chronicle-controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:22px}#chronicleOverlay .chronicle-controls button{border:1px solid #93c5fd;border-radius:12px;padding:11px 20px;background:#164e63;color:white;font-weight:900;cursor:pointer}#chronicleOverlay .chronicle-controls button.primary{background:linear-gradient(135deg,#2563eb,#0e7490)}#chronicleOverlay .chronicle-close{position:absolute;right:14px;top:14px;z-index:2;background:#1e293b!important}#chronicleOverlay .chronicle-card.is-changing .chronicle-content{animation:chronicleReveal .65s ease both}

@@ -4026,7 +4026,16 @@ window.addEventListener('orientationchange', () => {
 
 let pendingMapTutorial = null;
 function setRankPointTableForMap(){const overlay=document.getElementById("rankPointOverlay");let button=document.getElementById("rankPointBtn");if(!button){button=document.createElement("button");button.id="rankPointBtn";button.type="button";button.style.position="fixed";button.style.right="100px";button.style.top="8px";button.style.fontSize="24px";button.style.padding="6px";button.style.zIndex="310";const overlayEl=document.getElementById("rankPointOverlay");if(overlayEl)document.body.insertBefore(button,overlayEl);else document.body.appendChild(button);}button.textContent="🔰";button.title="ランク・ポイント表";button.onclick=()=>window.openRankPointTable&&window.openRankPointTable();if(overlay)overlay.classList.add("hidden");}
-function selectNormalMap(){window.halloweenWaveActive=false;window.halloweenWaveTestRequested=false;setRankPointTableForMap();setScreen("draw");redrawCanvas();}
+function selectNormalMap(){
+  window.halloweenWaveActive=false;window.halloweenWaveTestRequested=false;
+  try{setRankPointTableForMap();}catch(e){console.error("[OekakiBattle] rank table setup:",e);}
+  // 画面切替の失敗で空白にならないよう、通常マップの表示を明示的に復旧する。
+  try{setScreen("draw");}catch(e){console.error("[OekakiBattle] screen switch:",e);}
+  const map=document.getElementById("mapSelect"),draw=document.getElementById("draw");
+  if(map)map.classList.add("hidden");
+  if(draw)draw.classList.remove("hidden");
+  try{redrawCanvas();}catch(e){console.error("[OekakiBattle] canvas redraw:",e);window.__oekakiLastDrawError=String(e&&e.stack||e);}
+}
 function askMapTutorial(map){pendingMapTutorial=map;document.getElementById("mapTutorialConfirm").classList.remove("hidden");}
 function confirmMapTutorial(yes){document.getElementById("mapTutorialConfirm").classList.add("hidden");if(!yes){setScreen("mapSelect");return;}if(pendingMapTutorial==="normal")setScreen("tutorialChoice");}
 
@@ -12117,6 +12126,7 @@ function advanceStep2Mode(){
   }
   function updateChristmasMission(now){
     if(!mission||mission.ended)return;
+    try{
     const dt=Math.min(.04,(now-missionLast)/1000||0);missionLast=now;
     if(mission.keys.up||mission.keys.w||mission.keys.arrowup)mission.y-=mission.speed*dt;
     if(mission.keys.down||mission.keys.s||mission.keys.arrowdown)mission.y+=mission.speed*dt;
@@ -12150,10 +12160,17 @@ function advanceStep2Mode(){
       o.x-=o.vx*dt;o.y+=o.vy*dt;
       if(o.type==="gift"&&!o.remove&&Math.hypot(o.x-mission.playerX,o.y-mission.y)<o.r+25){
         o.remove=true;const roll=Math.random()*100;const message=document.getElementById("christmasMissionMessage");
-        if(roll<68){coins+=100;const coinText=document.getElementById("coinText");if(coinText)coinText.textContent=String(coins);if(message)message.textContent="🎁 プレゼントGET！ゴールド100を獲得！";}
-        else if(roll<88){mission.invincibleTimer=10;if(message)message.textContent="🎁 プレゼントGET！10秒間無敵！";}
-        else if(roll<95){window.addMADiamonds(1);if(message)message.textContent="🎁 プレゼントGET！💎ダイヤ1個を獲得！";}
-        else{mission.doubleReward=true;if(message)message.textContent="🎁 プレゼントGET！今回の報酬は3択から2つ選べる！";}
+        try{
+          if(roll<68){coins+=100;const coinText=document.getElementById("coinText");if(coinText)coinText.textContent=String(coins);if(message)message.textContent="🎁 プレゼントGET！ゴールド100を獲得！";}
+          else if(roll<88){mission.invincibleTimer=10;if(message)message.textContent="🎁 プレゼントGET！10秒間無敵！";}
+          else if(roll<95){
+            if(typeof window.addMADiamonds==="function")window.addMADiamonds(1);
+            if(message)message.textContent="🎁 プレゼントGET！💎ダイヤ1個を獲得！";
+          }else{mission.doubleReward=true;if(message)message.textContent="🎁 プレゼントGET！今回の報酬は3択から2つ選べる！";}
+        }catch(rewardError){
+          console.error("[OekakiBattle] Christmas gift reward:",rewardError);
+          if(message)message.textContent="🎁 プレゼントは取得したよ。報酬の表示に問題があったため、続けて遊べます。";
+        }
       }
       if(o.type==="counterSnowball"&&o.reflected&&o.x>=mission.bossX-45){o.remove=true;mission.bossHp=Math.max(0,mission.bossHp-1);mission.bossHits++;const p=document.getElementById("christmasMissionProgress");if(p)p.textContent="☃️ ボスHP "+mission.bossHp+" / "+mission.bossMaxHp;const m=document.getElementById("christmasMissionMessage");if(m)m.textContent="❄️ 雪玉を跳ね返してボスに命中！";if(mission.bossHp<=0)endChristmasMission(true,"巨大スノーマンを撃破！");}
     });
@@ -12166,6 +12183,12 @@ function advanceStep2Mode(){
     mission.elapsedTotal=mission.elapsed;
     drawChristmasMission();
     if(!mission.ended)missionRaf=requestAnimationFrame(updateChristmasMission);
+    }catch(frameError){
+      console.error("[OekakiBattle] Christmas mission frame:",frameError);
+      mission.ended=true;cancelAnimationFrame(missionRaf);
+      const message=document.getElementById("christmasMissionMessage");
+      if(message)message.textContent="ゲーム処理でエラーが発生したため一時停止しました。ページを再読み込みしてください。";
+    }
   }
   function deliverChristmasGift(){
     if(!mission||mission.ended)return;
@@ -12181,7 +12204,14 @@ function advanceStep2Mode(){
     target.delivered=true;mission.deliveredCount++;
     const progress=document.getElementById("christmasMissionProgress");if(progress)progress.textContent="配達 "+mission.deliveredCount+" / "+mission.goal;
     if(message)message.textContent="🎁 CPUにプレゼントを届けた！";
-    if(mission.deliveredCount>=mission.goal)endChristmasMission(true,mission.goal+"人に配達完了");
+    if(mission.deliveredCount>=mission.goal){
+      try{endChristmasMission(true,mission.goal+"人に配達完了");}
+      catch(deliveryError){
+        console.error("[OekakiBattle] Christmas delivery completion:",deliveryError);
+        mission.ended=true;cancelAnimationFrame(missionRaf);
+        if(message)message.textContent="配達は完了！結果画面の準備で問題が起きました。再読み込みしてください。";
+      }
+    }
   }
   window.startChristmasMission=function(){
     if(typeof window.unlockPlayerTitle==="function"){window.unlockPlayerTitle("christmas_snowman");window.unlockPlayerTitle("christmas_santa_title");}

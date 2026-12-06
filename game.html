@@ -3477,6 +3477,59 @@ body{
 
 
 <!-- Christmas map public release: no test-code gate -->
+
+<style id="map-select-visibility-recovery">
+/* マップ選択画面のカードが背景だけになってしまう場合の表示復旧 */
+#mapSelect:not(.hidden){
+ display:flex !important;
+ visibility:visible !important;
+ opacity:1 !important;
+}
+#mapSelect:not(.hidden) > .map-select-card{
+ display:block !important;
+ visibility:visible !important;
+ opacity:1 !important;
+ position:relative !important;
+ z-index:20 !important;
+ width:min(760px,100%) !important;
+ min-height:220px !important;
+ color:#172033 !important;
+ background:rgba(255,255,255,.96) !important;
+ border:2px solid #64748b !important;
+ border-radius:20px !important;
+ padding:24px !important;
+ box-sizing:border-box !important;
+}
+#mapSelect:not(.hidden) .map-options,
+#mapSelect:not(.hidden) .map-option{
+ display:grid !important;
+ visibility:visible !important;
+ opacity:1 !important;
+}
+#mapSelect:not(.hidden) .map-option{
+ display:block !important;
+ color:#172033 !important;
+ background:#e8eef5 !important;
+ border:1px solid #64748b !important;
+ border-radius:14px !important;
+ padding:18px !important;
+}
+#mapSelect:not(.hidden) .map-option h2,
+#mapSelect:not(.hidden) .map-option p,
+#mapSelect:not(.hidden) .map-select-card h1{
+ color:#172033 !important;
+ visibility:visible !important;
+ opacity:1 !important;
+}
+#mapSelect:not(.hidden) .map-option button{
+ display:block !important;
+ visibility:visible !important;
+ opacity:1 !important;
+ position:relative !important;
+ z-index:21 !important;
+ pointer-events:auto !important;
+}
+</style>
 </head>
 <body>
 

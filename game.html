@@ -3532,27 +3532,20 @@ body{
 </style>
 
 <style id="draw-screen-click-layer-fix">
-/* 通常マップのお絵かき画面が透明な固定レイヤーに覆われないようにする */
+/* 描画画面は通常の重なり順に戻し、ショップ等のモーダルを前面表示できるようにする */
 html body #draw:not(.hidden){
   position:relative !important;
-  z-index:960030 !important;
-  isolation:isolate !important;
+  z-index:1 !important;
+  isolation:auto !important;
   pointer-events:auto !important;
 }
 html body #draw:not(.hidden) button,
 html body #draw:not(.hidden) input,
 html body #draw:not(.hidden) select,
-html body #draw:not(.hidden) canvas,
-html body #draw:not(.hidden) .weapon-select-box,
-html body #draw:not(.hidden) #skinControls,
-html body #draw:not(.hidden) #skinPanel,
-html body #draw:not(.hidden) #fusionMainScreen,
-html body #draw:not(.hidden) #fusionRestorePanel{
+html body #draw:not(.hidden) canvas{
   pointer-events:auto !important;
 }
 html body #draw:not(.hidden) button{
-  position:relative;
-  z-index:960031;
   touch-action:manipulation;
 }
 </style>

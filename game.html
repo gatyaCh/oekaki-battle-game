@@ -10055,6 +10055,74 @@ body.step2-admin-enabled #hushBtn{
 })();
 </script>
 
+
+<script id="special-day-login-bonus-v1">
+(function(){
+ "use strict";
+ const START=Date.UTC(2026,11,12,12,0,0), DAY=86400000, END=Date.UTC(2027,0,5,14,59,59);
+ const CLAIM_KEY="oekakiLoginBonusClaimedV2";
+ const bonuses=[
+  {day:3,label:"💰 ゴールド500",type:"gold",amount:500},
+  {day:7,label:"💰 ゴールド1,000",type:"gold",amount:1000},
+  {day:11,label:"💎 ダイヤ1個",type:"diamond",amount:1},
+  {day:15,label:"🎁 限定スキン＋💎10個",type:"limited"}
+ ];
+ const readClaims=()=>{try{return JSON.parse(localStorage.getItem(CLAIM_KEY)||"{}")||{};}catch(e){return {};}};
+ const writeClaims=v=>{try{localStorage.setItem(CLAIM_KEY,JSON.stringify(v));}catch(e){}};
+ function currentDay(now){return now<START?0:Math.min(15,Math.floor((now-START)/DAY)+1);}
+ function ensureUI(){
+  if(document.getElementById("specialDayLoginBtn"))return;
+  const style=document.createElement("style");
+  style.textContent="#specialDayLoginBtn{position:fixed;right:238px;top:8px;z-index:1000001;font-size:23px;padding:6px 9px;background:#164e63;border:2px solid #67e8f9;border-radius:10px}#specialDayLoginPanel{position:fixed;inset:0;z-index:1000003;background:#050a14f5;color:#fff;padding:20px;overflow:auto;box-sizing:border-box}#specialDayLoginPanel.hidden{display:none!important}#specialDayLoginPanel .sdl-inner{width:min(680px,100%);margin:20px auto;text-align:center}#specialDayLoginPanel .sdl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}#specialDayLoginPanel .sdl-card{padding:16px 10px;border:2px solid #64748b;border-radius:14px;background:linear-gradient(145deg,#334155,#172033)}#specialDayLoginPanel .sdl-card.ready{border-color:#22d3ee;background:linear-gradient(145deg,#164e63,#1e3a5f)}#specialDayLoginPanel .sdl-card.done{border-color:#22c55e;background:linear-gradient(145deg,#14532d,#172033)}#specialDayLoginPanel .sdl-card b{display:block;font-size:19px;margin:6px 0}#specialDayLoginPanel .sdl-card button{margin-top:8px;background:#0e7490;font-weight:900}#specialDayLoginPanel .sdl-note{color:#cbd5e1;font-size:13px}@media(max-width:520px){#specialDayLoginBtn{right:232px}#specialDayLoginPanel .sdl-grid{gap:7px}#specialDayLoginPanel .sdl-card{padding:12px 5px}#specialDayLoginPanel .sdl-card b{font-size:15px}}";
+  document.head.appendChild(style);
+  const btn=document.createElement("button");btn.id="specialDayLoginBtn";btn.type="button";btn.title="特定日数ログイン報酬";btn.textContent="🎁";
+  const panel=document.createElement("div");panel.id="specialDayLoginPanel";panel.className="hidden";panel.innerHTML='<div class="sdl-inner"><h2>🎁 特定日数ログインボーナス</h2><p>3・7・11・15日目に、通常報酬とは別に特別報酬を受け取れます。</p><p id="sdlStatus" class="sdl-note"></p><div class="sdl-grid" id="sdlGrid"></div><button type="button" id="sdlClose">閉じる</button></div>';
+  document.body.append(btn,panel);
+  btn.addEventListener("click",()=>{panel.classList.remove("hidden");render();});
+  panel.addEventListener("click",e=>{if(e.target===panel)panel.classList.add("hidden");});
+  panel.querySelector("#sdlClose").addEventListener("click",()=>panel.classList.add("hidden"));
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")panel.classList.add("hidden");});
+ }
+ function award(bonus){
+  if(bonus.type==="gold"){
+   if(typeof coins==="number"){coins+=bonus.amount;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);}
+   else return false;
+  }else if(bonus.type==="diamond"){
+   if(typeof window.addMADiamonds!=="function")return false;window.addMADiamonds(bonus.amount);
+  }else{
+   const ids=["limited2_unknown2","limited2_unknown3","limited2_unknown4"];
+   let data={};try{data=JSON.parse(localStorage.getItem("oekakiBattleSkinsV1")||"{}")||{};}catch(e){}
+   const unlocked=Array.isArray(data.unlocked)?data.unlocked:[];
+   const pool=ids.filter(id=>!unlocked.includes(id));
+   const chosen=(pool.length?pool:ids)[Math.floor(Math.random()*(pool.length||ids.length))];
+   if(typeof window.unlockGameSkin==="function")window.unlockGameSkin(chosen);
+   else{data.unlocked=unlocked.includes(chosen)?unlocked:[...unlocked,chosen];try{localStorage.setItem("oekakiBattleSkinsV1",JSON.stringify(data));}catch(e){return false;}}
+   if(typeof window.addMADiamonds!=="function")return false;window.addMADiamonds(10);
+  }
+  return true;
+ }
+ function render(){
+  const now=Date.now(),day=currentDay(now),claims=readClaims(),grid=document.getElementById("sdlGrid"),status=document.getElementById("sdlStatus");
+  if(!grid)return;
+  if(status)status.textContent=now<START?"開始：12月12日 21:00":now>END?"受け取り期間は終了しました":"現在 "+day+"日目まで解放中";
+  grid.innerHTML="";
+  bonuses.forEach(b=>{
+   const done=!!claims[b.day],available=day>=b.day&&now<=END,card=document.createElement("div");
+   card.className="sdl-card"+(done?" done":available?" ready":"");
+   const title=document.createElement("b"),dayText=document.createElement("span"),button=document.createElement("button");
+   title.textContent=available||done?b.label:"？？？";dayText.textContent=b.day+"日目ボーナス";
+   button.type="button";button.textContent=done?"受取済み":available?"受け取る":"未解放";button.disabled=done||!available;
+   button.addEventListener("click",()=>{
+    const latest=readClaims();if(latest[b.day]||currentDay(Date.now())<b.day||Date.now()>END)return;
+    if(!award(b)){alert("報酬の反映に失敗しました。画面を再読み込みしてもう一度お試しください。");return;}
+    latest[b.day]=true;writeClaims(latest);render();
+   });
+   card.append(title,dayText,button);grid.appendChild(card);
+  });
+ }
+ ensureUI();
+})();
+</script>
 </body>
 </html>
 

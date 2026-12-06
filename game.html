@@ -3530,6 +3530,32 @@ body{
  pointer-events:auto !important;
 }
 </style>
+
+<style id="draw-screen-click-layer-fix">
+/* 通常マップのお絵かき画面が透明な固定レイヤーに覆われないようにする */
+html body #draw:not(.hidden){
+  position:relative !important;
+  z-index:960030 !important;
+  isolation:isolate !important;
+  pointer-events:auto !important;
+}
+html body #draw:not(.hidden) button,
+html body #draw:not(.hidden) input,
+html body #draw:not(.hidden) select,
+html body #draw:not(.hidden) canvas,
+html body #draw:not(.hidden) .weapon-select-box,
+html body #draw:not(.hidden) #skinControls,
+html body #draw:not(.hidden) #skinPanel,
+html body #draw:not(.hidden) #fusionMainScreen,
+html body #draw:not(.hidden) #fusionRestorePanel{
+  pointer-events:auto !important;
+}
+html body #draw:not(.hidden) button{
+  position:relative;
+  z-index:960031;
+  touch-action:manipulation;
+}
+</style>
 </head>
 <body>
 

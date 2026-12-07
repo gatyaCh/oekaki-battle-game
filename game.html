@@ -3745,7 +3745,7 @@ body.mobile-mode #draw:not(.hidden) #gearBtn {
 .story-explore-stage:not(:disabled):hover{filter:brightness(1.2);transform:translateY(-2px)}
 .story-explore-player{position:absolute;z-index:4;left:420px;top:760px;width:54px;height:54px;display:grid;place-items:center;border:3px solid #fff;border-radius:50%;background:#2563eb;font-size:34px;box-shadow:0 0 0 4px #1d4ed888,0 5px 12px #0008;transform:translate(-50%,-50%);pointer-events:none}
 .story-explore-hint{position:absolute;z-index:5;left:50%;bottom:14px;transform:translateX(-50%);max-width:min(650px,80vw);padding:9px 14px;border:1px solid #64748b;border-radius:12px;background:#0f172aeF;text-align:center;font-size:13px}
-.story-world-move{position:absolute;z-index:10;right:126px;top:62px;display:flex;align-items:center;gap:6px;padding:6px 8px;max-width:calc(100% - 150px);border:1px solid #64748b;border-radius:12px;background:#0f172aeF;color:#fff;box-shadow:0 4px 12px #0006}.story-world-move strong{font-size:12px;white-space:nowrap}.story-world-move button{padding:8px 10px;border:1px solid #64748b;border-radius:8px;background:#1e293b;color:#fff;font-weight:800;white-space:nowrap;font-size:12px}.story-world-move button:hover{filter:brightness(1.2)}
+.story-world-move{position:absolute;z-index:10;right:126px;top:62px;display:flex;align-items:center;gap:6px;padding:6px 8px;max-width:calc(100% - 150px);border:1px solid #64748b;border-radius:12px;background:#0f172aeF;color:#fff;box-shadow:0 4px 12px #0006}.story-world-move strong{font-size:12px;white-space:nowrap}.story-world-move button{padding:8px 10px;border:1px solid #64748b;border-radius:8px;background:#1e293b;color:#fff;font-weight:800;white-space:nowrap;font-size:12px}.story-world-move button:hover{filter:brightness(1.2)}.story-world-move #storySecretAdminButton{min-width:38px;padding:8px 10px;border-color:#c4b5fd;background:linear-gradient(135deg,#312e81,#581c87);font-size:17px}
  .story-inventory-toggle{position:absolute;z-index:9;right:16px;top:62px;padding:10px 14px;border:1px solid #93c5fd;border-radius:11px;background:#1e3a8a;color:#fff;font-weight:900;box-shadow:0 4px 12px #0006}
 .story-inventory-panel{position:absolute;z-index:18;right:14px;top:112px;width:min(330px,calc(100vw - 28px));max-height:min(70vh,560px);overflow:auto;padding:14px;border:1px solid #93c5fd;border-radius:16px;background:#101b30f5;color:#fff;box-shadow:0 12px 36px #0009}
 .story-inventory-head{display:flex;justify-content:space-between;align-items:center;font-size:17px}.story-inventory-head button{border:0;border-radius:8px;background:#475569;color:#fff;padding:5px 10px}
@@ -4690,7 +4690,30 @@ body {
   <div id="storyWorldMove" class="story-world-move" aria-label="ワールド移動">
     <strong>🌐 ワールド移動</strong>
     <button type="button" onclick="switchStoryWorld(1)">🌍 ワールド1</button>
-    <button type="button" onclick="switchStoryWorld(2)">🔴 ワールド2</button><button type="button" onclick="openStorySpaceStationGate()">🛰️ 宇宙ステーション</button>
+    <button type="button" onclick="switchStoryWorld(2)">🔴 ワールド2</button><button type="button" onclick="openStorySpaceStationGate()">🛰️ 宇宙ステーション</button><button type="button" id="storySecretAdminButton" onclick="openStoryAdminCodeGate()" aria-label="特殊コード">🤫</button>
+  </div>
+  <div id="storyAdminCodeGate" class="hidden" role="dialog" aria-modal="true" aria-label="特殊コード認証" style="position:fixed;inset:0;z-index:2147483600;display:none;align-items:center;justify-content:center;padding:18px;background:#020617dd;color:#fff">
+    <section style="width:min(420px,100%);padding:24px;border:1px solid #64748b;border-radius:18px;background:#101b30;box-shadow:0 18px 60px #000b;text-align:center">
+      <h2>🤫 特殊コード</h2><p>特別なアクセスコードを入力してください。</p>
+      <input id="storyAdminCodeInput" type="password" autocomplete="off" spellcheck="false" placeholder="特殊コード" style="box-sizing:border-box;width:100%;padding:13px;border:1px solid #64748b;border-radius:9px;background:#071426;color:white;font-size:17px">
+      <p id="storyAdminCodeMessage" role="status" aria-live="polite" style="min-height:24px;color:#fca5a5"></p>
+      <button type="button" onclick="submitStoryAdminCode()" style="padding:10px 18px;border-radius:9px;background:#1d4ed8;color:white;font-weight:900">認証する</button>
+      <button type="button" onclick="closeStoryAdminCodeGate()" style="padding:10px 18px;border-radius:9px;background:#475569;color:white;font-weight:900">戻る</button>
+    </section>
+  </div>
+  <div id="storyAdminPanel" class="hidden" role="dialog" aria-modal="true" aria-label="ストーリーモード版管理者パネル" style="position:fixed;inset:0;z-index:2147483601;display:none;align-items:center;justify-content:center;padding:18px;background:#020617dd;color:#fff">
+    <section style="width:min(540px,100%);max-height:88vh;overflow:auto;padding:22px;border:1px solid #a78bfa;border-radius:18px;background:linear-gradient(145deg,#1e1b4b,#0f172a);box-shadow:0 0 36px #8b5cf655;text-align:left">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">👑 ストーリーモード版管理者パネル</h2><button type="button" onclick="closeStoryAdminPanel()" style="padding:7px 11px;border-radius:8px;background:#475569;color:white">✕</button></div>
+      <p style="color:#c4b5fd">各効果を個別にON / OFFできます。効果はストーリーモードの戦闘に適用されます。</p>
+      <div style="display:grid;gap:10px">
+        <button type="button" data-story-admin-effect="infiniteHp" onclick="toggleStoryAdminEffect('infiniteHp')" style="padding:12px;border:1px solid #64748b;border-radius:10px;background:#1e293b;color:white;text-align:left;font-weight:900">❤️ 体力無限：OFF</button>
+        <button type="button" data-story-admin-effect="attack3" onclick="toggleStoryAdminEffect('attack3')" style="padding:12px;border:1px solid #64748b;border-radius:10px;background:#1e293b;color:white;text-align:left;font-weight:900">⚔️ 攻撃力3倍：OFF</button>
+        <button type="button" data-story-admin-effect="defense3" onclick="toggleStoryAdminEffect('defense3')" style="padding:12px;border:1px solid #64748b;border-radius:10px;background:#1e293b;color:white;text-align:left;font-weight:900">🛡️ 防御力3倍：OFF</button>
+        <button type="button" data-story-admin-effect="dodge10" onclick="toggleStoryAdminEffect('dodge10')" style="padding:12px;border:1px solid #64748b;border-radius:10px;background:#1e293b;color:white;text-align:left;font-weight:900">💨 回避確率10倍：OFF</button>
+        <button type="button" data-story-admin-effect="heal100" onclick="toggleStoryAdminEffect('heal100')" style="padding:12px;border:1px solid #64748b;border-radius:10px;background:#1e293b;color:white;text-align:left;font-weight:900">💚 体力回復100：OFF（固定値）</button>
+      </div>
+      <button type="button" onclick="closeStoryAdminPanel()" style="display:block;width:100%;margin-top:16px;padding:12px;border-radius:10px;background:#6d28d9;color:white;font-weight:900">閉じる</button>
+    </section>
   </div>
   <button type="button" id="storyInventoryToggle" class="story-inventory-toggle">🎒 アイテム</button>
   <aside id="storyInventoryPanel" class="story-inventory-panel hidden" aria-label="所持アイテムと装備">
@@ -12815,6 +12838,15 @@ body.special-code-open #adminAbuseDialogue.active{
  };
  let introLines=[];
  let stage="",hp=300,enemies=[],target=0,action="",strokes=[],drawing=false,last=null,introIndex=0,playerGuard=0,playerDodge=0,turnBusy=false,rewardShown=false,absorptionTriggered=false;
+ const storyAdminEffects={infiniteHp:false,attack3:false,defense3:false,dodge10:false,heal100:false};
+ const storyAdminEffectLabels={infiniteHp:"❤️ 体力無限",attack3:"⚔️ 攻撃力3倍",defense3:"🛡️ 防御力3倍",dodge10:"💨 回避確率10倍",heal100:"💚 体力回復100"};
+ function renderStoryAdminPanel(){document.querySelectorAll("[data-story-admin-effect]").forEach(btn=>{const key=btn.dataset.storyAdminEffect;if(!(key in storyAdminEffects))return;btn.textContent=storyAdminEffectLabels[key]+"："+(storyAdminEffects[key]?"ON":"OFF");btn.style.background=storyAdminEffects[key]?"linear-gradient(135deg,#166534,#14532d)":"#1e293b";btn.style.borderColor=storyAdminEffects[key]?"#4ade80":"#64748b";});}
+ window.openStoryAdminCodeGate=function(){const gate=$("storyAdminCodeGate"),input=$("storyAdminCodeInput"),message=$("storyAdminCodeMessage");if(!gate)return;if(input)input.value="";if(message)message.textContent="";gate.classList.remove("hidden");gate.style.display="flex";if(input)input.focus();};
+ window.closeStoryAdminCodeGate=function(){const gate=$("storyAdminCodeGate");if(gate){gate.classList.add("hidden");gate.style.display="none";}};
+ window.submitStoryAdminCode=function(){const input=$("storyAdminCodeInput"),message=$("storyAdminCodeMessage");if(!input||!message)return;const code=String(input.value||"").normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g,"").toLowerCase();if(code!=="utoradmin"){message.textContent="❌ コードが違います。";input.select();return;}window.closeStoryAdminCodeGate();input.value="";renderStoryAdminPanel();const panel=$("storyAdminPanel");if(panel){panel.classList.remove("hidden");panel.style.display="flex";}};
+ window.closeStoryAdminPanel=function(){const panel=$("storyAdminPanel");if(panel){panel.classList.add("hidden");panel.style.display="none";}};
+ window.toggleStoryAdminEffect=function(key){if(!(key in storyAdminEffects))return;storyAdminEffects[key]=!storyAdminEffects[key];renderStoryAdminPanel();if(key==="infiniteHp"&&storyAdminEffects.infiniteHp){hp=300;render();}};
+
  let stageEarnedExp=0,expAwarded=false;
  const expOpenBtn=$("storyExpOpenBtn");
  if(expOpenBtn)expOpenBtn.addEventListener("click",()=>window.openStoryExpAllocation&&window.openStoryExpAllocation());
@@ -12823,7 +12855,7 @@ body.special-code-open #adminAbuseDialogue.active{
  function fx(text,kind){const arena=$("storyBattleArena");let el=document.createElement("div");el.className="story-fx";el.textContent=text;arena.appendChild(el);setTimeout(()=>el.remove(),1000);const player=arena.querySelector(".story-battle-actor.player");if(player&&kind){player.classList.remove("anim-"+kind);void player.offsetWidth;player.classList.add("anim-"+kind);setTimeout(()=>player.classList.remove("anim-"+kind),700)}}
  function enemyFx(i,text,kind){const el=$("storyBattleEnemies").children[i];if(!el)return;const tag=document.createElement("div");tag.className="story-fx";tag.textContent=text;el.appendChild(tag);el.classList.remove("anim-"+kind);void el.offsetWidth;el.classList.add("anim-"+kind);setTimeout(()=>{tag.remove();el.classList.remove("anim-"+kind)},1000)}
  function render(){
-  $("storyPlayerHpText").textContent=hp+" / 300";$("storyPlayerHpBar").style.width=(hp/300*100)+"%";
+  if(storyAdminEffects.infiniteHp)hp=300;$("storyPlayerHpText").textContent=storyAdminEffects.infiniteHp?"∞ / ∞":hp+" / 300";$("storyPlayerHpBar").style.width=(storyAdminEffects.infiniteHp?100:hp/300*100)+"%";
   const root=$("storyBattleEnemies");root.innerHTML="";
   enemies.forEach((e,i)=>{const d=document.createElement("div");d.className="story-battle-actor"+(e.hp<=0?" dead":i===target?" target":"");
    d.innerHTML='<div class="actor-emoji"></div><div class="actor-name"></div><div class="actor-hp"><span></span></div><small></small><div class="actor-status"></div>';
@@ -12899,7 +12931,7 @@ body.special-code-open #adminAbuseDialogue.active{
    if(stage==="3-3"||stage==="3-4"||stage==="3-5"||stage==="3-6"){
     if(roll<.55){
      if(playerDodge>0&&Math.random()*100<playerDodge){fx("💨 回避成功！","dodge");messages.push(e.name+"の攻撃を回避した！");}
-     else{let damage=e.attack;if(playerGuard>0)damage=Math.ceil(damage*(1-playerGuard/100));hp=Math.max(0,hp-damage);fx("💥 -"+damage+" HP","hit");messages.push(e.name+"が攻撃！"+damage+"ダメージ。");}
+     else{let damage=e.attack;if(playerGuard>0)damage=Math.ceil(damage*(1-playerGuard/100));if(!storyAdminEffects.infiniteHp)hp=Math.max(0,hp-damage);else hp=300;fx("💥 -"+damage+" HP","hit");messages.push(e.name+"が攻撃！"+damage+"ダメージ。");}
     }else if(roll<.80){
      e.guard=30;enemyFx(i,"🛡️ 防御！","defend");messages.push(e.name+"は岩の体を固めて防御！次の攻撃を30%軽減する。");
     }else{
@@ -12915,11 +12947,11 @@ body.special-code-open #adminAbuseDialogue.active{
     if(playerDodge>0&&Math.random()*100<playerDodge){fx("💨 回避成功！","dodge");messages.push(e.name+"の攻撃を回避した！");}
     else{
      let damage=e.attack;if(playerGuard>0)damage=Math.ceil(damage*(1-playerGuard/100));
-     hp=Math.max(0,hp-damage);fx("💥 -"+damage+" HP","hit");messages.push(e.name+"が攻撃！"+damage+"ダメージ。");
+     if(!storyAdminEffects.infiniteHp)hp=Math.max(0,hp-damage);else hp=300;fx("💥 -"+damage+" HP","hit");messages.push(e.name+"が攻撃！"+damage+"ダメージ。");
     }
    }
   }
-  playerGuard=0;playerDodge=0;return messages;
+  if(storyAdminEffects.infiniteHp)hp=300;playerGuard=0;playerDodge=0;return messages;
  }
  function showWorld2Reward(){if(rewardShown||!stage.startsWith("2-"))return;rewardShown=true;const data={"2-2":["赤","🔴","#ff4545"],"2-3":["緑","🟢","#4ade80"],"2-4":["水色","🔹","#67e8f9"],"2-5":["黒","⬛","#64748b"]}[stage];if(!data)return;try{localStorage.setItem("story"+stage.replace("-","")+"Cleared","1");const owned=JSON.parse(localStorage.getItem("storyWorld2CrystalsV1")||"[]");const color={"2-2":"red","2-3":"green","2-4":"cyan","2-5":"black"}[stage];if(color&&!owned.includes(color))owned.push(color);localStorage.setItem("storyWorld2CrystalsV1",JSON.stringify(owned));if(stage==="2-5")localStorage.setItem("storyWorld2BlackCrystalObtained","1");}catch(e){}const overlay=document.createElement("div");overlay.className="story2-reward-overlay";overlay.innerHTML='<div class="story2-reward-card"><div class="story2-reward-label">CRYSTAL ACQUIRED</div><div class="story2-reward-gem" style="--gem-color:'+data[2]+'">'+data[1]+'</div><h2>'+data[0]+'色の結晶を入手！</h2><p>結晶が淡く輝き、主人公の手元へゆっくりと浮かび上がった。</p><button type="button" class="story2-exp-open">✨ EXPを振り分ける（'+stageEarnedExp+' EXP）</button><button type="button" class="story2-return">ステージ選択へ戻る</button></div>';$("storyBattleScreen").appendChild(overlay);overlay.querySelector(".story2-exp-open").onclick=()=>window.openStoryExpAllocation&&window.openStoryExpAllocation();overlay.querySelector(".story2-return").textContent="探索フィールドに戻る";overlay.querySelector(".story2-return").onclick=()=>{overlay.remove();$("storyBattleScreen").classList.add("hidden");if(typeof window.returnStoryWorld2ExploreAfterStage==="function")window.returnStoryWorld2ExploreAfterStage(stage);};}
  function startBlackAbsorption(){if(absorptionTriggered)return;const boss=enemies.find(e=>e.crystal==="black");if(!boss||boss.hp>50)return;absorptionTriggered=true;turnBusy=true;$("storyDrawPanel").classList.remove("active");boss.hp=Math.max(1,boss.hp);const victims=enemies.filter(e=>e!==boss&&e.hp>0),stolen=victims.reduce((sum,e)=>sum+e.hp,0);const overlay=document.createElement("div");overlay.className="story2-absorb-overlay";overlay.innerHTML='<div class="story2-absorb-card"><div class="story2-smoke"></div><div class="story2-absorb-crystal">⬛</div><h2>黒い結晶が反応した……！</h2><p>黒い敵「……すべて、ひとつに。」</p><p>周囲の敵が黒い結晶へ吸い込まれていく！</p><button type="button">演出を進める</button></div>';$("storyBattleScreen").appendChild(overlay);overlay.querySelector("button").onclick=()=>{victims.forEach(e=>{e.hp=0;e.absorbed=true});boss.max+=stolen;boss.hp+=stolen;boss.absorbed=true;overlay.remove();log("黒い結晶が仲間を吸収！残りHPの合計 "+stolen+" を取り込み、最大HPが "+boss.max+" に増加した！");fx("⬛ HP +"+stolen,"heal");turnBusy=false;render();finish();};}
@@ -12938,7 +12970,7 @@ body.special-code-open #adminAbuseDialogue.active{
    if(stage.startsWith("2-"))showWorld2Reward();
    return true;
   }
-  if(hp<=0){log("HPが0になった。ステージをやり直そう。");$("storyBattleResult").textContent="敗北";return true}
+  if(hp<=0&&!storyAdminEffects.infiniteHp){log("HPが0になった。ステージをやり直そう。");$("storyBattleResult").textContent="敗北";return true}
   return false;
  }
  $("storyDrawJudge").onclick=()=>{
@@ -12952,7 +12984,7 @@ body.special-code-open #adminAbuseDialogue.active{
   if(action==="attack"){
    const alive=enemies.map((e,i)=>({e,i})).filter(x=>x.e.hp>0);
    if(alive.length){
-    const totalPower=window.getStoryBattleStat?window.getStoryBattleStat("weapon",score):(25+Math.round(score*.3));
+    const basePower=window.getStoryBattleStat?window.getStoryBattleStat("weapon",score):(25+Math.round(score*.3));const totalPower=basePower*(storyAdminEffects.attack3?3:1);
     const share=Math.floor(totalPower/alive.length),remainder=totalPower%alive.length;
     msg+="\n攻撃力"+totalPower+"を敵"+alive.length+"体に分配！";
     alive.forEach(({e,i},n)=>{
@@ -12981,9 +13013,9 @@ body.special-code-open #adminAbuseDialogue.active{
     });
     fx("⚔️ 全体攻撃！","attack");
    }
-  }else if(action==="dodge"){playerDodge=Math.min(100,Math.round(window.getStoryBattleStat?window.getStoryBattleStat("dodge",score):(50+Math.round(score*.5))));fx("💨 回避態勢！","dodge");msg+="\n回避率"+playerDodge+"%で敵の攻撃に備える！"}
-  else if(action==="defend"){playerGuard=Math.min(90,Math.round(window.getStoryBattleStat?window.getStoryBattleStat("shield",score):(40+Math.round(score*.3))));fx("🛡️ 防御！","defend");msg+="\n次の敵の攻撃を"+playerGuard+"%軽減！"}
-  else{const amount=Math.round(window.getStoryBattleStat?window.getStoryBattleStat("heal",score):(30+Math.round(score*.4))),before=hp;hp=Math.min(300,hp+amount);const actual=hp-before;fx("💚 +"+actual+" 回復！","heal");msg+="\nHPが"+actual+"回復した！"}
+  }else if(action==="dodge"){const baseDodge=Math.round(window.getStoryBattleStat?window.getStoryBattleStat("dodge",score):(50+Math.round(score*.5)));playerDodge=Math.min(100,baseDodge*(storyAdminEffects.dodge10?10:1));fx("💨 回避態勢！","dodge");msg+="\n回避率"+playerDodge+"%で敵の攻撃に備える！"}
+  else if(action==="defend"){const baseGuard=Math.round(window.getStoryBattleStat?window.getStoryBattleStat("shield",score):(40+Math.round(score*.3)));playerGuard=Math.min(99,baseGuard*(storyAdminEffects.defense3?3:1));fx("🛡️ 防御！","defend");msg+="\n次の敵の攻撃を"+playerGuard+"%軽減！"}
+  else{const amount=storyAdminEffects.heal100?100:Math.round(window.getStoryBattleStat?window.getStoryBattleStat("heal",score):(30+Math.round(score*.4))),before=hp;hp=Math.min(300,hp+amount);const actual=hp-before;fx("💚 +"+actual+" 回復！","heal");msg+="\nHPが"+actual+"回復した！"}
   if(stage==="2-5"&&!absorptionTriggered){const black=enemies.find(e=>e.crystal==="black");if(black&&black.hp<=50){startBlackAbsorption();$("storyDrawResult").textContent=grade+"評価（"+score+"点）";return;}}
   $("storyDrawResult").textContent=grade+"評価（"+score+"点）";
   $("storyDrawPanel").classList.remove("active");turnBusy=true;render();

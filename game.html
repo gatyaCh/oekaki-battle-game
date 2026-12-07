@@ -4509,6 +4509,7 @@ body {
     <div class="tutorial-panel-actions">
       <button id="tutorialSpecialBtn" class="hidden" onclick="tutorialOpenSpecial()">必殺技の画面を開く</button>
       <button id="tutorialFeatureBtn" class="hidden" onclick="openTutorialFeature()">専用画面を見る</button>
+      <button id="tutorialSkipBtn" type="button" onclick="skipTutorial()">チュートリアルを終了</button>
       <button id="tutorialNextBtn" class="tutorial-primary" onclick="tutorialNext()">次へ ▶</button>
     </div>
   </div>
@@ -5287,12 +5288,12 @@ function setScreen(screen) {
 
 
 const tutorialBattleSteps = [
-  {title:"① 移動方法",text:"プレイヤーを動かしてみよう！",hint:()=>deviceMode==="mobile"?"左側のスティックを動かして、キャラクターを移動させよう。":"設定キーの移動操作（初期設定は W・A・S・D）で、キャラクターを動かしてみよう。",practice:true},
-  {title:"② 攻撃方法",text:"攻撃してみよう！",hint:()=>deviceMode==="mobile"?"攻撃ボタンを押してみよう。":"攻撃キー（初期設定は E）を長押ししてから離すと攻撃できるよ。",practice:true},
-  {title:"③ 🎁 の紹介",text:"🎁 はポイントにつながるアイテムだよ。見つけたら近づいて、ゲーム内の表示に従ってゲットしよう。",hint:()=>"この説明中はゲームが一時停止するよ。読み終えたら「次へ」を押そう。",practice:false},
-  {title:"④ 📦 の紹介",text:"📦 は宝箱！近づいて宝箱キーを長押しすると開けられるよ。中からコインなどの報酬が出るよ。",hint:()=>deviceMode==="mobile"?"宝箱の近くで画面の「宝箱」ボタンを長押ししよう。":"宝箱の近くで宝箱キー（初期設定は F）を長押ししよう。",practice:false},
-  {title:"⑤ 必殺技の使い方",text:"必殺技ゲージがたまるとストックが増えるよ。必殺技を使うときは、専用キャンバスに形を描いて発動するんだ。",hint:()=>deviceMode==="mobile"?"「必殺技の画面を開く」を押して試してみよう。":"Qキー、または「必殺技の画面を開く」から試してみよう。",practice:false},
-  {title:"⑥ ランクの紹介",text:"ゲーム終了時にポイントに応じたランクが表示されるよ。敵撃破・宝箱・残りHP・受けたダメージなどがポイントに影響するんだ。",hint:()=>"これでバトルの説明はおしまい！「次へ」でキャンバスの説明に進むよ。",practice:false}
+  {title:"① 移動方法",text:"まずは練習場を歩いてみよう！このステージではプレイヤーの体力は無限。敵の攻撃もダメージ0だから安心して操作できるよ。",hint:()=>deviceMode==="mobile"?"左側のスティックを動かして、キャラクターを移動させよう。":"設定キーの移動操作（初期設定は W・A・S・D）で、キャラクターを動かしてみよう。",practice:true},
+  {title:"② 通常攻撃",text:"目の前の敵に攻撃してみよう！敵の体力も無限なので、何度でも攻撃の操作を練習できるよ。",hint:()=>deviceMode==="mobile"?"攻撃ボタンを長押しして、離してみよう。":"攻撃キー（初期設定は E）を長押ししてから離そう。",practice:true},
+  {title:"③ 🎁 アイテム",text:"🎁 はポイントにつながるアイテムだよ。通常のバトルでは、見つけたら近づいて回収しよう。",hint:()=>"この説明中は練習ステージが一時停止するよ。読み終えたら「次へ」を押そう。",practice:false},
+  {title:"④ 📦 宝箱",text:"📦 は宝箱！近づいて宝箱キーを長押しすると開けられるよ。中からコインなどの報酬が出るよ。",hint:()=>deviceMode==="mobile"?"宝箱の近くで画面の「宝箱」ボタンを長押ししよう。":"宝箱の近くで宝箱キー（初期設定は F）を長押ししよう。",practice:false},
+  {title:"⑤ 👿 ボス（敵）の必殺技",text:"ボスはバトル中、HPが一定まで減ると強力な必殺技を使うことがあるよ。発動前の警告や予告表示を見て、攻撃の特徴を覚えよう。ここではプレイヤーが使う必殺技ではなく、敵ボスの攻撃を紹介するよ。",hint:()=>"この練習場では敵は動かず、攻撃ダメージも0。ここではボスの必殺技の仕組みを覚えよう。",practice:false},
+  {title:"⑥ ランクの紹介",text:"ゲーム終了時にポイントに応じたランクが表示されるよ。敵撃破・宝箱・残りHP・受けたダメージなどがポイントに影響するんだ。",hint:()=>"これで練習ステージはおしまい！「次へ」でキャンバスの説明に進むよ。",practice:false}
 ];
 const tutorialCanvasSteps = [
   {title:"⑦ 絵の描き方",text:"キャンバスで狙う武器を選び、見本をなぞって描こう。描いたら「武器決定」で判定して、戦闘を始めるよ。",hint:()=>"スマホではキャンバス下の「大きくする」で描きやすくできるよ。",practice:false},
@@ -5354,13 +5355,13 @@ function renderTutorialStep(){
   if(!item){panel.classList.add("hidden");return;}
   panel.classList.remove("hidden");
   if(item.target) showTutorialTargetArrow(item.target);
-  document.getElementById("tutorialProgress").textContent=(tutorialPhase==="battle"?"バトルの練習":(tutorialPhase==="shop"?"ショップ関連の説明":"キャンバスの説明"))+" ・ "+(tutorialStep+1)+" / "+steps.length;
+  document.getElementById("tutorialProgress").textContent=(tutorialPhase==="battle"?"専用練習ステージ":(tutorialPhase==="shop"?"ショップ関連の説明":"キャンバスの説明"))+" ・ "+(tutorialStep+1)+" / "+steps.length;
   document.getElementById("tutorialTitle").textContent=item.title;
   document.getElementById("tutorialText").textContent=item.text;
   document.getElementById("tutorialPracticeHint").textContent=typeof item.hint==="function"?item.hint():item.hint;
   const skinDemo=document.getElementById("tutorialSkinDemo");if(skinDemo)skinDemo.classList.toggle("hidden",!item.skinDemo);
   document.getElementById("tutorialNextBtn").textContent=(tutorialPhase==="battle"&&tutorialStep===tutorialBattleSteps.length-1)?"キャンバスへ ▶":(tutorialPhase==="canvas"&&tutorialStep===tutorialCanvasSteps.length-1)?"ショップへ ▶":(tutorialPhase==="shop"&&tutorialStep===tutorialShopSteps.length-1)?"チュートリアル終了 ✓":"次へ ▶";
-  document.getElementById("tutorialSpecialBtn").classList.toggle("hidden",!(tutorialPhase==="battle"&&tutorialStep===4));
+  document.getElementById("tutorialSpecialBtn").classList.add("hidden");
   const featureBtn=document.getElementById("tutorialFeatureBtn");if(featureBtn){featureBtn.classList.toggle("hidden",!(tutorialPhase==="shop"&&!!item.feature));featureBtn.textContent=item.feature==="fusion"?"⚗️ ヒューズマシンを見る":item.feature==="achievements"?"🏆 展示室を見る":"⏸️ ポーズメニューを見る";}
 }
 function startTutorialDelay(){
@@ -5380,7 +5381,9 @@ function startTutorialDelay(){
   },1000);
 }
 function skipTutorial(){
-  tutorialActive=false;
+  if(tutorialDelayTimer){clearInterval(tutorialDelayTimer);tutorialDelayTimer=null;}
+  try{localStorage.setItem("oekakiBattleTutorialCompletedV2","1");}catch(e){}
+  tutorialActive=false;window.tutorialPracticeStage=false;
   clearTutorialTargetHighlight();
   document.getElementById("tutorialPanel").classList.add("hidden");
   document.getElementById("tutorialFeatureOverlay")?.classList.add("hidden");
@@ -5391,18 +5394,22 @@ function startTutorialFromDraw(){ beginTutorialBattle(); }
 function beginTutorialBattle(){
   document.getElementById("tutorialChoice").classList.add("hidden");
   tutorialActive=true; tutorialPhase="battle"; tutorialStep=0; tutorialSpecialUsed=false;
+  window.tutorialPracticeStage=true;
   if(typeof setRankPointTableForMap==="function")setRankPointTableForMap();
   const tutorialRankBtn=document.getElementById("rankPointBtn");if(tutorialRankBtn){tutorialRankBtn.style.display="block";tutorialRankBtn.style.visibility="visible";tutorialRankBtn.style.opacity="1";}
   stage=1; specialGaugeStageSeen=1; specialGaugeUsesThisStage=0; specialGaugeLastTime=Date.now(); specialGaugeDamage=0; specialGaugeMaxed=false; gameOver=false; stageClear=false; fullClear=false; isPausedForSpecial=false;
-  setStageObstacles(1);
-  p.x=100;p.y=250;p.hp=150;p.max=150;p.invincibility=999999;
-  enemy.x=700;enemy.y=250;enemy.maxHp=10000;enemy.hp=10000;enemy.spawnTimer=999999;
-  minions=[];enemyBullets=[];magmaZones=[];bossSpecialState=null;bossSpecialTimer=0;bossSpecialUses={};bossSpecialCooldown=999999;
-  treasureChest.opened=false;treasureChest.progress=0;
+  obstacles=[];
+  p.x=110;p.y=250;p.hp=999999999;p.max=999999999;p.invincibility=999999;
+  enemy.x=690;enemy.y=145;enemy.maxHp=999999999;enemy.hp=999999999;enemy.spawnTimer=999999;enemy.r=25;
+  minions=[
+    {x:650,y:355,hp:999999999,maxHp:999999999,atk:0,r:20,type:"tutorial_dummy",shootTimer:999999},
+    {x:790,y:250,hp:999999999,maxHp:999999999,atk:0,r:22,type:"tutorial_turret",shootTimer:70}
+  ];
+  enemyBullets=[];magmaZones=[];bossSpecialState=null;bossSpecialTimer=0;bossSpecialUses={};bossSpecialCooldown=999999;
+  treasureChest={x:450,y:250,opened:false,progress:0,maxProgress:100,r:20};
   specialStock=0;specialGaugeDamage=0;specialGaugeMaxed=false;updateSpecialGauge();
   weapon="⚔️"; charging=false;charge=0;attackCooldown=0;wandCooldown=0;
-  createMinionsForStage(1);
-  document.getElementById("stageLabel").textContent="🌳 Stage 1（チュートリアル）";
+  document.getElementById("stageLabel").textContent="🥊 チュートリアル専用・ボクシング場";
   document.getElementById("msg").textContent="";
   renderTutorialStep();
   startCountdown();
@@ -5495,7 +5502,8 @@ function tutorialNext(){
   if(tutorialPhase==="shop"){
     closeTutorialShopPreview();
     if(tutorialStep===tutorialShopSteps.length-1){
-      tutorialActive=false;
+      tutorialActive=false;window.tutorialPracticeStage=false;
+      try{localStorage.setItem("oekakiBattleTutorialCompletedV2","1");}catch(e){}
       clearTutorialTargetHighlight();
       document.getElementById("tutorialPanel").classList.add("hidden");
       document.getElementById("tutorialFeatureOverlay")?.classList.add("hidden");
@@ -5510,12 +5518,13 @@ function tutorialNext(){
 
 function chooseDevice(mode) {
   deviceMode = mode;
-  // 現在は通常マップのみ。旧セーブからのマップ状態も無効化する。
+  // 初めて遊ぶ人は端末選択の直後にチュートリアルを自動開始する。
   halloweenWaveActive = false; window.halloweenWaveActive = false;
   document.body.classList.toggle('mobile-mode', mode === 'mobile');
-
-  // 端末選択後はマップ選択へ。ハロウィンマップは公開前なのでロック。
-  setScreen('mapSelect');
+  let tutorialCompleted=false;
+  try{tutorialCompleted=localStorage.getItem("oekakiBattleTutorialCompletedV2")==="1";}catch(e){}
+  if(!tutorialCompleted){setScreen("tutorialChoice");startTutorialDelay();}
+  else{setScreen("mapSelect");}
 
   // スマホ版は横画面を推奨・可能ならロックする。
   if (mode === 'mobile' && screen.orientation && screen.orientation.lock) {
@@ -7307,6 +7316,7 @@ function getDamage() {
   return (10 + charge / 8) * atkBuff * (1 + drawAttackBonus) * 1.03 * kizuku2AtkMul * sougoAtkMul * adminRankMul * halloweenCandyMul * halloweenZombieMul * weaponSpecialBuffMul * (1 + upgradeLevels.atk * 0.04) * getEquippedSkinAttributeMultiplier("silver", 1.05);
 }
 function damageEnemy(amount) {
+  if(tutorialActive){enemy.hp=enemy.maxHp=999999999;dmgText.push({x:enemy.x,y:enemy.y,t:"∞",life:24});return;}
   if (window.adminAbuseActive) amount *= Math.max(1, Number(window.adminAbuseAttackMultiplier) || 1);
   if (bossSpecialState) return;
   // Stage 8 ボス無敵判定：累計10体の子分が全滅するまでは完全無敵バリア
@@ -7355,6 +7365,7 @@ function damageEnemy(amount) {
   }
 }
 function damageMinion(m, amount) {
+  if(tutorialActive){m.hp=m.maxHp=999999999;dmgText.push({x:m.x,y:m.y,t:"∞",life:24});return;}
   if (window.adminAbuseActive) amount *= Math.max(1, Number(window.adminAbuseAttackMultiplier) || 1);
   m.hp -= amount;
   dmgText.push({ x: m.x, y: m.y, t: "-" + Math.floor(amount), life: 45 });
@@ -8599,6 +8610,35 @@ function update() {
     if (!practiceStep) return;
   }
   const dt = 1 / 60;
+  if(tutorialActive && tutorialPhase==="battle"){
+    // 練習場では移動・攻撃入力だけを更新。敵AIや接触ダメージは発生させない。
+    attackCooldown=Math.max(0,attackCooldown-dt);
+    if(wandCooldown>0)wandCooldown=Math.max(0,wandCooldown-dt);
+    if(charging&&attackCooldown<=0&&charge<150)charge=Math.min(150,charge+(charge<100?1:0.5));
+    const sp=charging?2:4,ku=window.controlKeys.up,kd=window.controlKeys.down,kl=window.controlKeys.left,kr=window.controlKeys.right;
+    let dx=0,dy=0;
+    if(!window.adminPanelInteracting){
+      if(keys[ku]||keys["arrowup"])dy-=sp;
+      if(keys[kd]||keys["arrowdown"])dy+=sp;
+      if(keys[kl]||keys["arrowleft"])dx-=sp;
+      if(keys[kr]||keys["arrowright"])dx+=sp;
+    }
+    p.x=Math.max(25,Math.min(CANVAS_WIDTH-25,p.x+dx));
+    p.y=Math.max(25,Math.min(CANVAS_HEIGHT-25,p.y+dy));
+    p.hp=p.max=999999999;p.invincibility=999999;
+    const turret=minions.find(m=>m.type==="tutorial_turret");
+    if(turret){
+      turret.shootTimer=(turret.shootTimer||0)-1;
+      if(turret.shootTimer<=0){
+        const tx=p.x-turret.x,ty=p.y-turret.y,d=Math.hypot(tx,ty)||1;
+        enemyBullets.push({x:turret.x,y:turret.y,vx:tx/d*3.2,vy:ty/d*3.2,dmg:0,enemy:true,special:"tutorial_turret"});
+        turret.shootTimer=105;
+      }
+    }
+    enemyBullets.forEach(b=>{b.x+=b.vx;b.y+=b.vy;});
+    enemyBullets=enemyBullets.filter(b=>b.x>-20&&b.x<CANVAS_WIDTH+20&&b.y>-20&&b.y<CANVAS_HEIGHT+20);
+    return;
+  }
   if (wandSpecialTimer > 0) wandSpecialTimer = Math.max(0, wandSpecialTimer - dt);
   if (enemy.specialStunFrames > 0) enemy.specialStunFrames--;
   minions.forEach(m => { if (m.specialStunFrames > 0) m.specialStunFrames--; });
@@ -8959,10 +8999,21 @@ function draw() {
   ctx.filter = "none";
   ctx.shadowBlur = 0;
   ctx.clearRect(0, 0, c.width, c.height);
-  const bg = ["#72b95f", "#888", "#7da0d8", "#8b6b43", "#0284c7", "#7f1d1d", "#38bdf8", "#0f172a"][stage - 1];
+  const bg = tutorialActive ? "#d8b28a" : ["#72b95f", "#888", "#7da0d8", "#8b6b43", "#0284c7", "#7f1d1d", "#38bdf8", "#0f172a"][stage - 1];
   ctx.fillStyle = bg; ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-  ctx.font = "36px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  obstacles.forEach(o => ctx.fillText(o.type, o.x + o.w / 2, o.y + o.h / 2));
+  if(tutorialActive){
+    ctx.fillStyle="#c99568";ctx.fillRect(0,0,CANVAS_WIDTH,CANVAS_HEIGHT);
+    for(let y=18;y<CANVAS_HEIGHT;y+=42){ctx.strokeStyle="rgba(95,55,30,.16)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(CANVAS_WIDTH,y);ctx.stroke();}
+    ctx.fillStyle="#f2f2f2";ctx.fillRect(105,55,690,390);
+    ctx.fillStyle="#b9d5e8";ctx.fillRect(125,75,650,350);
+    ctx.strokeStyle="#dc2626";ctx.lineWidth=9;ctx.strokeRect(105,55,690,390);
+    ctx.strokeStyle="#f8fafc";ctx.lineWidth=5;[105,165,225,285].forEach(y=>{ctx.beginPath();ctx.moveTo(105,y);ctx.lineTo(795,y);ctx.stroke();});
+    ctx.fillStyle="#dc2626";[[105,55],[795,55],[105,445],[795,445]].forEach(([x,y])=>ctx.fillRect(x-9,y-9,18,18));
+    ctx.fillStyle="rgba(15,23,42,.72)";ctx.font="bold 18px sans-serif";ctx.fillText("🥊 BOXING ARENA",CANVAS_WIDTH/2,28);
+  }else{
+    ctx.font = "36px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    obstacles.forEach(o => ctx.fillText(o.type, o.x + o.w / 2, o.y + o.h / 2));
+  }
   magmaZones.forEach(mz => {
     ctx.fillStyle = "rgba(239, 68, 68, 0.5)";
     ctx.beginPath(); ctx.arc(mz.x, mz.y, mz.r, 0, Math.PI * 2); ctx.fill();
@@ -9067,7 +9118,7 @@ function draw() {
     ctx.fillRect(bx,by,bw*ratio,bh);
     ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1;ctx.strokeRect(bx,by,bw,bh);
   }
-  let enemyFace = "😈";
+  let enemyFace = tutorialActive ? "👿" : "😈";
   if (stun > 0 || rushDownTimer > 0 || lightningTimer > 0 || isBlackholeActive) enemyFace = "😵";
   ctx.font = "36px serif"; ctx.fillText(enemyFace, enemy.x, enemy.y);
   /* プレイヤー必殺技ゲージは停止。敵HPバーは通常どおり描画 */
@@ -9082,11 +9133,11 @@ function draw() {
   }
   minions.forEach(m => {
     ctx.font = "28px serif";
-    let icon = m.type === "jellyfish" ? "🪼" : m.type === "magma" ? "🔥" : m.type === "wind" ? "🌪️" : m.type === "shield_minion" ? "🛡️" : "👿";
+    let icon = m.type === "tutorial_turret" ? "🗼" : m.type === "tutorial_dummy" ? "👿" : m.type === "jellyfish" ? "🪼" : m.type === "magma" ? "🔥" : m.type === "wind" ? "🌪️" : m.type === "shield_minion" ? "🛡️" : "👿";
     ctx.fillText(icon, m.x, m.y);
     let barW = 34, barH = 5, barX = m.x - barW / 2, barY = m.y - 20;
     ctx.fillStyle = "rgba(0, 0, 0, 0.7)"; ctx.fillRect(barX - 1, barY - 1, barW + 2, barH + 2);
-    let ratio = Math.max(0, m.hp / m.maxHp);
+    let ratio = tutorialActive ? 1 : Math.max(0, m.hp / m.maxHp);
     let hue = ratio * 120;
     ctx.fillStyle = `hsl(${hue}, 100%, 50%)`; ctx.fillRect(barX, barY, barW * ratio, barH);
   });
@@ -9201,6 +9252,7 @@ function draw() {
     }
     else if (b.special === "trident") { ctx.font="72px sans-serif"; ctx.fillText("🔱", b.x, b.y); }
     else if (b.special === "cosmic") { ctx.font="54px sans-serif"; ctx.fillText("☄️", b.x, b.y); }
+    else if(b.special==="tutorial_turret")ctx.fillText("🟡",b.x,b.y);
     else ctx.fillText(b.enemy ? "🔴" : "➤", b.x, b.y);
   });
   if (bossSpecialState) {

@@ -12960,14 +12960,14 @@ body.special-code-open #adminAbuseDialogue.active{
   render();
   if(enemies.every(e=>e.hp<=0)){
    log("勝利！ "+stage+"クリア！");$("storyBattleResult").textContent="🎉 ステージクリア！";
-   if(stage==="3-4")refreshStoryWorld35Entry();
-   if(stage==="3-5")refreshStoryWorld36Entry();
    if(!expAwarded){
     expAwarded=true;
     if(typeof window.addStoryStageExp==="function")window.addStoryStageExp(stageEarnedExp);
     if(expOpenBtn){expOpenBtn.textContent="✨ EXPを振り分ける（"+stageEarnedExp+" EXP）";expOpenBtn.classList.remove("hidden");}
    }
    try{localStorage.setItem(stage==="1-2"?"story12Cleared":stage==="1-4"?"story14Cleared":"story"+stage.replace("-","")+"Cleared","1")}catch(e){}
+   if(stage==="3-4")refreshStoryWorld35Entry();
+   if(stage==="3-5")refreshStoryWorld36Entry();
    if(stage.startsWith("2-"))showWorld2Reward();
    return true;
   }

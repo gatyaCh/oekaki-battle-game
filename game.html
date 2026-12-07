@@ -13482,11 +13482,13 @@ body.step2-admin-enabled #adminPanel{
 
   const loginProgressKey="oekakiBattleLoginProgressV1";
   function getCumulativeLoginDays(now){
-    let progress={count:0,lastCycle:-1};
-    try{const saved=JSON.parse(localStorage.getItem(loginProgressKey)||"null");if(saved&&typeof saved==="object")progress={count:Math.max(0,Math.min(15,Number(saved.count)||0)),lastCycle:Number.isInteger(saved.lastCycle)?saved.lastCycle:-1};}catch(e){}
+    let progress={count:0,streak:0,lastCycle:-1};
+    try{const saved=JSON.parse(localStorage.getItem(loginProgressKey)||"null");if(saved&&typeof saved==="object")progress={count:Math.max(0,Math.min(15,Number(saved.count)||0)),streak:Math.max(0,Math.min(15,Number(saved.streak)||0)),lastCycle:Number.isInteger(saved.lastCycle)?saved.lastCycle:-1};}catch(e){}
     const cycle=Math.floor((now-startUtc)/dayMs);
     if(now>=startUtc&&now<Date.UTC(2027,0,6,0,0,0)&&cycle>=0&&cycle<totalCycles&&progress.lastCycle!==cycle){
-      progress.count=Math.min(totalCycles,progress.count+1);progress.lastCycle=cycle;
+      progress.count=Math.min(totalCycles,progress.count+1);
+      progress.streak=progress.lastCycle===cycle-1?Math.min(totalCycles,progress.streak+1):1;
+      progress.lastCycle=cycle;
       try{localStorage.setItem(loginProgressKey,JSON.stringify(progress));}catch(e){}
     }
     return progress.count;
@@ -13516,8 +13518,9 @@ body.step2-admin-enabled #adminPanel{
       setSlotReveal(slot,revealed,day);
       let status=slot.querySelector(".login-reward-status");
       if(!status){status=document.createElement("small");status.className="login-reward-status";status.style.cssText="display:block;margin-top:5px;font-size:11px;font-weight:900;color:#bae6fd";slot.appendChild(status);}
-      const unlocked=day<=unlockedDays;
-      status.textContent=!revealed?"未公開":(unlocked?"解放済み":"解放まで待機");
+      let progress={streak:0};try{const saved=JSON.parse(localStorage.getItem(loginProgressKey)||"null");if(saved&&typeof saved==="object")progress.streak=Math.max(0,Math.min(15,Number(saved.streak)||0));}catch(e){}
+      const unlocked=day<=progress.streak;
+      status.textContent=!revealed?"未公開":(unlocked?"連続ログイン達成":"連続ログイン"+day+"日で解放");
       slot.dataset.rewardUnlocked=unlocked?"true":"false";
       slot.style.borderColor=unlocked?"#22d3ee":"";
     });
@@ -13746,14 +13749,20 @@ body.step2-admin-enabled #adminPanel{
  let issued=read(CODE_KEY,{});
  function save(){try{localStorage.setItem(STATE_KEY,JSON.stringify(state));localStorage.setItem(CODE_KEY,JSON.stringify(issued));}catch(e){}}
  function unlockedDays(now=Date.now()){
-  let progress={count:0,lastCycle:-1};
-  try{const saved=JSON.parse(localStorage.getItem("oekakiBattleLoginProgressV1")||"null");if(saved&&typeof saved==="object")progress={count:Math.max(0,Math.min(15,Number(saved.count)||0)),lastCycle:Number.isInteger(saved.lastCycle)?saved.lastCycle:-1};}catch(e){}
+  let progress={count:0,streak:0,lastCycle:-1};
+  try{const saved=JSON.parse(localStorage.getItem("oekakiBattleLoginProgressV1")||"null");if(saved&&typeof saved==="object")progress={count:Math.max(0,Math.min(15,Number(saved.count)||0)),streak:Math.max(0,Math.min(15,Number(saved.streak)||0)),lastCycle:Number.isInteger(saved.lastCycle)?saved.lastCycle:-1};}catch(e){}
   const cycle=Math.floor((now-START)/DAY);
   if(now>=START&&now<END&&cycle>=0&&cycle<15&&progress.lastCycle!==cycle){
-   progress.count=Math.min(15,progress.count+1);progress.lastCycle=cycle;
+   progress.count=Math.min(15,progress.count+1);
+   progress.streak=progress.lastCycle===cycle-1?Math.min(15,progress.streak+1):1;
+   progress.lastCycle=cycle;
    try{localStorage.setItem("oekakiBattleLoginProgressV1",JSON.stringify(progress));}catch(e){}
   }
   return progress.count;
+ }
+ function consecutiveDays(){
+  unlockedDays();
+  try{const saved=JSON.parse(localStorage.getItem("oekakiBattleLoginProgressV1")||"null");return saved&&typeof saved==="object"?Math.max(0,Math.min(15,Number(saved.streak)||0)):0;}catch(e){return 0;}
  }
  function expired(now=Date.now()){return now>=END;}
  function addGold(n){if(typeof window.addCampusGold==="function")window.addCampusGold(n);}
@@ -13854,8 +13863,8 @@ body.step2-admin-enabled #adminPanel{
   let btn=slot.querySelector(".login-reward-claim");
   if(!btn){btn=document.createElement("button");btn.type="button";btn.className="login-reward-claim";btn.style.cssText="margin-top:7px;padding:6px 10px;font-size:12px;font-weight:900;border-radius:8px;background:#166534;color:#fff";slot.appendChild(btn);}
   const claimed=state[kind].includes(day);
-  const unlocked=day<=unlockedDays();
-  btn.textContent=claimed?"✅ 受取済み":(unlocked?"🎁 受け取る":"🔒 未解放");
+  const unlocked=day<=(kind==="special"?consecutiveDays():unlockedDays());
+  btn.textContent=claimed?"✅ 受取済み":(unlocked?"🎁 受け取る":(kind==="special"?"🔒 連続ログイン"+day+"日が必要":"🔒 未解放"));
   btn.disabled=claimed||!unlocked||expired();
   btn.style.opacity=btn.disabled?".55":"1";
   btn.onclick=()=>{
@@ -13878,9 +13887,10 @@ body.step2-admin-enabled #adminPanel{
   special.forEach((slot,i)=>{
    const day=specialDays[i],reward=specialRewards[day];if(!reward)return;
    makeClaimButton(slot,"special",day,reward);
-   slot.style.borderColor=state.special.includes(day)?"#64748b":(day<=days?"#22d3ee":"");
+   const streak=consecutiveDays();
+   slot.style.borderColor=state.special.includes(day)?"#64748b":(day<=streak?"#22d3ee":"");
    const status=slot.querySelector(".login-reward-status");
-   if(status)status.textContent=state.special.includes(day)?"受取済み":(day<=days?"受取可能":"未解放");
+   if(status)status.textContent=state.special.includes(day)?"受取済み":(day<=streak?"連続ログイン達成":"連続ログイン"+day+"日で解放");
   });
  }
  // Wait for the reveal script to create its status labels, then attach claim controls.

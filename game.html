@@ -5547,7 +5547,17 @@ let pendingMapTutorial = null;
 function setRankPointTableForMap(){const overlay=document.getElementById("rankPointOverlay");let button=document.getElementById("rankPointBtn");if(!button){button=document.createElement("button");button.id="rankPointBtn";button.type="button";button.style.position="fixed";button.style.right="100px";button.style.top="8px";button.style.fontSize="24px";button.style.padding="6px";button.style.zIndex="310";const overlayEl=document.getElementById("rankPointOverlay");if(overlayEl)document.body.insertBefore(button,overlayEl);else document.body.appendChild(button);}button.textContent="🔰";button.title="ランク・ポイント表";button.onclick=()=>window.openRankPointTable&&window.openRankPointTable();if(overlay)overlay.classList.add("hidden");}
 function selectNormalMap(){window.halloweenWaveActive=false;window.halloweenWaveTestRequested=false;setRankPointTableForMap();setScreen("draw");redrawCanvas();}
 function askMapTutorial(map){pendingMapTutorial=map;document.getElementById("mapTutorialConfirm").classList.remove("hidden");}
-function confirmMapTutorial(yes){document.getElementById("mapTutorialConfirm").classList.add("hidden");if(!yes){setScreen("mapSelect");return;}if(pendingMapTutorial==="normal")setScreen("tutorialChoice");}
+function confirmMapTutorial(yes){
+  document.getElementById("mapTutorialConfirm").classList.add("hidden");
+  const selectedMap=pendingMapTutorial;
+  pendingMapTutorial=null;
+  if(!yes){setScreen("mapSelect");return;}
+  if(selectedMap==="normal"){
+    // 通常マップの案内も、初回自動チュートリアルと同じ新しい専用練習ステージを使う。
+    setScreen("tutorialChoice");
+    startTutorialDelay();
+  }
+}
 
 /* Story mode - World 1 opening episode */
 (function(){

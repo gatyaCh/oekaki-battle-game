@@ -3895,8 +3895,14 @@ function syncScreenVisibility() {
   if (mobileControls) {
     const showControls = deviceMode === "mobile" && currentScreen === "game";
     mobileControls.style.display = showControls ? "block" : "none";
-    mobileControls.style.pointerEvents = "none";
+    // 親レイヤーも操作を受け付ける。各操作ボタン側の pointer-events:auto と組み合わせる。
+    mobileControls.style.pointerEvents = showControls ? "auto" : "none";
   }
+
+  // 描画画面の実表示状態を基準に、キャンパス画面の共通ボタンを同期する。
+  const drawScreen = document.getElementById("draw");
+  const drawScreenActuallyVisible = !!drawScreen && !drawScreen.classList.contains("hidden") && getComputedStyle(drawScreen).display !== "none";
+  const campusToolsVisible = currentScreen === "draw" && drawScreenActuallyVisible;
 
   // 設定・スペシャルコードは描画画面でだけ表示。
   const gearBtn = document.getElementById("gearBtn");
@@ -3908,13 +3914,13 @@ function syncScreenVisibility() {
   const specialCodeBox = document.getElementById("specialCodeBox");
 
   if (gearBtn) {
-    const showSettings = currentScreen === "draw";
+    const showSettings = campusToolsVisible;
     gearBtn.style.display = showSettings ? "block" : "none";
     gearBtn.style.pointerEvents = showSettings ? "auto" : "none";
   }
 
   if (hushBtn) {
-    const showCodeButton = currentScreen === "draw";
+    const showCodeButton = campusToolsVisible;
     hushBtn.style.display = showCodeButton ? "block" : "none";
     hushBtn.style.visibility = showCodeButton ? "visible" : "hidden";
     hushBtn.style.pointerEvents = showCodeButton ? "auto" : "none";
@@ -3925,10 +3931,8 @@ function syncScreenVisibility() {
   const mapSelect = document.getElementById("mapSelect");
   const titleScreen = document.getElementById("title");
   const selectionOverlayOpen = [tutorialChoice, mapSelect, titleScreen].some(el => el && !el.classList.contains("hidden"));
-  const showMapTools = currentScreen === "draw" && !selectionOverlayOpen;
-  const drawScreen = document.getElementById("draw");
-  const drawScreenActuallyVisible = !!drawScreen && !drawScreen.classList.contains("hidden") && getComputedStyle(drawScreen).display !== "none";
-  const showAchievementButton = currentScreen === "draw" && drawScreenActuallyVisible && !selectionOverlayOpen;
+  const showMapTools = campusToolsVisible && !selectionOverlayOpen;
+  const showAchievementButton = campusToolsVisible && !selectionOverlayOpen;
   if (christmasRewardBtn) {
     christmasRewardBtn.style.display = showAchievementButton ? "block" : "none";
     christmasRewardBtn.style.visibility = showAchievementButton ? "visible" : "hidden";

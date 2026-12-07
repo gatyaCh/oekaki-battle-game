@@ -14065,6 +14065,8 @@ body.step2-admin-enabled #adminPanel{
 <script id="story-world36-rocket-puzzle">
 (function(){
   const $=id=>document.getElementById(id);
+  // 3-6のロケット画面はステーション画面を隠しても表示できるようbody直下へ移動する。
+  const puzzleRoot=$("storyWorld36PuzzleScreen");if(puzzleRoot&&puzzleRoot.parentElement!==document.body)document.body.appendChild(puzzleRoot);
   let phase="idle",step=0,timer=0,launching=false;
   const required=[1,0,2];
   function clearTimer(){if(timer){clearTimeout(timer);timer=0;}}

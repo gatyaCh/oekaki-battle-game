@@ -13480,12 +13480,22 @@ body.step2-admin-enabled #adminPanel{
     slot.dataset.rewardRevealed=revealed?"true":"false";
   }
 
+  const loginProgressKey="oekakiBattleLoginProgressV1";
+  function getCumulativeLoginDays(now){
+    let progress={count:0,lastCycle:-1};
+    try{const saved=JSON.parse(localStorage.getItem(loginProgressKey)||"null");if(saved&&typeof saved==="object")progress={count:Math.max(0,Math.min(15,Number(saved.count)||0)),lastCycle:Number.isInteger(saved.lastCycle)?saved.lastCycle:-1};}catch(e){}
+    const cycle=Math.floor((now-startUtc)/dayMs);
+    if(now>=startUtc&&now<Date.UTC(2027,0,6,0,0,0)&&cycle>=0&&cycle<totalCycles&&progress.lastCycle!==cycle){
+      progress.count=Math.min(totalCycles,progress.count+1);progress.lastCycle=cycle;
+      try{localStorage.setItem(loginProgressKey,JSON.stringify(progress));}catch(e){}
+    }
+    return progress.count;
+  }
   function updateLoginCycleTimer(){
     const now=Date.now();
     const elapsed=now-startUtc;
-    const unlockedDays=now<startUtc?0:Math.min(totalCycles,Math.floor(elapsed/dayMs)+1);
-    // 12/12に1〜5日目を公開。5日目が解放されると6〜10日目、
-    // 10日目が解放されると11〜15日目を追加公開する。
+    const unlockedDays=getCumulativeLoginDays(now);
+    // 累計ログイン5日で1〜5日目、10日で6〜10日目、15日で11〜15日目を公開。
     const visibleDays=unlockedDays>=10?15:(unlockedDays>=5?10:(unlockedDays>=1?5:0));
 
     dailySlots.forEach((slot,index)=>{
@@ -13518,13 +13528,12 @@ body.step2-admin-enabled #adminPanel{
       renderTime(startUtc-now);
       return;
     }
-    const cycle=Math.floor(elapsed/dayMs);
-    if(cycle>=totalCycles){
-      label.textContent="15日分の解放完了";
+    if(unlockedDays>=totalCycles){
+      label.textContent="15日分のログイン達成！";
       value.textContent="00:00:00";
       return;
     }
-    label.textContent=(cycle+1)+"日目の解放まで";
+    label.textContent="次のログイン日数："+(unlockedDays+1)+"日目";
     renderTime(dayMs-(elapsed%dayMs));
   }
   function renderTime(ms){
@@ -13736,7 +13745,16 @@ body.step2-admin-enabled #adminPanel{
  if(!Array.isArray(state.special))state.special=[];
  let issued=read(CODE_KEY,{});
  function save(){try{localStorage.setItem(STATE_KEY,JSON.stringify(state));localStorage.setItem(CODE_KEY,JSON.stringify(issued));}catch(e){}}
- function unlockedDays(now=Date.now()){return now<START?0:Math.min(15,Math.floor((now-START)/DAY)+1);}
+ function unlockedDays(now=Date.now()){
+  let progress={count:0,lastCycle:-1};
+  try{const saved=JSON.parse(localStorage.getItem("oekakiBattleLoginProgressV1")||"null");if(saved&&typeof saved==="object")progress={count:Math.max(0,Math.min(15,Number(saved.count)||0)),lastCycle:Number.isInteger(saved.lastCycle)?saved.lastCycle:-1};}catch(e){}
+  const cycle=Math.floor((now-START)/DAY);
+  if(now>=START&&now<END&&cycle>=0&&cycle<15&&progress.lastCycle!==cycle){
+   progress.count=Math.min(15,progress.count+1);progress.lastCycle=cycle;
+   try{localStorage.setItem("oekakiBattleLoginProgressV1",JSON.stringify(progress));}catch(e){}
+  }
+  return progress.count;
+ }
  function expired(now=Date.now()){return now>=END;}
  function addGold(n){if(typeof window.addCampusGold==="function")window.addCampusGold(n);}
  function addDiamonds(n){if(typeof window.addMADiamonds==="function")window.addMADiamonds(n);}

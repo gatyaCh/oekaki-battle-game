@@ -13440,16 +13440,43 @@ body.step2-admin-enabled #adminPanel{
   const specialSlots=Array.from(panel ? panel.querySelectorAll(".christmas-special-grid .christmas-special-slot") : []);
   const specialDays=[3,7,11,15];
 
+  function prepareRevealSlot(slot){
+    if(!slot.dataset.rewardOriginal){
+      const icon=slot.querySelector("b");
+      const name=slot.querySelector("span");
+      slot.dataset.rewardOriginalIcon=icon?icon.textContent:"";
+      slot.dataset.rewardOriginalName=name?name.textContent:"";
+      slot.dataset.rewardOriginal= "saved";
+      slot.dataset.rewardOriginalLabel=slot.getAttribute("aria-label")||"";
+    }
+  }
+  function setSlotReveal(slot,revealed,day){
+    prepareRevealSlot(slot);
+    const icon=slot.querySelector("b");
+    const name=slot.querySelector("span");
+    if(icon)icon.textContent=revealed?slot.dataset.rewardOriginalIcon:"❔";
+    if(name)name.textContent=revealed?slot.dataset.rewardOriginalName:day+"日目：？？？";
+    if(slot.hasAttribute("aria-label")){
+      slot.setAttribute("aria-label",revealed?slot.dataset.rewardOriginalLabel:day+"日目の報酬：未公開");
+    }
+    slot.dataset.rewardRevealed=revealed?"true":"false";
+  }
+
   function updateLoginCycleTimer(){
     const now=Date.now();
     const elapsed=now-startUtc;
     const unlockedDays=now<startUtc?0:Math.min(totalCycles,Math.floor(elapsed/dayMs)+1);
+    // 12/12に1〜5日目を公開。5日目が解放されると6〜10日目、
+    // 10日目が解放されると11〜15日目を追加公開する。
+    const visibleDays=unlockedDays>=10?15:(unlockedDays>=5?10:(unlockedDays>=1?5:0));
 
     dailySlots.forEach((slot,index)=>{
       const day=index+1;
+      const revealed=day<=visibleDays;
+      setSlotReveal(slot,revealed,day);
       let status=slot.querySelector(".login-reward-status");
       if(!status){status=document.createElement("small");status.className="login-reward-status";status.style.cssText="display:block;margin-top:5px;font-size:11px;font-weight:900;color:#bae6fd";slot.appendChild(status);}
-      status.textContent=day<=unlockedDays?"解放済み":"解放まで待機";
+      status.textContent=!revealed?"未公開":(day<=unlockedDays?"解放済み":"解放まで待機");
       slot.dataset.rewardUnlocked=day<=unlockedDays?"true":"false";
       slot.style.borderColor=day<=unlockedDays?"#22c55e":"";
     });
@@ -13457,10 +13484,12 @@ body.step2-admin-enabled #adminPanel{
     specialSlots.forEach((slot,index)=>{
       const day=specialDays[index];
       if(!day)return;
+      const revealed=day<=visibleDays;
+      setSlotReveal(slot,revealed,day);
       let status=slot.querySelector(".login-reward-status");
       if(!status){status=document.createElement("small");status.className="login-reward-status";status.style.cssText="display:block;margin-top:5px;font-size:11px;font-weight:900;color:#bae6fd";slot.appendChild(status);}
       const unlocked=day<=unlockedDays;
-      status.textContent=unlocked?"解放済み":"解放まで待機";
+      status.textContent=!revealed?"未公開":(unlocked?"解放済み":"解放まで待機");
       slot.dataset.rewardUnlocked=unlocked?"true":"false";
       slot.style.borderColor=unlocked?"#22d3ee":"";
     });

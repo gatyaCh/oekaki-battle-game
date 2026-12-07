@@ -8710,7 +8710,7 @@ function update() {
   if (bigSlashAnimTimer > 0) bigSlashAnimTimer--;
   let speedMult = slowDebuffTimer > 0 ? 0.5 : 1.0;
   if (stage === 5) speedMult *= 0.85;
-  let sp = (charging ? 2 : 4) * speedMult * (kizuku2Active ? 2.0 : 1) * getEquippedSkinAttributeMultiplier("diamond", 1.1) * (1 + upgradeLevels.speed * 0.05) * (Date.now() < Number(window.adminAbuseRewardBoostUntil || 0) ? 2 : 1) * (Date.now() < weaponSpecialBuffUntil ? 1.35 : 1) * (window.adminAbuseActive ? (Number(window.adminAbuseSpeedMultiplier) || 1) : 1) * (window.adminAbuseActive ? (Number(window.adminAbusePlayerSpeedMultiplier) || 1) : 1);
+  let sp = (charging ? 2 : 4) * speedMult * (kizuku2Active ? 2.0 : 1) * getEquippedSkinAttributeMultiplier("diamond", 1.1) * (1 + upgradeLevels.speed * 0.05) * (Date.now() < Number(window.adminAbuseRewardBoostUntil || 0) ? 2 : 1) * (Date.now() < weaponSpecialBuffUntil ? 1.35 : 1) * (window.adminAbuseActive ? (Number(window.adminAbuseSpeedMultiplier) || 1) : 1) * (window.adminAbuseActive ? (Number(window.adminAbusePlayerSpeedMultiplier) || 1) : 1) * (Date.now() < Number(window.loginRewardSpeedUntil || 0) ? 1.5 : 1);
   const ku = window.controlKeys.up, kd = window.controlKeys.down, kl = window.controlKeys.left, kr = window.controlKeys.right;
   let dx = 0, dy = 0;
   const halloweenFx = window.halloweenEffects || {};
@@ -9623,7 +9623,7 @@ loop();
       msg.textContent="👑 ADMIN ABUSEコード確認！次の試合開始時に攻撃力＆スピード2倍（30秒間）";return;
     }
     if (code === "0303") { codeInput.value = ""; codeMsg.textContent = ""; codeBox.classList.add("hidden");if(window.gameSavePaused&&currentScreen==="game"&&window.returnToBattlePauseMenu)window.returnToBattlePauseMenu(); document.getElementById("weaponCodeChoice").classList.remove("hidden"); return; }
-    if (code === "1225" || code === "strm" || code === "hp20" || code === "lucky boost" || code === "ryokutya" || code === "special code" || code === "skip" || code === "1101" || code === "carracing" || code === "skin" || code === "2026" || code === "1108" || code === "retry" || code === "kabocha" || code === "3879" || code === "9999") {
+    if (code === "1225" || code === "strm" || code === "hp20" || code === "lucky boost" || code === "ryokutya" || code === "special code" || code === "skip" || code === "1101" || code === "carracing" || code === "skin" || code === "2026" || code === "1108" || code === "retry" || code === "kabocha" || code === "3879" || code === "9999" || (typeof window.isLoginRewardCode === "function" && window.isLoginRewardCode(code))) {
       if (typeof window.useSpecialCode === "function" && window.useSpecialCode(code)) {
         codeInput.value = "";
         codeMsg.textContent = "✅ コードが承認されました！";
@@ -11332,7 +11332,7 @@ return origUpdate.apply(this,arguments)};
  $('fusionCodeSubmit').onclick=()=>{if($('fusionCodeInput').value.trim().toLowerCase()==='fusion'){entry.classList.add('hidden');main.classList.remove('hidden');renderSlots();}else $('fusionCodeMessage').textContent='コードが違います。';};
  $('fusionCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('fusionCodeSubmit').click();});
  $('fusionCloseBtn').onclick=()=>{main.classList.add('hidden');if(fusionOpenedFromMap){const map=document.getElementById('mapSelect');if(map)map.classList.remove('hidden');}if(fusionOpenedFromPause){fusionOpenedFromPause=false;if(window.returnToBattlePauseMenu)window.returnToBattlePauseMenu();}fusionOpenedFromMap=false;};$('fusionPickerClose').onclick=()=>picker.classList.add('hidden');
- function fusionBusy(){return !!saveData.processing}function refreshCooldown(){const box=$('fusionCooldown'),open=$('fusionOpenResultBtn'),claim=$('fusionClaimRewardBtn');if(!box||!open)return;const p=saveData.processing,adminSkip=!!window.adminAbuseFusionSkipActive;if(p){if(p.rewardResult){box.textContent='🎁 抽選結果が出ました！「受け取る」を押してください';open.disabled=true;open.textContent='✅ 抽選済み';if(claim){claim.hidden=false;claim.style.display='block';}}else{const left=adminSkip?0:Math.max(0,600000-(Date.now()-Number(p.startedAt||0)));if(adminSkip){box.textContent='⚡ ADMIN ABUSE中！待ち時間なしで結果を開けます';open.disabled=false;open.textContent='🎁 すぐに結果を開ける';}else if(left>0){box.textContent='⏳ ヒューズ完了まで '+String(Math.floor(left/60000)).padStart(2,'0')+':'+String(Math.floor(left%60000/1000)).padStart(2,'0');open.disabled=true;open.textContent='🔒 10分後に開けます';}else{box.textContent='✅ ヒューズ完了！結果を開けます';open.disabled=false;open.textContent='🎁 結果を開ける';}if(claim){claim.hidden=true;claim.style.display='none';}}}else{box.textContent=adminSkip?'⚡ ADMIN ABUSE中！素材を選んで何度でもヒューズできるよ':'⏳ ヒューズ開始後、10分間お待ちください';open.disabled=true;open.textContent='🔒 結果を開ける';if(claim){claim.hidden=true;claim.style.display='none';}}}window.skipFusionCooldown=()=>{const p=saveData.processing;if(!p||p.rewardResult)return false;p.startedAt=Date.now()-600001;save();refreshCooldown();return true;};function fusionBaseOddsFor(total){return total<=50?[['？（コモン）',50],['🥚',20],['🌲',15],['🦦',10],['🐼',5]]:total<=70?[['？（コモン）',45],['🥚',25],['🌲',15],['🦦',8],['🐼',6],['🐻',1]]:total<=100?[['？（コモン）',35],['🥚',22],['🌲',15],['🦦',10],['🐼',9],['🐻',6],['🍳',2],['🌀',1]]:total<=125?[['🥚',46],['🌲',20.5],['🦦',10],['🐼',9],['🐻',8],['🍳',5],['🌀',1],['🌪️',0.5]]:total<=160?[['🥚',45],['🌲',20],['🦦',10],['🐼',9],['🐻',7],['🍳',5],['🌀',3],['🌪️',1]]:[['🥚',49],['🌲',18.5],['🦦',9],['🐼',7],['🐻',6],['🍳',5],['🌀',3],['🌪️',1.5],['🛡️ 進化したシールド',1,'secret_shield_evolved']]}function secretRecipeType(materials){const key=[...(materials||[])].sort().join('|');if(key==='fuse_bear|fuse_otter|fuse_panda')return 'animal';if(key==='default|gamer|magic')return 'neon';return ''; }function fusionOddsFor(total,previewPending=false){const recipe=saveData.processing?.recipeType||secretRecipeType(saveData.processing?.materials||selected||[]);if(recipe==='animal')return [['どうぶつトリオ',80],['🍳',17],['🌀',2.2],['🌪️',0.8]];if(recipe==='neon')return [['🦦・🐼・🐻',90],['ネオンスキン',7],['🌀',2],['🌪️',1]];const base=fusionBaseOddsFor(total),validRestoreIds=[...new Set((saveData.restoreOddsConfirmed===true?(saveData.restoreOdds||[]):[]).filter(id=>skins.some(sk=>sk.id===id)&&(((saveData.fused||[]).includes(id))||(previewPending&&(selected||[]).includes(id)))))].slice(0,6);const ids=validRestoreIds;const remaining=Math.max(0,100-15*ids.length),sum=base.reduce((n,r)=>n+r[1],0)||100;const rows=base.map(([name,p])=>[name,Math.round(p*remaining/sum*100)/100]);ids.forEach(id=>{const sk=skins.find(x=>x.id===id);rows.push([sk.icon+' '+sk.name,15,id]);});const diff=100-rows.reduce((n,r)=>n+r[1],0);if(rows.length)rows[0][1]=Math.round((rows[0][1]+diff)*100)/100;return rows;}function openFusionReward(){if(!saveData.processing||(!window.adminAbuseFusionSkipActive&&Date.now()-Number(saveData.processing.startedAt)<600000)||saveData.processing.rewardResult)return;const total=Number(saveData.processing.total)||0,rows=saveData.processing.recipeType==='animal'?[['どうぶつトリオ',80],['🍳',17],['🌀',2.2],['🌪️',0.8]]:saveData.processing.recipeType==='neon'?[['🦦・🐼・🐻',90],['ネオンスキン',7],['🌀',2],['🌪️',1]]:fusionOddsFor(total);let roll=Math.random()*rows.reduce((n,r)=>n+r[1],0),picked=rows[rows.length-1];for(const row of rows){roll-=row[1];if(roll<0){picked=row;break;}}let unlocked=[];try{unlocked=JSON.parse(localStorage.getItem('oekakiBattleSkinsV1')||'{}').unlocked||[]}catch(e){}const fuseRewardIds={'🥚':'fuse_egg','🌲':'fuse_tree','🦦':'fuse_otter','🐼':'fuse_panda','🐻':'fuse_bear','🍳':'fuse_eggroll','🌀':'fuse_swirl','🌪️':'fuse_tornado'};const targetIcon=picked[0]==='？（コモン）'?'？':picked[0];const materials=Array.isArray(saveData.processing.materials)?saveData.processing.materials:[];const recipeKey=[...materials].sort().join('|');const recipeType=saveData.processing.recipeType||secretRecipeType(materials);let reward=null;if(recipeType==='animal'&&picked[0]==='どうぶつトリオ')reward=skins.find(sk=>sk.id==='secret_animal_trio');else if(recipeType==='neon'&&picked[0]==='ネオンスキン')reward=skins.find(sk=>sk.id==='secret_neon_fusion');else if(recipeType==='neon'&&picked[0]==='🦦・🐼・🐻'){const animalIds=['fuse_otter','fuse_panda','fuse_bear'];const animalId=animalIds[Math.floor(Math.random()*animalIds.length)];reward=skins.find(sk=>sk.id===animalId);}if(!reward)reward=picked[2]?skins.find(sk=>sk.id===picked[2]):(picked[0]==='？（コモン）'?null:skins.find(sk=>sk.id===fuseRewardIds[targetIcon]));if(!reward&&picked[0]==='？（コモン）'){const pool=skins.filter(sk=>!unlocked.includes(sk.id)&&sk.cat==='コモン');reward=pool.length?pool[Math.floor(Math.random()*pool.length)]:skins.find(sk=>sk.cat==='コモン');}if(!reward){const fallbackRewards={'どうぶつトリオ':{id:'secret_animal_trio',name:'どうぶつトリオ',icon:'🦦'},'ネオンスキン':{id:'secret_neon_fusion',name:'ネオンスキン',icon:'😂'},'🛡️ 進化したシールド':{id:'secret_shield_evolved',name:'進化したシールド',icon:'🛡️'},'🍳':{id:'fuse_eggroll',name:'たまご焼き',icon:'🍳'},'🌀':{id:'fuse_swirl',name:'うずまき',icon:'🌀'},'🌪️':{id:'fuse_tornado',name:'たつまき',icon:'🌪️'},'🥚':{id:'fuse_egg',name:'エッグ',icon:'🥚'},'🌲':{id:'fuse_tree',name:'ツリー',icon:'🌲'},'🦦':{id:'fuse_otter',name:'ラッコ',icon:'🦦'},'🐼':{id:'fuse_panda',name:'パンダ',icon:'🐼'},'🐻':{id:'fuse_bear',name:'クマ',icon:'🐻'}};reward=fallbackRewards[picked[0]]||null;}if(!reward){$('fusionStatus').textContent='報酬データを確認できませんでした。素材と合成データは保持されています。';return;}saveData.processing.rewardResult={id:reward.id,name:reward.name,icon:reward.icon,oddsName:picked[0],odds:picked[1]};saveData.rewardResult=saveData.processing.rewardResult;save();$('fusionRewardResult').textContent='🎉 抽選結果：'+reward.icon+' '+reward.name+'（抽選枠：'+picked[0]+' '+picked[1]+'%）';$('fusionStatus').textContent='抽選完了！「受け取る」を押すとスキンが解放されます。';refreshCooldown();}function claimFusionReward(){
+ function fusionBusy(){return !!saveData.processing}function refreshCooldown(){const box=$('fusionCooldown'),open=$('fusionOpenResultBtn'),claim=$('fusionClaimRewardBtn');if(!box||!open)return;const p=saveData.processing,adminSkip=!!window.adminAbuseFusionSkipActive;if(p){if(p.rewardResult){box.textContent='🎁 抽選結果が出ました！「受け取る」を押してください';open.disabled=true;open.textContent='✅ 抽選済み';if(claim){claim.hidden=false;claim.style.display='block';}}else{const left=adminSkip?0:Math.max(0,600000-(Date.now()-Number(p.startedAt||0)));if(adminSkip){box.textContent='⚡ ADMIN ABUSE中！待ち時間なしで結果を開けます';open.disabled=false;open.textContent='🎁 すぐに結果を開ける';}else if(left>0){box.textContent='⏳ ヒューズ完了まで '+String(Math.floor(left/60000)).padStart(2,'0')+':'+String(Math.floor(left%60000/1000)).padStart(2,'0');open.disabled=true;open.textContent='🔒 10分後に開けます';}else{box.textContent='✅ ヒューズ完了！結果を開けます';open.disabled=false;open.textContent='🎁 結果を開ける';}if(claim){claim.hidden=true;claim.style.display='none';}}}else{box.textContent=adminSkip?'⚡ ADMIN ABUSE中！素材を選んで何度でもヒューズできるよ':'⏳ ヒューズ開始後、10分間お待ちください';open.disabled=true;open.textContent='🔒 結果を開ける';if(claim){claim.hidden=true;claim.style.display='none';}}}window.skipFusionCooldown=()=>{const p=saveData.processing;if(!p||p.rewardResult)return false;p.startedAt=Date.now()-600001;save();refreshCooldown();return true;};function fusionBaseOddsFor(total){return total<=50?[['？（コモン）',50],['🥚',20],['🌲',15],['🦦',10],['🐼',5]]:total<=70?[['？（コモン）',45],['🥚',25],['🌲',15],['🦦',8],['🐼',6],['🐻',1]]:total<=100?[['？（コモン）',35],['🥚',22],['🌲',15],['🦦',10],['🐼',9],['🐻',6],['🍳',2],['🌀',1]]:total<=125?[['🥚',46],['🌲',20.5],['🦦',10],['🐼',9],['🐻',8],['🍳',5],['🌀',1],['🌪️',0.5]]:total<=160?[['🥚',45],['🌲',20],['🦦',10],['🐼',9],['🐻',7],['🍳',5],['🌀',3],['🌪️',1]]:[['🥚',49],['🌲',18.5],['🦦',9],['🐼',7],['🐻',6],['🍳',5],['🌀',3],['🌪️',1.5],['🛡️ 進化したシールド',1,'secret_shield_evolved']]}function secretRecipeType(materials){const key=[...(materials||[])].sort().join('|');if(key==='fuse_bear|fuse_otter|fuse_panda')return 'animal';if(key==='default|gamer|magic')return 'neon';return ''; }function fusionOddsFor(total,previewPending=false){const recipe=saveData.processing?.recipeType||secretRecipeType(saveData.processing?.materials||selected||[]);if(recipe==='animal')return [['どうぶつトリオ',80],['🍳',17],['🌀',2.2],['🌪️',0.8]];if(recipe==='neon')return [['🦦・🐼・🐻',90],['ネオンスキン',7],['🌀',2],['🌪️',1]];const base=fusionBaseOddsFor(total),validRestoreIds=[...new Set((saveData.restoreOddsConfirmed===true?(saveData.restoreOdds||[]):[]).filter(id=>skins.some(sk=>sk.id===id)&&(((saveData.fused||[]).includes(id))||(previewPending&&(selected||[]).includes(id)))))].slice(0,6);const ids=validRestoreIds;const remaining=Math.max(0,100-15*ids.length),sum=base.reduce((n,r)=>n+r[1],0)||100;const rows=base.map(([name,p])=>[name,Math.round(p*remaining/sum*100)/100]);ids.forEach(id=>{const sk=skins.find(x=>x.id===id);rows.push([sk.icon+' '+sk.name,15,id]);});const diff=100-rows.reduce((n,r)=>n+r[1],0);if(rows.length)rows[0][1]=Math.round((rows[0][1]+diff)*100)/100;return rows;}function openFusionReward(){if(!saveData.processing||(!window.adminAbuseFusionSkipActive&&Date.now()-Number(saveData.processing.startedAt)<600000)||saveData.processing.rewardResult)return;const total=Number(saveData.processing.total)||0,rows=saveData.processing.recipeType==='animal'?[['どうぶつトリオ',80],['🍳',17],['🌀',2.2],['🌪️',0.8]]:saveData.processing.recipeType==='neon'?[['🦦・🐼・🐻',90],['ネオンスキン',7],['🌀',2],['🌪️',1]]:fusionOddsFor(total);let luckyOnce=false;try{luckyOnce=localStorage.getItem("loginRewardFusionLuckNextV1")==="true";}catch(e){}if(luckyOnce){try{localStorage.removeItem("loginRewardFusionLuckNextV1");}catch(e){}rows.forEach(row=>{if(["🌀","🌪️","🍳","ネオンスキン","進化したシールド","どうぶつトリオ"].includes(row[0]))row[1]*=1.5;});}let roll=Math.random()*rows.reduce((n,r)=>n+r[1],0),picked=rows[rows.length-1];for(const row of rows){roll-=row[1];if(roll<0){picked=row;break;}}let unlocked=[];try{unlocked=JSON.parse(localStorage.getItem('oekakiBattleSkinsV1')||'{}').unlocked||[]}catch(e){}const fuseRewardIds={'🥚':'fuse_egg','🌲':'fuse_tree','🦦':'fuse_otter','🐼':'fuse_panda','🐻':'fuse_bear','🍳':'fuse_eggroll','🌀':'fuse_swirl','🌪️':'fuse_tornado'};const targetIcon=picked[0]==='？（コモン）'?'？':picked[0];const materials=Array.isArray(saveData.processing.materials)?saveData.processing.materials:[];const recipeKey=[...materials].sort().join('|');const recipeType=saveData.processing.recipeType||secretRecipeType(materials);let reward=null;if(recipeType==='animal'&&picked[0]==='どうぶつトリオ')reward=skins.find(sk=>sk.id==='secret_animal_trio');else if(recipeType==='neon'&&picked[0]==='ネオンスキン')reward=skins.find(sk=>sk.id==='secret_neon_fusion');else if(recipeType==='neon'&&picked[0]==='🦦・🐼・🐻'){const animalIds=['fuse_otter','fuse_panda','fuse_bear'];const animalId=animalIds[Math.floor(Math.random()*animalIds.length)];reward=skins.find(sk=>sk.id===animalId);}if(!reward)reward=picked[2]?skins.find(sk=>sk.id===picked[2]):(picked[0]==='？（コモン）'?null:skins.find(sk=>sk.id===fuseRewardIds[targetIcon]));if(!reward&&picked[0]==='？（コモン）'){const pool=skins.filter(sk=>!unlocked.includes(sk.id)&&sk.cat==='コモン');reward=pool.length?pool[Math.floor(Math.random()*pool.length)]:skins.find(sk=>sk.cat==='コモン');}if(!reward){const fallbackRewards={'どうぶつトリオ':{id:'secret_animal_trio',name:'どうぶつトリオ',icon:'🦦'},'ネオンスキン':{id:'secret_neon_fusion',name:'ネオンスキン',icon:'😂'},'🛡️ 進化したシールド':{id:'secret_shield_evolved',name:'進化したシールド',icon:'🛡️'},'🍳':{id:'fuse_eggroll',name:'たまご焼き',icon:'🍳'},'🌀':{id:'fuse_swirl',name:'うずまき',icon:'🌀'},'🌪️':{id:'fuse_tornado',name:'たつまき',icon:'🌪️'},'🥚':{id:'fuse_egg',name:'エッグ',icon:'🥚'},'🌲':{id:'fuse_tree',name:'ツリー',icon:'🌲'},'🦦':{id:'fuse_otter',name:'ラッコ',icon:'🦦'},'🐼':{id:'fuse_panda',name:'パンダ',icon:'🐼'},'🐻':{id:'fuse_bear',name:'クマ',icon:'🐻'}};reward=fallbackRewards[picked[0]]||null;}if(!reward){$('fusionStatus').textContent='報酬データを確認できませんでした。素材と合成データは保持されています。';return;}saveData.processing.rewardResult={id:reward.id,name:reward.name,icon:reward.icon,oddsName:picked[0],odds:picked[1]};saveData.rewardResult=saveData.processing.rewardResult;save();$('fusionRewardResult').textContent='🎉 抽選結果：'+reward.icon+' '+reward.name+'（抽選枠：'+picked[0]+' '+picked[1]+'%）';$('fusionStatus').textContent='抽選完了！「受け取る」を押すとスキンが解放されます。';refreshCooldown();}function claimFusionReward(){
   const p=saveData.processing;
   if(!p||!p.rewardResult)return;
   const reward=p.rewardResult;
@@ -13687,6 +13687,186 @@ body.step2-admin-enabled #adminPanel{
   overlay.classList.add("hidden");window.gameSavePaused=pausedBefore;
   if(window.gameAudioSfx)window.gameAudioSfx("special");
  });
+})();
+</script>
+
+
+<script id="login-reward-claim-system-v1">
+(function(){
+ "use strict";
+ if(window.__loginRewardClaimSystemV1)return;
+ window.__loginRewardClaimSystemV1=true;
+ const panel=document.getElementById("christmasRewardPanel");
+ if(!panel)return;
+ const daily=Array.from(panel.querySelectorAll(".christmas-reward-grid .christmas-reward-slot"));
+ const special=Array.from(panel.querySelectorAll(".christmas-special-grid .christmas-special-slot"));
+ const START=Date.UTC(2026,11,12,12,0,0);
+ const END=Date.UTC(2027,0,6,0,0,0);
+ const DAY=86400000;
+ const STATE_KEY="oekakiBattleLoginRewardClaimsV1";
+ const CODE_KEY="oekakiBattleLoginRewardCodesV1";
+ const FUSION_CREDIT_KEY="adminAbuseFusionSkipCreditsV1";
+ const specialDays=[3,7,11,15];
+ const dailyRewards=[
+  {type:"gold",amount:50,label:"ゴールド50G"},
+  {type:"gold",amount:70,label:"ゴールド70G"},
+  {type:"code",effect:"fusionSkip",label:"ヒューズスキップコード"},
+  {type:"gold",amount:80,label:"ゴールド80G"},
+  {type:"diamond",amount:1,label:"ダイヤ1個"},
+  {type:"code",effect:"attack",label:"攻撃力アップコード"},
+  {type:"skin",id:"santa",label:"限定スキン Santa"},
+  {type:"gold",amount:120,label:"ゴールド120G"},
+  {type:"gold",amount:150,label:"ゴールド150G"},
+  {type:"code",effect:"speed",label:"スピードアップコード"},
+  {type:"diamond",amount:2,label:"ダイヤ2個"},
+  {type:"code",effect:"randomSkin",label:"ランダムスキン解放コード"},
+  {type:"diamond",amount:3,label:"ダイヤ3個"},
+  {type:"fusionBundle",label:"ヒューズスキップ＋合成マシン運アップ"},
+  {type:"final",label:"ダイヤ5個＋ゴールド2,000G"}
+ ];
+ const specialRewards={
+  3:{type:"gold",amount:500,label:"特別ゴールド500G"},
+  7:{type:"gold",amount:1000,label:"特別ゴールド1,000G"},
+  11:{type:"diamond",amount:1,label:"特別ダイヤ1個"},
+  15:{type:"limitedSkin",amount:10,label:"限定スキン＋ダイヤ10個"}
+ };
+ function read(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||"null");return v&&typeof v==="object"?v:fallback}catch(e){return fallback}}
+ let state=read(STATE_KEY,{daily:[],special:[]});
+ if(!Array.isArray(state.daily))state.daily=[];
+ if(!Array.isArray(state.special))state.special=[];
+ let issued=read(CODE_KEY,{});
+ function save(){try{localStorage.setItem(STATE_KEY,JSON.stringify(state));localStorage.setItem(CODE_KEY,JSON.stringify(issued));}catch(e){}}
+ function unlockedDays(now=Date.now()){return now<START?0:Math.min(15,Math.floor((now-START)/DAY)+1);}
+ function expired(now=Date.now()){return now>=END;}
+ function addGold(n){if(typeof window.addCampusGold==="function")window.addCampusGold(n);}
+ function addDiamonds(n){if(typeof window.addMADiamonds==="function")window.addMADiamonds(n);}
+ function newCode(effect){
+  let code="";
+  do{code="LR"+Math.random().toString(36).slice(2,7).toUpperCase()+Math.random().toString(36).slice(2,4).toUpperCase();}while(issued[code]);
+  issued[code]={effect,used:false,createdAt:Date.now()};
+  save();return code;
+ }
+ window.isLoginRewardCode=code=>!!issued[String(code||"").trim().toUpperCase()]&&!issued[String(code||"").trim().toUpperCase()].used;
+ const originalUse=window.useSpecialCode;
+ if(typeof originalUse==="function"&&!originalUse.__loginRewardWrapper){
+  const wrapped=function(code){
+   const key=String(code||"").trim().toUpperCase();
+   const entry=issued[key];
+   if(!entry||entry.used)return originalUse.apply(this,arguments);
+   if(entry.effect==="fusionSkip"){
+    let n=0;try{n=Number(localStorage.getItem(FUSION_CREDIT_KEY))||0;localStorage.setItem(FUSION_CREDIT_KEY,String(n+1));}catch(e){}
+    entry.used=true;save();
+    if(typeof window.refreshFusionSkipButton==="function")window.refreshFusionSkipButton();
+    if(typeof document.getElementById==="function"&&document.getElementById("msg"))document.getElementById("msg").textContent="⚗️ ヒューズマシンスキップ権を1回獲得！";
+    return true;
+   }
+   if(entry.effect==="attack"){
+    window.loginRewardAttackUntil=Date.now()+30000;
+    entry.used=true;save();
+    const m=document.getElementById("msg");if(m)m.textContent="⚔️ 攻撃力1.5倍！（30秒間）";
+    return true;
+   }
+   if(entry.effect==="speed"){
+    window.loginRewardSpeedUntil=Date.now()+30000;
+    entry.used=true;save();
+    const m=document.getElementById("msg");if(m)m.textContent="💨 移動速度1.5倍！（30秒間）";
+    return true;
+   }
+   if(entry.effect==="randomSkin"){
+    const candidates=["limited2_unknown2","limited2_unknown3","limited2_unknown4","fuse_egg","fuse_tree","fuse_otter","fuse_panda","fuse_bear","fuse_eggroll","fuse_swirl","fuse_tornado","secret_neon_fusion","secret_shield_evolved","secret_animal_trio"];
+    let data={};try{data=JSON.parse(localStorage.getItem("oekakiBattleSkinsV1")||"{}")||{};}catch(e){}
+    const unlocked=Array.isArray(data.unlocked)?data.unlocked:[];
+    const available=candidates.filter(id=>!unlocked.includes(id));
+    if(!available.length){const m=document.getElementById("msg");if(m)m.textContent="🎁 解放できるスキンがありませんでした。";return false;}
+    const id=available[Math.floor(Math.random()*available.length)];
+    if(typeof window.unlockGameSkin!=="function")return false;
+    window.unlockGameSkin(id);entry.used=true;save();
+    const m=document.getElementById("msg");if(m)m.textContent="🎁 ランダムスキンを解放しました！";
+    return true;
+   }
+   return originalUse.apply(this,arguments);
+  };
+  wrapped.__loginRewardWrapper=true;window.useSpecialCode=wrapped;
+ }
+ // Attack boost is applied at the shared damage entry points so weapon types all benefit.
+ if(typeof damageEnemy==="function"&&!damageEnemy.__loginRewardBoost){
+  const original=damageEnemy;
+  const wrapped=function(amount){if(Date.now()<Number(window.loginRewardAttackUntil||0))amount*=1.5;return original.apply(this,[amount].concat([].slice.call(arguments,1)));};
+  wrapped.__loginRewardBoost=true;damageEnemy=wrapped;
+ }
+ if(typeof damageMinion==="function"&&!damageMinion.__loginRewardBoost){
+  const original=damageMinion;
+  const wrapped=function(target,amount){if(Date.now()<Number(window.loginRewardAttackUntil||0))amount*=1.5;return original.apply(this,[target,amount].concat([].slice.call(arguments,2)));};
+  wrapped.__loginRewardBoost=true;damageMinion=wrapped;
+ }
+ function grant(reward){
+  if(reward.type==="gold"){addGold(reward.amount);return reward.label+"を獲得！";}
+  if(reward.type==="diamond"){addDiamonds(reward.amount);return reward.label+"を獲得！";}
+  if(reward.type==="code"){const code=newCode(reward.effect);return reward.label+"を発行！\nコード："+code+"\nスペシャルコード欄に入力してね。";}
+  if(reward.type==="skin"){if(typeof window.unlockGameSkin!=="function")return "スキン機能を読み込めませんでした。";window.unlockGameSkin(reward.id);return "🎄 Santaスキンを解放！";}
+  if(reward.type==="fusionBundle"){
+   let n=0;try{n=Number(localStorage.getItem(FUSION_CREDIT_KEY))||0;localStorage.setItem(FUSION_CREDIT_KEY,String(n+1));localStorage.setItem("loginRewardFusionLuckNextV1","true");}catch(e){}
+   return "⚗️ ヒューズスキップ権1回＋次回合成のレア報酬確率アップ！";
+  }
+  if(reward.type==="final"){addDiamonds(5);addGold(2000);return "💎 ダイヤ5個＋ゴールド2,000Gを獲得！";}
+  if(reward.type==="limitedSkin"){
+   const candidates=["limited2_unknown2","limited2_unknown3","limited2_unknown4"];
+   let data={};try{data=JSON.parse(localStorage.getItem("oekakiBattleSkinsV1")||"{}")||{};}catch(e){}
+   const unlocked=Array.isArray(data.unlocked)?data.unlocked:[];
+   const available=candidates.filter(id=>!unlocked.includes(id));
+   if(!available.length)return "限定スキンはすべて解放済みです。";
+   const id=available[Math.floor(Math.random()*available.length)];
+   if(typeof window.unlockGameSkin==="function")window.unlockGameSkin(id);
+   addDiamonds(reward.amount);return "🎁 限定スキン＋ダイヤ10個を獲得！";
+  }
+  return "報酬を受け取れませんでした。";
+ }
+ function showRewardMessage(message){
+  let modal=document.getElementById("loginRewardClaimNotice");
+  if(!modal){
+   modal=document.createElement("div");modal.id="loginRewardClaimNotice";
+   modal.style.cssText="position:fixed;inset:0;z-index:1000010;background:#020617ee;display:flex;align-items:center;justify-content:center;padding:18px;color:#fff";
+   modal.innerHTML='<div style="width:min(440px,94vw);padding:22px;border:2px solid #facc15;border-radius:16px;background:#172033;text-align:center;box-shadow:0 12px 45px #000a"><h2>🎁 報酬を受け取りました！</h2><p id="loginRewardClaimNoticeText" style="white-space:pre-line;overflow-wrap:anywhere;font-weight:800;line-height:1.7"></p><button type="button" id="loginRewardClaimNoticeClose">OK</button></div>';
+   document.body.appendChild(modal);
+   modal.querySelector("#loginRewardClaimNoticeClose").addEventListener("click",()=>modal.remove());
+  }
+  modal.querySelector("#loginRewardClaimNoticeText").textContent=message;
+ }
+ function makeClaimButton(slot,kind,day,reward){
+  let btn=slot.querySelector(".login-reward-claim");
+  if(!btn){btn=document.createElement("button");btn.type="button";btn.className="login-reward-claim";btn.style.cssText="margin-top:7px;padding:6px 10px;font-size:12px;font-weight:900;border-radius:8px;background:#166534;color:#fff";slot.appendChild(btn);}
+  const claimed=state[kind].includes(day);
+  const unlocked=day<=unlockedDays();
+  btn.textContent=claimed?"✅ 受取済み":(unlocked?"🎁 受け取る":"🔒 未解放");
+  btn.disabled=claimed||!unlocked||expired();
+  btn.style.opacity=btn.disabled?".55":"1";
+  btn.onclick=()=>{
+   if(btn.disabled||state[kind].includes(day))return;
+   const message=grant(reward);
+   state[kind].push(day);save();refresh();
+   showRewardMessage(message);
+  };
+ }
+ function refresh(){
+  const now=Date.now(),days=unlockedDays(),isExpired=expired(now);
+  if(isExpired){panel.classList.add("hidden");const b=document.getElementById("christmasRewardBtn");if(b)b.style.display="none";return;}
+  daily.forEach((slot,i)=>{
+   const day=i+1,reward=dailyRewards[i];if(!reward)return;
+   makeClaimButton(slot,"daily",day,reward);
+   slot.style.borderColor=state.daily.includes(day)?"#64748b":(day<=days?"#22c55e":"");
+   const status=slot.querySelector(".login-reward-status");
+   if(status)status.textContent=state.daily.includes(day)?"受取済み":(day<=days?"受取可能":(day<=5?"5日分公開":"未公開"));
+  });
+  special.forEach((slot,i)=>{
+   const day=specialDays[i],reward=specialRewards[day];if(!reward)return;
+   makeClaimButton(slot,"special",day,reward);
+   slot.style.borderColor=state.special.includes(day)?"#64748b":(day<=days?"#22d3ee":"");
+   const status=slot.querySelector(".login-reward-status");
+   if(status)status.textContent=state.special.includes(day)?"受取済み":(day<=days?"受取可能":"未解放");
+  });
+ }
+ // Wait for the reveal script to create its status labels, then attach claim controls.
+ refresh();setInterval(refresh,1000);
 })();
 </script>
 

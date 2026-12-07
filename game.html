@@ -10346,6 +10346,75 @@ body.step2-admin-enabled #hushBtn{
  body.mobile-mode #draw #drawCanvas{width:min(72vw,400px)!important;height:auto!important;max-width:92vw!important;max-height:none!important}
 }
 </style>
+
+<style id="draw-controls-final-layout-fix">
+/* 古いモバイル用grid指定が新しいラッパー内の操作ボタンに干渉しないよう整理 */
+#draw:not(.hidden){display:block!important;position:relative!important;isolation:isolate!important;overflow:visible!important}
+#drawWorkArea{display:flex!important;position:relative!important;z-index:10000!important;isolation:isolate!important;align-items:flex-start!important;justify-content:center!important;gap:18px!important;pointer-events:auto!important}
+#drawCanvasColumn,#drawActionColumn{position:relative!important;z-index:10001!important;pointer-events:auto!important;min-width:0}
+#drawCanvasColumn .weapon-select-box{position:relative!important;z-index:10020!important;display:block!important;pointer-events:auto!important}
+#drawCanvasColumn .weapon-select-box button,
+#drawActionColumn button{position:relative!important;z-index:10030!important;display:inline-block!important;grid-row:auto!important;grid-column:auto!important;float:none!important;transform:none!important;pointer-events:auto!important;touch-action:manipulation!important}
+#drawActionColumn{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important}
+#drawActionColumn button{width:100%!important;min-height:44px!important;margin:2px 0!important}
+#drawActionColumn #battleBtn.hidden{display:none!important}
+#drawActionColumn #battleBtn:not(.hidden){display:block!important}
+@media(max-width:900px){
+ body.mobile-mode #drawWorkArea{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;gap:10px!important}
+ body.mobile-mode #drawCanvasColumn{display:flex!important;flex-direction:column!important;align-items:center!important;width:min(94vw,420px)!important;flex:0 0 auto!important}
+ body.mobile-mode #drawCanvasColumn .weapon-select-box{width:100%!important;white-space:normal!important}
+ body.mobile-mode #drawCanvasColumn .weapon-select-box button{min-width:0!important;min-height:42px!important;font-size:12px!important;padding:7px 9px!important}
+ body.mobile-mode #drawActionColumn{display:flex!important;flex-direction:column!important;width:min(94vw,420px)!important;max-width:420px!important;min-width:0!important;flex:0 0 auto!important;padding:0!important}
+ body.mobile-mode #drawActionColumn button{display:block!important;width:100%!important;min-height:46px!important;font-size:14px!important;padding:9px!important}
+ body.mobile-mode #drawActionColumn #battleBtn:not(.hidden){display:block!important}
+}
+</style>
+<script id="draw-controls-direct-action-fix">
+(function(){
+ "use strict";
+ const byId=id=>document.getElementById(id);
+ const actions={
+  btnWand:()=>window.selectTargetWeapon&&window.selectTargetWeapon("🪄"),
+  btnSword:()=>window.selectTargetWeapon&&window.selectTargetWeapon("⚔️"),
+  btnFree:()=>window.selectTargetWeapon&&window.selectTargetWeapon("FREE"),
+  judgeBtn:()=>window.judge&&window.judge(),
+  clearBtn:()=>window.clearCanvas&&window.clearCanvas()
+ };
+ // ボタン自体に直接処理を結び、古いイベント登録や親要素の伝播停止に依存しない。
+ Object.keys(actions).forEach(id=>{
+  const el=byId(id);if(!el)return;
+  el.type="button";
+  el.onclick=function(event){event.preventDefault();event.stopPropagation();actions[id]();};
+ });
+ const battle=byId("battleBtn");
+ if(battle){
+  battle.type="button";
+  // 既存の戦闘開始処理（HPボーナス反映・イベント処理・カウントダウン）を維持。
+  battle.onclick=function(event){
+   event.preventDefault();event.stopPropagation();
+   if(typeof drawBonusPending!=="undefined"&&drawBonusPending&&!tutorialActive&&!window.halloweenWaveActive){
+    p.max=Math.round(p.max*(1+drawHpBonus));p.hp=p.max;drawBonusPending=false;
+   }
+   if(typeof window.adminAbuseStartOnCountdown==="function")window.adminAbuseStartOnCountdown();
+   if(typeof startCountdown==="function")startCountdown();
+  };
+ }
+ // タッチ端末ではpointerdownを最優先で拾い、既存の重複イベントを止めて一度だけ実行。
+ document.addEventListener("pointerdown",function(event){
+  const target=event.target&&event.target.closest?event.target.closest("#btnWand,#btnSword,#btnFree,#judgeBtn,#clearBtn,#battleBtn"):null;
+  if(!target||target.disabled||target.classList.contains("hidden"))return;
+  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+  if(actions[target.id])actions[target.id]();
+  else if(target.id==="battleBtn")target.onclick&&target.onclick(event);
+ },true);
+ // キーボード操作にも対応。
+ ["judgeBtn","clearBtn"].forEach(id=>{
+  const el=byId(id);if(el)el.setAttribute("aria-label",el.textContent.trim());
+ });
+ window.__drawControlsDirectActionFix=true;
+})();
+</script>
+
 </body>
 </html>
 

@@ -13430,28 +13430,54 @@ body.step2-admin-enabled #adminPanel{
   if(panel)panel.addEventListener("click",e=>{if(e.target===panel)panel.classList.add("hidden");});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&panel)panel.classList.add("hidden");});
 
-  // 日本時間の2026年12月12日21:00から、24時間周期を15回繰り返す表示専用タイマー。
+  // 日本時間の2026年12月12日21:00開始。以後24時間ごとに次の日の報酬が解放される。
   const label=document.getElementById("christmasLoginCycleLabel");
   const value=document.getElementById("christmasLoginCycleValue");
   const startUtc=Date.UTC(2026,11,12,12,0,0); // 21:00 JST
   const dayMs=24*60*60*1000;
   const totalCycles=15;
+  const dailySlots=Array.from(panel ? panel.querySelectorAll(".christmas-reward-grid .christmas-reward-slot") : []);
+  const specialSlots=Array.from(panel ? panel.querySelectorAll(".christmas-special-grid .christmas-special-slot") : []);
+  const specialDays=[3,7,11,15];
+
   function updateLoginCycleTimer(){
-    if(!label||!value)return;
     const now=Date.now();
+    const elapsed=now-startUtc;
+    const unlockedDays=now<startUtc?0:Math.min(totalCycles,Math.floor(elapsed/dayMs)+1);
+
+    dailySlots.forEach((slot,index)=>{
+      const day=index+1;
+      let status=slot.querySelector(".login-reward-status");
+      if(!status){status=document.createElement("small");status.className="login-reward-status";status.style.cssText="display:block;margin-top:5px;font-size:11px;font-weight:900;color:#bae6fd";slot.appendChild(status);}
+      status.textContent=day<=unlockedDays?"解放済み":"解放まで待機";
+      slot.dataset.rewardUnlocked=day<=unlockedDays?"true":"false";
+      slot.style.borderColor=day<=unlockedDays?"#22c55e":"";
+    });
+
+    specialSlots.forEach((slot,index)=>{
+      const day=specialDays[index];
+      if(!day)return;
+      let status=slot.querySelector(".login-reward-status");
+      if(!status){status=document.createElement("small");status.className="login-reward-status";status.style.cssText="display:block;margin-top:5px;font-size:11px;font-weight:900;color:#bae6fd";slot.appendChild(status);}
+      const unlocked=day<=unlockedDays;
+      status.textContent=unlocked?"解放済み":"解放まで待機";
+      slot.dataset.rewardUnlocked=unlocked?"true":"false";
+      slot.style.borderColor=unlocked?"#22d3ee":"";
+    });
+
+    if(!label||!value)return;
     if(now<startUtc){
       label.textContent="開始まで";
       renderTime(startUtc-now);
       return;
     }
-    const elapsed=now-startUtc;
     const cycle=Math.floor(elapsed/dayMs);
     if(cycle>=totalCycles){
-      label.textContent="15日目までのカウント終了";
+      label.textContent="15日分の解放完了";
       value.textContent="00:00:00";
       return;
     }
-    label.textContent=(cycle+1)+"日目の残り時間";
+    label.textContent=(cycle+1)+"日目の解放まで";
     renderTime(dayMs-(elapsed%dayMs));
   }
   function renderTime(ms){

@@ -9120,6 +9120,8 @@ return origUpdate.apply(this,arguments)};
  const right=document.createElement('div');right.id='drawActionColumn';
  draw.insertBefore(area,canvas);
  area.append(left,right);
+ const weaponSelect=draw.querySelector('.weapon-select-box');
+ if(weaponSelect)left.appendChild(weaponSelect);
  const guide=document.getElementById('guideInstruction');
  if(guide)left.appendChild(guide);
  left.appendChild(canvas);
@@ -10320,6 +10322,30 @@ body.step2-admin-enabled #hushBtn{
  ensureUI();
 })();
 </script>
+
+<style id="campus-draw-controls-hitbox-fix">
+/* キャンパス描画UI：移動後のDOM構造に合わせてクリック領域を再構成 */
+#draw:not(.hidden){display:block!important;position:relative!important;overflow:visible!important}
+#drawWorkArea{display:flex!important;position:relative!important;z-index:50!important;align-items:flex-start!important;justify-content:center!important;gap:20px!important;width:min(100%,1100px)!important;margin:10px auto 16px!important;pointer-events:auto!important}
+#drawCanvasColumn,#drawActionColumn{position:relative!important;z-index:51!important;pointer-events:auto!important}
+#drawCanvasColumn{flex:0 1 440px!important;min-width:0!important}
+#drawActionColumn{flex:0 1 250px!important;min-width:190px!important}
+#draw .weapon-select-box,#drawWorkArea button{position:relative!important;z-index:60!important;pointer-events:auto!important;touch-action:manipulation!important}
+#drawActionColumn button{min-height:40px}
+#draw #battleBtn.hidden{display:none!important}
+#draw #battleBtn:not(.hidden){display:block!important;visibility:visible!important;pointer-events:auto!important;position:relative!important;z-index:70!important}
+@media(max-width:900px){
+ body.mobile-mode #draw:not(.hidden){display:block!important;width:100vw!important;height:auto!important;max-height:none!important;min-height:100vh!important;overflow-y:auto!important;overflow-x:hidden!important;padding:8px!important;box-sizing:border-box!important}
+ body.mobile-mode #drawWorkArea{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;margin:8px auto!important}
+ body.mobile-mode #drawCanvasColumn{display:flex!important;flex-direction:column!important;align-items:center!important;width:100%!important;max-width:520px!important;flex:0 0 auto!important}
+ body.mobile-mode #drawActionColumn{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:min(92vw,420px)!important;max-width:420px!important;min-width:0!important;flex:0 0 auto!important;padding:0!important}
+ body.mobile-mode #draw .weapon-select-box{width:min(92vw,520px)!important;max-width:520px!important;margin:4px auto!important;z-index:70!important}
+ body.mobile-mode #draw .weapon-select-box button{display:inline-block!important;position:relative!important;z-index:80!important;pointer-events:auto!important;touch-action:manipulation!important}
+ body.mobile-mode #drawActionColumn button{display:block!important;width:100%!important;min-height:42px!important;margin:3px 0!important;position:relative!important;z-index:80!important;pointer-events:auto!important;touch-action:manipulation!important}
+ body.mobile-mode #drawActionColumn #battleBtn:not(.hidden){display:block!important}
+ body.mobile-mode #draw #drawCanvas{width:min(72vw,400px)!important;height:auto!important;max-width:92vw!important;max-height:none!important}
+}
+</style>
 </body>
 </html>
 

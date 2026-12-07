@@ -4216,6 +4216,25 @@ let pendingMapTutorial = null;
 function setRankPointTableForMap(){const overlay=document.getElementById("rankPointOverlay");let button=document.getElementById("rankPointBtn");if(!button){button=document.createElement("button");button.id="rankPointBtn";button.type="button";button.style.position="fixed";button.style.right="100px";button.style.top="8px";button.style.fontSize="24px";button.style.padding="6px";button.style.zIndex="310";const overlayEl=document.getElementById("rankPointOverlay");if(overlayEl)document.body.insertBefore(button,overlayEl);else document.body.appendChild(button);}button.textContent="🔰";button.title="ランク・ポイント表";button.onclick=()=>window.openRankPointTable&&window.openRankPointTable();if(overlay)overlay.classList.add("hidden");}
 function selectNormalMap(){
   window.halloweenWaveActive=false;window.halloweenWaveTestRequested=false;
+  // マップ選択からキャンバスへ入るたび、前回の武器判定ロックを必ず解除する。
+  // judge() 後に別画面へ戻った場合、locked=true と disabled が残ると
+  // 武器選択・武器決定・描き直すがすべて無反応になる。
+  locked=false;
+  pts=[];
+  selectedTarget="FREE";
+  weapon="⚔️";
+  drawAccuracyScore=0;
+  drawHpBonus=0;
+  drawAttackBonus=0;
+  drawBonusPending=false;
+  ["btnWand","btnSword","btnCar","btnBow","btnFree","btnBoomerang","btnThunder","btnPolice","judgeBtn","clearBtn"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.disabled=false;el.classList.toggle("active",id==="btnFree");}
+  });
+  const battle=document.getElementById("battleBtn");
+  if(battle){battle.classList.add("hidden");battle.disabled=false;}
+  const result=document.getElementById("result");
+  if(result)result.textContent="";
   try{setRankPointTableForMap();}catch(e){console.error("[OekakiBattle] rank table setup:",e);}
   // 画面切替の失敗で空白にならないよう、通常マップの表示を明示的に復旧する。
   try{setScreen("draw");}catch(e){console.error("[OekakiBattle] screen switch:",e);}

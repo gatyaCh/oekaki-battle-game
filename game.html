@@ -3597,7 +3597,7 @@ html body #draw:not(.hidden) button{
     <div class="map-options">
       
       <div class="map-option map-normal-option"><h2>🌿 通常マップ</h2><p>いつものバトルに挑戦！</p>
-        <button onclick="selectNormalMap()">通常マップで遊ぶ</button>
+        <button type="button" id="normalMapStartButton" onclick="selectNormalMap()">通常マップで遊ぶ</button>
         <button class="map-tutorial-button" onclick="askMapTutorial('normal')">📘 チュートリアル</button>
       </div>
 
@@ -10431,6 +10431,31 @@ body.step2-admin-enabled #hushBtn{
   const el=byId(id);if(el)el.setAttribute("aria-label",el.textContent.trim());
  });
  window.__drawControlsDirectActionFix=true;
+})();
+</script>
+
+
+<script id="normal-map-button-recovery">
+(function(){
+ "use strict";
+ // 通常マップ開始ボタンだけを明示的に復旧する。
+ const button=document.getElementById("normalMapStartButton");
+ if(!button)return;
+ button.type="button";
+ button.disabled=false;
+ button.style.pointerEvents="auto";
+ button.addEventListener("click",function(event){
+  event.preventDefault();
+  event.stopPropagation();
+  try{
+   if(typeof selectNormalMap==="function") selectNormalMap();
+   else if(typeof window.selectNormalMap==="function") window.selectNormalMap();
+   else throw new Error("selectNormalMap function is unavailable");
+  }catch(error){
+   console.error("[normal-map-button-recovery]",error);
+   window.__normalMapStartError=String(error&&error.stack||error);
+  }
+ },{capture:true});
 })();
 </script>
 

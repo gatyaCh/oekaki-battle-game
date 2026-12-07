@@ -4581,7 +4581,7 @@ body {
       <button type="button" class="w3-station-story-entry w3-story-entry-33" id="storyWorld33Entry" onclick="startStoryWorld33Battle()"><span>☄️</span><b>3-3 黒結晶の隕石</b><small id="storyWorld33EntryStatus">🔒 3-2クリアで解放</small></button>
       <button type="button" class="w3-station-story-entry w3-story-entry-34" id="storyWorld34Entry" onclick="startStoryWorld34Battle()"><span>🪨</span><b>3-4 迫りくる黒結晶</b><small id="storyWorld34EntryStatus">🔒 3-3クリアで解放</small></button>
       <button type="button" class="w3-station-story-entry w3-story-entry-35" id="storyWorld35Entry" onclick="startStoryWorld35Battle()"><span>🌑</span><b>3-5 黒い影の接近</b><small id="storyWorld35EntryStatus">🔒 3-4クリアで解放</small></button>
-      <button type="button" class="w3-station-story-entry w3-story-entry-36" id="storyWorld36Entry" onclick="startStoryWorld36Battle()"><span>⬛</span><b>3-6 黒結晶の巨岩</b><small id="storyWorld36EntryStatus">🔒 3-5クリアで解放</small></button>
+      <button type="button" class="w3-station-story-entry w3-story-entry-36" id="storyWorld36Entry" onclick="startStoryWorld36Battle()"><span>🚀</span><b>3-6 ロケット発射計画</b><small id="storyWorld36EntryStatus">🔒 3-5クリアで解放</small></button>
       <div class="w3-station-corridor"></div>
       <div class="w3-station-floor-label">STATION 03 / EARTH ORBITAL FACILITY</div>
       <div id="storySpaceStationPlayer" class="w3-station-player" aria-label="プレイヤー">🧑‍🚀</div>
@@ -4593,6 +4593,47 @@ body {
 #storyWorld32Screen .w32-scene{width:min(94vw,900px);height:min(52vh,430px);border:2px solid #38bdf8;border-radius:18px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 65%,#164e63 0%,#0b1b33 52%,#020617 100%);box-shadow:0 0 35px #0ea5e955}
 #storyWorld32Screen .w32-person{font-size:clamp(64px,12vw,110px);filter:drop-shadow(0 0 18px #38bdf8);animation:w32arrive .8s ease both}#storyWorld32Screen .w32-radar{position:absolute;width:min(48vw,280px);aspect-ratio:1;border:3px solid #67e8f9;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 24px,#38bdf855 25px 27px);box-shadow:0 0 25px #0ea5e988;animation:w32scan 3s linear infinite}#storyWorld32Screen .w32-shadow{position:absolute;font-size:clamp(55px,10vw,95px);color:#02030a;text-shadow:0 0 22px #000;animation:w32shadow 2.4s ease-in-out infinite alternate}#storyWorld32Screen .w32-caption{width:min(94vw,900px);min-height:92px;margin:16px 0;padding:18px;border:1px solid #0e7490;border-radius:14px;background:#0b1b33;font-size:clamp(16px,2.5vw,22px);line-height:1.7}#storyWorld32Screen button{padding:12px 22px;border:0;border-radius:10px;background:#67e8f9;color:#082f49;font-weight:900;font-size:16px}@keyframes w32arrive{from{transform:translateX(100px) scale(.7);opacity:0}to{transform:translateX(0) scale(1);opacity:1}}@keyframes w32scan{to{transform:rotate(360deg)}}@keyframes w32shadow{from{transform:translateX(80px) scale(.75);opacity:.35}to{transform:translateX(-50px) scale(1.18);opacity:1}}
 </style><h2 id="storyWorld32Title">3-2 地球への襲来</h2><div class="w32-scene" id="storyWorld32Visual"><span class="w32-person">🧑‍🚀</span></div><div class="w32-caption" id="storyWorld32Dialogue">同僚から通信が入った。</div><button type="button" id="storyWorld32Next" onclick="advanceStoryWorld32()">次へ ▶</button></div>
+  <div id="storyWorld36PuzzleScreen" class="hidden" style="position:fixed;inset:0;z-index:2147483010;background:radial-gradient(ellipse at 50% 35%,#17345a 0%,#071326 58%,#020617 100%);color:#e0f2fe;display:none;flex-direction:column;align-items:center;justify-content:center;padding:clamp(12px,3vw,26px);text-align:center;overflow:auto">
+    <style>
+      #storyWorld36PuzzleScreen .w36-scene{position:relative;width:min(94vw,900px);height:min(48vh,390px);min-height:230px;overflow:hidden;border:2px solid #38bdf8;border-radius:18px;background:linear-gradient(180deg,#102b4b,#081426 70%,#020617);box-shadow:0 0 35px #0ea5e955}
+      #storyWorld36PuzzleScreen .w36-stars{position:absolute;inset:0;background-image:radial-gradient(#e0f2fe 1px,transparent 1.5px),radial-gradient(#7dd3fc 1px,transparent 1.5px);background-size:73px 67px,113px 91px;background-position:0 0,31px 22px;opacity:.55}
+      #storyWorld36PuzzleScreen .w36-hangar{position:absolute;left:0;right:0;bottom:0;height:28%;background:linear-gradient(180deg,#334155,#0f172a);border-top:4px solid #64748b}
+      #storyWorld36PuzzleScreen .w36-rocket{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);font-size:clamp(88px,15vw,142px);filter:drop-shadow(0 0 18px #7dd3fc);transition:filter .3s}
+      #storyWorld36PuzzleScreen .w36-rocket small{display:block;font-size:12px;letter-spacing:3px;color:#bae6fd}
+      #storyWorld36PuzzleScreen .w36-astronaut{position:absolute;left:18%;bottom:13%;font-size:clamp(45px,8vw,76px);filter:drop-shadow(0 0 12px #7dd3fc)}
+      #storyWorld36PuzzleScreen .w36-astronaut.boarding{animation:w36Boarding 2.1s ease-in-out forwards}
+      #storyWorld36PuzzleScreen .w36-rocket.launching{animation:w36Launch 3.1s cubic-bezier(.35,.02,.7,.3) forwards}
+      #storyWorld36PuzzleScreen .w36-flame{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);font-size:58px;opacity:0;filter:drop-shadow(0 0 16px #fb923c)}
+      #storyWorld36PuzzleScreen .w36-flame.active{opacity:1;animation:w36Flame .16s ease-in-out infinite alternate}
+      #storyWorld36PuzzleScreen .w36-scene.launch-shake{animation:w36Shake .12s linear infinite}
+      #storyWorld36PuzzleScreen .w36-caption{width:min(94vw,900px);min-height:68px;margin:12px 0;padding:13px 16px;border:1px solid #0e7490;border-radius:13px;background:#0b1b33;font-size:clamp(15px,2.4vw,20px);line-height:1.6}
+      #storyWorld36PuzzleScreen .w36-controls{width:min(94vw,900px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+      #storyWorld36PuzzleScreen button{padding:11px 18px;border:1px solid #67e8f9;border-radius:10px;background:#164e63;color:#ecfeff;font-weight:900;font-size:15px;cursor:pointer}
+      #storyWorld36PuzzleScreen button:disabled{opacity:.48;cursor:not-allowed}
+      #storyWorld36PuzzleScreen .w36-lever{min-width:112px;min-height:92px;background:linear-gradient(160deg,#334155,#0f172a);border:2px solid #64748b}
+      #storyWorld36PuzzleScreen .w36-lever .handle{display:block;font-size:34px;transition:transform .2s}
+      #storyWorld36PuzzleScreen .w36-lever.active{border-color:#22d3ee;background:linear-gradient(160deg,#155e75,#164e63);box-shadow:0 0 16px #22d3ee66}
+      #storyWorld36PuzzleScreen .w36-lever.active .handle{transform:rotate(-35deg) translateY(-5px)}
+      #storyWorld36PuzzleScreen .w36-status{color:#a5f3fc;font-weight:800;min-height:24px;margin:8px}
+      @keyframes w36Boarding{0%{left:18%;transform:scale(1);opacity:1}65%{left:43%;transform:scale(.72);opacity:1}100%{left:49%;bottom:30%;transform:scale(.08);opacity:0}}
+      @keyframes w36Launch{0%{bottom:13%;transform:translateX(-50%) scale(1)}18%{bottom:17%;transform:translateX(-50%) scale(1.02)}100%{bottom:145%;transform:translateX(-50%) scale(.48)}}
+      @keyframes w36Flame{from{transform:translateX(-50%) scale(.85)}to{transform:translateX(-50%) scale(1.2)}}
+      @keyframes w36Shake{0%,100%{transform:translate(0,0)}25%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,2px)}}
+      @media(prefers-reduced-motion:reduce){#storyWorld36PuzzleScreen .w36-astronaut.boarding,#storyWorld36PuzzleScreen .w36-rocket.launching,#storyWorld36PuzzleScreen .w36-scene.launch-shake{animation-duration:.5s}}
+    </style>
+    <h2 id="storyWorld36Heading">3-6 ロケット発射計画</h2>
+    <div class="w36-scene" id="storyWorld36Scene"><div class="w36-stars"></div><div class="w36-hangar"></div><div class="w36-rocket" id="storyWorld36Rocket">🚀<small>SPACE STATION</small></div><div class="w36-astronaut" id="storyWorld36Astronaut">🧑‍🚀</div><div class="w36-flame" id="storyWorld36Flame">🔥</div></div>
+    <div class="w36-caption" id="storyWorld36Caption">発着区画に到着した。ロケットに乗り込もう！</div>
+    <div class="w36-status" id="storyWorld36Status">乗り込み中……</div>
+    <div class="w36-controls" id="storyWorld36Controls" style="display:none">
+      <p style="width:100%;font-weight:900;color:#fde68a">管制メモ：レバーを「中央 → 左 → 右」の順に操作！</p>
+      <button type="button" class="w36-lever" data-w36-lever="0"><span class="handle">🕹️</span>左レバー</button>
+      <button type="button" class="w36-lever" data-w36-lever="1"><span class="handle">🕹️</span>中央レバー</button>
+      <button type="button" class="w36-lever" data-w36-lever="2"><span class="handle">🕹️</span>右レバー</button>
+      <button type="button" id="storyWorld36LaunchButton" style="display:none">🚀 発射する！</button>
+    </div>
+    <div class="w36-controls" id="storyWorld36ReturnControls" style="display:none"><button type="button" id="storyWorld36ReturnButton">宇宙ステーションへ戻る</button></div>
+  </div>
   <div id="storyWorld31Screen" class="hidden" style="position:fixed;inset:0;z-index:2147483000;background:#030712;color:#f8fafc;display:none;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center">
     <style>
       #storyWorld31Screen .w31-scene{width:min(94vw,900px);height:min(52vh,430px);border:2px solid #a78bfa;border-radius:18px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 75%,#2563eb 0%,#172554 45%,#020617 100%);box-shadow:0 0 35px #8b5cf655}
@@ -5784,7 +5825,7 @@ window.openStorySpaceStation=function(){refreshStoryWorld32Entry();refreshStoryW
   window.startStoryWorld33Battle=function(){let cleared=false;try{cleared=localStorage.getItem("story32Cleared")==="1";}catch(e){}if(!cleared){const status=$story("storyWorld33EntryStatus");if(status)status.textContent="先に3-2をクリアしよう";return;}if(storySpaceStationMoveFrame){cancelAnimationFrame(storySpaceStationMoveFrame);storySpaceStationMoveFrame=0;}storySpaceStationKeys.clear();hideStory("storySpaceStationScreen");if(typeof window.startStoryBattle==="function")window.startStoryBattle("3-3");};
   window.startStoryWorld34Battle=function(){let cleared=false;try{cleared=localStorage.getItem("story33Cleared")==="1";}catch(e){}if(!cleared){const status=$story("storyWorld34EntryStatus");if(status)status.textContent="先に3-3をクリアしよう";return;}if(storySpaceStationMoveFrame){cancelAnimationFrame(storySpaceStationMoveFrame);storySpaceStationMoveFrame=0;}storySpaceStationKeys.clear();hideStory("storySpaceStationScreen");const battle=$story("storyBattleScreen"),intro=$story("storyIntro"),result=$story("storyBattleResult");if(result)result.textContent="";if(battle)battle.classList.add("hidden");if(intro){intro.classList.add("hidden");intro.hidden=true;intro.style.display="none";}if(typeof window.startStoryBattle==="function")window.startStoryBattle("3-4");};
   window.startStoryWorld35Battle=function(){let cleared=false;try{cleared=localStorage.getItem("story34Cleared")==="1";}catch(e){}if(!cleared&&!storyWorld35TestAuthorized){storyWorld35TestPending=true;const status=$story("storyWorld35EntryStatus");if(status)status.textContent="🔐 テストコードを入力してください";window.openStoryCodeGate(false);return;}if(storySpaceStationMoveFrame){cancelAnimationFrame(storySpaceStationMoveFrame);storySpaceStationMoveFrame=0;}storySpaceStationKeys.clear();hideStory("storySpaceStationScreen");const battle=$story("storyBattleScreen"),intro=$story("storyIntro"),result=$story("storyBattleResult");if(result)result.textContent="";if(battle)battle.classList.add("hidden");if(intro){intro.classList.add("hidden");intro.hidden=true;intro.style.display="none";}if(typeof window.startStoryBattle==="function")window.startStoryBattle("3-5");};
-  window.startStoryWorld36Battle=function(){let cleared=false;try{cleared=localStorage.getItem("story35Cleared")==="1";}catch(e){}if(!cleared){const status=$story("storyWorld36EntryStatus");if(status)status.textContent="先に3-5をクリアしよう";return;}if(storySpaceStationMoveFrame){cancelAnimationFrame(storySpaceStationMoveFrame);storySpaceStationMoveFrame=0;}storySpaceStationKeys.clear();hideStory("storySpaceStationScreen");const battle=$story("storyBattleScreen"),intro=$story("storyIntro"),result=$story("storyBattleResult");if(result)result.textContent="";if(battle)battle.classList.add("hidden");if(intro){intro.classList.add("hidden");intro.hidden=true;intro.style.display="none";}if(typeof window.startStoryBattle==="function")window.startStoryBattle("3-6");};
+  window.startStoryWorld36Battle=function(){let cleared=false;try{cleared=localStorage.getItem("story35Cleared")==="1";}catch(e){}if(!cleared){const status=$story("storyWorld36EntryStatus");if(status)status.textContent="先に3-5をクリアしよう";return;}if(storySpaceStationMoveFrame){cancelAnimationFrame(storySpaceStationMoveFrame);storySpaceStationMoveFrame=0;}storySpaceStationKeys.clear();hideStory("storySpaceStationScreen");if(typeof window.startStoryWorld36Puzzle==="function")window.startStoryWorld36Puzzle();};
   window.startStoryWorld32Intro=function(){let cleared=false;try{cleared=localStorage.getItem("story31Cleared")==="1";}catch(e){}if(!cleared){const status=$story("storyWorld32EntryStatus");if(status)status.textContent="先に3-1をクリアしよう";return;}if(storySpaceStationMoveFrame){cancelAnimationFrame(storySpaceStationMoveFrame);storySpaceStationMoveFrame=0;}storySpaceStationKeys.clear();hideStory("storySpaceStationScreen");const screen=$story("storyWorld32Screen");if(!screen)return;storyWorld32Index=0;screen.style.display="flex";screen.classList.remove("hidden");renderStoryWorld32Scene();};
   window.advanceStoryWorld32=function(){if(storyWorld32Index<storyWorld32Scenes.length-1){storyWorld32Index++;renderStoryWorld32Scene();return;}try{localStorage.setItem("story32Cleared","1");}catch(e){}const screen=$story("storyWorld32Screen");if(screen){screen.style.display="none";screen.classList.add("hidden");}showStory("storySpaceStationScreen");if(!storySpaceStationMoveFrame)storySpaceStationMoveFrame=requestAnimationFrame(storySpaceStationMoveTick);};
   function renderStoryWorld2Stages(){const grid=$story("storyWorld2StageGrid");if(!grid)return;grid.innerHTML="";[["2-1","次元の裂け目"],["2-2","赤い結晶"],["2-3","緑の結晶"],["2-4","水色の結晶"],["2-5","黒い結晶"],["2-6","結晶のゲート"],["2-7","黒い影の正体"],["2-8","崩壊した浮遊都市"]].forEach(([id,name])=>{let done=false,unlocked=true;try{done=localStorage.getItem(id==="2-1"?"storyWorld2Stage1Cleared":"story"+id.replace("-","")+"Cleared")==="1";if(id==="2-7")unlocked=localStorage.getItem("story26Cleared")==="1";if(id==="2-8")unlocked=localStorage.getItem("story27Cleared")==="1";}catch(e){if(id==="2-7")unlocked=false;}const card=document.createElement("div");card.className="story-stage-card"+(done?" cleared":unlocked?" unlocked":"");const title=document.createElement("strong");title.textContent=id;card.appendChild(title);const label=document.createElement("div");label.style.cssText="font-size:12px;margin-top:4px";label.textContent=name;card.appendChild(label);const status=document.createElement("div");status.style.cssText="font-size:12px;margin-top:5px";status.textContent=done?"✅ クリア":unlocked?"プレイ可能":id==="2-8"?"🔒 2-7クリアで解放":"🔒 2-6クリアで解放";card.appendChild(status);const btn=document.createElement("button");btn.type="button";btn.textContent=done?"もう一度見る":unlocked?"プレイ":"ロック中";btn.disabled=!unlocked;btn.addEventListener("click",()=>{if(!unlocked)return;storyWorld2PendingStage=id;window.openStoryCodeGate(false);});card.appendChild(btn);grid.appendChild(card);});};
@@ -13982,6 +14023,98 @@ body.step2-admin-enabled #adminPanel{
  }
  // Wait for the reveal script to create its status labels, then attach claim controls.
  refresh();setInterval(refresh,1000);
+})();
+</script>
+
+
+<script id="story-world36-rocket-puzzle">
+(function(){
+  const $=id=>document.getElementById(id);
+  let phase="idle",step=0,timer=0,launching=false;
+  const required=[1,0,2];
+  function clearTimer(){if(timer){clearTimeout(timer);timer=0;}}
+  function showPuzzle(){
+    const screen=$("storyWorld36PuzzleScreen");if(!screen)return;
+    phase="boarding";step=0;launching=false;clearTimer();
+    const scene=$("storyWorld36Scene"),rocket=$("storyWorld36Rocket"),astronaut=$("storyWorld36Astronaut"),flame=$("storyWorld36Flame");
+    if(scene)scene.classList.remove("launch-shake");
+    if(rocket){rocket.classList.remove("launching");rocket.style.display="block";}
+    if(astronaut){astronaut.style.display="block";astronaut.classList.remove("boarding");void astronaut.offsetWidth;astronaut.classList.add("boarding");}
+    if(flame)flame.classList.remove("active");
+    $("storyWorld36Caption").textContent="発着区画に到着！主人公はロケットへ向かい、乗り込んでいく……。";
+    $("storyWorld36Status").textContent="ロケットに乗り込み中……";
+    $("storyWorld36Controls").style.display="none";
+    $("storyWorld36ReturnControls").style.display="none";
+    $("storyWorld36LaunchButton").style.display="none";
+    document.querySelectorAll("#storyWorld36PuzzleScreen .w36-lever").forEach(b=>{b.classList.remove("active");b.disabled=false;});
+    timer=setTimeout(()=>{
+      timer=0;phase="puzzle";
+      if(astronaut)astronaut.style.display="none";
+      $("storyWorld36Caption").textContent="コックピットに到着した！発射システムを起動するには、レバーを正しい順番で動かそう。";
+      $("storyWorld36Status").textContent="操作順：中央 → 左 → 右";
+      $("storyWorld36Controls").style.display="flex";
+    },2200);
+  }
+  window.startStoryWorld36Puzzle=function(){
+    const screen=$("storyWorld36PuzzleScreen");if(!screen)return;
+    screen.classList.remove("hidden");screen.style.display="flex";showPuzzle();
+  };
+  document.querySelectorAll("#storyWorld36PuzzleScreen .w36-lever").forEach(button=>{
+    button.addEventListener("click",()=>{
+      if(phase!=="puzzle"||launching)return;
+      const value=Number(button.dataset.w36Lever);
+      if(value===required[step]){
+        button.classList.add("active");button.disabled=true;step++;
+        $("storyWorld36Status").textContent="発射システム確認："+step+" / 3";
+        if(step===3){
+          phase="ready";
+          $("storyWorld36Caption").textContent="全レバーの確認が完了！エンジンと航法システムが正常に起動した！";
+          $("storyWorld36Status").textContent="🚀 発射準備完了！";
+          $("storyWorld36LaunchButton").style.display="inline-block";
+        }
+      }else{
+        step=0;
+        document.querySelectorAll("#storyWorld36PuzzleScreen .w36-lever").forEach(b=>{b.classList.remove("active");b.disabled=false;});
+        $("storyWorld36Status").textContent="順番が違うみたい。最初からやり直そう！";
+        $("storyWorld36Caption").textContent="管制メモをもう一度確認して、中央 → 左 → 右の順に操作しよう。";
+      }
+    });
+  });
+  $("storyWorld36LaunchButton")?.addEventListener("click",()=>{
+    if(phase!=="ready"||launching)return;
+    launching=true;phase="launch";
+    const scene=$("storyWorld36Scene"),rocket=$("storyWorld36Rocket"),flame=$("storyWorld36Flame");
+    $("storyWorld36Controls").style.display="none";
+    $("storyWorld36Caption").textContent="発射シーケンス開始！ロケット周辺の安全を確認中……";
+    let count=3;
+    $("storyWorld36Status").textContent="発射まで "+count+"……";
+    const countdown=()=>{
+      count--;
+      if(count>0){$("storyWorld36Status").textContent="発射まで "+count+"……";timer=setTimeout(countdown,700);return;}
+      $("storyWorld36Status").textContent="発射！！";
+      $("storyWorld36Caption").textContent="エンジン点火！ロケットが発着区画から飛び立つ！";
+      if(scene)scene.classList.add("launch-shake");
+      if(rocket)rocket.classList.add("launching");
+      if(flame)flame.classList.add("active");
+      timer=setTimeout(()=>{
+        timer=0;
+        if(scene)scene.classList.remove("launch-shake");
+        if(flame)flame.classList.remove("active");
+        phase="cleared";
+        try{localStorage.setItem("story36Cleared","1");}catch(e){}
+        $("storyWorld36Caption").textContent="ロケットは宇宙へ飛び立った！新たな調査の旅が始まる……！";
+        $("storyWorld36Status").textContent="🎉 3-6 クリア！";
+        $("storyWorld36ReturnControls").style.display="flex";
+      },3200);
+    };
+    timer=setTimeout(countdown,700);
+  });
+  $("storyWorld36ReturnButton")?.addEventListener("click",()=>{
+    clearTimer();const screen=$("storyWorld36PuzzleScreen");
+    if(screen){screen.classList.add("hidden");screen.style.display="none";}
+    phase="idle";if(typeof window.openStorySpaceStation==="function")window.openStorySpaceStation();
+  });
+  window.addEventListener("pagehide",clearTimer);
 })();
 </script>
 

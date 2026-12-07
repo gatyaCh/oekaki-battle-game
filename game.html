@@ -4722,6 +4722,7 @@ body {
 </div>
 
 <div id="draw" class="hidden">
+  <div id="campusWalletDisplay" style="width:min(94%,520px);margin:8px auto 12px;padding:10px 14px;border:2px solid #d6a84b;border-radius:12px;background:linear-gradient(135deg,#fff8dc,#fef3c7);color:#422006;font-weight:900;box-shadow:0 3px 10px #0002"><div>💰 ゴールド：<span id="campusGoldText">0</span> G</div><div style="margin-top:4px">💎 ダイヤ：<span id="campusDiamondText">0</span></div></div>
   <div id="skinAttributeGachaMachine" aria-label="スキン属性ガチャ（準備中）">
     <div class="attribute-gacha-title">🌈 スキン属性ガチャ</div>
     <div class="attribute-gacha-globe">
@@ -4756,6 +4757,7 @@ body {
   <button id="tutorialReplayBtn type="button" onclick="startTutorialFromDraw()">📘 チュートリアル</button>
   <button id="battleBtn" class="hidden" style="font-size: 18px; background: #28a745;">戦闘開始</button>
 </div>
+<div id="carryGoldOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="carryGoldTitle" style="position:fixed;inset:0;z-index:2147483000;background:#020617dd;display:flex;align-items:center;justify-content:center;padding:18px"><div style="width:min(92vw,420px);padding:22px;border:2px solid #fbbf24;border-radius:18px;background:linear-gradient(145deg,#1e293b,#0f172a);color:#f8fafc;text-align:center;box-shadow:0 12px 40px #0009"><h2 id="carryGoldTitle">💰 持ち込むゴールド</h2><p style="margin:10px 0">現在の所持ゴールド：<b id="carryGoldAvailable">0</b> G</p><p>試合に持っていく金額を決めよう！</p><input id="carryGoldRange" type="range" min="0" max="0" step="1" value="0" style="width:100%;margin:18px 0;accent-color:#fbbf24" oninput="updateCarryGoldLabel(this.value)"><div style="font-size:25px;font-weight:900;color:#fcd34d;margin-bottom:16px"><span id="carryGoldChosen">0</span> G</div><p style="font-size:13px;color:#cbd5e1;margin-bottom:14px">試合終了時に残っているゴールドの40%（小数点切り捨て）を持ち帰れます。</p><button type="button" onclick="confirmCarryGold()" style="padding:10px 18px;background:#16a34a;color:white;font-weight:900">この金額で戦闘開始</button> <button type="button" onclick="closeCarryGoldPicker()" style="padding:10px 18px">戻る</button></div></div>
 <button id="hushBtn" title="スペシャルコード">🤫</button>
 
 <button id="christmasRewardBtn" type="button" title="毎日報酬（準備中）" aria-label="毎日報酬（準備中）" style="display:none;visibility:hidden;pointer-events:none" disabled>🎄</button>
@@ -6511,6 +6513,10 @@ document.getElementById("gearBtn").onclick = openKeySettings;
   bind("judgeBtn", judge);
   bind("clearBtn", clearCanvas);
 })();
+function updateCarryGoldLabel(value){carryGoldSelection=Math.max(0,Math.min(campusGold,Math.floor(Number(value)||0)));const out=document.getElementById("carryGoldChosen");if(out)out.textContent=String(carryGoldSelection);}
+function openCarryGoldPicker(){if(tutorialActive){if(typeof window.adminAbuseStartOnCountdown==="function")window.adminAbuseStartOnCountdown();startCountdown();return;}const overlay=document.getElementById("carryGoldOverlay");const range=document.getElementById("carryGoldRange");const available=document.getElementById("carryGoldAvailable");if(!overlay||!range){startCountdown();return;}range.max=String(campusGold);range.value=String(campusGold);carryGoldSelection=campusGold;if(available)available.textContent=String(campusGold);updateCarryGoldLabel(campusGold);overlay.classList.remove("hidden");}
+function closeCarryGoldPicker(){document.getElementById("carryGoldOverlay")?.classList.add("hidden");}
+function confirmCarryGold(){const amount=Math.max(0,Math.min(campusGold,Math.floor(carryGoldSelection)));if(!window.spendCampusGold(amount))return;coins=amount;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);campusGoldPaidThisMatch=false;closeCarryGoldPicker();if(typeof window.adminAbuseStartOnCountdown==="function")window.adminAbuseStartOnCountdown();startCountdown();}
 const battleStartButton = document.getElementById("battleBtn");
 if (battleStartButton) {
   battleStartButton.onclick = (e) => {
@@ -6520,12 +6526,10 @@ if (battleStartButton) {
       p.max = Math.round(p.max * (1 + drawHpBonus));
       p.hp = p.max;
       drawBonusPending = false;
-      if(typeof window.adminAbuseStartOnCountdown==="function")window.adminAbuseStartOnCountdown();
-      startCountdown();
+      openCarryGoldPicker();
       return;
     }
-    if(typeof window.adminAbuseStartOnCountdown==="function")window.adminAbuseStartOnCountdown();
-    startCountdown();
+    openCarryGoldPicker();
   };
   battleStartButton.style.touchAction = "manipulation";
 }
@@ -6873,15 +6877,26 @@ let tutorialDelayTimer = null;
 let tutorialSpecialUsed = false;
 let stage = 1;
 let coins = 0;
+const CAMPUS_GOLD_STORAGE_KEY="oekakiBattleCampusGoldV1";
+let campusGold=0;
+try{campusGold=Math.max(0,Math.floor(Number(localStorage.getItem(CAMPUS_GOLD_STORAGE_KEY))||0));}catch(e){}
+let campusGoldPaidThisMatch=false;
+let carryGoldSelection=0;
+function saveCampusGold(){try{localStorage.setItem(CAMPUS_GOLD_STORAGE_KEY,String(campusGold));}catch(e){}}
+function renderCampusWallet(){const g=document.getElementById("campusGoldText");if(g)g.textContent=String(campusGold);const d=document.getElementById("campusDiamondText");if(d)d.textContent=String(maDiamonds);}
+window.getCampusGold=()=>campusGold;
+window.addCampusGold=(amount=0)=>{const n=Math.max(0,Math.floor(Number(amount)||0));campusGold+=n;saveCampusGold();renderCampusWallet();return campusGold;};
+window.spendCampusGold=(amount=0)=>{const n=Math.max(0,Math.floor(Number(amount)||0));if(campusGold<n)return false;campusGold-=n;saveCampusGold();renderCampusWallet();return true;};
+window.setCampusGold=(amount=0)=>{campusGold=Math.max(0,Math.floor(Number(amount)||0));saveCampusGold();renderCampusWallet();return campusGold;};
 // MAダイヤ：所持数を保存。報酬処理から window.addMADiamonds() で追加できる。
 const MA_DIAMOND_STORAGE_KEY="oekakiBattleMADiamondsV1";
 let maDiamonds=0;
 try{maDiamonds=Math.max(0,Math.floor(Number(localStorage.getItem(MA_DIAMOND_STORAGE_KEY))||0));}catch(e){}
-const initialDiamondHud=document.getElementById("diamondText");if(initialDiamondHud)initialDiamondHud.textContent=maDiamonds;
+const initialDiamondHud=document.getElementById("diamondText");if(initialDiamondHud)initialDiamondHud.textContent=maDiamonds;renderCampusWallet();
 function saveMADiamonds(){try{localStorage.setItem(MA_DIAMOND_STORAGE_KEY,String(maDiamonds));}catch(e){}}
-window.addMADiamonds=(amount=1)=>{const n=Math.max(0,Math.floor(Number(amount)||0));maDiamonds+=n;saveMADiamonds();const hud=document.getElementById("diamondText");if(hud)hud.textContent=maDiamonds;if(typeof renderUpgradeShop==="function")renderUpgradeShop();if(typeof window.renderPlayerTitleProfile==="function")window.renderPlayerTitleProfile();return maDiamonds;};
+window.addMADiamonds=(amount=1)=>{const n=Math.max(0,Math.floor(Number(amount)||0));maDiamonds+=n;saveMADiamonds();const hud=document.getElementById("diamondText");if(hud)hud.textContent=maDiamonds;renderCampusWallet();if(typeof renderUpgradeShop==="function")renderUpgradeShop();if(typeof window.renderPlayerTitleProfile==="function")window.renderPlayerTitleProfile();return maDiamonds;};
 window.getMADiamonds=()=>maDiamonds;
-window.spendMADiamonds=(amount=1)=>{const n=Math.max(0,Math.floor(Number(amount)||0));if(maDiamonds<n)return false;maDiamonds-=n;saveMADiamonds();const hud=document.getElementById("diamondText");if(hud)hud.textContent=maDiamonds;if(typeof renderUpgradeShop==="function")renderUpgradeShop();if(typeof window.renderPlayerTitleProfile==="function")window.renderPlayerTitleProfile();return true;};
+window.spendMADiamonds=(amount=1)=>{const n=Math.max(0,Math.floor(Number(amount)||0));if(maDiamonds<n)return false;maDiamonds-=n;saveMADiamonds();const hud=document.getElementById("diamondText");if(hud)hud.textContent=maDiamonds;renderCampusWallet();if(typeof renderUpgradeShop==="function")renderUpgradeShop();if(typeof window.renderPlayerTitleProfile==="function")window.renderPlayerTitleProfile();return true;};
 let p = { x: 100, y: 250, hp: 150, max: 150, r: 20, invincibility: 0 };
 // Boss specs for 8 Stages
 const stageBosses = [
@@ -7594,6 +7609,8 @@ function showResult(cleared) {
   fullClear = !!cleared;
   gameOver = !cleared;
   stageClear = false;
+  let campusGoldEarned=0;
+  if(!window.adminRankPreview&&!campusGoldPaidThisMatch){campusGoldEarned=Math.floor(Math.max(0,Number(coins)||0)*0.4);if(campusGoldEarned>0)window.addCampusGold(campusGoldEarned);campusGoldPaidThisMatch=true;}
   const hpPts = getHpPoints();
   const dmgPts = getDamagePoints();
   const minionPts = minionPointTotal;
@@ -7635,6 +7652,7 @@ function showResult(cleared) {
     '<div><span>🏆 全8ステージクリア</span><b>+'+clearPts+'pt</b></div>'+
     '<div><span>🔒 必殺技封印</span><b>+'+noSpecialPts+'pt</b></div>'+
     '<div><span>🪐 STEP 2・4ステージクリア</span><b>+'+step2ClearPts+'pt</b></div>'+
+    '<div><span>💰 持ち帰りゴールド（40%）</span><b>+'+campusGoldEarned+' G</b></div>'+
     '<div><span>💎 ランク報酬</span><b>'+(rankReward.diamonds>0?'💎 × '+rankReward.diamonds:(rankReward.fragments>0?'欠片 × '+rankReward.fragments+'（現在 '+rankReward.fragmentTotal+'/6）':'報酬なし'))+'</b></div>';
   document.getElementById("resultAdmin").innerHTML =
     (adminEligible ? "👑 Admin Rank 条件達成！" : "👑 Admin Rank 条件未達成")+
@@ -7719,7 +7737,7 @@ function retryFromGameOver() {
   msg.textContent = "";
 
   setTimeout(() => {
-    startCountdown();
+    openCarryGoldPicker();
   }, 0);
 }
 

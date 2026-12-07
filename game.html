@@ -12845,7 +12845,7 @@ body.special-code-open #adminAbuseDialogue.active{
  window.closeStoryAdminCodeGate=function(){const gate=$("storyAdminCodeGate");if(gate){gate.classList.add("hidden");gate.style.display="none";}};
  window.submitStoryAdminCode=function(){const input=$("storyAdminCodeInput"),message=$("storyAdminCodeMessage");if(!input||!message)return;const code=String(input.value||"").normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g,"").toLowerCase();if(code!=="utoradmin"){message.textContent="❌ コードが違います。";input.select();return;}window.closeStoryAdminCodeGate();input.value="";renderStoryAdminPanel();const panel=$("storyAdminPanel");if(panel){panel.classList.remove("hidden");panel.style.display="flex";}};
  window.closeStoryAdminPanel=function(){const panel=$("storyAdminPanel");if(panel){panel.classList.add("hidden");panel.style.display="none";}};
- window.toggleStoryAdminEffect=function(key){if(!(key in storyAdminEffects))return;storyAdminEffects[key]=!storyAdminEffects[key];renderStoryAdminPanel();if(key==="infiniteHp"&&storyAdminEffects.infiniteHp){hp=300;render();}};
+ window.toggleStoryAdminEffect=function(key){if(!(key in storyAdminEffects))return;storyAdminEffects[key]=!storyAdminEffects[key];renderStoryAdminPanel();if(key==="infiniteHp"&&storyAdminEffects.infiniteHp){hp=300;if(stage&&enemies.length){render();}else{const hpText=$("storyPlayerHpText"),hpBar=$("storyPlayerHpBar");if(hpText)hpText.textContent="∞ / ∞";if(hpBar)hpBar.style.width="100%";}}};
 
  let stageEarnedExp=0,expAwarded=false;
  const expOpenBtn=$("storyExpOpenBtn");
@@ -12862,7 +12862,7 @@ body.special-code-open #adminAbuseDialogue.active{
    const actorVisual=d.querySelector(".actor-emoji");const crystalArt={red:"assets/story-enemy-red.svg",green:"assets/story-enemy-green.svg",cyan:"assets/story-enemy-cyan.svg",black:"assets/story-enemy-black.svg","black-rock":"assets/story-enemy-black-rock.svg"};if(e.crystal&&crystalArt[e.crystal]){const img=document.createElement("img");img.src=crystalArt[e.crystal];img.alt=e.name;img.draggable=false;actorVisual.replaceChildren(img);}else{actorVisual.textContent=stage.startsWith("3-")?"🪨":stage==="1-4"&&i===2?"👹":"🌑";if(stage.startsWith("3-")){const crystal=document.createElement("span");crystal.textContent="⬛";crystal.style.position="absolute";crystal.style.fontSize="20px";crystal.style.transform="translate(14px,-13px)";actorVisual.appendChild(crystal);}}d.querySelector(".actor-name").textContent=e.name;d.querySelector(".actor-hp span").style.width=Math.max(0,e.hp/e.max*100)+"%";d.querySelector("small").textContent="HP "+Math.max(0,e.hp)+"/"+e.max;d.querySelector(".actor-status").textContent=e.hp>0?(e.guard?"🛡️ 防御中":e.dodge?"💨 回避態勢":e.ability||""):"";
    if(e.hp>0)d.onclick=()=>{target=i;render()};root.appendChild(d);
   });
-  document.querySelectorAll(".story-battle-commands button").forEach(b=>b.disabled=hp<=0||enemies.every(e=>e.hp<=0)||$("storyDrawPanel").classList.contains("active")||turnBusy);
+  const battleReady=!!stage&&enemies.length>0;const battleFinished=battleReady&&enemies.every(e=>e.hp<=0);document.querySelectorAll(".story-battle-commands button").forEach(b=>{b.disabled=battleReady&&(hp<=0||battleFinished||$("storyDrawPanel").classList.contains("active")||turnBusy);});
  }
  function beginBattle(){
   $("storyIntro").classList.add("hidden");$("storyIntro").style.display="none";$("storyBattleTitle").textContent=cfg[stage].title;$("storyBattleSubtitle").textContent=cfg[stage].subtitle;
@@ -12917,7 +12917,8 @@ body.special-code-open #adminAbuseDialogue.active{
  ["pointerup","pointercancel","lostpointercapture"].forEach(x=>c.addEventListener(x,()=>{drawing=false;last=null}));
  window.addEventListener("blur",()=>{drawing=false;last=null});
  document.querySelectorAll(".story-battle-commands button").forEach(b=>b.addEventListener("click",()=>{
-  if(turnBusy||hp<=0||enemies.every(e=>e.hp<=0))return;
+  if(turnBusy||hp<=0||(enemies.length>0&&enemies.every(e=>e.hp<=0)))return;
+  if(!stage||!enemies.length){log("ステージ情報を読み込み中です。ステージを選び直してください。");return;}
   action=b.dataset.action;$("storyDrawPrompt").textContent=prompts[action];$("storyDrawResult").textContent="";$("storyDrawPanel").classList.add("active");clearCanvas();render();$("storyDrawPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
  }));
  $("storyDrawClear").onclick=clearCanvas;

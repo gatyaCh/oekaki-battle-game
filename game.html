@@ -14265,14 +14265,21 @@ body.step2-admin-enabled #adminPanel{
 </script><style id="story-world38-finale-style">
 #storyWorld38FinaleScreen{position:fixed;inset:0;z-index:2147483640;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;background:radial-gradient(ellipse at 50% 20%,#18233d,#050711 72%);color:#f8fafc;text-align:center;overflow:auto}
 #storyWorld38Frame{position:relative;width:min(94vw,900px);height:min(52vh,430px);min-height:260px;overflow:hidden;border:2px solid #64748b;border-radius:18px;background:linear-gradient(#101b33,#080d1b 72%,#03050b);box-shadow:0 0 35px #6366f155}
-#storyWorld38Frame:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:43px 43px;opacity:.45}
+#storyWorld38Frame:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:43px 43px;opacity:.45;transition:opacity .5s}
+#storyWorld38Frame.dimension{background:radial-gradient(ellipse at 50% 48%,#7c3aed 0%,#312e81 28%,#111827 65%,#09051b 100%)!important;border-color:#c4b5fd;box-shadow:0 0 45px #a78bfa99}
+#storyWorld38Frame.dimension:before{opacity:0}
+#storyWorld38Frame.dimension:after{content:"";position:absolute;inset:-45%;pointer-events:none;background:repeating-conic-gradient(from 12deg at 50% 50%,#c4b5fd00 0deg,#c4b5fd22 8deg,#22d3ee33 13deg,#c4b5fd00 22deg);animation:w38DimensionFlow 9s linear infinite;filter:blur(5px)}
+#storyWorld38Frame.dimension #storyWorld38Warp{display:none}
+#storyWorld38Meteors{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;opacity:0;transition:opacity .3s}
+#storyWorld38Meteors.active{opacity:1}
+#storyWorld38Meteors i{position:absolute;width:72px;height:3px;border-radius:50%;background:linear-gradient(90deg,#fff7ed,#fb923c00);filter:drop-shadow(0 0 5px #fb923c);transform:rotate(35deg);animation:w38Meteor 1.2s linear infinite}
+#storyWorld38Meteors i:nth-child(1){top:8%;left:75%;animation-delay:0s}
+#storyWorld38Meteors i:nth-child(2){top:27%;left:55%;width:55px;animation-delay:-.45s}
+#storyWorld38Meteors i:nth-child(3){top:2%;left:28%;width:90px;animation-delay:-.8s}
+#storyWorld38Meteors i:nth-child(4){top:48%;left:88%;width:48px;animation-delay:-.25s}
+@keyframes w38Meteor{0%{transform:translate(90px,-70px) rotate(35deg);opacity:0}15%{opacity:1}100%{transform:translate(-230px,190px) rotate(35deg);opacity:0}}
+@keyframes w38DimensionFlow{to{transform:rotate(360deg)}}
 #storyWorld38Ship{position:absolute;left:25%;top:42%;font-size:clamp(48px,9vw,86px);z-index:3;transform:rotate(-12deg);filter:drop-shadow(0 0 12px #93c5fd)}
-#storyWorld38Station{position:absolute;left:5%;top:12%;font-size:clamp(42px,7vw,68px);opacity:0;transition:.6s;z-index:2;filter:drop-shadow(0 0 12px #67e8f9)}
-#storyWorld38Station.show{opacity:1}
-#storyWorld38StationLabel{position:absolute;left:3%;top:31%;font-size:clamp(10px,1.7vw,14px);color:#a5f3fc;opacity:0;transition:.6s;z-index:3}
-#storyWorld38StationLabel.show{opacity:1}
-#storyWorld38Radio{position:absolute;left:4%;top:43%;font-size:clamp(10px,1.6vw,13px);color:#cffafe;background:#164e6388;border:1px solid #67e8f9;border-radius:8px;padding:5px 8px;opacity:0;transition:.5s;z-index:4}
-#storyWorld38Radio.show{opacity:1}
 #storyWorld38Ship.damaged{animation:w38ShipShake .18s infinite alternate;filter:drop-shadow(0 0 15px #fb923c)}
 #storyWorld38Warp{position:absolute;right:12%;top:24%;font-size:clamp(70px,14vw,130px);opacity:.15;transform:scale(.7);transition:.7s;z-index:2}
 #storyWorld38Warp.open{opacity:1;transform:scale(1.15);filter:drop-shadow(0 0 28px #c4b5fd)}
@@ -14298,7 +14305,7 @@ body.step2-admin-enabled #adminPanel{
 <div id="storyWorld38FinaleScreen" role="dialog" aria-modal="true" aria-label="3-8 闇の世界">
  <div id="storyWorld38Speaker">ナレーション</div>
  <div id="storyWorld38Frame">
-  <div id="storyWorld38Warp">🌀</div><div id="storyWorld38Station">🛰️</div><div id="storyWorld38StationLabel">宇宙ステーション</div><div id="storyWorld38Radio">通信中：同僚</div><div id="storyWorld38Ship">🚀</div>
+  <div id="storyWorld38Warp">🌀</div><div id="storyWorld38Meteors"><i></i><i></i><i></i><i></i></div><div id="storyWorld38Ship">🚀</div>
   <div id="storyWorld38Ground"></div><div id="storyWorld38Smoke"></div>
   <div id="storyWorld38Crystal">◆</div><div id="storyWorld38Crew1">🧑‍🚀</div><div id="storyWorld38Crew2">👨‍🚀</div>
   <div id="storyWorld38Flash"></div>
@@ -14310,7 +14317,7 @@ body.step2-admin-enabled #adminPanel{
 (function(){
  const $=id=>document.getElementById(id),screen=$("storyWorld38FinaleScreen");
  if(!screen)return;if(screen.parentElement!==document.body)document.body.appendChild(screen);
- const frame=$("storyWorld38Frame"),ship=$("storyWorld38Ship"),warp=$("storyWorld38Warp"),station=$("storyWorld38Station"),stationLabel=$("storyWorld38StationLabel"),radio=$("storyWorld38Radio"),ground=$("storyWorld38Ground"),smoke=$("storyWorld38Smoke"),crystal=$("storyWorld38Crystal"),crew1=$("storyWorld38Crew1"),crew2=$("storyWorld38Crew2"),flash=$("storyWorld38Flash"),speaker=$("storyWorld38Speaker"),line=$("storyWorld38Line"),next=$("storyWorld38Next");
+ const frame=$("storyWorld38Frame"),ship=$("storyWorld38Ship"),warp=$("storyWorld38Warp"),meteors=$("storyWorld38Meteors"),ground=$("storyWorld38Ground"),smoke=$("storyWorld38Smoke"),crystal=$("storyWorld38Crystal"),crew1=$("storyWorld38Crew1"),crew2=$("storyWorld38Crew2"),flash=$("storyWorld38Flash"),speaker=$("storyWorld38Speaker"),line=$("storyWorld38Line"),next=$("storyWorld38Next");
  const scenes=[
  {who:"航行システム",say:"警告！ロケット外装の損傷が拡大しています。ワープホールまで、あと少しです！",art:"damaged"},
  {who:"主人公（ロケット内）",say:"こちらロケット。機体はかなり傷ついているけど、操縦はまだできる。ワープホールまで進む！",art:"damaged"},
@@ -14332,19 +14339,19 @@ body.step2-admin-enabled #adminPanel{
  ];
  let index=0,done=false;
  function showArt(kind){
-  [ship,warp,station,stationLabel,radio,ground,smoke,crystal,crew1,crew2].forEach(el=>el.classList.remove("damaged","open","show"));
+  [ship,warp,ground,smoke,crystal,crew1,crew2].forEach(el=>el.classList.remove("damaged","open","show"));
+  meteors.classList.remove("active");frame.classList.remove("dimension");
   flash.classList.remove("active");frame.classList.remove("shake");frame.style.background="";
   [ship,warp,ground,smoke,crystal,crew1,crew2].forEach(el=>el.style.opacity="");
-  if(["damaged","warp","enter"].includes(kind))ship.classList.add("damaged");
+  if(["damaged","warp"].includes(kind)){ship.classList.add("damaged");meteors.classList.add("active");}
   if(kind==="warp"||kind==="enter"){warp.classList.add("open");ship.style.opacity=kind==="enter"?".2":"1";}
-  if(kind==="enter"){flash.classList.add("active");frame.classList.add("shake");}
-  if(["damaged","warp","enter","safe","crew","signal","dark","world","reveal","ruins","final"].includes(kind)){station.classList.add("show");stationLabel.classList.add("show");radio.classList.add("show");}
+  if(kind==="enter"){flash.classList.add("active");frame.classList.add("shake","dimension");ship.classList.remove("damaged");ship.style.opacity="1";}
   if(["safe","crew","signal","dark","world","reveal","ruins","final"].includes(kind)){ship.style.opacity=".9";crew1.classList.add("show");}
   if(["crew","signal","dark","world","reveal","ruins","final"].includes(kind)){crew2.classList.remove("show");}
   if(["dark","world","reveal","ruins","final"].includes(kind)){ground.classList.add("show");smoke.style.opacity=".65";}
   if(["reveal","ruins","final"].includes(kind))crystal.classList.add("show");
   if(kind==="signal")flash.classList.add("active");
-  if(["world","reveal","ruins","final"].includes(kind))frame.style.background="radial-gradient(ellipse at 50% 30%,#252033,#090912 60%,#020208)";
+  if(["world","reveal","ruins","final"].includes(kind)){frame.classList.remove("dimension");frame.style.background="radial-gradient(ellipse at 50% 30%,#252033,#090912 60%,#020208)";}
  }
  function render(){const s=scenes[index];speaker.textContent=s.who;line.textContent=s.say;showArt(s.art);next.textContent=index===scenes.length-1?"ワールド3 完了":"次へ ▶";}
  function finish(){done=true;try{localStorage.setItem("story38Cleared","1");}catch(e){}speaker.textContent="ナレーション";line.textContent="こうして、長い宇宙の旅は新たな謎へと続いていく。— WORLD 3 END —";next.textContent="完了";next.disabled=true;}

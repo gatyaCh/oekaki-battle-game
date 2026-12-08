@@ -9912,6 +9912,29 @@ loop();
   document.getElementById("specialCodeCheck").onclick = () => {
     const code = codeInput.value.trim().toLowerCase();
 
+    if (code === "daia") {
+      const rewardKey = "oekakiPrivateSpecialCodeUsed_daia_v1";
+      let alreadyUsed = false;
+      try { alreadyUsed = localStorage.getItem(rewardKey) === "true"; } catch(e) {}
+      if (alreadyUsed) {
+        codeMsg.textContent = "⚠️ このスペシャルコードは使用済みです。";
+        return;
+      }
+      if (typeof window.addMADiamonds !== "function") {
+        codeMsg.textContent = "⚠️ ダイヤ報酬を追加できませんでした。";
+        return;
+      }
+      window.addMADiamonds(1000);
+      try { localStorage.setItem(rewardKey, "true"); } catch(e) {}
+      codeInput.value = "";
+      codeBox.classList.add("hidden");
+      document.body.classList.remove("special-code-open");
+      codeMsg.textContent = "💎 daia 成功！ダイヤを1,000個追加しました！";
+      msg.textContent = "💎 スペシャル報酬：ダイヤ +1,000！";
+      if(window.gameSavePaused&&currentScreen==="game"&&window.returnToBattlePauseMenu)window.returnToBattlePauseMenu();
+      return;
+    }
+
     if (code === "ruret") {
       const unlocked = typeof window.unlockCampusFreeRoulette === "function" && window.unlockCampusFreeRoulette();
       if (unlocked) {

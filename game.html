@@ -14207,7 +14207,7 @@ body.step2-admin-enabled #adminPanel{
  }
  function spawnObstacle(){
   const el=document.createElement("div"),crystal=Math.random()<.55;
-  el.className="w37-obstacle";el.textContent=crystal?(Math.random()<.5?"💎":"🔮"):"☄️";
+  el.className="w37-obstacle";el.textContent=crystal?(Math.random()<.5?"◼️":"🔮"):"☄️";
   const x=.08+Math.random()*.84;el.style.left=(x*100)+"%";el.style.top="-8%";field.appendChild(el);
   objects.push({id:nextId++,el,x,y:-.08,size:crystal?.065:.075,speed:.34+Math.random()*.16});
  }

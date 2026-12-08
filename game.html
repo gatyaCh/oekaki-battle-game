@@ -14589,7 +14589,7 @@ body.step2-admin-enabled #adminPanel{
   if(!isBonus)saveNextAt(Date.now()+COOLDOWN);else bonusSpins--;
   spinning=true;spin.disabled=true;status.textContent='🎰 ルーレット回転中…';
   const prize=pick();const index=prizes.indexOf(prize);
-  const centerAngles=[270,144,36,18,351.36,359.64];
+  const centerAngles=[90,216,288,333,350.64,359.64];
   rotation+=360*6+(360-centerAngles[index]);
   wheel.style.transform='rotate('+rotation+'deg)';
   window.setTimeout(()=>{

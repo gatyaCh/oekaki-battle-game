@@ -4488,6 +4488,67 @@ body {
 
 
 <!-- Christmas map public release: no test-code gate -->
+
+<style id="global-white-text-and-screen-navigation">
+/* 全体の文字を白基調にし、背景模様の上でも読めるようにする */
+#title h1,#title h2,#title p,
+#mapSelect h1,#mapSelect h2,#mapSelect h3,#mapSelect p,#mapSelect .map-lock-label,
+#draw h1,#draw h2,#draw h3,#draw h4,#draw p,#draw label,#draw .setting-label,
+#draw .weapon-select-box,#draw .weapon-select-box label,#draw .skin-category-nav h4,
+#resultScreen .resultPage h1,#resultScreen .resultStatus,
+#resultScreen .resultScore,#resultScreen .resultBreakdown,
+#resultScreen .resultBreakdown span,#resultScreen .resultBreakdown b,
+#resultScreen .resultAdmin,#resultScreen .resultRules,
+#resultScreen .resultRules p,#resultScreen .resultNote {
+  color:#fff !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 7px rgba(0,0,0,.7) !important;
+}
+/* カード内の白文字が沈まないよう、主要パネルを暗めに統一 */
+#mapSelect .map-select-card,
+#mapSelect .map-option,
+#draw .weapon-select-box,
+#draw #skinPanel {
+  background:rgba(15,23,42,.88) !important;
+  color:#fff !important;
+  border:1px solid rgba(203,213,225,.45) !important;
+  border-radius:14px;
+}
+#draw #guideInstruction {color:#fff !important;text-shadow:0 1px 4px #000,0 0 8px #000 !important;}
+#draw #result {color:#fff !important;text-shadow:0 1px 4px #000 !important;}
+#resultScreen .resultBreakdown,#resultScreen .resultRules {
+  color:#fff !important;
+}
+#resultScreen .resultPage {color:#fff !important;}
+/* ランクごとに文字の雰囲気も変える（既存のランク色・発光は維持） */
+.resultRank.rank-c{font-family:Georgia,serif;letter-spacing:2px;font-weight:900;}
+.resultRank.rank-b{font-family:Verdana,sans-serif;letter-spacing:1px;font-weight:900;}
+.resultRank.rank-a{font-family:"Arial Black",Impact,sans-serif;letter-spacing:1px;}
+.resultRank.rank-aa{font-family:Georgia,serif;font-style:italic;letter-spacing:2px;}
+.resultRank.rank-s{font-family:Impact,"Arial Black",sans-serif;letter-spacing:3px;}
+.resultRank.rank-z{font-family:"Trebuchet MS",sans-serif;font-style:italic;letter-spacing:2px;}
+.resultRank.rank-ur{font-family:Georgia,serif;letter-spacing:2px;}
+.resultRank.rank-best{font-family:"Arial Black",Impact,sans-serif;letter-spacing:2px;}
+.resultRank.rank-gatya{font-family:Impact,"Arial Black",sans-serif;letter-spacing:3px;}
+.resultRank.rank-admin{font-family:Georgia,serif;letter-spacing:1px;}
+/* 戻るボタン */
+.screen-back-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 16px;border:1px solid #cbd5e1;border-radius:11px;
+  background:linear-gradient(135deg,#334155,#0f172a);color:#fff!important;
+  font-weight:900;font-size:15px;box-shadow:0 3px 10px rgba(0,0,0,.35);
+  cursor:pointer;text-shadow:none!important;
+}
+.campus-map-back{position:fixed;top:12px;left:12px;z-index:1000002;}
+.map-select-navigation{display:flex;justify-content:center;margin:18px auto 4px;}
+.result-navigation-buttons{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:12px auto 0;}
+.result-navigation-buttons .resultMainBtn{margin:0;}
+.result-campus-btn{background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff!important;}
+@media(max-width:600px){
+ .campus-map-back{top:8px;left:8px;padding:8px 11px;font-size:13px;}
+ .result-navigation-buttons{gap:6px;}
+ .result-navigation-buttons .resultMainBtn{font-size:14px;padding:10px 12px;}
+}
+</style>
 </head>
 <body>
 
@@ -4543,6 +4604,7 @@ body {
       <div class="map-option map-story-option" id="storyModeOption"><h2>📖 ストーリーモード</h2><p>謎解き・戦闘・探索の新しい冒険</p><span class="map-lock-label">🌌 第1ワールド制作中</span><button type="button" id="storyModeOpen" onclick="openStoryExplore()">ストーリーモードを開く</button></div>
       <div class="map-option" id="christmasMapOption"><h2>🎄 クリスマスマップ</h2><p>サンタになって冬のミッションに挑戦！</p><span class="map-lock-label" style="color:#16a34a">🎉 公開中！だれでも遊べるよ</span><button type="button" onclick="openChristmasMapSetup()">🎅 クリスマスマップで遊ぶ</button></div>
     </div>
+    <div class="map-select-navigation"><button id="mapSelectBackToTitleBtn" type="button" class="screen-back-button">← タイトル画面に戻る</button></div>
   </div>
 </div>
 <div id="christmasSetupScreen" class="hidden" aria-label="クリスマスマップ準備画面"><div class="christmas-setup-card"><h2>🎅 クリスマスミッション</h2><p>好きな色のソリを選んでね！</p><div id="christmasSledCanvas" aria-label="選択中のソリ">
@@ -4820,6 +4882,7 @@ body {
 </div>
 
 <div id="draw" class="hidden">
+  <button id="campusBackToMapBtn" type="button" class="screen-back-button campus-map-back">← マップ選択に戻る</button>
   <div id="skinAttributeGachaMachine" aria-label="スキン属性ガチャ（準備中）">
     <div class="attribute-gacha-title">🌈 スキン属性ガチャ</div>
     <div class="attribute-gacha-globe">
@@ -4949,7 +5012,7 @@ body {
         <div class="resultRank" id="resultRank">C</div>
         <div class="resultBreakdown" id="resultBreakdown"></div>
         <div class="resultAdmin" id="resultAdmin"></div>
-        <button id="resultToTitle" class="resultMainBtn">タイトルへ戻る</button>
+        <div class="result-navigation-buttons"><button id="resultToTitle" class="resultMainBtn">タイトルへ戻る</button><button id="resultToCampus" class="resultMainBtn result-campus-btn" type="button">🏫 キャンパス画面に戻る</button></div>
         <div class="resultSwipeHint">← 結果　　右へスライド →　制度表</div>
       </section>
       <section class="resultPage">

@@ -14267,6 +14267,12 @@ body.step2-admin-enabled #adminPanel{
 #storyWorld38Frame{position:relative;width:min(94vw,900px);height:min(52vh,430px);min-height:260px;overflow:hidden;border:2px solid #64748b;border-radius:18px;background:linear-gradient(#101b33,#080d1b 72%,#03050b);box-shadow:0 0 35px #6366f155}
 #storyWorld38Frame:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:43px 43px;opacity:.45}
 #storyWorld38Ship{position:absolute;left:25%;top:42%;font-size:clamp(48px,9vw,86px);z-index:3;transform:rotate(-12deg);filter:drop-shadow(0 0 12px #93c5fd)}
+#storyWorld38Station{position:absolute;left:5%;top:12%;font-size:clamp(42px,7vw,68px);opacity:0;transition:.6s;z-index:2;filter:drop-shadow(0 0 12px #67e8f9)}
+#storyWorld38Station.show{opacity:1}
+#storyWorld38StationLabel{position:absolute;left:3%;top:31%;font-size:clamp(10px,1.7vw,14px);color:#a5f3fc;opacity:0;transition:.6s;z-index:3}
+#storyWorld38StationLabel.show{opacity:1}
+#storyWorld38Radio{position:absolute;left:4%;top:43%;font-size:clamp(10px,1.6vw,13px);color:#cffafe;background:#164e6388;border:1px solid #67e8f9;border-radius:8px;padding:5px 8px;opacity:0;transition:.5s;z-index:4}
+#storyWorld38Radio.show{opacity:1}
 #storyWorld38Ship.damaged{animation:w38ShipShake .18s infinite alternate;filter:drop-shadow(0 0 15px #fb923c)}
 #storyWorld38Warp{position:absolute;right:12%;top:24%;font-size:clamp(70px,14vw,130px);opacity:.15;transform:scale(.7);transition:.7s;z-index:2}
 #storyWorld38Warp.open{opacity:1;transform:scale(1.15);filter:drop-shadow(0 0 28px #c4b5fd)}
@@ -14292,7 +14298,7 @@ body.step2-admin-enabled #adminPanel{
 <div id="storyWorld38FinaleScreen" role="dialog" aria-modal="true" aria-label="3-8 闇の世界">
  <div id="storyWorld38Speaker">ナレーション</div>
  <div id="storyWorld38Frame">
-  <div id="storyWorld38Warp">🌀</div><div id="storyWorld38Ship">🚀</div>
+  <div id="storyWorld38Warp">🌀</div><div id="storyWorld38Station">🛰️</div><div id="storyWorld38StationLabel">宇宙ステーション</div><div id="storyWorld38Radio">通信中：同僚</div><div id="storyWorld38Ship">🚀</div>
   <div id="storyWorld38Ground"></div><div id="storyWorld38Smoke"></div>
   <div id="storyWorld38Crystal">◆</div><div id="storyWorld38Crew1">🧑‍🚀</div><div id="storyWorld38Crew2">👨‍🚀</div>
   <div id="storyWorld38Flash"></div>
@@ -14304,33 +14310,37 @@ body.step2-admin-enabled #adminPanel{
 (function(){
  const $=id=>document.getElementById(id),screen=$("storyWorld38FinaleScreen");
  if(!screen)return;if(screen.parentElement!==document.body)document.body.appendChild(screen);
- const frame=$("storyWorld38Frame"),ship=$("storyWorld38Ship"),warp=$("storyWorld38Warp"),ground=$("storyWorld38Ground"),smoke=$("storyWorld38Smoke"),crystal=$("storyWorld38Crystal"),crew1=$("storyWorld38Crew1"),crew2=$("storyWorld38Crew2"),flash=$("storyWorld38Flash"),speaker=$("storyWorld38Speaker"),line=$("storyWorld38Line"),next=$("storyWorld38Next");
+ const frame=$("storyWorld38Frame"),ship=$("storyWorld38Ship"),warp=$("storyWorld38Warp"),station=$("storyWorld38Station"),stationLabel=$("storyWorld38StationLabel"),radio=$("storyWorld38Radio"),ground=$("storyWorld38Ground"),smoke=$("storyWorld38Smoke"),crystal=$("storyWorld38Crystal"),crew1=$("storyWorld38Crew1"),crew2=$("storyWorld38Crew2"),flash=$("storyWorld38Flash"),speaker=$("storyWorld38Speaker"),line=$("storyWorld38Line"),next=$("storyWorld38Next");
  const scenes=[
- {who:"航行システム",say:"警告！ロケット外装の損傷が拡大！ワープポイントまで、あと少しです！",art:"damaged"},
- {who:"主人公",say:"くっ……機体がもう限界だ。それでも、あそこに入るしかない！",art:"damaged"},
- {who:"同僚",say:"姿勢制御が不安定だ！あと少しだけ持ちこたえてくれ……！",art:"damaged"},
- {who:"航行システム",say:"ワープポイントを確認！進入します！",art:"warp"},
- {who:"ナレーション",say:"傷ついたロケットは大きく揺れながら、光の渦へと吸い込まれていった。",art:"enter"},
- {who:"主人公",say:"……通過した？",art:"safe"},
- {who:"同僚",say:"ああ。助かった……本当に、もう駄目かと思った。",art:"crew"},
- {who:"主人公",say:"宇宙ステーションで見つけた黒い結晶。あの浮島で見た黒い煙……全部、つながっているのかな。",art:"crew"},
- {who:"同僚",say:"レーダーに映った影も気になる。あれは、ただの自然現象じゃなかった。",art:"crew"},
+ {who:"航行システム",say:"警告！ロケット外装の損傷が拡大しています。ワープホールまで、あと少しです！",art:"damaged"},
+ {who:"主人公（ロケット内）",say:"こちらロケット。機体はかなり傷ついているけど、操縦はまだできる。ワープホールまで進む！",art:"damaged"},
+ {who:"同僚（宇宙ステーション）",say:"こちら宇宙ステーション。ロケットの状態を確認している。焦らず進んでくれ、通信は維持する！",art:"damaged"},
+ {who:"航行システム",say:"ワープホールを確認。出口座標は宇宙ステーション付近です。進入準備が整いました。",art:"warp"},
+ {who:"主人公（ロケット内）",say:"了解。予定どおりワープホールを通過する！宇宙ステーション、受信を続けてくれ！",art:"warp"},
+ {who:"同僚（宇宙ステーション）",say:"了解！こちらで通信を受け続ける。無事に通過してくれ！",art:"warp"},
+ {who:"ナレーション",say:"ロケットはワープホールの光に包まれ、安定した航路を保ったまま反対側へと通過した。",art:"enter"},
+ {who:"主人公（ロケット内）",say:"こちらロケット。ワープホールを通過した！機体は無事だ。",art:"safe"},
+ {who:"同僚（宇宙ステーション）",say:"よかった……通信も途切れなかった。まずは一安心だ。",art:"crew"},
+ {who:"主人公（ロケット内）",say:"宇宙ステーションで見つけた黒い結晶、あの浮島で見た黒い煙……全部、つながっているのかな。",art:"crew"},
+ {who:"同僚（宇宙ステーション）",say:"レーダーに映った影も気になる。こちらのステーションでも記録を調べてみる。",art:"crew"},
  {who:"航行システム",say:"未確認の座標を検出。現在地を再計算します……",art:"signal"},
- {who:"同僚",say:"待て……前方に何か見えるぞ。あれは星か？",art:"dark"},
- {who:"ナレーション",say:"ワープの光が消えると、窓の向こうには見たこともない暗い世界が広がっていた。",art:"world"},
- {who:"主人公",say:"ここが……闇の世界……？",art:"reveal"},
- {who:"同僚",say:"そんな……地面も建物も、すべて壊れている。ここで何があったんだ……。",art:"ruins"},
- {who:"主人公",say:"この世界で起きたことを調べよう。黒い結晶の謎も、きっとここに手がかりがある。",art:"final"}
+ {who:"同僚（宇宙ステーション）",say:"待ってくれ。ステーションのレーダーに未知の領域が映っている。ロケットの前方を確認してくれ！",art:"dark"},
+ {who:"ナレーション",say:"ワープの光が消えると、ロケットの窓の向こうには見たこともない暗い世界が広がっていた。",art:"world"},
+ {who:"主人公（ロケット内）",say:"ここが……闇の世界……？",art:"reveal"},
+ {who:"同僚（宇宙ステーション）",say:"こちらからも確認できた。地面も建物も、すべて壊れているようだ……ここで何があったんだ？",art:"ruins"},
+ {who:"主人公（ロケット内）",say:"この世界で起きたことを調べよう。黒い結晶の謎も、きっとここに手がかりがある。",art:"final"}
  ];
  let index=0,done=false;
  function showArt(kind){
-  [ship,warp,ground,smoke,crystal,crew1,crew2].forEach(el=>el.classList.remove("damaged","open","show"));
+  [ship,warp,station,stationLabel,radio,ground,smoke,crystal,crew1,crew2].forEach(el=>el.classList.remove("damaged","open","show"));
   flash.classList.remove("active");frame.classList.remove("shake");frame.style.background="";
   [ship,warp,ground,smoke,crystal,crew1,crew2].forEach(el=>el.style.opacity="");
   if(["damaged","warp","enter"].includes(kind))ship.classList.add("damaged");
   if(kind==="warp"||kind==="enter"){warp.classList.add("open");ship.style.opacity=kind==="enter"?".2":"1";}
   if(kind==="enter"){flash.classList.add("active");frame.classList.add("shake");}
-  if(["safe","crew","signal","dark","world","reveal","ruins","final"].includes(kind)){ship.style.opacity=".28";crew1.classList.add("show");crew2.classList.add("show");}
+  if(["damaged","warp","enter","safe","crew","signal","dark","world","reveal","ruins","final"].includes(kind)){station.classList.add("show");stationLabel.classList.add("show");radio.classList.add("show");}
+  if(["safe","crew","signal","dark","world","reveal","ruins","final"].includes(kind)){ship.style.opacity=".9";crew1.classList.add("show");}
+  if(["crew","signal","dark","world","reveal","ruins","final"].includes(kind)){crew2.classList.remove("show");}
   if(["dark","world","reveal","ruins","final"].includes(kind)){ground.classList.add("show");smoke.style.opacity=".65";}
   if(["reveal","ruins","final"].includes(kind))crystal.classList.add("show");
   if(kind==="signal")flash.classList.add("active");

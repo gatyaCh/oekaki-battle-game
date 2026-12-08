@@ -14268,7 +14268,17 @@ body.step2-admin-enabled #adminPanel{
 #storyWorld38Frame:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:43px 43px;opacity:.45;transition:opacity .5s}
 #storyWorld38Frame.dimension{background:radial-gradient(ellipse at 50% 48%,#7c3aed 0%,#312e81 28%,#111827 65%,#09051b 100%)!important;border-color:#c4b5fd;box-shadow:0 0 45px #a78bfa99}
 #storyWorld38Frame.dimension:before{opacity:0}
-#storyWorld38Frame.dimension:after{content:"";position:absolute;inset:-45%;pointer-events:none;background:repeating-conic-gradient(from 12deg at 50% 50%,#c4b5fd00 0deg,#c4b5fd22 8deg,#22d3ee33 13deg,#c4b5fd00 22deg);animation:w38DimensionFlow 9s linear infinite;filter:blur(5px)}
+#storyWorld38Frame.dimension:after{content:"";position:absolute;inset:-45%;pointer-events:none;z-index:0;background:repeating-conic-gradient(from 12deg at 50% 50%,#c4b5fd00 0deg,#c4b5fd22 8deg,#22d3ee33 13deg,#c4b5fd00 22deg);animation:w38DimensionFlow 9s linear infinite;filter:blur(5px)}
+#storyWorld38Tunnel{position:absolute;inset:0;z-index:1;display:none;overflow:hidden;pointer-events:none}
+#storyWorld38Frame.dimension #storyWorld38Tunnel{display:block}
+#storyWorld38Tunnel span{position:absolute;left:50%;top:50%;width:var(--ring);height:var(--ring);border:3px solid #c4b5fd99;border-left-color:#67e8f9;border-right-color:#e9d5ff;border-radius:50%;transform:translate(-50%,-50%) rotateX(62deg);box-shadow:0 0 18px #a78bfa99,inset 0 0 16px #818cf866;animation:w38TunnelPulse 2.8s ease-in-out infinite}
+#storyWorld38Tunnel span:nth-child(1){--ring:38%;animation-delay:0s}
+#storyWorld38Tunnel span:nth-child(2){--ring:66%;animation-delay:-.7s;border-style:dashed}
+#storyWorld38Tunnel span:nth-child(3){--ring:94%;animation-delay:-1.4s;border-color:#67e8f988}
+#storyWorld38Tunnel span:nth-child(4){--ring:125%;animation-delay:-2.1s;border-width:2px;border-color:#e9d5ff66}
+#storyWorld38Tunnel:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 8%,#a78bfa22 36%,transparent 68%);animation:w38TunnelGlow 2s ease-in-out infinite alternate}
+@keyframes w38TunnelPulse{0%,100%{transform:translate(-50%,-50%) rotateX(62deg) scale(.72);opacity:.35}50%{transform:translate(-50%,-50%) rotateX(62deg) scale(1.12);opacity:1}}
+@keyframes w38TunnelGlow{from{opacity:.35;transform:scale(.85)}to{opacity:1;transform:scale(1.15)}}
 #storyWorld38Frame.dimension #storyWorld38Warp{display:none}
 #storyWorld38Meteors{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;opacity:0;transition:opacity .3s}
 #storyWorld38Meteors.active{opacity:1}
@@ -14305,7 +14315,7 @@ body.step2-admin-enabled #adminPanel{
 <div id="storyWorld38FinaleScreen" role="dialog" aria-modal="true" aria-label="3-8 闇の世界">
  <div id="storyWorld38Speaker">ナレーション</div>
  <div id="storyWorld38Frame">
-  <div id="storyWorld38Warp">🌀</div><div id="storyWorld38Meteors"><i></i><i></i><i></i><i></i></div><div id="storyWorld38Ship">🚀</div>
+  <div id="storyWorld38Warp">🌀</div><div id="storyWorld38Meteors"><i></i><i></i><i></i><i></i></div><div id="storyWorld38Tunnel"><span></span><span></span><span></span><span></span></div><div id="storyWorld38Ship">🚀</div>
   <div id="storyWorld38Ground"></div><div id="storyWorld38Smoke"></div>
   <div id="storyWorld38Crystal">◆</div><div id="storyWorld38Crew1">🧑‍🚀</div><div id="storyWorld38Crew2">👨‍🚀</div>
   <div id="storyWorld38Flash"></div>
@@ -14325,8 +14335,12 @@ body.step2-admin-enabled #adminPanel{
  {who:"航行システム",say:"ワープホールを確認。出口座標は宇宙ステーション付近です。進入準備が整いました。",art:"warp"},
  {who:"主人公（ロケット内）",say:"了解。予定どおりワープホールを通過する！宇宙ステーション、受信を続けてくれ！",art:"warp"},
  {who:"同僚（宇宙ステーション）",say:"了解！こちらで通信を受け続ける。無事に通過してくれ！",art:"warp"},
- {who:"ナレーション",say:"ロケットはワープホールの光に包まれ、安定した航路を保ったまま反対側へと通過した。",art:"enter"},
- {who:"主人公（ロケット内）",say:"こちらロケット。ワープホールを通過した！機体は無事だ。",art:"safe"},
+ {who:"ナレーション",say:"ロケットはワープホールへ飛び込み、宇宙の景色は一瞬で消え去った。",art:"enter"},
+ {who:"主人公（ロケット内）",say:"ここは……どこだ？前も後ろも分からない。空間そのものが渦を巻いているみたいだ……！",art:"inside"},
+ {who:"航行システム",say:"通常の空間とは異なる領域を航行中。周囲の景色が大きく歪んでいます。出口まで、もう少しです。",art:"inside"},
+ {who:"ナレーション",say:"幾重にも重なる光の輪を抜け、ロケットは不思議な異空間の奥へと進んでいく。",art:"inside"},
+ {who:"主人公（ロケット内）",say:"光が見える……あそこが出口か！もう少しだ！",art:"inside"},
+ {who:"主人公（ロケット内）",say:"こちらロケット。ワープホールを抜けた！見たことのない場所に出たぞ……！",art:"safe"},
  {who:"同僚（宇宙ステーション）",say:"よかった……通信も途切れなかった。まずは一安心だ。",art:"crew"},
  {who:"主人公（ロケット内）",say:"宇宙ステーションで見つけた黒い結晶、あの浮島で見た黒い煙……全部、つながっているのかな。",art:"crew"},
  {who:"同僚（宇宙ステーション）",say:"レーダーに映った影も気になる。こちらのステーションでも記録を調べてみる。",art:"crew"},
@@ -14345,8 +14359,10 @@ body.step2-admin-enabled #adminPanel{
   [ship,warp,ground,smoke,crystal,crew1,crew2].forEach(el=>el.style.opacity="");
   if(["damaged","warp"].includes(kind)){ship.classList.add("damaged");meteors.classList.add("active");}
   if(kind==="warp"||kind==="enter"){warp.classList.add("open");ship.style.opacity=kind==="enter"?".2":"1";}
-  if(kind==="enter"){flash.classList.add("active");frame.classList.add("shake","dimension");ship.classList.remove("damaged");ship.style.opacity="1";}
-  if(["safe","crew","signal","dark","world","reveal","ruins","final"].includes(kind)){ship.style.opacity=".9";crew1.classList.add("show");}
+  if(["enter","inside"].includes(kind)){frame.classList.add("dimension");ship.classList.remove("damaged");ship.style.opacity="1";}
+  if(kind==="enter"){flash.classList.add("active");frame.classList.add("shake");}
+  if(kind==="inside"){ship.style.filter="drop-shadow(0 0 22px #e9d5ff)";ship.style.transform="rotate(-12deg) scale(1.08)";}
+  if(["safe","crew","signal","dark","world","reveal","ruins","final"].includes(kind)){ship.style.opacity=".9";ship.style.filter="";ship.style.transform="";crew1.classList.add("show");}
   if(["crew","signal","dark","world","reveal","ruins","final"].includes(kind)){crew2.classList.remove("show");}
   if(["dark","world","reveal","ruins","final"].includes(kind)){ground.classList.add("show");smoke.style.opacity=".65";}
   if(["reveal","ruins","final"].includes(kind))crystal.classList.add("show");

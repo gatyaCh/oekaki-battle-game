@@ -14351,15 +14351,18 @@ body.step2-admin-enabled #adminPanel{
  {who:"同僚（宇宙ステーション）",say:"こちらからも確認できた。地面も建物も、すべて壊れているようだ……ここで何があったんだ？",art:"ruins"},
  {who:"主人公（ロケット内）",say:"この世界で起きたことを調べよう。黒い結晶の謎も、きっとここに手がかりがある。",art:"final"}
  ];
- let index=0,done=false;
+ let index=0,done=false,inWarpDimension=false;
  function showArt(kind){
   [ship,warp,ground,smoke,crystal,crew1,crew2].forEach(el=>el.classList.remove("damaged","open","show"));
-  meteors.classList.remove("active");frame.classList.remove("dimension");
+  meteors.classList.remove("active");
+  if(kind==="enter")inWarpDimension=true;
+  if(kind==="safe")inWarpDimension=false;
+  frame.classList.toggle("dimension",inWarpDimension);
   flash.classList.remove("active");frame.classList.remove("shake");frame.style.background="";
   [ship,warp,ground,smoke,crystal,crew1,crew2].forEach(el=>el.style.opacity="");
   if(["damaged","warp"].includes(kind)){ship.classList.add("damaged");meteors.classList.add("active");}
   if(kind==="warp"||kind==="enter"){warp.classList.add("open");ship.style.opacity=kind==="enter"?".2":"1";}
-  if(["enter","inside"].includes(kind)){frame.classList.add("dimension");ship.classList.remove("damaged");ship.style.opacity="1";}
+  if(inWarpDimension){ship.classList.remove("damaged");ship.style.opacity="1";}
   if(kind==="enter"){flash.classList.add("active");frame.classList.add("shake");}
   if(kind==="inside"){ship.style.filter="drop-shadow(0 0 22px #e9d5ff)";ship.style.transform="rotate(-12deg) scale(1.08)";}
   if(["safe","crew","signal","dark","world","reveal","ruins","final"].includes(kind)){ship.style.opacity=".9";ship.style.filter="";ship.style.transform="";crew1.classList.add("show");}
@@ -14367,7 +14370,7 @@ body.step2-admin-enabled #adminPanel{
   if(["dark","world","reveal","ruins","final"].includes(kind)){ground.classList.add("show");smoke.style.opacity=".65";}
   if(["reveal","ruins","final"].includes(kind))crystal.classList.add("show");
   if(kind==="signal")flash.classList.add("active");
-  if(["world","reveal","ruins","final"].includes(kind)){frame.classList.remove("dimension");frame.style.background="radial-gradient(ellipse at 50% 30%,#252033,#090912 60%,#020208)";}
+  if(["world","reveal","ruins","final"].includes(kind)){frame.style.background="radial-gradient(ellipse at 50% 30%,#252033,#090912 60%,#020208)";}
  }
  function render(){const s=scenes[index];speaker.textContent=s.who;line.textContent=s.say;showArt(s.art);next.textContent=index===scenes.length-1?"ワールド3 完了":"次へ ▶";}
  function finish(){done=true;try{localStorage.setItem("story38Cleared","1");}catch(e){}speaker.textContent="ナレーション";line.textContent="こうして、長い宇宙の旅は新たな謎へと続いていく。— WORLD 3 END —";next.textContent="完了";next.disabled=true;}

@@ -11296,8 +11296,8 @@ return origUpdate.apply(this,arguments)};
    const ownsDiamond=!!(attr&&typeof attr==='object'&&attr.diamond);
    // 両方所持していても、最後に選択・獲得した属性の片方だけを描画する。
    let activeAttribute='';try{activeAttribute=localStorage.getItem('oekakiBattleSelectedSkinAttributeV1')||'';}catch(e){}
-   if(activeAttribute!=='silver'&&activeAttribute!=='diamond'){
-     activeAttribute=ownsSilver?'silver':ownsDiamond?'diamond':'';
+   if(!['silver','diamond','obsidian'].includes(activeAttribute)){
+     activeAttribute=ownsSilver?'silver':ownsDiamond?'diamond':ownsObsidian?'obsidian':'';
    }
    const ownsObsidian=!!(attr&&typeof attr==='object'&&attr.obsidian);
    const hasSilver=ownsSilver&&activeAttribute==='silver';
@@ -15443,7 +15443,8 @@ function step2DamagePlayer(amount){
     return false;
   }
   const rawDamage=Math.max(0,Number(amount)||0);
-  const actual=Math.max(0,Math.min(p.hp,rawDamage*(1-upgradeLevels.defense*0.05)));
+  const obsidianDefenseMul=getEquippedSkinAttributeMultiplier('obsidian',1.11);
+  const actual=Math.max(0,Math.min(p.hp,rawDamage*(1-upgradeLevels.defense*0.05)/obsidianDefenseMul));
   if(actual<=0)return false;
   p.hp-=actual;
   if(window.halloweenEffects&&window.halloweenEffects.bat>0)p.hp=Math.min(p.max,p.hp+actual*0.3);
@@ -15454,7 +15455,7 @@ function step2DamagePlayer(amount){
 function step2DotDamage(amount){
   if(Date.now()<(Number(window.adminAbuseEventInvincibleUntil)||0))return;
   if(p.invincibility>0||shieldActive||ghost||admin.invincible||admin.god)return;
-  const actual=Math.max(0,Math.min(p.hp,Number(amount)||0));
+  const actual=Math.max(0,Math.min(p.hp,(Number(amount)||0)/getEquippedSkinAttributeMultiplier('obsidian',1.11)));
   p.hp-=actual;totalDamageTaken+=actual;
   if(window.halloweenEffects&&window.halloweenEffects.bat>0)p.hp=Math.min(p.max,p.hp+actual*0.3);
   p.invincibility=0;

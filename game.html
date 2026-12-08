@@ -11295,11 +11295,11 @@ return origUpdate.apply(this,arguments)};
    const ownsSilver=!!(attr&&typeof attr==='object'&&attr.silver);
    const ownsDiamond=!!(attr&&typeof attr==='object'&&attr.diamond);
    // 両方所持していても、最後に選択・獲得した属性の片方だけを描画する。
+   const ownsObsidian=!!(attr&&typeof attr==='object'&&attr.obsidian);
    let activeAttribute='';try{activeAttribute=localStorage.getItem('oekakiBattleSelectedSkinAttributeV1')||'';}catch(e){}
    if(!['silver','diamond','obsidian'].includes(activeAttribute)){
      activeAttribute=ownsSilver?'silver':ownsDiamond?'diamond':ownsObsidian?'obsidian':'';
    }
-   const ownsObsidian=!!(attr&&typeof attr==='object'&&attr.obsidian);
    const hasSilver=ownsSilver&&activeAttribute==='silver';
    const hasDiamond=ownsDiamond&&activeAttribute==='diamond';
    const hasObsidian=ownsObsidian&&activeAttribute==='obsidian';

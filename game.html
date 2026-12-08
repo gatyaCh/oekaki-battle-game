@@ -4583,6 +4583,7 @@ body {
       <button type="button" class="w3-station-story-entry w3-story-entry-35" id="storyWorld35Entry" onclick="startStoryWorld35Battle()"><span>🌑</span><b>3-5 黒い影の接近</b><small id="storyWorld35EntryStatus">3-4クリアで解放</small></button>
       <button type="button" class="w3-station-story-entry w3-story-entry-36" id="storyWorld36Entry" onclick="startStoryWorld36Battle()"><span>🚀</span><b>3-6 ロケット発射計画</b><small id="storyWorld36EntryStatus">3-5クリアで解放</small></button>
       <button type="button" class="w3-station-story-entry w3-story-entry-37" id="storyWorld37Entry" onclick="startStoryWorld37Flight()"><span>🌀</span><b>3-7 ワープポイントへの航路</b><small id="storyWorld37EntryStatus">3-6クリアで解放</small></button>
+      <button type="button" class="w3-station-story-entry w3-story-entry-38" id="storyWorld38Entry" onclick="startStoryWorld38Finale()"><span>🌌</span><b>3-8 闇の世界</b><small id="storyWorld38EntryStatus">3-7クリアで解放</small></button>
       <div class="w3-station-corridor"></div>
       <div class="w3-station-floor-label">STATION 03 / EARTH ORBITAL FACILITY</div>
       <div id="storySpaceStationPlayer" class="w3-station-player" aria-label="プレイヤー">🧑‍🚀</div>
@@ -4621,7 +4622,7 @@ body {
     <div class="w37-field" id="storyWorld37Field"><div class="w37-stars"></div><div class="w37-warp">🌀</div><div class="w37-rocket" id="storyWorld37Rocket">🚀</div><div class="w37-hitflash" id="storyWorld37Hitflash"></div></div>
     <div class="w37-caption" id="storyWorld37Caption">WASD・矢印キー、または画面下のボタンでロケットを操作！</div>
     <div class="w37-controls"><button type="button" data-w37-dir="left" aria-label="左">◀</button><button type="button" data-w37-dir="up" aria-label="上">▲</button><button type="button" data-w37-dir="down" aria-label="下">▼</button><button type="button" data-w37-dir="right" aria-label="右">▶</button></div>
-    <div id="storyWorld37Result" class="w37-result" style="display:none"><h2 id="storyWorld37ResultTitle">ワープポイント到着！</h2><p id="storyWorld37ResultText"></p><button type="button" id="storyWorld37Retry" style="padding:10px 18px;border-radius:10px;background:#0e7490;color:#fff;font-weight:900">もう一度挑戦</button> <button type="button" id="storyWorld37Return" style="padding:10px 18px;border-radius:10px;background:#334155;color:#fff;font-weight:900">宇宙ステーションへ戻る</button></div>
+    <div id="storyWorld37Result" class="w37-result" style="display:none"><h2 id="storyWorld37ResultTitle">ワープポイント到着！</h2><p id="storyWorld37ResultText"></p><button type="button" id="storyWorld37Next" style="display:none;padding:10px 18px;border-radius:10px;background:#6d28d9;color:#fff;font-weight:900">3-8 闇の世界へ進む</button> <button type="button" id="storyWorld37Retry" style="padding:10px 18px;border-radius:10px;background:#0e7490;color:#fff;font-weight:900">もう一度挑戦</button> <button type="button" id="storyWorld37Return" style="padding:10px 18px;border-radius:10px;background:#334155;color:#fff;font-weight:900">宇宙ステーションへ戻る</button></div>
   </div>
   <div id="storyWorld36PuzzleScreen" class="hidden" style="position:fixed;inset:0;z-index:2147483010;background:radial-gradient(ellipse at 50% 35%,#17345a 0%,#071326 58%,#020617 100%);color:#e0f2fe;display:none;flex-direction:column;align-items:center;justify-content:center;padding:clamp(12px,3vw,26px);text-align:center;overflow:auto">
     <style>
@@ -5823,7 +5824,7 @@ function confirmMapTutorial(yes){
 const storySpaceStationPosition={x:900,y:1240};const storySpaceStationKeys=new Set();let storySpaceStationMoveFrame=0;const storySpaceStationKeyMap={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};function storySpaceStationVisible(){const el=$story("storySpaceStationScreen");return !!(el&&!el.classList.contains("hidden"));}function storySpaceStationMoveTick(){if(!storySpaceStationVisible()){storySpaceStationMoveFrame=0;return;}let dx=0,dy=0;storySpaceStationKeys.forEach(k=>{const d=storySpaceStationKeyMap[k];if(d){dx+=d[0];dy+=d[1];}});if(dx&&dy){dx*=.7071;dy*=.7071;}storySpaceStationPosition.x=Math.max(45,Math.min(1755,storySpaceStationPosition.x+dx*4.2));storySpaceStationPosition.y=Math.max(70,Math.min(1320,storySpaceStationPosition.y+dy*4.2));const player=$story("storySpaceStationPlayer"),view=$story("storySpaceStationScreen")?.querySelector(".w3-station-viewport");if(player){player.style.left=storySpaceStationPosition.x+"px";player.style.top=storySpaceStationPosition.y+"px";player.classList.toggle("moving",!!(dx||dy));}if(view){view.scrollLeft=Math.max(0,storySpaceStationPosition.x-view.clientWidth/2);view.scrollTop=Math.max(0,storySpaceStationPosition.y-view.clientHeight/2);}storySpaceStationMoveFrame=requestAnimationFrame(storySpaceStationMoveTick);}window.openStorySpaceStationGate=function(){const i=$story("storySpaceStationCodeInput"),m=$story("storySpaceStationCodeMessage"),g=$story("storySpaceStationGate");if(!g)return;if(i)i.value="";if(m)m.textContent="";g.classList.remove("hidden");g.style.display="flex";if(i)i.focus();};
 window.closeStorySpaceStationGate=function(){const g=$story("storySpaceStationGate");if(g){g.classList.add("hidden");g.style.display="none";}};
 window.submitStorySpaceStationCode=function(){const i=$story("storySpaceStationCodeInput"),m=$story("storySpaceStationCodeMessage");if(!i||!m)return;const c=String(i.value||"").normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g,"").toLowerCase();if(c!==String.fromCharCode(117,116,111,114)){m.textContent="❌ コードが違います。";i.select();return;}window.closeStorySpaceStationGate();i.value="";window.openStorySpaceStation();};
-window.openStorySpaceStation=function(){refreshStoryWorld32Entry();refreshStoryWorld33Entry();refreshStoryWorld34Entry();refreshStoryWorld35Entry();refreshStoryWorld36Entry();refreshStoryWorld37Entry();hideStory("storyWorldScreen");hideStory("storyExploreScreen");if(storyExploreFrame){cancelAnimationFrame(storyExploreFrame);storyExploreFrame=0;}storyExploreKeys.clear();showStory("storySpaceStationScreen");storySpaceStationPosition.x=900;storySpaceStationPosition.y=1240;storySpaceStationKeys.clear();const player=$story("storySpaceStationPlayer");if(player){player.style.left="900px";player.style.top="1240px";}const view=$story("storySpaceStationScreen").querySelector(".w3-station-viewport");if(view){view.scrollLeft=Math.max(0,storySpaceStationPosition.x-view.clientWidth/2);view.scrollTop=Math.max(0,storySpaceStationPosition.y-view.clientHeight/2);}if(storySpaceStationMoveFrame)cancelAnimationFrame(storySpaceStationMoveFrame);storySpaceStationMoveFrame=requestAnimationFrame(storySpaceStationMoveTick);};window.closeStorySpaceStation=function(){hideStory("storySpaceStationScreen");storySpaceStationKeys.clear();if(storySpaceStationMoveFrame){cancelAnimationFrame(storySpaceStationMoveFrame);storySpaceStationMoveFrame=0;}window.openStoryExplore();};document.addEventListener("keydown",function(e){if(!storySpaceStationVisible())return;const k=e.key.toLowerCase();if(storySpaceStationKeyMap[k]){e.preventDefault();storySpaceStationKeys.add(k);}});document.addEventListener("keyup",function(e){storySpaceStationKeys.delete(e.key.toLowerCase());});window.addEventListener("blur",function(){storySpaceStationKeys.clear();});
+window.openStorySpaceStation=function(){refreshStoryWorld32Entry();refreshStoryWorld33Entry();refreshStoryWorld34Entry();refreshStoryWorld35Entry();refreshStoryWorld36Entry();refreshStoryWorld37Entry();refreshStoryWorld38Entry();hideStory("storyWorldScreen");hideStory("storyExploreScreen");if(storyExploreFrame){cancelAnimationFrame(storyExploreFrame);storyExploreFrame=0;}storyExploreKeys.clear();showStory("storySpaceStationScreen");storySpaceStationPosition.x=900;storySpaceStationPosition.y=1240;storySpaceStationKeys.clear();const player=$story("storySpaceStationPlayer");if(player){player.style.left="900px";player.style.top="1240px";}const view=$story("storySpaceStationScreen").querySelector(".w3-station-viewport");if(view){view.scrollLeft=Math.max(0,storySpaceStationPosition.x-view.clientWidth/2);view.scrollTop=Math.max(0,storySpaceStationPosition.y-view.clientHeight/2);}if(storySpaceStationMoveFrame)cancelAnimationFrame(storySpaceStationMoveFrame);storySpaceStationMoveFrame=requestAnimationFrame(storySpaceStationMoveTick);};window.closeStorySpaceStation=function(){hideStory("storySpaceStationScreen");storySpaceStationKeys.clear();if(storySpaceStationMoveFrame){cancelAnimationFrame(storySpaceStationMoveFrame);storySpaceStationMoveFrame=0;}window.openStoryExplore();};document.addEventListener("keydown",function(e){if(!storySpaceStationVisible())return;const k=e.key.toLowerCase();if(storySpaceStationKeyMap[k]){e.preventDefault();storySpaceStationKeys.add(k);}});document.addEventListener("keyup",function(e){storySpaceStationKeys.delete(e.key.toLowerCase());});window.addEventListener("blur",function(){storySpaceStationKeys.clear();});
   function activateNearbyStationStory(){if(!storySpaceStationVisible())return false;const scene=$story("storySpaceStationScreen")?.querySelector(".w3-station-scene");if(!scene)return false;const entries=[{id:"storyWorld31Screen",el:scene.querySelector(".w3-story-entry-31"),run:()=>window.startStoryWorld31Intro()},{id:"storyWorld32Entry",el:$story("storyWorld32Entry"),run:()=>window.startStoryWorld32Intro()},{id:"storyWorld33Entry",el:$story("storyWorld33Entry"),run:()=>window.startStoryWorld33Battle()},{id:"storyWorld34Entry",el:$story("storyWorld34Entry"),run:()=>window.startStoryWorld34Battle()},{id:"storyWorld35Entry",el:$story("storyWorld35Entry"),run:()=>window.startStoryWorld35Battle()},{id:"storyWorld36Entry",el:$story("storyWorld36Entry"),run:()=>window.startStoryWorld36Battle()},{id:"storyWorld37Entry",el:$story("storyWorld37Entry"),run:()=>window.startStoryWorld37Flight()}];let nearest=null,best=Infinity;for(const item of entries){if(!item.el||item.el.disabled)continue;const x=item.el.offsetLeft+item.el.offsetWidth/2,y=item.el.offsetTop+item.el.offsetHeight/2,d=Math.hypot(storySpaceStationPosition.x-x,storySpaceStationPosition.y-y);if(d<best){best=d;nearest=item;}}if(nearest&&best<300){nearest.run();return true;}const info=$story("storySpaceStationScreen")?.querySelector(".w3-station-info");if(info)info.textContent="ステージ入口に近づいてから攻撃ボタンを押そう。";return true;}
   document.addEventListener("keydown",function(e){if(!storySpaceStationVisible()||!(e.code==="Space"||e.key===" " ))return;e.preventDefault();activateNearbyStationStory();});
   const stationAttackButton=$story("mobileAttack");if(stationAttackButton)stationAttackButton.addEventListener("pointerdown",function(e){if(!storySpaceStationVisible())return;e.preventDefault();e.stopImmediatePropagation();activateNearbyStationStory();},{capture:true,passive:false});
@@ -5876,6 +5877,7 @@ window.openStorySpaceStation=function(){refreshStoryWorld32Entry();refreshStoryW
   function refreshStoryWorld35Entry(){const btn=$story("storyWorld35Entry"),status=$story("storyWorld35EntryStatus");if(!btn||!status)return;let unlocked=window.storyWorld34SessionCleared===true;try{unlocked=unlocked||localStorage.getItem("story34Cleared")==="1";}catch(e){}btn.disabled=!unlocked;status.textContent=unlocked?"影の反応を調査する":"3-4クリアで解放";}
   function refreshStoryWorld36Entry(){const btn=$story("storyWorld36Entry"),status=$story("storyWorld36EntryStatus");if(!btn||!status)return;let unlocked=window.storyWorld35SessionCleared===true;try{unlocked=unlocked||localStorage.getItem("story35Cleared")==="1";}catch(e){}btn.disabled=!unlocked;status.textContent=unlocked?"ロケット発射に挑む":"3-5クリアで解放";}
 function refreshStoryWorld37Entry(){const btn=$story("storyWorld37Entry"),status=$story("storyWorld37EntryStatus");if(!btn||!status)return;let unlocked=false;try{unlocked=localStorage.getItem("story36Cleared")==="1";}catch(e){}btn.disabled=!unlocked;status.textContent=unlocked?"ワープ航路に出発":"3-6クリアで解放";}
+function refreshStoryWorld38Entry(){const btn=$story("storyWorld38Entry"),status=$story("storyWorld38EntryStatus");if(!btn||!status)return;let unlocked=false;try{unlocked=localStorage.getItem("story37Cleared")==="1";}catch(e){}btn.disabled=!unlocked;status.textContent=unlocked?"闇の世界へ進む":"3-7クリアで解放";}
   window.startStoryWorld33Battle=function(){let cleared=false;try{cleared=localStorage.getItem("story32Cleared")==="1";}catch(e){}if(!cleared){const status=$story("storyWorld33EntryStatus");if(status)status.textContent="先に3-2をクリアしよう";return;}if(storySpaceStationMoveFrame){cancelAnimationFrame(storySpaceStationMoveFrame);storySpaceStationMoveFrame=0;}storySpaceStationKeys.clear();hideStory("storySpaceStationScreen");if(typeof window.startStoryBattle==="function")window.startStoryBattle("3-3");};
   window.startStoryWorld34Battle=function(){let cleared=false;try{cleared=localStorage.getItem("story33Cleared")==="1";}catch(e){}if(!cleared){const status=$story("storyWorld34EntryStatus");if(status)status.textContent="先に3-3をクリアしよう";return;}if(storySpaceStationMoveFrame){cancelAnimationFrame(storySpaceStationMoveFrame);storySpaceStationMoveFrame=0;}storySpaceStationKeys.clear();hideStory("storySpaceStationScreen");const battle=$story("storyBattleScreen"),intro=$story("storyIntro"),result=$story("storyBattleResult");if(result)result.textContent="";if(battle)battle.classList.add("hidden");if(intro){intro.classList.add("hidden");intro.hidden=true;intro.style.display="none";}if(typeof window.startStoryBattle==="function")window.startStoryBattle("3-4");};
   window.startStoryWorld35Battle=function(){let cleared=window.storyWorld34SessionCleared===true;try{cleared=cleared||localStorage.getItem("story34Cleared")==="1";}catch(e){}if(!cleared){const status=$story("storyWorld35EntryStatus");if(status)status.textContent="先に3-4をクリアしよう";refreshStoryWorld35Entry();return;}if(storySpaceStationMoveFrame){cancelAnimationFrame(storySpaceStationMoveFrame);storySpaceStationMoveFrame=0;}storySpaceStationKeys.clear();hideStory("storySpaceStationScreen");const battle=$story("storyBattleScreen"),intro=$story("storyIntro"),result=$story("storyBattleResult");if(result)result.textContent="";if(battle)battle.classList.add("hidden");if(intro){intro.classList.add("hidden");intro.hidden=true;intro.style.display="none";}if(typeof window.startStoryBattle==="function")window.startStoryBattle("3-5");};
@@ -14202,8 +14204,8 @@ body.step2-admin-enabled #adminPanel{
   stop();ended=true;result.style.display="block";
   $("storyWorld37ResultTitle").textContent=win?"🌀 ワープポイント到着！":"🚨 ロケット航行失敗";
   $("storyWorld37ResultText").textContent=win?"30秒間の航行に成功！ワープポイントへ到着した！":"衝突が4回になってしまった。航路を確認してもう一度挑戦しよう。";
-  if(win){try{localStorage.setItem("story37Cleared","1");}catch(e){}caption.textContent="🎉 3-7 クリア！";}
-  else caption.textContent="衝突回数が上限に達したよ。";
+  if(win){try{localStorage.setItem("story37Cleared","1");}catch(e){}caption.textContent="🎉 3-7 クリア！";const n=$("storyWorld37Next");if(n)n.style.display="inline-block";}
+  else{caption.textContent="衝突回数が上限に達したよ。";const n=$("storyWorld37Next");if(n)n.style.display="none";}
  }
  function spawnObstacle(){
   const el=document.createElement("div"),crystal=Math.random()<.55;
@@ -14237,7 +14239,7 @@ body.step2-admin-enabled #adminPanel{
  }
  function start(){
   stop();cleanup();elapsed=0;spawn=0;hits=0;invulnerableUntil=0;ended=false;px=.5;py=.72;setPlayer();
-  result.style.display="none";rocket.classList.remove("hit");field.classList.remove("shake");hitflash.classList.remove("active");distance.textContent="ワープポイントまで 3,000M";caption.textContent="障害物を避けよう！衝突は3回まで大丈夫。";
+  result.style.display="none";const nextStage=$("storyWorld37Next");if(nextStage)nextStage.style.display="none";rocket.classList.remove("hit");field.classList.remove("shake");hitflash.classList.remove("active");distance.textContent="ワープポイントまで 3,000M";caption.textContent="障害物を避けよう！衝突は3回まで大丈夫。";
   active=true;last=0;raf=requestAnimationFrame(frame);
  }
  window.startStoryWorld37Flight=start;
@@ -14248,6 +14250,7 @@ body.step2-admin-enabled #adminPanel{
   screen.classList.remove("hidden");screen.style.display="flex";start();
  };
  $("storyWorld37Retry").addEventListener("click",start);
+ $("storyWorld37Next").addEventListener("click",()=>{stop();cleanup();screen.style.display="none";screen.classList.add("hidden");if(typeof window.startStoryWorld38Finale==="function")window.startStoryWorld38Finale();});
  $("storyWorld37Return").addEventListener("click",()=>{stop();cleanup();screen.style.display="none";screen.classList.add("hidden");if(typeof window.openStorySpaceStation==="function")window.openStorySpaceStation();});
  document.addEventListener("keydown",e=>{if(!active)return;const k=e.key.toLowerCase(),d=keyMap[k];if(d){keys.add(d);e.preventDefault();}});
  document.addEventListener("keyup",e=>{const d=keyMap[e.key.toLowerCase()];if(d)keys.delete(d);});
@@ -14258,6 +14261,48 @@ body.step2-admin-enabled #adminPanel{
   ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>keys.delete(dir)));
  });
  window.addEventListener("pagehide",stop);
+})();
+</script><script id="story-world38-finale">
+(function(){
+ const $=id=>document.getElementById(id),screen=$("storyWorld38FinaleScreen");
+ if(!screen)return;if(screen.parentElement!==document.body)document.body.appendChild(screen);
+ const frame=$("storyWorld38Frame"),ship=$("storyWorld38Ship"),warp=$("storyWorld38Warp"),ground=$("storyWorld38Ground"),smoke=$("storyWorld38Smoke"),crystal=$("storyWorld38Crystal"),crew1=$("storyWorld38Crew1"),crew2=$("storyWorld38Crew2"),flash=$("storyWorld38Flash"),speaker=$("storyWorld38Speaker"),line=$("storyWorld38Line"),next=$("storyWorld38Next");
+ const scenes=[
+ {who:"航行システム",say:"警告！ロケット外装の損傷が拡大！ワープポイントまで、あと少しです！",art:"damaged"},
+ {who:"主人公",say:"くっ……機体がもう限界だ。それでも、あそこに入るしかない！",art:"damaged"},
+ {who:"同僚",say:"姿勢制御が不安定だ！あと少しだけ持ちこたえてくれ……！",art:"damaged"},
+ {who:"航行システム",say:"ワープポイントを確認！進入します！",art:"warp"},
+ {who:"ナレーション",say:"傷ついたロケットは大きく揺れながら、光の渦へと吸い込まれていった。",art:"enter"},
+ {who:"主人公",say:"……通過した？",art:"safe"},
+ {who:"同僚",say:"ああ。助かった……本当に、もう駄目かと思った。",art:"crew"},
+ {who:"主人公",say:"宇宙ステーションで見つけた黒い結晶。あの浮島で見た黒い煙……全部、つながっているのかな。",art:"crew"},
+ {who:"同僚",say:"レーダーに映った影も気になる。あれは、ただの自然現象じゃなかった。",art:"crew"},
+ {who:"航行システム",say:"未確認の座標を検出。現在地を再計算します……",art:"signal"},
+ {who:"同僚",say:"待て……前方に何か見えるぞ。あれは星か？",art:"dark"},
+ {who:"ナレーション",say:"ワープの光が消えると、窓の向こうには見たこともない暗い世界が広がっていた。",art:"world"},
+ {who:"主人公",say:"ここが……闇の世界……？",art:"reveal"},
+ {who:"同僚",say:"そんな……地面も建物も、すべて壊れている。ここで何があったんだ……。",art:"ruins"},
+ {who:"主人公",say:"この世界で起きたことを調べよう。黒い結晶の謎も、きっとここに手がかりがある。",art:"final"}
+ ];
+ let index=0,done=false;
+ function showArt(kind){
+  [ship,warp,ground,smoke,crystal,crew1,crew2].forEach(el=>el.classList.remove("damaged","open","show"));
+  flash.classList.remove("active");frame.classList.remove("shake");frame.style.background="";
+  [ship,warp,ground,smoke,crystal,crew1,crew2].forEach(el=>el.style.opacity="");
+  if(["damaged","warp","enter"].includes(kind))ship.classList.add("damaged");
+  if(kind==="warp"||kind==="enter"){warp.classList.add("open");ship.style.opacity=kind==="enter"?".2":"1";}
+  if(kind==="enter"){flash.classList.add("active");frame.classList.add("shake");}
+  if(["safe","crew","signal","dark","world","reveal","ruins","final"].includes(kind)){ship.style.opacity=".28";crew1.classList.add("show");crew2.classList.add("show");}
+  if(["dark","world","reveal","ruins","final"].includes(kind)){ground.classList.add("show");smoke.style.opacity=".65";}
+  if(["reveal","ruins","final"].includes(kind))crystal.classList.add("show");
+  if(kind==="signal")flash.classList.add("active");
+  if(["world","reveal","ruins","final"].includes(kind))frame.style.background="radial-gradient(ellipse at 50% 30%,#252033,#090912 60%,#020208)";
+ }
+ function render(){const s=scenes[index];speaker.textContent=s.who;line.textContent=s.say;showArt(s.art);next.textContent=index===scenes.length-1?"ワールド3 完了":"次へ ▶";}
+ function finish(){done=true;try{localStorage.setItem("story38Cleared","1");}catch(e){}speaker.textContent="ナレーション";line.textContent="こうして、長い宇宙の旅は新たな謎へと続いていく。— WORLD 3 END —";next.textContent="完了";next.disabled=true;}
+ next.addEventListener("click",()=>{if(done)return;if(index<scenes.length-1){index++;render();}else finish();});
+ window.startStoryWorld38Finale=function(){let unlocked=false;try{unlocked=localStorage.getItem("story37Cleared")==="1";}catch(e){}if(!unlocked){const st=$("storyWorld38EntryStatus");if(st)st.textContent="先に3-7をクリアしよう";return;}if(window.storySpaceStationMoveFrame)cancelAnimationFrame(window.storySpaceStationMoveFrame);screen.style.display="flex";index=0;done=false;next.disabled=false;render();};
+ $("storyWorld38Return").addEventListener("click",()=>{screen.style.display="none";if(typeof window.openStorySpaceStation==="function")window.openStorySpaceStation();});
 })();
 </script></body>
 </html>
@@ -16472,5 +16517,6 @@ function advanceStep2Mode(){
 </script>
 
 <style id="world3-stage37-entry-style">.w3-story-entry-37{left:60%;top:39%;border-color:#22d3ee;background:linear-gradient(145deg,#164e63f2,#082f49f5);box-shadow:0 0 24px #22d3ee66}.w3-story-entry-37>small{color:#a5f3fc}</style>
+<style id="world3-stage38-entry-style">.w3-story-entry-38{left:76%;top:18%;border-color:#a78bfa;background:linear-gradient(145deg,#312e81f2,#111827f5);box-shadow:0 0 26px #8b5cf666}.w3-story-entry-38>small{color:#ddd6fe}</style>
 <style id="world3-stage35-entry-style">.w3-story-entry-35{left:34%;top:39%;border-color:#a78bfa;background:linear-gradient(145deg,#312e81f2,#111827f5);box-shadow:0 0 22px #8b5cf655}.w3-story-entry-35>small{color:#ddd6fe}</style>
 <style id="world3-stage36-entry-style">.w3-story-entry-36{left:47%;top:39%;border-color:#94a3b8;background:linear-gradient(145deg,#111827f5,#020617f5);box-shadow:0 0 26px #64748b88}.w3-story-entry-36>small{color:#e2e8f0}.story-intro-scene.boss-emerge .w33-enemies{opacity:1;right:25%;bottom:16%;width:50%;height:75%;background:url("assets/story-enemy-black-rock.svg") center/contain no-repeat;filter:drop-shadow(0 0 28px #cbd5e0);animation:story36BossRise 1.15s cubic-bezier(.16,.8,.3,1) both}.story-intro-scene.boss-emerge .w33-enemies span{opacity:0}.story-intro-scene.boss-emerge .w33-hero{opacity:1}.story-intro-scene.boss-emerge .w33-alert{opacity:1;animation:w33Blink .55s steps(2,end) infinite}@keyframes story36BossRise{from{transform:translateY(90px) scale(.55);opacity:0;filter:blur(8px) drop-shadow(0 0 5px #64748b)}to{transform:translateY(0) scale(1);opacity:1;filter:drop-shadow(0 0 28px #cbd5e0)}}</style>

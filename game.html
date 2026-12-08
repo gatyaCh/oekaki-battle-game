@@ -8442,7 +8442,8 @@ function damagePlayer(dmg) {
     return;
   }
   const rawDamage = Math.max(0, Number(dmg) || 0);
-  const actual = Math.max(0, Math.min(p.hp, rawDamage * (1 - upgradeLevels.defense * 0.05)));
+  const obsidianDefenseMul=getEquippedSkinAttributeMultiplier('obsidian',1.11);
+  const actual = Math.max(0, Math.min(p.hp, rawDamage * (1 - upgradeLevels.defense * 0.05) / obsidianDefenseMul));
   p.hp -= actual;
   const halloweenFxForDamage = window.halloweenEffects;
   if (actual > 0 && halloweenFxForDamage && halloweenFxForDamage.bat > 0) {
@@ -11177,7 +11178,7 @@ return origUpdate.apply(this,arguments)};
  const heading=document.createElement('h4');heading.textContent=cat.title||cat.name;
  const next=document.createElement('button');next.type='button';next.className='skin-category-arrow';next.textContent='→';next.setAttribute('aria-label','次のカテゴリー');next.onclick=()=>{currentCategoryIndex=(currentCategoryIndex+1)%categories.length;render();};nav.append(prev,heading,next);top.appendChild(nav);
  const modes=document.createElement('div');modes.style.cssText='display:flex;gap:6px;align-items:center;justify-content:center;margin-left:auto;padding:6px;border:1px solid #64748b;border-radius:12px;background:#172033';
- [{id:'normal',label:'🙂 ノーマル'},{id:'silver',label:'🥈 シルバー'},{id:'diamond',label:'💎 ダイヤ'}].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.label;b.style.cssText='padding:9px 11px;border-radius:9px;font-weight:800;'+(skinShopMode===x.id?'background:#1d4ed8;border:1px solid #93c5fd;':'background:#334155;border:1px solid #64748b;');b.onclick=()=>{skinShopMode=x.id;try{if(x.id==='silver'||x.id==='diamond')localStorage.setItem('oekakiBattleSelectedSkinAttributeV1',x.id);}catch(e){}render();};modes.appendChild(b);});top.appendChild(modes);section.appendChild(top);
+ [{id:'normal',label:'🙂 ノーマル'},{id:'silver',label:'🥈 シルバー'},{id:'diamond',label:'💎 ダイヤ'},{id:'obsidian',label:'🖤 オブシディアン'}].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.label;b.style.cssText='padding:9px 11px;border-radius:9px;font-weight:800;'+(skinShopMode===x.id?'background:#1d4ed8;border:1px solid #93c5fd;':'background:#334155;border:1px solid #64748b;');b.onclick=()=>{skinShopMode=x.id;try{if(x.id==='silver'||x.id==='diamond')localStorage.setItem('oekakiBattleSelectedSkinAttributeV1',x.id);}catch(e){}render();};modes.appendChild(b);});top.appendChild(modes);section.appendChild(top);
  const note=document.createElement('p');note.className='skin-category-note';const cards=document.createElement('div');cards.className='skin-category-grid';
  if(skinShopMode==='normal'){
  note.textContent=cat.note;const items=skins.filter(sk=>sk.category===cat.name&&!isConsumed(sk.id));
@@ -11201,8 +11202,8 @@ return origUpdate.apply(this,arguments)};
  // 属性ガチャ：属性データは通常の解放・選択データと分離して保存する。
  const ATTRIBUTE_KEY='oekakiBattleSkinAttributesV1';
  let skinAttributes={};try{skinAttributes=JSON.parse(localStorage.getItem(ATTRIBUTE_KEY)||'{}')||{};}catch(e){skinAttributes={};}
- // 旧形式（silver / diamond の単一文字列）を、属性ごとの所持フラグに移行する。
- Object.keys(skinAttributes).forEach(id=>{const value=skinAttributes[id];if(value==='silver')skinAttributes[id]={silver:true,diamond:false};else if(value==='diamond')skinAttributes[id]={silver:false,diamond:true};else if(!value||typeof value!=='object')delete skinAttributes[id];else skinAttributes[id]={silver:!!value.silver,diamond:!!value.diamond};});
+ // 旧形式も維持しながら、オブシディアン所持フラグを追加。
+ Object.keys(skinAttributes).forEach(id=>{const value=skinAttributes[id];if(value==='silver')skinAttributes[id]={silver:true,diamond:false,obsidian:false};else if(value==='diamond')skinAttributes[id]={silver:false,diamond:true,obsidian:false};else if(!value||typeof value!=='object')delete skinAttributes[id];else skinAttributes[id]={silver:!!value.silver,diamond:!!value.diamond,obsidian:!!value.obsidian};});
  const hasSkinAttribute=(id,attribute)=>!!(skinAttributes[id]&&skinAttributes[id][attribute]);
  const saveSkinAttributes=()=>{try{localStorage.setItem(ATTRIBUTE_KEY,JSON.stringify(skinAttributes));}catch(e){}};
  saveSkinAttributes();
@@ -11219,9 +11220,9 @@ return origUpdate.apply(this,arguments)};
    '<section class="attribute-gacha-dialog" role="dialog" aria-modal="true" aria-labelledby="attributeGachaHeading">'+
    '<h2 id="attributeGachaHeading">🌈 スキン属性ガチャ</h2>'+
    '<p class="attribute-gacha-owned">現在の💎所持数：<b id="attributeGachaDiamondCount">0</b>個</p>'+
-   '<label>属性を付けるスキン</label><div id="attributeGachaCategoryChoices" class="attribute-gacha-categories" role="group" aria-label="スキンカテゴリー"><button type="button" data-category="コモン" class="selected">🙂 コモン</button><button type="button" data-category="実績解除１">🏆 実績解除１</button><button type="button" data-category="実績解除２">🏆 実績解除２</button><button type="button" data-category="期間限定">🎃 限定スキン１</button><button type="button" data-category="限定スキン2">🎁 限定スキン２</button><button type="button" data-category="限定スキン3">🎄 限定スキン３</button><button type="button" data-category="ヒューズ限定">🧩 ヒューズ限定①</button><button type="button" data-category="ヒューズ限定２">✨ ヒューズ限定②</button></div><div id="attributeGachaSkinChoices" class="attribute-gacha-choices" role="group" aria-label="スキン選択"></div>'+
+   '<label>属性を付けるスキン</label><div id="attributeGachaCategoryChoices" class="attribute-gacha-categories" role="group" aria-label="スキンカテゴリー"><button type="button" data-category="コモン" class="selected">🙂 コモン</button><button type="button" data-category="エピック">⚔️ エピック</button><button type="button" data-category="シークレット">🔮 シークレット</button><button type="button" data-category="パンドラ">🗝️ パンドラ</button><button type="button" data-category="実績解除１">🏆 実績解除１</button><button type="button" data-category="実績解除２">🏆 実績解除２</button><button type="button" data-category="期間限定">🎃 限定スキン１</button><button type="button" data-category="限定スキン2">🎁 限定スキン２</button><button type="button" data-category="限定スキン3">🎄 限定スキン３</button><button type="button" data-category="ヒューズ限定">🧩 ヒューズ限定①</button><button type="button" data-category="ヒューズ限定２">✨ ヒューズ限定②</button></div><div id="attributeGachaSkinChoices" class="attribute-gacha-choices" role="group" aria-label="スキン選択"></div>'+
    '<label>使用する💎の数</label><div id="attributeGachaCostChoices" class="attribute-gacha-costs" role="group" aria-label="ダイヤ数選択"><button type="button" data-cost="1" class="selected">💎 1個</button><button type="button" data-cost="3">💎 3個</button><button type="button" data-cost="7">💎 7個</button><button type="button" data-cost="10">💎 10個</button></div>'+
-   '<div class="attribute-gacha-rates">1個：ノーマル90% / シルバー9% / ダイヤ1%<br>3個：ノーマル80% / シルバー15% / ダイヤ5%<br>7個：ノーマル70% / シルバー20% / ダイヤ10%<br>10個：ノーマル60% / シルバー25% / ダイヤ15%</div>'+
+   '<div class="attribute-gacha-rates">1個：ノーマル89.5% / シルバー9% / ダイヤ1% / 🖤0.5%<br>3個：ノーマル78% / シルバー15% / ダイヤ5% / 🖤2%<br>7個：ノーマル67% / シルバー20% / ダイヤ10% / 🖤3%<br>10個：ノーマル55% / シルバー25% / ダイヤ15% / 🖤5%</div>'+
    '<div id="attributeGachaMix" class="attribute-gacha-mix" aria-live="polite"><div class="gacha-stage-art"><span class="gacha-orb">🔮</span><span class="gacha-flare">✦</span></div><b class="gacha-stage-caption">ガチャ準備中</b></div>'+
    '<p id="attributeGachaResult" role="status" aria-live="polite">対象スキンと💎の数を選んでね。</p>'+
    '<div class="attribute-gacha-actions"><button type="button" id="attributeGachaSpin">🎰 ガチャを回す</button><button type="button" id="attributeGachaClose">閉じる</button></div>'+
@@ -11235,7 +11236,7 @@ return origUpdate.apply(this,arguments)};
  let attributeGachaHideTimer=null;
  const populateGachaSkins=()=>{
    const prior=selectedSkinId;skinChoices.innerHTML='';const list=attributeSkinsForCategory(selectedGachaCategory);
-   list.forEach(sk=>{const b=document.createElement('button');b.type='button';b.dataset.skinId=sk.id;b.classList.add('attribute-gacha-skin-option');if(sk.image){const img=document.createElement('img');img.src=sk.image;img.alt=sk.name;img.className='attribute-gacha-skin-image';img.onerror=()=>{img.remove();const fallback=document.createElement('span');fallback.className='attribute-gacha-skin-emoji';fallback.textContent=sk.icon;b.prepend(fallback);};b.appendChild(img);}else{const icon=document.createElement('span');icon.className='attribute-gacha-skin-emoji';icon.textContent=sk.icon;b.appendChild(icon);}const name=document.createElement('span');name.className='attribute-gacha-skin-name';name.textContent=sk.name;b.appendChild(name);const ownedAttributes=[hasSkinAttribute(sk.id,'silver')?'🥈':'',hasSkinAttribute(sk.id,'diamond')?'💎':''].filter(Boolean).join('');if(ownedAttributes){const attr=document.createElement('small');attr.textContent=ownedAttributes;b.appendChild(attr);}if(sk.id===prior)b.classList.add('selected');b.addEventListener('click',()=>{if(modal.dataset.spinning==='1')return;selectedSkinId=sk.id;skinChoices.querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x.dataset.skinId===selectedSkinId));result.textContent=sk.name+' を選択中';});skinChoices.appendChild(b);});
+   list.forEach(sk=>{const b=document.createElement('button');b.type='button';b.dataset.skinId=sk.id;b.classList.add('attribute-gacha-skin-option');if(sk.image){const img=document.createElement('img');img.src=sk.image;img.alt=sk.name;img.className='attribute-gacha-skin-image';img.onerror=()=>{img.remove();const fallback=document.createElement('span');fallback.className='attribute-gacha-skin-emoji';fallback.textContent=sk.icon;b.prepend(fallback);};b.appendChild(img);}else{const icon=document.createElement('span');icon.className='attribute-gacha-skin-emoji';icon.textContent=sk.icon;b.appendChild(icon);}const name=document.createElement('span');name.className='attribute-gacha-skin-name';name.textContent=sk.name;b.appendChild(name);const ownedAttributes=[hasSkinAttribute(sk.id,'silver')?'🥈':'',hasSkinAttribute(sk.id,'diamond')?'💎':'',hasSkinAttribute(sk.id,'obsidian')?'🖤':''].filter(Boolean).join('');if(ownedAttributes){const attr=document.createElement('small');attr.textContent=ownedAttributes;b.appendChild(attr);}if(sk.id===prior)b.classList.add('selected');b.addEventListener('click',()=>{if(modal.dataset.spinning==='1')return;selectedSkinId=sk.id;skinChoices.querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x.dataset.skinId===selectedSkinId));result.textContent=sk.name+' を選択中';});skinChoices.appendChild(b);});
    if(!list.some(sk=>sk.id===selectedSkinId))selectedSkinId=list.length?list[0].id:'';
    skinChoices.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.skinId===selectedSkinId));
    if(!list.length){const empty=document.createElement('p');empty.textContent='このカテゴリーに選択できる解放済みスキンはありません';skinChoices.appendChild(empty);}
@@ -11260,10 +11261,10 @@ return origUpdate.apply(this,arguments)};
    spinButton.disabled=true;closeButton.disabled=true;skinChoices.querySelectorAll('button').forEach(b=>b.disabled=true);costChoices.querySelectorAll('button').forEach(b=>b.disabled=true);
    mix.className='attribute-gacha-mix active mixing';orb.textContent='🔮';caption.textContent='カプセルを混ぜています……';result.textContent='🎰 属性を抽選中！';refreshAttributeGacha();
    setTimeout(()=>{
-     const rates={1:[90,9,1],3:[80,15,5],7:[70,20,10],10:[60,25,15]}[cost];
-     const roll=Math.random()*100;let attribute=roll<rates[0]?'normal':roll<rates[0]+rates[1]?'silver':'diamond';
+     const rates={1:[89.5,9,1,.5],3:[78,15,5,2],7:[67,20,10,3],10:[55,25,15,5]}[cost];
+     const roll=Math.random()*100;let attribute=roll<rates[0]?'normal':roll<rates[0]+rates[1]?'silver':roll<rates[0]+rates[1]+rates[2]?'diamond':'obsidian';
      if(attribute!=='normal'){
-       if(!skinAttributes[id]||typeof skinAttributes[id]!=='object')skinAttributes[id]={silver:false,diamond:false};
+       if(!skinAttributes[id]||typeof skinAttributes[id]!=='object')skinAttributes[id]={silver:false,diamond:false,obsidian:false};
        skinAttributes[id][attribute]=true;
        // ガチャで出た属性を今回の表示属性として優先する。
        try{localStorage.setItem('oekakiBattleSelectedSkinAttributeV1',attribute);}catch(e){}
@@ -11271,11 +11272,12 @@ return origUpdate.apply(this,arguments)};
      saveSkinAttributes();mix.className='attribute-gacha-mix active '+attribute;
      if(attribute==='silver'){orb.textContent='🥈';caption.textContent='✨ SILVER EVOLUTION ✨';result.textContent='銀色の光がスキンを包み込む！';}
      else if(attribute==='diamond'){orb.textContent='💎';caption.textContent='💎 DIAMOND AWAKENING 💎';result.textContent='まばゆい結晶の力が覚醒！';}
+     else if(attribute==='obsidian'){orb.textContent='🖤';caption.textContent='🖤 OBSIDIAN AWAKENING 🖤';result.textContent='黒曜石の硬質な力が覚醒！';}
      else{orb.textContent='💔';caption.textContent='ノーマル……';result.textContent='💨 属性は付かなかった……';}
      setTimeout(()=>{
-       result.textContent='🎉 '+sk.name+' の結果：'+(attribute==='normal'?'ノーマル（失敗）':attribute==='silver'?'🥈 シルバー属性！':'💎 ダイヤ属性！');
+       result.textContent='🎉 '+sk.name+' の結果：'+(attribute==='normal'?'ノーマル（失敗）':attribute==='silver'?'🥈 シルバー属性！':attribute==='diamond'?'💎 ダイヤ属性！':'🖤 オブシディアン属性！');
        if(attributeGachaHideTimer)clearTimeout(attributeGachaHideTimer);
-       attributeGachaHideTimer=setTimeout(()=>{mix.classList.remove('active','mixing','silver','diamond','normal');mix.querySelector('.gacha-orb').textContent='🔮';mix.querySelector('.gacha-stage-caption').textContent='ガチャ準備中';attributeGachaHideTimer=null;},5000);
+       attributeGachaHideTimer=setTimeout(()=>{mix.classList.remove('active','mixing','silver','diamond','obsidian','normal');mix.querySelector('.gacha-orb').textContent='🔮';mix.querySelector('.gacha-stage-caption').textContent='ガチャ準備中';attributeGachaHideTimer=null;},5000);
        populateGachaSkins();refreshAttributeGacha();render();
        spinButton.disabled=false;closeButton.disabled=false;skinChoices.querySelectorAll('button').forEach(b=>b.disabled=false);costChoices.querySelectorAll('button').forEach(b=>b.disabled=false);modal.dataset.spinning='0';
      },1700);
@@ -11425,8 +11427,8 @@ return origUpdate.apply(this,arguments)};
  };
  // 属性の種類は通常カテゴリー表示にも反映する。
  const originalRenderForAttributes=render;
- window.getSkinAttribute=(id)=>({silver:hasSkinAttribute(id,'silver'),diamond:hasSkinAttribute(id,'diamond')});
- window.setSkinAttribute=(id,attribute,value)=>{if(!id||!['silver','diamond'].includes(attribute))return false;skinAttributes[id]=skinAttributes[id]||{silver:false,diamond:false};skinAttributes[id][attribute]=!!value;saveSkinAttributes();return true;};
+ window.getSkinAttribute=(id)=>({silver:hasSkinAttribute(id,'silver'),diamond:hasSkinAttribute(id,'diamond'),obsidian:hasSkinAttribute(id,'obsidian')});
+ window.setSkinAttribute=(id,attribute,value)=>{if(!id||!['silver','diamond','obsidian'].includes(attribute))return false;skinAttributes[id]=skinAttributes[id]||{silver:false,diamond:false,obsidian:false};skinAttributes[id][attribute]=!!value;saveSkinAttributes();return true;};
  refreshAttributeGacha();
 
  window.renderSkinShop=render;

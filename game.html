@@ -7884,6 +7884,19 @@ function initResultSwipe() {
 }
 initResultSwipe();
 
+// 画面間の戻るボタン
+(function initScreenNavigationButtons(){
+  const resultCampus=document.getElementById("resultToCampus");
+  const campusMap=document.getElementById("campusBackToMapBtn");
+  const mapTitle=document.getElementById("mapSelectBackToTitleBtn");
+  if(resultCampus)resultCampus.addEventListener("click",()=>{
+    if(window.adminRankPreview&&typeof closeAdminRankPreview==="function"){closeAdminRankPreview();return;}
+    setScreen("draw");
+  });
+  if(campusMap)campusMap.addEventListener("click",()=>setScreen("mapSelect"));
+  if(mapTitle)mapTitle.addEventListener("click",()=>setScreen("title"));
+})();
+
 function retryFromGameOver() {
   // ゲームオーバーからタイトルを経由せず、完全に初期化してステージ1へ戻る。
   resetGame();

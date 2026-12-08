@@ -3798,6 +3798,35 @@ body.mobile-mode #draw:not(.hidden) #gearBtn {
 @media(max-width:600px){.story-world-move{right:112px;gap:3px;padding:4px;max-width:calc(100% - 124px)}.story-world-move strong{display:none}.story-world-move button{padding:7px 5px;font-size:10px}.story-explore-top{padding:7px 8px}.story-explore-top strong{font-size:12px}.story-explore-top span{display:none}.story-explore-hint{left:8px;right:8px;bottom:8px;max-width:none;transform:none;font-size:11px}.story-explore-pad{right:12px;bottom:70px}}
 
 
+
+/* Campus free roulette above the attribute gacha */
+#campusFreeRoulette{
+  position:absolute;left:10px;top:calc(50% - 178px);transform:translateY(-50%);z-index:81;
+  width:190px;box-sizing:border-box;padding:10px 9px 11px;border:1px solid #fbbf24;border-radius:16px;
+  background:linear-gradient(155deg,#31204f,#111827 78%);color:#fff;text-align:center;
+  box-shadow:0 8px 24px #000a;
+}
+#campusFreeRoulette h3{margin:0 0 5px;color:#fde68a;font-size:14px;font-weight:900}
+#campusFreeRoulette .roulette-sub{margin:0 0 7px;color:#cbd5e1;font-size:10px}
+#campusFreeRouletteWheel{
+  width:150px;height:150px;margin:0 auto 8px;border:5px solid #fbbf24;border-radius:50%;box-sizing:border-box;
+  background:conic-gradient(#ef4444 0deg 180deg,#2563eb 180deg 252deg,#16a34a 252deg 324deg,#a855f7 324deg 342deg,#f59e0b 342deg 359.28deg,#ec4899 359.28deg 360deg);
+  box-shadow:inset 0 0 0 2px #fff8,0 0 15px #f59e0b66;position:relative;
+  transition:transform 3.6s cubic-bezier(.12,.72,.08,1);
+}
+#campusFreeRouletteWheel:before{content:"▼";position:absolute;top:-9px;left:50%;transform:translateX(-50%);color:#fff;font-size:19px;text-shadow:0 2px 4px #000}
+#campusFreeRouletteWheel:after{content:"🎰";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:42px;height:42px;border:3px solid #fff;border-radius:50%;background:#1e293b;display:grid;place-items:center;font-size:22px;box-shadow:0 2px 8px #0009}
+#campusFreeRoulette button{width:100%;border:1px solid #fde68a;border-radius:9px;padding:7px 5px;background:linear-gradient(90deg,#f59e0b,#facc15);color:#422006;font-size:12px;font-weight:900;cursor:pointer}
+#campusFreeRoulette button:disabled{opacity:.55;cursor:default}
+#campusFreeRouletteStatus{min-height:27px;margin:6px 0 0;color:#fde68a;font-size:10px;line-height:1.35}
+#campusFreeRouletteOdds{margin-top:6px;color:#cbd5e1;font-size:9px;line-height:1.45;text-align:left}
+#skinAttributeGachaMachine{top:calc(50% + 170px)}
+@media(max-width:600px){
+  #campusFreeRoulette{left:8px;top:8px;transform:none;width:176px;padding:8px}
+  #campusFreeRouletteWheel{width:132px;height:132px}
+  #skinAttributeGachaMachine{left:8px;top:calc(50% + 145px);width:132px}
+}
+
 /* Capsule-toy style locked skin attribute gacha */
 #skinAttributeGachaMachine{
   position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:80;
@@ -4906,6 +4935,14 @@ body {
 
 <div id="draw" class="hidden">
   <button id="campusBackToMapBtn" type="button" class="screen-back-button campus-map-back">← マップ選択に戻る</button>
+  <section id="campusFreeRoulette" aria-label="2時間に1回の無料ルーレット">
+    <h3>🎰 無料ルーレット</h3>
+    <p class="roulette-sub">2時間に1回チャレンジ！</p>
+    <div id="campusFreeRouletteWheel" aria-hidden="true"></div>
+    <button id="campusFreeRouletteSpin" type="button">無料で回す！</button>
+    <p id="campusFreeRouletteStatus" role="status" aria-live="polite">豪華報酬を狙おう！</p>
+    <div id="campusFreeRouletteOdds">💰 ゴールド100：50%<br>💰 ゴールド500：20%<br>💎×3：20%<br>💎×2＆ゴールド300：5%<br>🔁 もう一回：4.8%<br>🌟 スキン解放：0.2%</div>
+  </section>
   <div id="skinAttributeGachaMachine" aria-label="スキン属性ガチャ（準備中）">
     <div class="attribute-gacha-title">🌈 スキン属性ガチャ</div>
     <div class="attribute-gacha-globe">
@@ -11254,6 +11291,13 @@ return origUpdate.apply(this,arguments)};
  function checkMoonUnlock(){if(limitedSkinIdsForMoon.every(isUnlocked)&&!isUnlocked('limited2_moon'))unlock('limited2_moon');}
  window.grantFusionGameSkin=(id)=>{const sk=skins.find(x=>x.id===id);if(!sk)return false;data.consumed=(Array.isArray(data.consumed)?data.consumed:[]).filter(x=>x!==id);if(data.consumedProgress)delete data.consumedProgress[id];if(!data.unlocked.includes(id))data.unlocked.push(id);save();render();checkMoonUnlock();const m=document.getElementById('skinMessage');if(m)m.textContent='🎉 '+sk.name+'スキンを獲得しました！';return true;};
  window.unlockGameSkin=unlock;
+ window.grantRandomUnownedGameSkin=()=>{
+   const pool=skins.filter(sk=>!isUnlocked(sk.id)&&!isUnconfiguredLimited2Skin(sk.id));
+   if(!pool.length)return null;
+   const chosen=pool[Math.floor(Math.random()*pool.length)];
+   unlock(chosen.id);
+   return chosen;
+ };
  window.adminUnlockRandomGameSkins=(count=3)=>{const pool=skins.filter(sk=>sk.id!=="santa"&&!isUnlocked(sk.id)&&!isUnconfiguredLimited2Skin(sk.id));const chosen=[];while(pool.length&&chosen.length<Math.max(0,Math.floor(Number(count)||0))){const index=Math.floor(Math.random()*pool.length),sk=pool.splice(index,1)[0];unlock(sk.id);chosen.push(sk.id);}return chosen;};
  window.selectGameSkin=(id)=>{if(!isUnlocked(id))return false;data.selected=id;save();render();if(typeof window.redrawCanvas==='function')window.redrawCanvas();return true;};
  window.adminSetTemporaryGameSkin=(id)=>{if(!skins.some(sk=>sk.id===id))return null;const previous=data.selected;data.selected=id;save();render();if(typeof window.redrawCanvas==='function')window.redrawCanvas();return previous;};
@@ -14505,7 +14549,61 @@ body.step2-admin-enabled #adminPanel{
  window.startStoryWorld38Finale=function(){if(window.storySpaceStationMoveFrame)cancelAnimationFrame(window.storySpaceStationMoveFrame);screen.style.display="flex";index=0;done=false;next.disabled=false;render();};
  $("storyWorld38Return").addEventListener("click",()=>{screen.style.display="none";if(typeof window.openStorySpaceStation==="function")window.openStorySpaceStation();});
 })();
-</script></body>
+</script>
+<script id="campus-free-roulette-script">
+(()=>{
+ const panel=document.getElementById('campusFreeRoulette');
+ if(!panel||panel.dataset.initialized==='1')return;
+ panel.dataset.initialized='1';
+ const spin=document.getElementById('campusFreeRouletteSpin');
+ const wheel=document.getElementById('campusFreeRouletteWheel');
+ const status=document.getElementById('campusFreeRouletteStatus');
+ const STORAGE='oekakiCampusFreeRouletteNextAtV1';
+ const COOLDOWN=2*60*60*1000;
+ let bonusSpins=0,spinning=false,rotation=0;
+ const prizes=[
+  {name:'ゴールド100',rate:50,desc:'💰 ゴールド100を獲得！',give:()=>window.addCampusGold?.(100)},
+  {name:'ゴールド500',rate:20,desc:'💰 ゴールド500を獲得！',give:()=>window.addCampusGold?.(500)},
+  {name:'💎×3',rate:20,desc:'💎 ダイヤを3個獲得！',give:()=>window.addMADiamonds?.(3)},
+  {name:'💎×2＆ゴールド300',rate:5,desc:'💎 ダイヤ2個とゴールド300を獲得！',give:()=>{window.addMADiamonds?.(2);window.addCampusGold?.(300)}},
+  {name:'ルーレットもう一回',rate:4.8,desc:'🔁 ボーナスでもう一度回せる！',give:()=>{bonusSpins++;}},
+  {name:'スキンランダム解除',rate:.2,desc:'🌟 未所持スキンをランダムで1つ解放！',give:()=>{
+    const sk=window.grantRandomUnownedGameSkin?.();
+    if(sk)return '🎉 '+sk.name+' を解放！';
+    window.addMADiamonds?.(5);return '全スキン所持済み！代わりに💎×5を獲得！';
+  }}
+ ];
+ const nextAt=()=>{try{return Number(localStorage.getItem(STORAGE)||0)||0}catch(e){return 0}};
+ const saveNextAt=t=>{try{localStorage.setItem(STORAGE,String(t))}catch(e){}};
+ const update=()=>{
+  const left=nextAt()-Date.now();
+  if(bonusSpins>0){spin.disabled=spinning;spin.textContent='🔁 もう一回回す';status.textContent='ボーナススピン '+bonusSpins+'回！';return;}
+  if(left<=0){spin.disabled=spinning;spin.textContent='無料で回す！';status.textContent='🎁 無料で回せるよ！';}
+  else{spin.disabled=true;spin.textContent='次の無料まで待機';const h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000),sec=Math.floor(left%60000/1000);status.textContent='次回まで '+h+'時間'+m+'分'+sec+'秒';}
+ };
+ const pick=()=>{let v=Math.random()*100;for(const p of prizes){v-=p.rate;if(v<0)return p;}return prizes[0];};
+ spin.addEventListener('click',()=>{
+  if(spinning)return;
+  const isBonus=bonusSpins>0;
+  if(!isBonus&&nextAt()>Date.now()){update();return;}
+  if(!isBonus)saveNextAt(Date.now()+COOLDOWN);else bonusSpins--;
+  spinning=true;spin.disabled=true;status.textContent='🎰 ルーレット回転中…';
+  const prize=pick();const index=prizes.indexOf(prize);
+  const centerAngles=[270,144,36,18,351.36,359.64];
+  rotation+=360*6+(360-centerAngles[index]);
+  wheel.style.transform='rotate('+rotation+'deg)';
+  window.setTimeout(()=>{
+   const extra=prize.give?.();
+   status.textContent='🎉 '+(extra||prize.desc)+'（'+prize.rate+'%）';
+   spinning=false;update();
+  },3700);
+ });
+ update();
+ window.setInterval(update,1000);
+})();
+</script>
+
+</body>
 </html>
 
 <script id="achievement-feature-20261018">

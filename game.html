@@ -14559,14 +14559,17 @@ body.step2-admin-enabled #adminPanel{
  const wheel=document.getElementById('campusFreeRouletteWheel');
  const status=document.getElementById('campusFreeRouletteStatus');
  const STORAGE='oekakiCampusFreeRouletteNextAtV1';
+ const BONUS_STORAGE='oekakiCampusFreeRouletteBonusV1';
  const COOLDOWN=2*60*60*1000;
- let bonusSpins=0,spinning=false,rotation=0;
+ let bonusSpins=0;try{bonusSpins=Math.max(0,Math.floor(Number(localStorage.getItem(BONUS_STORAGE))||0));}catch(e){}
+ let spinning=false,rotation=0;
+ const saveBonus=()=>{try{localStorage.setItem(BONUS_STORAGE,String(bonusSpins));}catch(e){}};
  const prizes=[
   {name:'ゴールド100',rate:50,desc:'💰 ゴールド100を獲得！',give:()=>window.addCampusGold?.(100)},
   {name:'ゴールド500',rate:20,desc:'💰 ゴールド500を獲得！',give:()=>window.addCampusGold?.(500)},
   {name:'💎×3',rate:20,desc:'💎 ダイヤを3個獲得！',give:()=>window.addMADiamonds?.(3)},
   {name:'💎×2＆ゴールド300',rate:5,desc:'💎 ダイヤ2個とゴールド300を獲得！',give:()=>{window.addMADiamonds?.(2);window.addCampusGold?.(300)}},
-  {name:'ルーレットもう一回',rate:4.8,desc:'🔁 ボーナスでもう一度回せる！',give:()=>{bonusSpins++;}},
+  {name:'ルーレットもう一回',rate:4.8,desc:'🔁 ボーナスでもう一度回せる！',give:()=>{bonusSpins++;saveBonus();}},
   {name:'スキンランダム解除',rate:.2,desc:'🌟 未所持スキンをランダムで1つ解放！',give:()=>{
     const sk=window.grantRandomUnownedGameSkin?.();
     if(sk)return '🎉 '+sk.name+' を解放！';
@@ -14586,7 +14589,7 @@ body.step2-admin-enabled #adminPanel{
   if(spinning)return;
   const isBonus=bonusSpins>0;
   if(!isBonus&&nextAt()>Date.now()){update();return;}
-  if(!isBonus)saveNextAt(Date.now()+COOLDOWN);else bonusSpins--;
+  if(!isBonus)saveNextAt(Date.now()+COOLDOWN);else{bonusSpins--;saveBonus();}
   spinning=true;spin.disabled=true;status.textContent='🎰 ルーレット回転中…';
   const prize=pick();const index=prizes.indexOf(prize);
   const centerAngles=[90,216,288,333,350.64,359.64];

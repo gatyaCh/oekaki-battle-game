@@ -284,6 +284,9 @@
   let selectedDate=null;
 
   function getUpdateEvent(date){
+    if(date.getFullYear()===2026 && date.getMonth()===11 && date.getDate()===8){
+      return {mark:"◼️", title:"新属性追加！", description:"新属性　オブシディアンが追加！"};
+    }
     if(date.getFullYear()===2026 && date.getMonth()===11 && date.getDay()===6){
       return {mark:"👑", title:"ADMIN ABUSE", description:"管理者イベントです"};
     }

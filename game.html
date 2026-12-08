@@ -11009,8 +11009,8 @@ return origUpdate.apply(this,arguments)};
    {id:'secret_nebula',name:'ネビュラ',icon:'🌌',condition:'ストーリーモードの秘密のお店で180Gで購入すると解放！',category:'限定スキン2'},
    {id:'white',name:'ホワイト',icon:'⚪️',condition:'最初から使用可能！',category:'コモン'},
    {id:'blue',name:'ブルー',icon:'🔵',condition:'最初から使用可能！',category:'コモン'},
-   {id:'black',name:'ブラック',icon:'⚫️',condition:'最初から使用可能！',category:'コモン'},
-   {id:'admin_demon',name:'ADMIN ABUSE限定',icon:'😈',condition:'ADMIN ABUSEミッション報酬コード skin で解放！',category:'コモン'},
+   {id:'black',name:'ブラック',icon:'⚫️',condition:'最初から使用可能！',category:'エピック'},
+   {id:'admin_demon',name:'ADMIN ABUSE限定',icon:'😈',condition:'ADMIN ABUSEミッション報酬コード skin で解放！',category:'エピック'},
    {id:'streamer_capsule',name:'GATYAカプセル',icon:'🫧',condition:'ランクGATYAに到達すると解放！',category:'ストリーマー'},
    {id:'streamer_drawing_battle',name:'ゆっくり緑茶',icon:'🌸',condition:'①管理者パネルの「全スキン解放」で使用可能！\n②通常マップのステージ8をクリアすると解放！',category:'ストリーマー'},
    {id:'carracing',name:'カーレース',icon:'🏎️',condition:'ADMIN ABUSE配布コード carracing で解放！',category:'限定スキン2'},
@@ -11039,9 +11039,9 @@ return origUpdate.apply(this,arguments)};
    {id:'achievement_10',name:'太陽系の制覇者',icon:'☀️',achievement:true,achievementId:10,condition:'太陽系のステージ（月・火星・水星・木星）をすべてクリアすると解放！',category:'実績解除２'},
    {id:'achievement_11',name:'魂の収集家',icon:'💫',achievement:true,achievementId:11,condition:'1回の通常バトルでポイントを100以上獲得すると解放！',category:'実績解除２'},
    {id:'achievement_12',name:'？？？',icon:'🤫',achievement:true,achievementId:12,condition:'隠し実績：通常マップを必殺技・復活アイテムなしでクリアすると解放！',category:'実績解除２'},
-   {id:'gold',name:'ゴールド',icon:'🥇',condition:'ステージ4をクリアしよう！',category:'コモン'},
-   {id:'magic',name:'マジック',icon:'🫥',condition:'Aランクを達成しよう！',category:'コモン'},
-   {id:'gamer',name:'ゲーマー',icon:'👾',condition:'強化ショップでどれか1つをレベルMAXにしよう！',category:'コモン'},
+   {id:'gold',name:'ゴールド',icon:'🏅',condition:'ステージ4をクリアしよう！',category:'エピック'},
+   {id:'magic',name:'マジック',icon:'🫥',condition:'Aランクを達成しよう！',category:'シークレット'},
+   {id:'gamer',name:'ゲーマー',icon:'👾',condition:'強化ショップでどれか1つをレベルMAXにしよう！',category:'シークレット'},
    {id:'halloween_pumpkin',name:'パンプキン',icon:'🎃',condition:'ハロウィンマップを1回のプレイで1分間プレイしよう！',category:'期間限定'},
    {id:'halloween_cat',name:'黒猫',icon:'🐈‍⬛',condition:'Wave 1のボスをノーダメージで倒そう！',category:'期間限定'},
    {id:'halloween_spider',name:'スパイダー',icon:'🕷️',condition:'Wave 3に到達しよう！',category:'期間限定'},
@@ -11168,7 +11168,7 @@ return origUpdate.apply(this,arguments)};
  let currentCategoryIndex=0,skinShopMode='normal';
  function render(){
  const grid=document.getElementById('skinGrid');if(!grid)return;grid.innerHTML='';
- const categories=[{name:'コモン',note:'今使えるスキン',slots:9},{name:'実績解除１',note:'今後追加予定（全6枠）',slots:6},{name:'実績解除２',note:'今後追加予定（全6枠）',slots:6},{name:'期間限定',title:'限定スキン１',note:'過去の期間限定スキン'},{name:'限定スキン2',title:'限定スキン２',note:'特別な条件で解放する限定スキン'},{name:'限定スキン3',title:'限定スキン３',note:'新しい期間限定スキン'},{name:'ヒューズ限定',title:'ヒューズ限定',note:'通常のヒューズ報酬スキン',slots:9},{name:'ヒューズ限定２',title:'ヒューズ限定２',note:'3つの素材を組み合わせて作る特別な融合スキン',slots:3},{name:'ストリーマー',note:'1枠目：ランクGATYAに到達すると解放！ 2枠目「ゆっくり緑茶」：①管理者パネルの全スキン解放 ②通常マップのステージ8クリア',slots:6}];
+ const categories=[{name:'コモン',note:'初期スキン３種類',slots:3},{name:'エピック',note:'特別な条件で解放するスキン',slots:3},{name:'シークレット',note:'隠された条件で解放するスキン',slots:2},{name:'パンドラ',note:'未実装のスキン枠',slots:1},{name:'実績解除１',note:'今後追加予定（全6枠）',slots:6},{name:'実績解除２',note:'今後追加予定（全6枠）',slots:6},{name:'期間限定',title:'限定スキン１',note:'過去の期間限定スキン'},{name:'限定スキン2',title:'限定スキン２',note:'特別な条件で解放する限定スキン'},{name:'限定スキン3',title:'限定スキン３',note:'新しい期間限定スキン'},{name:'ヒューズ限定',title:'ヒューズ限定',note:'通常のヒューズ報酬スキン',slots:9},{name:'ヒューズ限定２',title:'ヒューズ限定２',note:'3つの素材を組み合わせて作る特別な融合スキン',slots:3},{name:'ストリーマー',note:'1枠目：ランクGATYAに到達すると解放！ 2枠目「ゆっくり緑茶」：①管理者パネルの全スキン解放 ②通常マップのステージ8クリア',slots:6}];
  if(currentCategoryIndex>=categories.length)currentCategoryIndex=0;
  const cat=categories[currentCategoryIndex],section=document.createElement('section');section.className='skin-category';
  const top=document.createElement('div');top.style.cssText='display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;width:min(1000px,98%);margin:0 auto 14px';
@@ -11186,10 +11186,10 @@ return origUpdate.apply(this,arguments)};
  const label=document.createElement('div');label.textContent=placeholder?'未追加':((sk.achievement&&!ok)?'？？？':sk.name);card.appendChild(label);
  if(sk.id==='streamer_drawing_battle'){const condition=document.createElement('div');condition.className='skin-card-condition';condition.style.cssText='white-space:pre-line;font-size:12px;line-height:1.55;color:#334155;margin:6px 2px;text-align:left';condition.textContent='解放条件：\\n'+sk.condition;card.appendChild(condition);}
  const b=document.createElement('button');if(placeholder){b.textContent='近日追加';b.disabled=true;}else if(ok){b.textContent=data.selected===sk.id?'選択中':'選択する';b.disabled=data.selected===sk.id;b.onclick=()=>{data.selected=sk.id;save();render();};}else{b.textContent='🔒 未解放';const reveal=()=>{const m=document.getElementById('skinMessage');m.textContent=sk.id==='streamer_drawing_battle'?'解放条件：①管理者パネルの「全スキン解放」で使用可能！ ②通常マップのステージ8をクリアすると解放！':((sk.achievement&&sk.achievementId===12&&!isUnlocked(sk.id))?'隠し実績を解除すると解放！':(sk.condition||'今後のアップデートで追加予定です'));};b.addEventListener('pointerenter',reveal);b.addEventListener('click',reveal);}card.appendChild(b);cards.appendChild(card);}
- if(cat.slots){for(let i=items.length;i<cat.slots;i++){const c=document.createElement('div');c.className='skin-card locked skin-placeholder';const a=document.createElement('div');a.className='skin-avatar';a.textContent='？';c.appendChild(a);const l=document.createElement('div');l.textContent=cat.name==='ヒューズ限定'&&i===8?'近日公開':(cat.name==='コモン'&&i===8?'未定':'未獲得');c.appendChild(l);const b=document.createElement('button');b.textContent=cat.name==='ヒューズ限定'&&i===8?'近日公開':(cat.name==='コモン'&&i===8?'未定':'ヒューズで獲得');b.disabled=true;c.appendChild(b);cards.appendChild(c);}}
+ if(cat.slots){for(let i=items.length;i<cat.slots;i++){const c=document.createElement('div');c.className='skin-card locked skin-placeholder';const a=document.createElement('div');a.className='skin-avatar';a.textContent='？';c.appendChild(a);const l=document.createElement('div');l.textContent=cat.name==='パンドラ'?'未実装':(cat.name==='ヒューズ限定'&&i===8?'近日公開':(cat.name==='コモン'&&i===8?'未定':'未獲得'));c.appendChild(l);const b=document.createElement('button');b.textContent=cat.name==='パンドラ'?'未実装':(cat.name==='ヒューズ限定'&&i===8?'近日公開':(cat.name==='コモン'&&i===8?'未定':'ヒューズで獲得'));b.disabled=true;c.appendChild(b);cards.appendChild(c);}}
  else if(!items.length){const empty=document.createElement('p');empty.className='skin-category-empty';empty.textContent=cat.name==='期間限定'||cat.name==='限定スキン2'?'限定スキンは現在ありません':'このカテゴリーのスキンはありません';cards.appendChild(empty);}
  }else{
- note.textContent='ガチャで獲得した属性スキンが表示されます。コモン・実績解除１・実績解除２・限定スキン１〜３・ヒューズ限定①②が対象です。';
+ note.textContent='ガチャで獲得した属性スキンが表示されます。コモン・エピック・シークレット・パンドラ・実績解除１・実績解除２・限定スキン１〜３・ヒューズ限定①②が対象です。';
  const attributeItems=skins.filter(sk=>sk.category===cat.name&&!isConsumed(sk.id));
  attributeItems.forEach(sk=>{const owned=ATTRIBUTE_SKIN_CATEGORIES.includes(cat.name)&&isUnlocked(sk.id)&&hasSkinAttribute(sk.id,skinShopMode==='silver'?'silver':'diamond');const card=document.createElement('div');card.className='skin-card'+(owned?'':' locked skin-placeholder');const avatar=document.createElement('div');avatar.className='skin-avatar';if(owned){avatar.classList.add(skinShopMode==='silver'?'attribute-silver-avatar':'attribute-diamond-avatar');if(sk.image){const image=document.createElement('img');image.src=sk.image;image.alt=sk.name;image.className='skin-attribute-image';if(skinShopMode==='silver')image.style.setProperty('filter','grayscale(1) saturate(0) brightness(1.18) contrast(1.08)','important');avatar.appendChild(image);}else{const emoji=document.createElement('span');emoji.textContent=sk.icon;emoji.style.display='inline-block';if(skinShopMode==='silver')emoji.style.setProperty('filter','grayscale(1) saturate(0) brightness(1.2) contrast(1.05) drop-shadow(0 0 5px #cbd5e1)','important');else emoji.style.setProperty('filter','saturate(1.35) hue-rotate(165deg) brightness(1.12)','important');avatar.appendChild(emoji);}}else avatar.textContent='？';card.appendChild(avatar);const label=document.createElement('div');label.textContent=owned?sk.name+(skinShopMode==='silver'?' 🥈':' 💎'):'未獲得';card.appendChild(label);const b=document.createElement('button');if(owned){b.textContent=data.selected===sk.id?'選択中':'選択する';b.disabled=data.selected===sk.id;b.onclick=()=>{data.selected=sk.id;try{localStorage.setItem('oekakiBattleSelectedSkinAttributeV1',skinShopMode==='silver'?'silver':'diamond');}catch(e){}save();render();if(typeof window.redrawCanvas==='function')window.redrawCanvas();};}else{b.textContent='🔒 未解放';b.disabled=true;}card.appendChild(b);cards.appendChild(card);});
  if(cat.slots){for(let i=attributeItems.length;i<cat.slots;i++){const card=document.createElement('div');card.className='skin-card locked skin-placeholder';const avatar=document.createElement('div');avatar.className='skin-avatar';avatar.textContent='？';card.appendChild(avatar);const label=document.createElement('div');label.textContent='未獲得';card.appendChild(label);const b=document.createElement('button');b.textContent='🔒 未解放';b.disabled=true;card.appendChild(b);cards.appendChild(card);}}
@@ -11206,7 +11206,7 @@ return origUpdate.apply(this,arguments)};
  const hasSkinAttribute=(id,attribute)=>!!(skinAttributes[id]&&skinAttributes[id][attribute]);
  const saveSkinAttributes=()=>{try{localStorage.setItem(ATTRIBUTE_KEY,JSON.stringify(skinAttributes));}catch(e){}};
  saveSkinAttributes();
- const ATTRIBUTE_SKIN_CATEGORIES=['コモン','実績解除１','実績解除２','期間限定','限定スキン2','限定スキン3','ヒューズ限定','ヒューズ限定２'];
+ const ATTRIBUTE_SKIN_CATEGORIES=['コモン','エピック','シークレット','パンドラ','実績解除１','実績解除２','期間限定','限定スキン2','限定スキン3','ヒューズ限定','ヒューズ限定２'];
  const attributeSkinsForCategory=category=>skins.filter(sk=>sk.category===category&&isUnlocked(sk.id)&&!isConsumed(sk.id)&&!isUnconfiguredLimited2Skin(sk.id));
  const hasAttributeTestAccess=()=>true;
  const refreshAttributeGacha=()=>{

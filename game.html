@@ -14262,7 +14262,45 @@ body.step2-admin-enabled #adminPanel{
  });
  window.addEventListener("pagehide",stop);
 })();
-</script><script id="story-world38-finale">
+</script><style id="story-world38-finale-style">
+#storyWorld38FinaleScreen{position:fixed;inset:0;z-index:2147483640;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;background:radial-gradient(ellipse at 50% 20%,#18233d,#050711 72%);color:#f8fafc;text-align:center;overflow:auto}
+#storyWorld38Frame{position:relative;width:min(94vw,900px);height:min(52vh,430px);min-height:260px;overflow:hidden;border:2px solid #64748b;border-radius:18px;background:linear-gradient(#101b33,#080d1b 72%,#03050b);box-shadow:0 0 35px #6366f155}
+#storyWorld38Frame:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:43px 43px;opacity:.45}
+#storyWorld38Ship{position:absolute;left:25%;top:42%;font-size:clamp(48px,9vw,86px);z-index:3;transform:rotate(-12deg);filter:drop-shadow(0 0 12px #93c5fd)}
+#storyWorld38Ship.damaged{animation:w38ShipShake .18s infinite alternate;filter:drop-shadow(0 0 15px #fb923c)}
+#storyWorld38Warp{position:absolute;right:12%;top:24%;font-size:clamp(70px,14vw,130px);opacity:.15;transform:scale(.7);transition:.7s;z-index:2}
+#storyWorld38Warp.open{opacity:1;transform:scale(1.15);filter:drop-shadow(0 0 28px #c4b5fd)}
+#storyWorld38Ground{position:absolute;left:0;right:0;bottom:-20%;height:43%;opacity:0;transition:.8s;background:linear-gradient(165deg,#343044,#090912 70%);clip-path:polygon(0 38%,16% 10%,31% 45%,50% 0,69% 35%,83% 12%,100% 42%,100% 100%,0 100%)}
+#storyWorld38Ground.show{opacity:1;bottom:0}
+#storyWorld38Smoke{position:absolute;inset:20% 0 0;background:radial-gradient(ellipse at 65% 70%,#43304e99,transparent 60%);opacity:0;transition:.8s}
+#storyWorld38Crystal{position:absolute;right:24%;bottom:22%;font-size:clamp(42px,8vw,75px);opacity:0;transition:.7s;filter:drop-shadow(0 0 18px #a855f7)}
+#storyWorld38Crystal.show{opacity:1}
+#storyWorld38Crew1,#storyWorld38Crew2{position:absolute;bottom:13%;font-size:clamp(28px,5vw,48px);opacity:0;transition:.6s;z-index:4}
+#storyWorld38Crew1{left:43%}#storyWorld38Crew2{left:53%}
+#storyWorld38Crew1.show,#storyWorld38Crew2.show{opacity:1}
+#storyWorld38Flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8}
+#storyWorld38Flash.active{animation:w38Flash .65s ease-out}
+#storyWorld38Speaker{font-size:18px;font-weight:900;color:#a5f3fc}
+#storyWorld38Line{width:min(94vw,900px);min-height:76px;padding:16px;border:1px solid #475569;border-radius:14px;background:#0f172acc;font-size:clamp(15px,2.4vw,20px);line-height:1.7}
+#storyWorld38Next,#storyWorld38Return{padding:11px 22px;border:0;border-radius:10px;font-weight:900;color:white;cursor:pointer}
+#storyWorld38Next{background:linear-gradient(100deg,#6d28d9,#2563eb)}#storyWorld38Return{background:#334155}
+#storyWorld38Frame.shake{animation:w38Shake .35s}
+@keyframes w38ShipShake{to{transform:translate(5px,-3px) rotate(-17deg)}}
+@keyframes w38Flash{0%{opacity:.8}100%{opacity:0}}
+@keyframes w38Shake{0%,100%{transform:translate(0)}25%{transform:translate(-6px,3px)}75%{transform:translate(6px,-3px)}}
+</style>
+<div id="storyWorld38FinaleScreen" role="dialog" aria-modal="true" aria-label="3-8 闇の世界">
+ <div id="storyWorld38Speaker">ナレーション</div>
+ <div id="storyWorld38Frame">
+  <div id="storyWorld38Warp">🌀</div><div id="storyWorld38Ship">🚀</div>
+  <div id="storyWorld38Ground"></div><div id="storyWorld38Smoke"></div>
+  <div id="storyWorld38Crystal">◆</div><div id="storyWorld38Crew1">🧑‍🚀</div><div id="storyWorld38Crew2">👨‍🚀</div>
+  <div id="storyWorld38Flash"></div>
+ </div>
+ <div id="storyWorld38Line">ワープポイントへ向かう……</div>
+ <div><button type="button" id="storyWorld38Next">次へ ▶</button> <button type="button" id="storyWorld38Return">宇宙ステーションへ戻る</button></div>
+</div>
+<script id="story-world38-finale">
 (function(){
  const $=id=>document.getElementById(id),screen=$("storyWorld38FinaleScreen");
  if(!screen)return;if(screen.parentElement!==document.body)document.body.appendChild(screen);

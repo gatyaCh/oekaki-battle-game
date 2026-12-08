@@ -387,10 +387,23 @@
   }
   function openCalendar(){
     modal.style.display="flex";
-    renderCalendar();
-    detail.innerHTML="<h3>日付を選択してください</h3><p>カレンダーの日付を押すと、詳しい情報がここに表示されます。</p>";
     selectedDate=null;
     renderCalendar();
+    const today=new Date();
+    const todayEvent=getUpdateEvent(today);
+    const tomorrow=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1);
+    const tomorrowEvent=getUpdateEvent(tomorrow);
+    let html="<h3>📢 最新のアップデート情報</h3>";
+    if(todayEvent){
+      html+="<section style='margin:10px 0;padding:12px;border:1px solid rgba(120,120,150,.3);border-radius:12px'><h4 style='margin:0 0 6px'>"+(today.getMonth()+1)+"月"+today.getDate()+"日（今日） "+todayEvent.mark+" "+todayEvent.title+"</h4><p style='margin:0'>"+todayEvent.description+"</p></section>";
+    }
+    if(tomorrowEvent){
+      html+="<section style='margin:10px 0;padding:12px;border:1px solid rgba(120,120,150,.3);border-radius:12px'><h4 style='margin:0 0 6px'>"+(tomorrow.getMonth()+1)+"月"+tomorrow.getDate()+"日（明日） "+tomorrowEvent.mark+" "+tomorrowEvent.title+"</h4><p style='margin:0'>"+tomorrowEvent.description+"</p></section>";
+    }
+    if(!todayEvent&&!tomorrowEvent){
+      html+="<p>予定がある日付にはマークが表示されます。日付を押して詳細を確認してください。</p>";
+    }
+    detail.innerHTML=html;
   }
   function hideCalendar(){modal.style.display="none"}
   prevBtn.addEventListener("click",()=>{

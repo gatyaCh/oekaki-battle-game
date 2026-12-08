@@ -7914,7 +7914,12 @@ initResultSwipe();
   const mapTitle=document.getElementById("mapSelectBackToTitleBtn");
   if(resultCampus)resultCampus.addEventListener("click",()=>{
     if(window.adminRankPreview&&typeof closeAdminRankPreview==="function"){closeAdminRankPreview();return;}
+    // GAME OVER後にキャンパスへ戻った場合、前回の死亡位置・敵・弾・ステージ状態を持ち越さず、
+    // 次の挑戦をステージ1の初期状態から始められるようにする。
+    // resetGameはキャンパスゴールドや恒久的な所持データを消さない。
+    resetGame();
     setScreen("draw");
+    if(typeof redrawCanvas==="function")redrawCanvas();
   });
   if(campusMap)campusMap.addEventListener("click",()=>setScreen("mapSelect"));
   if(mapTitle)mapTitle.addEventListener("click",()=>setScreen("title"));

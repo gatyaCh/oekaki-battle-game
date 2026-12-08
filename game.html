@@ -11194,7 +11194,7 @@ return origUpdate.apply(this,arguments)};
  }else{
  note.textContent='ガチャで獲得した属性スキンが表示されます。コモン・エピック・シークレット・パンドラ・実績解除１・実績解除２・限定スキン１〜３・ヒューズ限定①②が対象です。';
  const attributeItems=skins.filter(sk=>sk.category===cat.name&&!isConsumed(sk.id));
- attributeItems.forEach(sk=>{const owned=ATTRIBUTE_SKIN_CATEGORIES.includes(cat.name)&&isUnlocked(sk.id)&&hasSkinAttribute(sk.id,skinShopMode);const card=document.createElement('div');card.className='skin-card'+(owned?'':' locked skin-placeholder');const avatar=document.createElement('div');avatar.className='skin-avatar';if(owned){avatar.classList.add(skinShopMode==='silver'?'attribute-silver-avatar':'attribute-diamond-avatar');if(sk.image){const image=document.createElement('img');image.src=sk.image;image.alt=sk.name;image.className='skin-attribute-image';if(skinShopMode==='silver')image.style.setProperty('filter','grayscale(1) saturate(0) brightness(1.18) contrast(1.08)','important');avatar.appendChild(image);}else{const emoji=document.createElement('span');emoji.textContent=sk.icon;emoji.style.display='inline-block';if(skinShopMode==='silver')emoji.style.setProperty('filter','grayscale(1) saturate(0) brightness(1.2) contrast(1.05) drop-shadow(0 0 5px #cbd5e1)','important');else emoji.style.setProperty('filter','saturate(1.35) hue-rotate(165deg) brightness(1.12)','important');avatar.appendChild(emoji);}}else avatar.textContent='？';card.appendChild(avatar);const label=document.createElement('div');label.textContent=owned?sk.name+(skinShopMode==='silver'?' 🥈':skinShopMode==='diamond'?' 💎':' 🖤'):'未獲得';card.appendChild(label);const b=document.createElement('button');if(owned){b.textContent=data.selected===sk.id?'選択中':'選択する';b.disabled=data.selected===sk.id;b.onclick=()=>{data.selected=sk.id;try{localStorage.setItem('oekakiBattleSelectedSkinAttributeV1',skinShopMode==='silver'?'silver':'diamond');}catch(e){}save();render();if(typeof window.redrawCanvas==='function')window.redrawCanvas();};}else{b.textContent='🔒 未解放';b.disabled=true;}card.appendChild(b);cards.appendChild(card);});
+ attributeItems.forEach(sk=>{const owned=ATTRIBUTE_SKIN_CATEGORIES.includes(cat.name)&&isUnlocked(sk.id)&&hasSkinAttribute(sk.id,skinShopMode);const card=document.createElement('div');card.className='skin-card'+(owned?'':' locked skin-placeholder');const avatar=document.createElement('div');avatar.className='skin-avatar';if(owned){avatar.classList.add(skinShopMode==='silver'?'attribute-silver-avatar':skinShopMode==='diamond'?'attribute-diamond-avatar':'attribute-obsidian-avatar');if(sk.image){const image=document.createElement('img');image.src=sk.image;image.alt=sk.name;image.className='skin-attribute-image';if(skinShopMode==='silver')image.style.setProperty('filter','grayscale(1) saturate(0) brightness(1.18) contrast(1.08)','important');else if(skinShopMode==='diamond')image.style.setProperty('filter','saturate(1.35) hue-rotate(165deg) brightness(1.12)','important');else image.style.setProperty('filter','grayscale(1) brightness(.48) sepia(.3) hue-rotate(220deg) saturate(1.8) contrast(1.35)','important');avatar.appendChild(image);}else{const emoji=document.createElement('span');emoji.textContent=sk.icon;emoji.style.display='inline-block';if(skinShopMode==='silver')emoji.style.setProperty('filter','grayscale(1) saturate(0) brightness(1.2) contrast(1.05) drop-shadow(0 0 5px #cbd5e1)','important');else if(skinShopMode==='diamond')emoji.style.setProperty('filter','saturate(1.35) hue-rotate(165deg) brightness(1.12)','important');else emoji.style.setProperty('filter','grayscale(1) brightness(.48) sepia(.3) hue-rotate(220deg) saturate(1.8) contrast(1.35) drop-shadow(0 0 5px #5b21b6)','important');avatar.appendChild(emoji);}}else avatar.textContent='？';card.appendChild(avatar);const label=document.createElement('div');label.textContent=owned?sk.name+(skinShopMode==='silver'?' 🥈':skinShopMode==='diamond'?' 💎':' 🖤'):'未獲得';card.appendChild(label);const b=document.createElement('button');if(owned){b.textContent=data.selected===sk.id?'選択中':'選択する';b.disabled=data.selected===sk.id;b.onclick=()=>{data.selected=sk.id;try{localStorage.setItem('oekakiBattleSelectedSkinAttributeV1',skinShopMode);}catch(e){}save();render();if(typeof window.redrawCanvas==='function')window.redrawCanvas();};}else{b.textContent='🔒 未解放';b.disabled=true;}card.appendChild(b);cards.appendChild(card);});
  if(cat.slots){for(let i=attributeItems.length;i<cat.slots;i++){const card=document.createElement('div');card.className='skin-card locked skin-placeholder';const avatar=document.createElement('div');avatar.className='skin-avatar';avatar.textContent='？';card.appendChild(avatar);const label=document.createElement('div');label.textContent='未獲得';card.appendChild(label);const b=document.createElement('button');b.textContent='🔒 未解放';b.disabled=true;card.appendChild(b);cards.appendChild(card);}}
  else if(!attributeItems.length){const empty=document.createElement('p');empty.className='skin-category-empty';empty.textContent='このカテゴリーの属性スキンは今後追加予定です';cards.appendChild(empty);}
  }
@@ -11382,6 +11382,13 @@ return origUpdate.apply(this,arguments)};
        pixels[i]=Math.min(255,10+crystal*.22+shine*22);
        pixels[i+1]=Math.min(255,42+crystal*.78+shine*45);
        pixels[i+2]=Math.min(255,92+crystal*.9+shine*58);
+     }else if(hasObsidian){
+       const contrast=Math.max(0,Math.min(1,(lum-.025)/.9));
+       const shine=Math.max(0,1-Math.abs(lum-.72)/.28);
+       const facet=((i/4)%17)/17;
+       pixels[i]=Math.min(150,5+contrast*34+shine*35+facet*10);
+       pixels[i+1]=Math.min(120,5+contrast*24+shine*24+facet*7);
+       pixels[i+2]=Math.min(190,12+contrast*52+shine*66+facet*18);
      }
    }
    a.putImageData(image,0,0);
@@ -11413,6 +11420,15 @@ return origUpdate.apply(this,arguments)};
      a.beginPath();a.moveTo(pad+size*.16,pad+size*.62);a.lineTo(pad+size*.34,pad+size*.18);a.lineTo(pad+size*.53,pad+size*.34);a.stroke();
      a.beginPath();a.moveTo(pad+size*.72,pad+size*.16);a.lineTo(pad+size*.86,pad+size*.52);a.stroke();
    }
+   if(hasObsidian){
+     const obs=a.createLinearGradient(pad,pad,pad+size,pad+size);
+     obs.addColorStop(0,'rgba(18,12,35,.78)');obs.addColorStop(.28,'rgba(74,42,116,.22)');obs.addColorStop(.52,'rgba(5,8,20,.72)');obs.addColorStop(.76,'rgba(48,35,86,.30)');obs.addColorStop(1,'rgba(3,5,14,.82)');
+     a.fillStyle=obs;a.fillRect(0,0,d,d);
+     a.strokeStyle='rgba(183,151,255,.82)';a.lineWidth=Math.max(1,size*.035);
+     a.beginPath();a.moveTo(pad+size*.18,pad+size*.58);a.lineTo(pad+size*.34,pad+size*.18);a.lineTo(pad+size*.52,pad+size*.42);a.lineTo(pad+size*.72,pad+size*.12);a.stroke();
+     a.strokeStyle='rgba(95,72,160,.78)';a.lineWidth=Math.max(1,size*.025);
+     a.beginPath();a.moveTo(pad+size*.28,pad+size*.78);a.lineTo(pad+size*.52,pad+size*.48);a.lineTo(pad+size*.82,pad+size*.72);a.stroke();
+   }
    a.restore();
    // Restore only genuinely dark eyes/mouth/outline, not dark-colored emoji surfaces.
    const finished=a.getImageData(0,0,d,d),fp=finished.data;
@@ -11424,7 +11440,7 @@ return origUpdate.apply(this,arguments)};
    }
    a.putImageData(finished,0,0);
    ctx.save();
-   ctx.shadowColor=hasDiamond?'rgba(34,211,238,.72)':'rgba(203,220,242,.62)';
+   ctx.shadowColor=hasObsidian?'rgba(109,40,217,.9)':hasDiamond?'rgba(34,211,238,.72)':'rgba(203,220,242,.62)';
    ctx.shadowBlur=size*.18;
    ctx.drawImage(attributeEmojiCanvas,x-d/2,y-d/2,d,d);
    ctx.restore();

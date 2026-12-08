@@ -3850,7 +3850,29 @@ body.mobile-mode #draw:not(.hidden) #gearBtn {
   #skinAttributeGachaSpinLocked{padding:6px 2px;font-size:8px;border-radius:6px}
 }
 
-.skin-attribute-image{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%;}</style>
+.skin-attribute-image{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%;}
+/* 戦績表のポイント表記を明るくして読みやすくする */
+#rankPointOverlay .rank-point-card,
+#rankPointOverlay .rank-point-card p,
+#rankPointOverlay .rank-point-card p span,
+#rankPointOverlay .rank-point-card p b,
+#rankPointOverlay .rank-point-card p strong{
+  color:#f8fafc !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.9) !important;
+}
+#rankPointOverlay .rank-point-card p{
+  font-weight:650;
+  line-height:1.75;
+}
+#rankPointOverlay .rank-point-card h4{
+  color:#fde68a !important;
+  text-shadow:0 1px 3px #000 !important;
+}
+#rankPointOverlay .rank-point-note{
+  color:#cbd5e1 !important;
+  font-weight:500;
+}
+</style>
 
 
 

@@ -11386,10 +11386,13 @@ return origUpdate.apply(this,arguments)};
  const categories=[{name:'コモン',note:'初期スキン３種類',slots:3},{name:'エピック',note:'特別な条件で解放するスキン',slots:3},{name:'シークレット',note:'隠された条件で解放するスキン',slots:2},{name:'パンドラ',note:'未実装のスキン枠',slots:1},{name:'実績解除１',note:'今後追加予定（全6枠）',slots:6},{name:'実績解除２',note:'今後追加予定（全6枠）',slots:6},{name:'期間限定',title:'限定スキン１',note:'過去の期間限定スキン'},{name:'限定スキン2',title:'限定スキン２',note:'特別な条件で解放する限定スキン'},{name:'限定スキン3',title:'限定スキン３',note:'新しい期間限定スキン'},{name:'ヒューズ限定',title:'ヒューズ限定',note:'通常のヒューズ報酬スキン',slots:9},{name:'ヒューズ限定２',title:'ヒューズ限定２',note:'3つの素材を組み合わせて作る特別な融合スキン',slots:3},{name:'ストリーマー',note:'1枠目：ランクGATYAに到達すると解放！ 2枠目「ゆっくり緑茶」：①管理者パネルの全スキン解放 ②通常マップのステージ8クリア',slots:6}];
  if(currentCategoryIndex>=categories.length)currentCategoryIndex=0;
  const cat=categories[currentCategoryIndex],section=document.createElement('section');section.className='skin-category';
+ const categoryThemeMap={'コモン':'common','エピック':'epic','シークレット':'secret','パンドラ':'pandora','実績解除１':'achievement','実績解除２':'achievement','期間限定':'limited-one','限定スキン2':'limited-two-three','限定スキン3':'limited-two-three','ヒューズ限定':'fuse','ヒューズ限定２':'fuse','ストリーマー':'streamer'};
+ const categoryTheme=categoryThemeMap[cat.name]||'common';
+ section.classList.add('skin-category-theme-'+categoryTheme);
  const top=document.createElement('div');top.style.cssText='display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;width:min(1000px,98%);margin:0 auto 14px';
  const nav=document.createElement('div');nav.className='skin-category-nav';nav.style.cssText='margin:0;flex:1 1 260px';
  const prev=document.createElement('button');prev.type='button';prev.className='skin-category-arrow';prev.textContent='←';prev.setAttribute('aria-label','前のカテゴリー');prev.onclick=()=>{currentCategoryIndex=(currentCategoryIndex+categories.length-1)%categories.length;render();};
- const heading=document.createElement('h4');heading.textContent=cat.title||cat.name;
+ const heading=document.createElement('h4');heading.classList.add('skin-category-heading-theme-'+categoryTheme);heading.textContent=cat.title||cat.name;
  const next=document.createElement('button');next.type='button';next.className='skin-category-arrow';next.textContent='→';next.setAttribute('aria-label','次のカテゴリー');next.onclick=()=>{currentCategoryIndex=(currentCategoryIndex+1)%categories.length;render();};nav.append(prev,heading,next);top.appendChild(nav);
  const modes=document.createElement('div');modes.style.cssText='display:flex;gap:6px;align-items:center;justify-content:center;margin-left:auto;padding:6px;border:1px solid #64748b;border-radius:12px;background:#172033';
  [{id:'normal',label:'🙂 ノーマル'},{id:'silver',label:'🥈 シルバー'},{id:'diamond',label:'💎 ダイヤ'},{id:'obsidian',label:'◼️ オブシディアン'}].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.label;b.style.cssText='padding:9px 11px;border-radius:9px;font-weight:800;'+(skinShopMode===x.id?'background:#1d4ed8;border:1px solid #93c5fd;':'background:#334155;border:1px solid #64748b;');b.onclick=()=>{skinShopMode=x.id;try{if(x.id==='silver'||x.id==='diamond'||x.id==='obsidian')localStorage.setItem('oekakiBattleSelectedSkinAttributeV1',x.id);}catch(e){}render();};modes.appendChild(b);});top.appendChild(modes);section.appendChild(top);
@@ -11963,6 +11966,35 @@ return origUpdate.apply(this,arguments)};
 #skinPanel .skin-card.selected{outline:4px solid #facc15!important;border-color:#facc15!important}
 #skinPanel #skinMessage{background:#111827!important;color:#fff!important;border:1px solid #facc15!important;border-radius:8px!important;padding:7px!important;font-weight:800!important}
 #skinPanel .skin-category-arrow{color:#fff!important}
+
+/* スキンショップ：カテゴリーごとの専用カラー */
+#skinPanel .skin-category-nav:has(.skin-category-heading-theme-common){background:linear-gradient(110deg,#14532d,#166534,#f0fdf4)!important;border:3px solid #86efac!important;box-shadow:0 0 0 2px #fff inset,0 4px 12px #052e16!important}
+#skinPanel .skin-category-heading-theme-common{background:linear-gradient(100deg,#166534,#22c55e,#f0fdf4)!important;color:#fff!important;border:2px solid #fff!important;text-shadow:0 1px 3px #14532d!important}
+#skinPanel .skin-category-nav:has(.skin-category-heading-theme-epic){background:linear-gradient(110deg,#3b0764,#7e22ce,#4c1d95)!important;border:3px solid #c4b5fd!important;box-shadow:0 0 14px #9333ea66!important}
+#skinPanel .skin-category-heading-theme-epic{background:linear-gradient(100deg,#581c87,#9333ea,#6b21a8)!important;color:#fff!important;border:2px solid #d8b4fe!important;text-shadow:0 0 7px #e9d5ff!important}
+#skinPanel .skin-category-nav:has(.skin-category-heading-theme-secret){background:repeating-linear-gradient(135deg,#050505 0 9px,#242424 9px 18px)!important;border:3px solid #fff!important;box-shadow:0 0 0 2px #111 inset,0 0 15px #fff5!important}
+#skinPanel .skin-category-heading-theme-secret{background:linear-gradient(115deg,#000 0%,#292929 48%,#050505 100%)!important;color:#fff!important;border:2px solid #fff!important;box-shadow:inset 0 0 0 1px #777,0 0 10px #fff7!important;letter-spacing:.12em!important;text-shadow:0 0 8px #fff!important}
+#skinPanel .skin-category-nav:has(.skin-category-heading-theme-pandora){background:linear-gradient(110deg,#0e7490,#38bdf8,#f97316)!important;border:3px solid #fdba74!important;box-shadow:0 0 12px #38bdf866!important}
+#skinPanel .skin-category-heading-theme-pandora{background:linear-gradient(100deg,#0891b2,#38bdf8 55%,#f97316)!important;color:#fff!important;border:2px solid #fed7aa!important;text-shadow:0 1px 3px #164e63!important}
+#skinPanel .skin-category-nav:has(.skin-category-heading-theme-achievement){background:linear-gradient(110deg,#854d0e,#eab308,#78350f)!important;border:3px solid #fde68a!important;box-shadow:0 0 12px #eab30855!important}
+#skinPanel .skin-category-heading-theme-achievement{background:linear-gradient(100deg,#facc15,#a16207,#713f12)!important;color:#fff!important;border:2px solid #fef3c7!important;text-shadow:0 1px 3px #422006!important}
+#skinPanel .skin-category-nav:has(.skin-category-heading-theme-limited-one){background:linear-gradient(110deg,#c2410c,#f97316,#991b1b)!important;border:3px solid #fdba74!important;box-shadow:0 0 12px #ef444455!important}
+#skinPanel .skin-category-heading-theme-limited-one{background:linear-gradient(100deg,#f97316,#ea580c,#b91c1c)!important;color:#fff!important;border:2px solid #fecaca!important;text-shadow:0 1px 3px #7f1d1d!important}
+#skinPanel .skin-category-nav:has(.skin-category-heading-theme-limited-two-three){background:linear-gradient(110deg,#4d7c0f,#a3e635,#f7fee7)!important;border:3px solid #d9f99d!important;box-shadow:0 0 12px #a3e63566!important}
+#skinPanel .skin-category-heading-theme-limited-two-three{background:linear-gradient(100deg,#65a30d,#a3e635,#f7fee7)!important;color:#fff!important;border:2px solid #fff!important;text-shadow:0 1px 3px #365314!important}
+#skinPanel .skin-category-nav:has(.skin-category-heading-theme-fuse){background:linear-gradient(110deg,#1e3a8a,#64748b,#cbd5e1)!important;border:3px solid #bfdbfe!important;box-shadow:0 0 12px #60a5fa55!important}
+#skinPanel .skin-category-heading-theme-fuse{background:linear-gradient(100deg,#2563eb,#64748b,#475569)!important;color:#fff!important;border:2px solid #cbd5e1!important;text-shadow:0 1px 3px #172554!important}
+#skinPanel .skin-category-nav:has(.skin-category-heading-theme-streamer){background:rgba(8,12,24,.94)!important;border:3px solid #ff3434!important;box-shadow:0 0 0 2px #38d9ff inset,0 0 16px #ff343466!important}
+#skinPanel .skin-category-heading-theme-streamer{background:linear-gradient(90deg,rgba(8,8,8,.96),rgba(28,28,28,.94),rgba(8,8,8,.96))!important;color:#63eaff!important;border:2px solid #ff3434!important;-webkit-text-stroke:.5px #ff3434!important;text-shadow:0 0 5px #ff3434!important;letter-spacing:.04em!important}
+#skinPanel .skin-category-theme-common{border-color:#86efac!important;box-shadow:0 4px 14px #16653455!important}
+#skinPanel .skin-category-theme-epic{border-color:#c4b5fd!important;box-shadow:0 4px 14px #7e22ce55!important}
+#skinPanel .skin-category-theme-secret{border-color:#fff!important;box-shadow:0 4px 16px #fff3!important}
+#skinPanel .skin-category-theme-pandora{border-color:#38bdf8!important;box-shadow:0 4px 14px #f9731655!important}
+#skinPanel .skin-category-theme-achievement{border-color:#eab308!important;box-shadow:0 4px 14px #854d0e55!important}
+#skinPanel .skin-category-theme-limited-one{border-color:#f97316!important;box-shadow:0 4px 14px #b91c1c55!important}
+#skinPanel .skin-category-theme-limited-two-three{border-color:#a3e635!important;box-shadow:0 4px 14px #65a30d55!important}
+#skinPanel .skin-category-theme-fuse{border-color:#60a5fa!important;box-shadow:0 4px 14px #64748b66!important}
+#skinPanel .skin-category-theme-streamer{border-color:#ff3434!important;box-shadow:0 4px 14px #38d9ff44!important}
 
 </style>
 

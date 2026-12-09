@@ -3799,6 +3799,33 @@ body.mobile-mode #draw:not(.hidden) #gearBtn {
 
 
 
+
+/* Distinct celebration effects for rare campus roulette prizes */
+#campusRouletteRareOverlay{position:fixed;inset:0;z-index:2000005;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;color:#fff;text-align:center;overflow:hidden;backdrop-filter:blur(5px)}
+#campusRouletteRareOverlay .rare-card{position:relative;width:min(520px,94vw);padding:28px 20px;border-radius:24px;overflow:hidden;box-sizing:border-box}
+#campusRouletteRareOverlay .rare-kicker{font-size:clamp(13px,3vw,18px);font-weight:1000;letter-spacing:.18em}
+#campusRouletteRareOverlay .rare-prize{font-size:clamp(28px,8vw,54px);font-weight:1000;line-height:1.2;margin:18px 0;text-shadow:0 4px 18px #0008}
+#campusRouletteRareOverlay .rare-detail{font-size:clamp(15px,3.5vw,21px);font-weight:900;line-height:1.5;overflow-wrap:anywhere}
+#campusRouletteRareOverlay .rare-close{margin-top:22px;padding:10px 26px;border:1px solid #fff9;border-radius:999px;background:#ffffff20;color:#fff;font-weight:900}
+#campusRouletteRareOverlay.rare-gold{background:radial-gradient(circle at 50% 45%,#fff6c7aa,#8a4b00e8 55%,#160b02f5)}
+#campusRouletteRareOverlay.rare-gold .rare-card{border:3px solid #ffe58a;background:linear-gradient(145deg,#713b08f5,#211006f7);box-shadow:0 0 25px #ffd700,0 0 90px #ffae00aa;animation:campusGoldPop .65s cubic-bezier(.15,.9,.2,1.2) both}
+#campusRouletteRareOverlay.rare-gold .rare-prize{color:#fff1a8;animation:campusGoldShine 1.2s ease-in-out infinite alternate}
+#campusRouletteRareOverlay.rare-gold .rare-particle{position:absolute;top:-15%;font-size:clamp(20px,5vw,36px);pointer-events:none;animation:campusGoldFall 2.2s linear infinite}
+#campusRouletteRareOverlay.rare-ultimate{background:radial-gradient(circle at 50% 45%,#6d28d9aa,#10051ff2 48%,#020106 82%);animation:campusVoidFlash .7s ease-out both}
+#campusRouletteRareOverlay.rare-ultimate .rare-card{border:2px solid #c084fc;background:radial-gradient(circle at 50% 0%,#581c87e8,#090312f7 68%);box-shadow:0 0 28px #a855f7,0 0 100px #6b21a8aa;animation:campusVoidReveal 1.1s cubic-bezier(.16,.8,.2,1) both}
+#campusRouletteRareOverlay.rare-ultimate .rare-prize{color:#f5d0fe;font-size:clamp(34px,9vw,66px);text-shadow:0 0 12px #e879f9,0 0 34px #a855f7;animation:campusVoidPulse 1.4s ease-in-out infinite alternate}
+#campusRouletteRareOverlay .rare-rift{position:absolute;left:50%;top:50%;width:min(75vw,360px);aspect-ratio:1;border:2px solid #d8b4fe;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 22px #c084fc,inset 0 0 24px #a855f7;animation:campusRiftSpin 5s linear infinite;pointer-events:none}
+#campusRouletteRareOverlay .rare-rift:before,#campusRouletteRareOverlay .rare-rift:after{content:"";position:absolute;inset:12%;border:1px dashed #f0abfc;border-radius:50%;transform:rotate(45deg)}
+#campusRouletteRareOverlay .rare-rift:after{inset:25%;border-style:solid;transform:rotate(-25deg)}
+@keyframes campusGoldPop{from{transform:scale(.45) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes campusGoldShine{from{filter:brightness(1)}to{filter:brightness(1.65) drop-shadow(0 0 15px #fff3a3)}}
+@keyframes campusGoldFall{from{transform:translateY(-10vh) rotate(0);opacity:0}12%{opacity:1}to{transform:translateY(115vh) rotate(360deg);opacity:0}}
+@keyframes campusVoidFlash{0%{background:#fff;opacity:1}100%{opacity:1}}
+@keyframes campusVoidReveal{0%{transform:scale(.1) rotate(18deg);opacity:0;filter:brightness(5)}65%{transform:scale(1.04) rotate(-2deg);opacity:1}100%{transform:scale(1) rotate(0);filter:brightness(1)}}
+@keyframes campusVoidPulse{from{transform:scale(.96);filter:brightness(1)}to{transform:scale(1.05);filter:brightness(1.6)}}
+@keyframes campusRiftSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#campusRouletteRareOverlay *{animation:none!important}}
+
 /* Campus free roulette above the attribute gacha */
 #campusFreeRoulette{
   position:absolute;left:10px;top:calc(50% - 178px);transform:translateY(-50%);z-index:81;
@@ -14620,6 +14647,27 @@ body.step2-admin-enabled #adminPanel{
     window.addMADiamonds?.(5);return '全スキン所持済み！代わりに💎×5を獲得！';
   }}
  ];
+
+ function showRareEffect(kind,message){
+  const old=document.getElementById('campusRouletteRareOverlay');if(old)old.remove();
+  const overlay=document.createElement('div');
+  overlay.id='campusRouletteRareOverlay';
+  const ultimate=kind==='ultimate';
+  overlay.className=ultimate?'rare-ultimate':'rare-gold';
+  const card=document.createElement('div');card.className='rare-card';
+  if(ultimate){const rift=document.createElement('div');rift.className='rare-rift';overlay.appendChild(rift);}
+  if(!ultimate){
+   for(let i=0;i<18;i++){const particle=document.createElement('span');particle.className='rare-particle';particle.textContent=i%3===0?'💰':(i%3===1?'✨':'💎');particle.style.left=(Math.random()*100)+'%';particle.style.animationDelay=(Math.random()*1.8)+'s';overlay.appendChild(particle);}
+  }
+  const kicker=document.createElement('div');kicker.className='rare-kicker';kicker.textContent=ultimate?'✦ ULTRA RARE · 0.2% ✦':'★ RARE BONUS · 5% ★';
+  const prize=document.createElement('div');prize.className='rare-prize';prize.textContent=ultimate?'🌌 SKIN UNLOCK':'💎 ×2';
+  const detail=document.createElement('div');detail.className='rare-detail';detail.textContent=message;
+  const close=document.createElement('button');close.type='button';close.className='rare-close';close.textContent='閉じる';close.addEventListener('click',()=>overlay.remove());
+  card.append(kicker,prize,detail,close);overlay.appendChild(card);document.body.appendChild(overlay);
+  const duration=ultimate?7000:4300;
+  window.setTimeout(()=>{if(overlay.isConnected)overlay.remove();},duration);
+ }
+
  const nextAt=()=>{try{return Number(localStorage.getItem(STORAGE)||0)||0}catch(e){return 0}};
  const saveNextAt=t=>{try{localStorage.setItem(STORAGE,String(t))}catch(e){}};
  const update=()=>{
@@ -14652,7 +14700,10 @@ body.step2-admin-enabled #adminPanel{
   wheel.style.transform='rotate('+rotation+'deg)';
   window.setTimeout(()=>{
    const extra=prize.give?.();
-   status.textContent='🎉 '+(extra||prize.desc)+'（'+prize.rate+'%）';
+   const resultText=extra||prize.desc;
+   status.textContent='🎉 '+resultText+'（'+prize.rate+'%）';
+   if(prize.rate===5)showRareEffect('gold','💎×2 ＋ ゴールド300！');
+   else if(prize.rate===.2)showRareEffect('ultimate',resultText);
    spinning=false;update();
   },3700);
  });

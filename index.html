@@ -149,6 +149,10 @@
     .calendar-day[aria-pressed="true"] { outline:3px solid #38bdf8; outline-offset:1px; background:#164e63; }
     .calendar-day .crown-mark { font-size:17px; line-height:1; }
     .calendar-day.has-event { border-color:#eab308; background:linear-gradient(145deg,#422006,#292524); }
+    .calendar-day.anniversary-event { border:2px solid #e9d5ff; background:linear-gradient(145deg,#6d28d9,#b45309 58%,#f5e6b8); color:#fff; box-shadow:0 0 13px rgba(216,180,254,.42),inset 0 0 10px rgba(255,255,255,.18); }
+    .calendar-day.anniversary-event[aria-pressed="true"] { outline:3px solid #fef3c7; outline-offset:2px; background:linear-gradient(145deg,#7c3aed,#d97706 58%,#fff1c2); }
+    .update-calendar-detail.anniversary-event { border:1px solid #d8b4fe; background:linear-gradient(135deg,rgba(76,29,149,.72),rgba(120,53,15,.72) 58%,rgba(255,251,235,.12)); box-shadow:0 0 18px rgba(196,181,253,.16); }
+    .update-calendar-detail.anniversary-event h3 { color:#fde68a; text-shadow:0 0 10px rgba(250,204,21,.35); }
     .update-calendar-detail { margin-top:16px; padding:14px; border:1px solid #475569; border-radius:12px; background:#1e293b; }
     .update-calendar-detail h3 { margin:0 0 7px; color:#fff; font-size:18px; }
     .update-calendar-detail p { margin:0; line-height:1.65; color:#e2e8f0; }
@@ -288,6 +292,9 @@
 
   function getUpdateEvent(date){
     const key=dateKey(date);
+    if(key==="2027-10-24"){
+      return {mark:"🎉👑", title:"一周年管理者イベント", description:"一周年を記念した特別管理者イベント！", special:"anniversary"};
+    }
     if(key==="2026-12-10"){
       return {mark:"🎰", title:"「ルーレット追加！」", description:"２時間に１回無料で報酬がもらえる機能を実装！"};
     }
@@ -342,6 +349,7 @@
     const d=selectedDate.getDate();
     const weekday=["日","月","火","水","木","金","土"][selectedDate.getDay()];
     const event=getUpdateEvent(selectedDate);
+    detail.classList.toggle("anniversary-event",!!(event&&event.special==="anniversary"));
     if(event){
       detail.innerHTML="<h3>"+y+"年"+m+"月"+d+"日（"+weekday+"） "+event.mark+" "+event.title+"</h3><p>"+event.description+"</p>";
     }else{
@@ -375,7 +383,7 @@
       const hasEvent=!!event;
       const btn=document.createElement("button");
       btn.type="button";
-      btn.className="calendar-day"+(hasEvent?" has-event":"");
+      btn.className="calendar-day"+(hasEvent?" has-event":"")+(event&&event.special==="anniversary"?" anniversary-event":"");
       btn.dataset.date=dateKey(date);
       btn.setAttribute("aria-pressed",String(selectedDate&&dateKey(selectedDate)===dateKey(date)));
       btn.setAttribute("aria-label",year+"年"+(month+1)+"月"+day+"日"+(hasEvent+""));

@@ -195,6 +195,7 @@ input[type="text"] { font-size: 18px; padding: 6px; border-radius: 4px; border: 
 .shop-card button:disabled { background: #334155; }
 #adminPanel, #kizukuPanel, #rikuPanel { position: fixed; left: 10px; z-index: 150; background: rgba(0,0,0,.9); color: white; border: 2px solid #fff; border-radius: 8px; width: 210px; max-height: 85vh; overflow-y: auto; text-align: left; font: 12px sans-serif; }
 #adminPanel { top: 10px; z-index: 960005 !important; }
+#adminReopen{position:fixed;left:10px;top:10px;z-index:960006!important;width:auto;padding:8px 12px;background:#422006;color:#fde68a;border:2px solid #fbbf24;border-radius:8px;font-weight:bold;box-shadow:0 3px 12px #0009;}
 #kizukuPanel { top: 10px; border-color: #00ffff; }
 #rikuPanel { top: 10px; border-color: #ff3366; }
 #adminPanel button, #kizukuPanel button, #rikuPanel button { width: 100%; margin: 2px 0; padding: 6px; font-size: 13px; text-align: left; background: #333; color: #fff; border: 1px solid #555; }
@@ -4968,6 +4969,7 @@ body {
     <div id="campusFreeRouletteWheel" aria-hidden="true"></div>
     <button id="campusFreeRouletteSpin" type="button">🔒 コード入力で解放</button>
     <p id="campusFreeRouletteStatus" role="status" aria-live="polite">🔒 ロック中：スペシャルコード「ruret」で解放</p>
+    <div id="campusFreeRouletteResult" role="status" aria-live="polite" style="margin:8px auto 0;padding:10px;border:2px solid #fbbf24;border-radius:10px;background:#1c1917;color:#fff;font-weight:bold;min-height:42px;text-align:center;">🎁 当選結果はここに表示されます</div>
     <div id="campusFreeRouletteOdds">💰 ゴールド100：50%<br>💰 ゴールド500：20%<br>💎×3：20%<br>💎×2＆ゴールド300：5%<br>🔁 もう一回：4.8%<br>🌟 スキン解放：0.2%</div>
   </section>
   <div id="skinAttributeGachaMachine" aria-label="スキン属性ガチャ（準備中）">
@@ -5340,6 +5342,7 @@ body {
  refresh();setInterval(refresh,1000);window.addEventListener("storage",refresh);
 })();
 </script>
+<button id="adminReopen" type="button" class="hidden">👑 ADMINを再展開</button>
 <div id="adminPanel" class="hidden">
   <div id="adminHead" style="padding: 7px; font-weight: bold; cursor: pointer; background: #333; display:flex; align-items:center; justify-content:space-between;"><span>👑 ADMIN</span><button id="adminClose" type="button" style="width:auto; margin:0; padding:2px 7px; font-size:12px; text-align:center;">✕ 閉じる</button></div>
   <div id="adminBody" style="padding: 6px;">
@@ -5355,6 +5358,7 @@ body {
     <button id="admHeal">❤️ 全回復</button>
     <button id="admAddCoin">💰 +500 コイン</button><button id="admAddDiamond">💎 ×10</button><hr style="margin: 4px 0;">
     <button id="admOpenShop">🛒 ショップを今すぐ起動</button>
+    <button id="admRouletteFast" type="button" style="border-color:#fbbf24;color:#fde68a;">🎰 ルーレット短縮（タイマー無視）</button>
     <button id="admClearStage">🏆 ステージ即時クリア</button>
     <button id="admMaxSpecial">⚡ ゲージMAX</button>
     <button id="admBomb">💣 巨大爆発 (スタン)</button>
@@ -9923,14 +9927,17 @@ loop();
     document.getElementById("adminBody").style.display = "block";
     document.getElementById("adminArrow").textContent = "▲";
   }
+  const adminReopen = document.getElementById("adminReopen");
   function closeAdminPanel() {
     panel.classList.add("hidden");
+    if(adminReopen && adminUnlocked && (currentScreen === "draw" || (step2Mode.active && currentScreen === "game"))) adminReopen.classList.remove("hidden");
     charging = false;
     charge = 0;
     const mobileControls = document.getElementById("mobileControls");
     if (mobileControls && deviceMode === "mobile" && !gameOver && !stageClear) { mobileControls.style.display = "block"; mobileControls.style.pointerEvents = "none"; }
   }
   hush.onclick = openAdminPanel;
+  if(adminReopen)adminReopen.onclick=()=>{adminReopen.classList.add("hidden");openAdminPanel();};
   document.getElementById("adminClose").onclick = (e) => { e.stopPropagation(); closeAdminPanel(); };
   document.getElementById("specialCodeBack").onclick = () => {codeBox.classList.add("hidden");if(window.gameSavePaused&&currentScreen==="game"&&window.returnToBattlePauseMenu)window.returnToBattlePauseMenu();};
   document.getElementById("specialCodeCheck").onclick = () => {
@@ -10057,6 +10064,11 @@ loop();
   document.getElementById("admAddCoin").onclick = () => { coins += 500; msg.textContent = "💰 コイン +500 追加！"; };
   document.getElementById("admAddDiamond").onclick = () => { window.addMADiamonds(10); msg.textContent = "💎 MAダイヤを10個追加！"; };
   document.getElementById("admOpenShop").onclick = () => { openShop(1, false); };
+  const admRouletteFast=document.getElementById("admRouletteFast");
+  if(admRouletteFast)admRouletteFast.onclick=()=>{
+    const ok=typeof window.adminSpinCampusFreeRoulette==="function"&&window.adminSpinCampusFreeRoulette();
+    msg.textContent=ok?"🎰 管理者：ルーレットをタイマー無視で回しました！":"⚠️ ルーレットを開始できません。解放状態と回転中か確認してね。";
+  };
   document.getElementById("admClearStage").onclick = () => { enemy.hp = 0; nextStage(); };
   document.getElementById("admMaxSpecial").onclick = () => {
     addRandomSpecialStock();
@@ -14654,6 +14666,7 @@ body.step2-admin-enabled #adminPanel{
  const spin=document.getElementById('campusFreeRouletteSpin');
  const wheel=document.getElementById('campusFreeRouletteWheel');
  const status=document.getElementById('campusFreeRouletteStatus');
+ const result=document.getElementById('campusFreeRouletteResult');
  const STORAGE='oekakiCampusFreeRouletteNextAtV1';
  const UNLOCK_STORAGE='oekakiCampusFreeRouletteUnlockedV1';
  const BONUS_STORAGE='oekakiCampusFreeRouletteBonusV1';
@@ -14714,18 +14727,15 @@ body.step2-admin-enabled #adminPanel{
   else{spin.disabled=true;spin.textContent='次の無料まで待機';const h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000),sec=Math.floor(left%60000/1000);status.textContent='次回まで '+h+'時間'+m+'分'+sec+'秒';}
  };
  const pick=()=>{let v=Math.random()*100;for(const p of prizes){v-=p.rate;if(v<0)return p;}return prizes[0];};
- spin.addEventListener('click',()=>{
-  if(!unlocked){
-   const hush=document.getElementById('hushBtn');
-   if(hush)hush.click();
-   status.textContent='🤫 スペシャルコード画面で「ruret」を入力してね。';
-   return;
-  }
-  if(spinning)return;
+ const spinNow=(ignoreTimer=false)=>{
+  if(!unlocked){if(!ignoreTimer){const hush=document.getElementById('hushBtn');if(hush)hush.click();status.textContent='🤫 スペシャルコード画面で「ruret」を入力してね。';}return false;}
+  if(spinning)return false;
   const isBonus=bonusSpins>0;
-  if(!isBonus&&nextAt()>Date.now()){update();return;}
-  if(!isBonus)saveNextAt(Date.now()+COOLDOWN);else{bonusSpins--;saveBonus();}
+  if(!ignoreTimer&&!isBonus&&nextAt()>Date.now()){update();return false;}
+  if(isBonus){bonusSpins--;saveBonus();}
+  else if(!ignoreTimer){saveNextAt(Date.now()+COOLDOWN);}
   spinning=true;spin.disabled=true;status.textContent='🎰 ルーレット回転中…';
+  if(result)result.textContent='🎰 抽選中…';
   const prize=pick();const index=prizes.indexOf(prize);
   const centerAngles=[90,216,288,333,350.64,359.64];
   rotation+=360*6+(360-centerAngles[index]);
@@ -14733,12 +14743,22 @@ body.step2-admin-enabled #adminPanel{
   window.setTimeout(()=>{
    const extra=prize.give?.();
    const resultText=extra||prize.desc;
-   status.textContent='🎉 '+resultText+'（'+prize.rate+'%）';
+   const fullResult='🎉 '+resultText+'（当選確率 '+prize.rate+'%）';
+   status.textContent=fullResult;
+   if(result)result.textContent=fullResult;
    if(prize.rate===5)showRareEffect('gold','💎×2 ＋ ゴールド300！');
    else if(prize.rate===.2)showRareEffect('ultimate',resultText);
    spinning=false;update();
   },3700);
- });
+  return true;
+ };
+ window.adminSpinCampusFreeRoulette=()=>{
+  if(!unlocked){status.textContent='🔒 先にスペシャルコード「ruret」でルーレットを解放してね。';return false;}
+  const ok=spinNow(true);
+  if(ok)status.textContent='👑 管理者操作：タイマーを無視して抽選中！';
+  return ok;
+ };
+ spin.addEventListener('click',()=>spinNow(false));
  update();
  window.setInterval(update,1000);
 })();

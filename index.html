@@ -139,6 +139,12 @@
     .update-calendar-heading p { margin:0 0 12px; color:#cbd5e1; font-size:13px; }
     .calendar-close,.calendar-month-navigation button { cursor:pointer; border:1px solid #64748b; border-radius:9px; background:#273449; color:#fff; font-size:22px; font-weight:bold; min-width:42px; min-height:40px; }
     .calendar-month-navigation { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:8px 0 14px; }
+    .calendar-jump-wrap { position:relative; display:flex; justify-content:flex-end; margin:0 0 8px; }
+    #updateCalendarJumpToggle { cursor:pointer; border:1px solid #64748b; border-radius:9px; background:#273449; color:#fff; padding:8px 12px; font-weight:800; }
+    .calendar-jump-menu { position:absolute; z-index:5; top:calc(100% + 6px); right:0; width:min(300px,82vw); max-height:220px; overflow-y:auto; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:9px; border:1px solid #64748b; border-radius:11px; background:#0f172a; box-shadow:0 10px 28px #0009; }
+    .calendar-jump-menu[hidden] { display:none; }
+    .calendar-jump-menu button { border:1px solid #475569; border-radius:7px; background:#1e293b; color:#e2e8f0; padding:8px 4px; cursor:pointer; font-weight:700; }
+    .calendar-jump-menu button:hover,.calendar-jump-menu button[aria-current="date"] { border-color:#38bdf8; background:#164e63; color:#fff; }
     .calendar-month-navigation h3 { margin:0; color:#fff; font-size:22px; text-align:center; }
     .calendar-month-navigation button:disabled { opacity:.35; cursor:not-allowed; }
     .update-calendar-weekdays,.update-calendar-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
@@ -242,6 +248,10 @@
       </div>
       <button id="playUpdateDetailsCloseBtn" type="button" class="calendar-close" aria-label="閉じる">✕</button>
     </div>
+    <div class="calendar-jump-wrap">
+      <button id="updateCalendarJumpToggle" type="button" aria-expanded="false" aria-controls="updateCalendarJumpMenu">📅 月へ移動 ▼</button>
+      <div id="updateCalendarJumpMenu" class="calendar-jump-menu" hidden></div>
+    </div>
     <div class="calendar-month-navigation">
       <button id="updateCalendarPrev" type="button" aria-label="前の月">‹</button>
       <h3 id="updateCalendarMonthLabel"></h3>
@@ -279,10 +289,12 @@
   const closeBtn=document.getElementById("playUpdateDetailsCloseBtn");
   const prevBtn=document.getElementById("updateCalendarPrev");
   const nextBtn=document.getElementById("updateCalendarNext");
+  const jumpToggle=document.getElementById("updateCalendarJumpToggle");
+  const jumpMenu=document.getElementById("updateCalendarJumpMenu");
   const monthLabel=document.getElementById("updateCalendarMonthLabel");
   const daysBox=document.getElementById("updateCalendarDays");
   const detail=document.getElementById("updateCalendarDetail");
-  if(!modal||!openBtn||!closeBtn||!prevBtn||!nextBtn||!monthLabel||!daysBox||!detail) return;
+  if(!modal||!openBtn||!closeBtn||!prevBtn||!nextBtn||!jumpToggle||!jumpMenu||!monthLabel||!daysBox||!detail) return;
 
   const minMonth=new Date(2026,10,1);
   const maxMonth=new Date(2027,10,1);
@@ -362,6 +374,24 @@
   function dateKey(date){
     return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
   }
+  function renderJumpMenu(){
+    jumpMenu.innerHTML="";
+    for(let cursor=new Date(minMonth);cursor<=maxMonth;cursor=new Date(cursor.getFullYear(),cursor.getMonth()+1,1)){
+      const option=document.createElement("button");
+      option.type="button";
+      option.textContent=cursor.getFullYear()+"年"+(cursor.getMonth()+1)+"月";
+      if(cursor.getFullYear()===viewMonth.getFullYear()&&cursor.getMonth()===viewMonth.getMonth())option.setAttribute("aria-current","date");
+      option.addEventListener("click",()=>{
+        viewMonth=new Date(cursor.getFullYear(),cursor.getMonth(),1);
+        selectedDate=null;
+        renderCalendar();
+        detail.innerHTML="<h3>📢 "+viewMonth.getFullYear()+"年"+(viewMonth.getMonth()+1)+"月</h3><p>日付を押すと、その日のアップデート予定を確認できます。</p>";
+        jumpMenu.hidden=true;
+        jumpToggle.setAttribute("aria-expanded","false");
+      });
+      jumpMenu.appendChild(option);
+    }
+  }
   function renderCalendar(){
     const year=viewMonth.getFullYear();
     const month=viewMonth.getMonth();
@@ -419,14 +449,21 @@
     if(viewMonth.getTime()>minMonth.getTime()){
       viewMonth=new Date(viewMonth.getFullYear(),viewMonth.getMonth()-1,1);
       renderCalendar();
+      renderJumpMenu();
     }
   });
   nextBtn.addEventListener("click",()=>{
     if(viewMonth.getTime()<maxMonth.getTime()){
       viewMonth=new Date(viewMonth.getFullYear(),viewMonth.getMonth()+1,1);
       renderCalendar();
+      renderJumpMenu();
     }
   });
+  jumpToggle.addEventListener("click",()=>{
+    jumpMenu.hidden=!jumpMenu.hidden;
+    jumpToggle.setAttribute("aria-expanded",String(!jumpMenu.hidden));
+  });
+  renderJumpMenu();
   openBtn.addEventListener("click",openCalendar);
   closeBtn.addEventListener("click",hideCalendar);
   modal.addEventListener("click",e=>{if(e.target===modal)hideCalendar()});

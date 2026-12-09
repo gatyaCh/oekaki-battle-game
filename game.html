@@ -14681,9 +14681,9 @@ body.step2-admin-enabled #adminPanel{
  let spinning=false,rotation=0;
  const saveBonus=()=>{try{localStorage.setItem(BONUS_STORAGE,String(bonusSpins));}catch(e){}};
  const prizes=[
-  {name:'ゴールド100',rate:50,desc:'💰 ゴールド100を獲得！',give:()=>window.addCampusGold?.(100)},
-  {name:'ゴールド500',rate:20,desc:'💰 ゴールド500を獲得！',give:()=>window.addCampusGold?.(500)},
-  {name:'💎×3',rate:20,desc:'💎 ダイヤを3個獲得！',give:()=>window.addMADiamonds?.(3)},
+  {name:'ゴールド100',rate:50,desc:'💰 ゴールド100を獲得！',give:()=>{window.addCampusGold?.(100);}},
+  {name:'ゴールド500',rate:20,desc:'💰 ゴールド500を獲得！',give:()=>{window.addCampusGold?.(500);}},
+  {name:'💎×3',rate:20,desc:'💎 ダイヤを3個獲得！',give:()=>{window.addMADiamonds?.(3);}},
   {name:'💎×2＆ゴールド300',rate:5,desc:'💎 ダイヤ2個とゴールド300を獲得！',give:()=>{window.addMADiamonds?.(2);window.addCampusGold?.(300)}},
   {name:'ルーレットもう一回',rate:4.8,desc:'🔁 ボーナスでもう一度回せる！',give:()=>{bonusSpins++;saveBonus();}},
   {name:'スキンランダム解除',rate:.2,desc:'🌟 未所持スキンをランダムで1つ解放！',give:()=>{

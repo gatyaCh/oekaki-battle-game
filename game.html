@@ -9941,7 +9941,7 @@ loop();
   document.getElementById("adminClose").onclick = (e) => { e.stopPropagation(); closeAdminPanel(); };
   document.getElementById("specialCodeBack").onclick = () => {codeBox.classList.add("hidden");if(window.gameSavePaused&&currentScreen==="game"&&window.returnToBattlePauseMenu)window.returnToBattlePauseMenu();};
   document.getElementById("specialCodeCheck").onclick = () => {
-    const code = codeInput.value.trim().toLowerCase();
+    const code = String(codeInput.value || "").normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g, "").toLowerCase();
 
     if (code === "daia") {
       const rewardKey = "oekakiPrivateSpecialCodeUsed_daia_v1";

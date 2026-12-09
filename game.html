@@ -15725,7 +15725,7 @@ function setupStep2Stage(n){
   minions=[];
   for(let i=0;i<cfg.count;i++){
     const angle=Math.PI*2*i/cfg.count;
-    minions.push({x:620+Math.cos(angle)*70,y:250+Math.sin(angle)*145,hp:cfg.minionHp,maxHp:cfg.minionHp,atk:cfg.kind==="mars"?10:10,r:19,type:cfg.kind==="mars"||cfg.kind==="jupiter"?"step2_turret":"step2_melee",shot:0,cool:0});
+    minions.push({x:620+Math.cos(angle)*70,y:250+Math.sin(angle)*145,hp:cfg.minionHp,maxHp:cfg.minionHp,atk:10,r:19,type:cfg.kind==="mars"||cfg.kind==="jupiter"?"step2_turret":"step2_melee",shot:0,cool:0,orbitSign:i%2===0?1:-1,orbitPhase:angle,moveMode:0,modeTimer:0,burst:0});
   }
   // STEP 2では現在の強化・特殊コードによる最大HPを維持しつつ、
   // 不正値やHP上限超過を防ぐ。各惑星への移動時は全回復。
@@ -15915,26 +15915,50 @@ function updateStep2Mode(){
     let roll=Math.random()*100,got=pool[0][0];for(const [name,rate] of pool){roll-=rate;if(roll<0){got=name;break;}}
     const inv=window.gameItemInventory||(window.gameItemInventory={normal:{},halloween:{},step2:{}});if(!inv.step2)inv.step2={};const before=Number(inv.step2[got])||0;if(typeof window.addInventoryItem==="function")window.addInventoryItem("🛰️:"+got);if((Number(inv.step2[got])||0)<=before)inv.step2[got]=before+1;b.active=false;b.cooldown=b.adminSummoned?0:20;msg.textContent="🛰️ "+got+"を獲得！アイテム保管庫の「🛰️ ボックス」に追加したよ！"+(b.adminSummoned?" 管理者召喚ボックスは消滅しました。":" 20秒後に復活します。");
   }});
-  // 子分：月・水星は接近、火星・木星は固定砲台。
-  minions.forEach(m=>{
-    if(m.hp<=0)return;
-    if(step2Mode.effects.gravity>0)return;
-    const d=Math.hypot(p.x-m.x,p.y-m.y)||1;
+  // 子分AI：近接型は距離を保ちながら周回し、隙を見て接近。砲台型は狙いを定めて連射する。
+  minions.forEach((m,index)=>{
+    if(m.hp<=0||step2Mode.effects.gravity>0)return;
+    const vx=p.x-m.x,vy=p.y-m.y,d=Math.hypot(vx,vy)||1,nx=vx/d,ny=vy/d;
     if(m.type==="step2_turret"){
-      m.shot+=dt;const interval=cfg.kind==="mars"?0.8:0.4;
-      if(m.shot>=interval){m.shot=0;step2Fire(m.x,m.y,"🔴",cfg.kind==="mars"?10:7,4,false);}
+      m.shot+=dt;
+      const interval=cfg.kind==="mars"?1.05:0.72;
+      if(m.shot>=interval){
+        m.shot=0;
+        // 木星砲台は少し間隔を空けた2連射、火星砲台は単発の高威力弾。
+        step2Fire(m.x,m.y,cfg.kind==="mars"?"🔥":"🔴",cfg.kind==="mars"?12:8,cfg.kind==="mars"?3.5:4.2,cfg.kind==="mars");
+        if(cfg.kind==="jupiter"){m.shot=-0.16;m.burst=(m.burst||0)+1;}
+      }
+      // 砲台は追いかけず、一定周期で向きを変えて射線を作る。
+      m.modeTimer=(m.modeTimer||0)+dt;
+      if(cfg.kind==="mars"&&m.modeTimer>4.5){m.modeTimer=0;step2Fire(m.x,m.y,"🟠",9,3.0,true);}
     }else{
-      let mx=(p.x-m.x)/d*1.05,my=(p.y-m.y)/d*1.05;
-      if(cfg.kind==="jupiter"&&step2Mode.windBurst>0){mx*=0.12;my*=0.12;step2Move(m,step2Mode.windX*2.2,step2Mode.windY*2.2,m.r);}
-      step2Move(m,mx,my,m.r);
-      m.cool+=dt;if(d<48&&m.cool>=0.5){m.cool=0;step2DamagePlayer(10);}
+      m.modeTimer=(m.modeTimer||0)+dt;
+      const targetRange=cfg.kind==="moon"?92:105;
+      const radial=d>targetRange+22?1:d<targetRange-22?-0.85:0;
+      const tangent=m.orbitSign||1;
+      let mx=nx*radial+(-ny)*tangent*0.72;
+      let my=ny*radial+nx*tangent*0.72;
+      const ml=Math.hypot(mx,my)||1;
+      const windFactor=cfg.kind==="jupiter"&&step2Mode.windBurst>0?0.12:1;
+      step2Move(m,mx/ml*1.25*windFactor,my/ml*1.25*windFactor,m.r);
+      if(cfg.kind==="jupiter"&&step2Mode.windBurst>0)step2Move(m,step2Mode.windX*2.2,step2Mode.windY*2.2,m.r);
+      m.cool+=dt;
+      if(d<62&&m.cool>=1.05){m.cool=0;step2DamagePlayer(12);m.orbitSign=-tangent;}
+      // 近すぎると短く距離を取り、同じ場所に固まるのを防ぐ。
+      if(d<58){step2Move(m,-nx*1.8,-ny*1.8,m.r);}
     }
   });
-  // ボスの基本移動と近接攻撃。
-  const bd=Math.hypot(p.x-enemy.x,p.y-enemy.y)||1;
+  // ボスAI：一直線に追い続けず、距離の維持・横移動・短い接近を切り替える。
+  const bossDx=p.x-enemy.x,bossDy=p.y-enemy.y,bd=Math.hypot(bossDx,bossDy)||1,bnx=bossDx/bd,bny=bossDy/bd;
   if(cfg.kind!=="mars"&&step2Mode.effects.gravity<=0){
+    const targetRange=cfg.kind==="moon"?150:cfg.kind==="mercury"?178:205;
+    const radial=bd>targetRange+34?0.82:bd<targetRange-34?-0.72:0;
+    const side= Math.sin(step2Mode.elapsed*0.72)>=0?1:-1;
+    let mx=bnx*radial+(-bny)*side*0.72,my=bny*radial+bnx*side*0.72;
+    const ml=Math.hypot(mx,my)||1;
     const windFactor=cfg.kind==="jupiter"&&step2Mode.windBurst>0?0.12:1;
-    step2Move(enemy,(p.x-enemy.x)/bd*0.75*windFactor,(p.y-enemy.y)/bd*0.75*windFactor,enemy.r);
+    const bossSpeed=cfg.kind==="mercury"?1.05:0.9;
+    step2Move(enemy,mx/ml*bossSpeed*windFactor,my/ml*bossSpeed*windFactor,enemy.r);
     if(cfg.kind==="jupiter"&&step2Mode.windBurst>0)step2Move(enemy,step2Mode.windX*2.6,step2Mode.windY*2.6,enemy.r);
   }
   step2Mode.bossAttack+=dt;

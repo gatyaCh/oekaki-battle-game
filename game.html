@@ -5322,7 +5322,7 @@ body {
       <p>4　<strong>1031</strong>（ソウル101以上行ったことがある人のみ適応）</p>
     </div>
     <div class="public-special-code-panel" id="adminAbuseLimitedCodesPanel" style="border:2px solid #c9a227;background:linear-gradient(145deg,#211b0b,#33270d);color:#ffe8a3">
-      <h3>👑 ADMIN ABUSE公開</h3>
+      <h3>👑 ADMIN ABUSE限定公開</h3>
       <p id="adminAbuseLimitedCodesContent">🔒 ADMIN ABUSEで公開</p>
     </div>
   </div>
@@ -15812,7 +15812,7 @@ function begin(){
  later(1115,()=>giveDiamonds(7));
  later(1150,()=>{if(Array.isArray(boxes))boxes.push({x:420,y:250,item:"💰",adminAbuseGold5000:true})});
  later(1303,()=>{for(let i=0;i<10;i++)boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:"💎",adminAbuseRewardType:"diamond",adminAbuseRewardAmount:1})});
- later(1471,()=>{window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased.sikp=true;window.adminAbuseCodesReleased.rue=true;["sikp","rue"].forEach(c=>{try{localStorage.setItem("adminAbuseCodeReleased_20261212_"+c,"true")}catch(e){}});spawnBoxes(2,"📦")});
+ later(1471,()=>{if(typeof window.spawnChristmasAdminCodeCrates==="function"){window.spawnChristmasAdminCodeCrates()}else if($("msg"))$("msg").textContent="📦 特別な箱の出現に失敗しました。";});
 
 }
 function tick(){if(window.adminAbusePaused)return;const left=Math.max(0,duration-Math.floor((Date.now()-startAt)/1000));if($("adminAbuseTimer"))$("adminAbuseTimer").textContent="👑 ADMIN ABUSE　"+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");const fusionTimer=$("adminAbuseFusionTimer"),fusionLeft=Math.max(0,Math.ceil(((Number(window.adminAbuseFusionTimerUntil)||0)-Date.now())/1000));if(fusionTimer&&fusionTimer.classList.contains("active")){fusionTimer.textContent="⚗️ ヒューズマシン　"+String(Math.floor(fusionLeft/60)).padStart(2,"0")+":"+String(fusionLeft%60).padStart(2,"0");if(!fusionLeft)fusionTimer.classList.remove("active")}updateInvincibleHud();updateAbilityHud();if(!left)finish()}
@@ -16992,6 +16992,7 @@ function advanceStep2Mode(){
     }
     // 飛来する雪玉・氷のかたまり
     mission.hazards.forEach(o=>{g.save();g.translate(o.x,o.y);if(o.type==="gift"){g.font="38px serif";g.textAlign="center";g.textBaseline="middle";g.fillText("🎁",0,0);}else if(o.type==="counterSnowball"){g.fillStyle=o.reflected?"#fde047":"#fff";g.strokeStyle=o.reflected?"#f97316":"#38a6d4";g.lineWidth=5;g.beginPath();g.arc(0,0,o.r,0,Math.PI*2);g.fill();g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(-o.r*.28,-o.r*.32,o.r*.25,0,Math.PI*2);g.fill();}else if(o.type==="snowball"){g.fillStyle="#fff";g.strokeStyle="#79b7d2";g.lineWidth=4;g.beginPath();g.arc(0,0,o.r,0,Math.PI*2);g.fill();g.stroke();g.fillStyle="#c8e9f7";g.beginPath();g.arc(-o.r*.3,-o.r*.35,o.r*.28,0,Math.PI*2);g.fill();}else{g.fillStyle="#80b9d0";g.strokeStyle="#477f9a";g.lineWidth=3;g.beginPath();g.moveTo(-o.r,o.r);g.lineTo(-o.r*.7,-o.r*.55);g.lineTo(0,-o.r);g.lineTo(o.r*.75,-o.r*.4);g.lineTo(o.r,o.r);g.closePath();g.fill();g.stroke();}g.restore();});
+    (mission.adminCodeCrates||[]).forEach(crate=>{g.save();g.translate(crate.x,crate.y);g.shadowColor="#facc15";g.shadowBlur=18;g.fillStyle="#6b3f16";g.strokeStyle="#facc15";g.lineWidth=4;g.fillRect(-22,-22,44,44);g.strokeRect(-22,-22,44,44);g.shadowBlur=0;g.font="29px serif";g.textAlign="center";g.textBaseline="middle";g.fillText("📦",0,1);g.restore();});
     // CPUは右から流れてくる。プレイヤーと高さを合わせて配達
     mission.targets.forEach(t=>{g.font="34px serif";g.textAlign="center";g.textBaseline="middle";g.fillText(t.delivered?"🎁":"🧑",t.x,t.y);g.font="14px sans-serif";g.fillStyle="#173047";g.fillText(t.delivered?"配達済み":"CPU",t.x,t.y+27);});
     // ソリと装備中スキン（プレイヤーは左側に固定）
@@ -17079,6 +17080,8 @@ function advanceStep2Mode(){
       if(o.type==="counterSnowball"&&o.reflected&&o.x>=mission.bossX-45){o.remove=true;mission.bossHp=Math.max(0,mission.bossHp-1);mission.bossHits++;const p=document.getElementById("christmasMissionProgress");if(p)p.textContent="☃️ ボスHP "+mission.bossHp+" / "+mission.bossMaxHp;const m=document.getElementById("christmasMissionMessage");if(m)m.textContent="❄️ 雪玉を跳ね返してボスに命中！";if(mission.bossHp<=0)endChristmasMission(true,"巨大スノーマンを撃破！");}
     });
     mission.hazards=mission.hazards.filter(o=>o.x>-60&&!o.remove);
+    (mission.adminCodeCrates||[]).forEach(crate=>{crate.x-=150*dt;if(!crate.claimed&&Math.hypot(crate.x-mission.playerX,crate.y-mission.y)<48){crate.claimed=true;window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased[crate.code]=true;try{localStorage.setItem("adminAbuseCodeReleased_20261212_"+crate.code,"true")}catch(e){}const m=document.getElementById("christmasMissionMessage");if(m)m.textContent=crate.code==="sikp"?"📦 ADMIN ABUSE限定コード sikp を獲得！スペシャルコード画面で確認できるよ。":"📦 ADMIN ABUSE限定コード rue を獲得！スペシャルコード画面で確認できるよ。";}});
+    mission.adminCodeCrates=(mission.adminCodeCrates||[]).filter(crate=>crate.x>-60&&!crate.claimed);
     mission.targets.forEach(t=>t.x-=(205+(mission.stage-1)*20)*dt);
     mission.targets=mission.targets.filter(t=>t.x>-60&&!t.delivered);
     const hitObjects=mission.invincibleTimer<=0?mission.hazards.filter(o=>o.type!=="counterSnowball"&&o.type!=="gift"&&Math.hypot(o.x-mission.playerX,o.y-mission.y)<o.r+24):[];
@@ -17133,6 +17136,12 @@ function advanceStep2Mode(){
     const lifeOverlay=document.getElementById("christmasLifeConfirm");if(lifeOverlay)lifeOverlay.style.display="none";
     updateChristmasHeartDisplays();
     setScreen("christmasMission");missionLast=performance.now();drawChristmasMission();missionRaf=requestAnimationFrame(updateChristmasMission);
+  };
+  window.spawnChristmasAdminCodeCrates=function(){
+    if(!mission||mission.ended)return false;
+    mission.adminCodeCrates=[{x:690,y:145,code:"sikp",claimed:false},{x:820,y:330,code:"rue",claimed:false}];
+    const m=document.getElementById("christmasMissionMessage");if(m)m.textContent="📦 特別な箱が2個出現！触れて回収しよう！";
+    return true;
   };
   const CHRISTMAS_REWARD_TABLE=[
     {label:"🪙 ゴールド100",weight:25.8,type:"gold",amount:100},

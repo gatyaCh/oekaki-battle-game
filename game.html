@@ -9945,10 +9945,19 @@ loop();
 
     if (code === "daia") {
       const rewardKey = "oekakiPrivateSpecialCodeUsed_daia_v1";
-      let alreadyUsed = false;
-      try { alreadyUsed = localStorage.getItem(rewardKey) === "true"; } catch(e) {}
-      if (alreadyUsed) {
-        codeMsg.textContent = "⚠️ このスペシャルコードは使用済みです。";
+      const countKey = "oekakiPrivateSpecialCodeCount_daia_v2";
+      let usedCount = 0;
+      try {
+        const savedCount = localStorage.getItem(countKey);
+        if (savedCount !== null) {
+          usedCount = Math.max(0, Math.min(10, Math.floor(Number(savedCount) || 0)));
+        } else if (localStorage.getItem(rewardKey) === "true") {
+          // 旧バージョンで1回使った記録を引き継ぐ
+          usedCount = 1;
+        }
+      } catch(e) {}
+      if (usedCount >= 10) {
+        codeMsg.textContent = "⚠️ daiaは10回すべて使用済みです。";
         return;
       }
       if (typeof window.addMADiamonds !== "function") {
@@ -9956,12 +9965,16 @@ loop();
         return;
       }
       window.addMADiamonds(1000);
-      try { localStorage.setItem(rewardKey, "true"); } catch(e) {}
+      usedCount++;
+      try {
+        localStorage.setItem(countKey, String(usedCount));
+        localStorage.setItem(rewardKey, usedCount >= 10 ? "true" : "false");
+      } catch(e) {}
       codeInput.value = "";
       codeBox.classList.add("hidden");
       document.body.classList.remove("special-code-open");
-      codeMsg.textContent = "💎 daia 成功！ダイヤを1,000個追加しました！";
-      msg.textContent = "💎 スペシャル報酬：ダイヤ +1,000！";
+      codeMsg.textContent = "💎 daia 成功！ダイヤを1,000個追加しました！（"+usedCount+"/10回）";
+      msg.textContent = "💎 スペシャル報酬：ダイヤ +1,000！（"+usedCount+"/10回）";
       if(window.gameSavePaused&&currentScreen==="game"&&window.returnToBattlePauseMenu)window.returnToBattlePauseMenu();
       return;
     }

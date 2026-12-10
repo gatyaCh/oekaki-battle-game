@@ -5330,14 +5330,16 @@ body {
 <script id="admin-abuse-public-code-panel">
 (function(){
  const content=document.getElementById("adminAbuseLimitedCodesContent");if(!content)return;
- const release1=Date.parse("2026-11-27T22:17:10+09:00"),release2=Date.parse("2026-11-27T22:17:24+09:00"),expireAt=Date.parse("2026-11-29T21:00:00+09:00");
- function used(code){try{return localStorage.getItem("adminAbuseCodeUsed_20261127_"+code)==="true"}catch(e){return false}}
+ const expiry=Date.parse("2026-12-14T09:00:00+09:00");
+ function released(code){try{return localStorage.getItem("adminAbuseCodeReleased_20261212_"+code)==="true"}catch(e){return false}}
+ function used(code){try{return localStorage.getItem("adminAbuseCodeUsed_20261212_"+code)==="true"}catch(e){return false}}
  function refresh(){
-  const now=Date.now();if(now>=expireAt){content.textContent="⌛ 11月29日 21:00に公開期間終了";return}
+  const now=Date.now();
+  if(now>=expiry){content.textContent="⌛ 12月14日 9:00に公開期間終了";return}
   const parts=[];
-  if(now>=release1)parts.push("コード①　<strong>3879</strong>"+(used("3879")?"（使用済み）":""));
-  if(now>=release2)parts.push("コード②　<strong>9999</strong>"+(used("9999")?"（使用済み）":""));
-  content.innerHTML=parts.length?parts.join("<br>"):"🔒 ADMIN ABUSE中に順次公開";
+  if(released("sikp"))parts.push("ヒューズマシンスキップ　<strong>sikp</strong>"+(used("sikp")?"（使用済み）":""));
+  if(released("rue"))parts.push("ルーレット1回短縮　<strong>rue</strong>"+(used("rue")?"（使用済み）":""));
+  content.innerHTML=parts.length?parts.join("<br>"):"🔒 ADMIN ABUSEで公開予定";
  }
  refresh();setInterval(refresh,1000);window.addEventListener("storage",refresh);
 })();
@@ -15552,7 +15554,7 @@ const lines=[
 [0,"もう１２月だー！"],[7,"やばいよやばいよもう１２月だよ"],[14,"はやいよね時の流れ"],[21,"今日は新ボックスを持ってきたよー"],[28,"でも、これは管理者イベント中しか出ないよ"],[35,"そしたら最初に今週のアプデ内容を報告していくよー"],[42,"１つ目「クリスマスマップの追加」"],[49,"今回も超大作！"],[56,"前回クリスマスマップは収集系にするって言ったけど"],[63,"ちょっとブレインロットになりそうだったからやめた"],[70,"クリスマスマップもうした？"],[77,"戦い系を捨てたミッション系だ！"],[84,"まぁ最後は戦いなんだけどね"],[91,"でも、おもしろくない？"],[98,"２つ目「ストーリーモードワールド３」"],[105,"…はあと少しのところで追加できなかった！"],[112,"来週は追加できると思う！"],[119,"３つ目「属性追加　ガチャ機能」"],[126,"今回はシルバーとダイヤのみ追加だ！"],[133,"でも、ストリーマーのやつだけは追加できなかった！"],[140,"ちょっと画像系時間かかるんだよね"],[147,"来週のどこっかで追加します"],[154,"どう？シルバーとダイヤの見た目"],[161,"頑張って調整しました"],[168,"どんどん他の属性を追加します"],[175,"今日は新ボックス召喚をたくさん行います！"],[182,"いきなり最初から行くぞ！"],[189,"ADMIN限定ボックスを２個召喚！"],[196,"これは💎とかゴールド、あわよくばスキンを貰えるぞ！"],[203,"流石にインフレすごいから"],[210,"管理者イベントのみしか出ないぞ！"],[217,"しかも俺の召喚のみ…！"],[224,"これのすごいところがためにしやってみたんだが"],[231,"実績ランダム解放を当てたんだけど…"],[239,"一番難しいバトルマスターをだせたんだ！"],[246,"これみんな絶対に当てたほうがいいぞ！"],[253,"でも、先にミッションやろう！"],[260,"ミッション発動！"],[267,"前回ミッションの報酬なかったからな！"],[274,"今回は報酬をつけてるぞ！"],[281,"最初はマシンスキップコードだー"],[288,"ミッションクリアしてゲットして見てくれ！"],[295,"てか、みんなクラフト素材見つけれた？"],[302,"今回大ヒントを言って来週公開です！"],[309,"💎みんな使ってる？"],[316,"俺的にはクリスマスマップとかADMINボックスとかで"],[323,"インフレが加速するかな〜と思ってたんだけど"],[330,"消費制だからそこまでインフレしないな！"],[337,"案外良くないか？"],[344,"そうそう"],[351,"クリスマスマップ🎁が飛んでくるのしってた？"],[358,"あそこの中にも💎を入れてるよ！"],[365,"クリスマスマップの報酬機能いいよね〜"],[372,"そこの中に激レアのスキンを入れたよ！"],[379,"今つけてるのがそう！"],[386,"これももちろんダイヤやシルバー属性があるよ！"],[393,"みんなゲットしてくれよな！"],[400,"おっと！ちょっと待っててくれ、電話だ"],[414,"？？？：オデ、ゲーム、デタイ、、、"],[421,"？？？がイモータルゾンビをアイテム保管庫に５個追加した"],[428,"？？？：コレ、デモ、ツカ、ッテ、クレ、、、"],[435,"ただいまー"],[442,"え！？なんでイモータルゾンビもってるの！？"],[449,"しかも、５個も、、、"],[456,"まぁいいか、最近登場してないし"],[463,"それはそうと"],[470,"みんなBESTランク行った？"],[477,"見た感じ結構な人が行ってるみたい"],[484,"調整ミスったか…🤔"],[491,"まぁ！もうポイントを変える気はない！"],[498,"次はADMIN Rankuだな"],[505,"次のミッションの前に一旦召喚やろうか"],[512,"🛰️ボックス＆ADMINボックスを３個召喚！"],[519,"もう少ししたら次の召喚行くぞー"],[533,"🎃ボックス＆🎁を５個召喚！"],[540,"こんなもんかなー"],[547,"じゃあ次のミッション行くよー"],[574,"ミッション発動！"],[581,"ミッションはこれで最後！"],[588,"このあとはコード配布だよー"],[595,"どんなコードを配布しようかな〜"],[602,"みんなはどんなのがいい？"],[609,"まぁ安定のこれかな〜"],[616,"ヒューズマシンスキップ　wrty"],[623,"やっぱこれ安定だよね"],[630,"次行きまーす"],[637,"💎✕４　diy"],[644,"量多いかな？"],[651,"まぁちょうどいいか"],[658,"じゃあ今からはアプデ内容の詳細を話していくぞー"],[665,"無敵を３分間＆１分間移動速度2.4倍！"],[672,"1つ目のクリスマスマップだね"],[679,"今回戦闘系からは離れて回避ゲーに注目してみた！"],[686,"でも流石にこのゲームは戦闘とういのが染み付いてるからね"],[693,"最後のステージは少し戦闘要素を入れた！"],[700,"で、ステージ終わりに報酬機能を入れた！"],[707,"この中には💎が大量にもらえたり、"],[714,"あるいはスキンをゲットできたりと"],[721,"たくさんの報酬をゲットできるぞ！"],[728,"でも注意点があって"],[735,"報酬をゲットしたままストックを全部なくすと"],[742,"報酬は受け取れず最初からになるから要注意！"],[749,"さっきも言ったが体力じゃなくてストック制にした！"],[756,"3回削れるとやられるぞ！"],[763,"それと障害物といっしょに🎁が飛んでくるけど"],[770,"あれは障害物じゃないぞ！"],[777,"それに当たると特別報酬がもらえるんだ！"],[784,"まぁ、ステージ終わり報酬よりかは全然だけどね"],[791,"次は属性ガチャだな"],[798,"属性はみんな知ってる通りブレインロットから持ってきた！"],[805,"まぁ、その分ブーストはつけてるけどね"],[812,"シルバーは攻撃力1.05倍でダイヤは移動速度1.1倍ぐらいだった気がする！"],[819,"来週できたらもう一つ追加だー"],[826,"まぁでもその前にストーリーモードワールド３の解放だな"],[833,"そしてガチャの説明をしていこう！"],[840,"ガチャは属性をつける唯一の方法だ！"],[847,"💎を使って属性のほしいスキンを選ぶ"],[854,"そしてガチャを回す"],[861,"そしたら一定の確率でスキンに属性がつくぞ！"],[868,"💎は1,3,7,10で決まってて"],[875,"10が最大でダイヤが最大15%"],[882,"他の属性を追加したらもっとレアになるかも？！"],[889,"来週追加するとしてもレインボーかブラックかな〜"],[896,"どんくらい強くしようかな😏"],[903,"攻撃力2倍？移動速度３倍？"],[910,"面白い能力つけたいよね"],[917,"まぁそこは考えておきます！"],[924,"隠し合成のクラフト素材の大ヒント教えまーす"],[931,"無敵をイベント終了まで！"],[938,"じゃあ大ヒント行きまーす"],[945,"ネオンスキンは見た目を公開します！"],[952,"動物トリオの見た目公開します！"],[959,"進化シールドのレシピ公開かな〜少し"],[966,"🥳👿とおと灰色のやつ！"],[973,"来週は完全公開"],[980,"しかも来週は新しい合成限定スキンを追加！"],[987,"それは低確率で表示も？にする予定！"],[994,"特定のスキンで解放するとかではない！"],[1003,"ガチのマジでレアだ！"],[1010,"そろそろ終盤だな〜"],[1017,"じゃあ〜"],[1024,"全ブーストイベント終了まで！"],[1031,"来週のことを言うぞ！"],[1038,"来週こそはストーリーモードの解放をする！"],[1045,"クリスマスマップで開催できないか検討します！"],[1052,"そして新属性も考えます！"],[1059,"新スキンも考えています！"],[1066,"クリスマスクラフトの追加は来週しなかったらしません！"],[1073,"そして、来週から…！"],[1080,"ログイン報酬がスタートします！"],[1087,"内容は見てからのお楽しみ！"],[1094,"💎とかスキンとかがあるぞ！"],[1101,"じゃあそろそろ終了かな！"],[1108,"じゃあ最後に…"],[1115,"💎✕７個配布！"],[1122,"これで強化ショップにつかったり、"],[1129,"ガチャに使ってくれ！"],[1136,"じゃあみんな！"],[1143,"またねーー！"],[1150,"がちゃが出ていく際にゴールドを5000落とした！"]
 ];
 function begin(){
- if(active||(!testMode&&(Date.now()<from||Date.now()>=until)))return;
+ if(active||(!testMode&&!window.adminAbuseJoined&&(Date.now()<from||Date.now()>=until)))return;
  hide(confirm);hide(end);active=true;window.adminAbuseActive=true;window.adminAbuseFusionNoConsume=true;window.adminAbuseFusionSkipActive=false;window.adminAbuseEventInvincibleUntil=0;startAt=Date.now();missionLoad();missionStatus();
  setBoost({luck:1,attack:1,speed:1,soul:1,points:1});
  if($("adminAbuseTimer")){$("adminAbuseTimer").textContent="👑 ADMIN ABUSE　25:00";$("adminAbuseTimer").classList.add("active");}
@@ -15584,6 +15586,7 @@ function begin(){
  later(1024,()=>setBoost({luck:2.5,attack:2.5,speed:2.5,soul:2.5,points:2.5}));
  later(1115,()=>giveDiamonds(7));
  later(1150,()=>{if(Array.isArray(boxes))boxes.push({x:420,y:250,item:"💰",adminAbuseGold5000:true})});
+ later(1471,()=>{window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased.sikp=true;window.adminAbuseCodesReleased.rue=true;["sikp","rue"].forEach(c=>{try{localStorage.setItem("adminAbuseCodeReleased_20261212_"+c,"true")}catch(e){}});spawnBoxes(2,"📦")});
 
 }
 function tick(){if(window.adminAbusePaused)return;const left=Math.max(0,duration-Math.floor((Date.now()-startAt)/1000));if($("adminAbuseTimer"))$("adminAbuseTimer").textContent="👑 ADMIN ABUSE　"+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");const fusionTimer=$("adminAbuseFusionTimer"),fusionLeft=Math.max(0,Math.ceil(((Number(window.adminAbuseFusionTimerUntil)||0)-Date.now())/1000));if(fusionTimer&&fusionTimer.classList.contains("active")){fusionTimer.textContent="⚗️ ヒューズマシン　"+String(Math.floor(fusionLeft/60)).padStart(2,"0")+":"+String(fusionLeft%60).padStart(2,"0");if(!fusionLeft)fusionTimer.classList.remove("active")}updateInvincibleHud();if(!left)finish()}
@@ -15595,7 +15598,7 @@ function finish(){
 function start(){
  if(!testMode&&(Date.now()<from||Date.now()>=until))return;
  hide(confirm);hide(end);window.adminAbusePending=false;window.halloweenWaveActive=false;window.halloweenWaveTestRequested=false;
- window.adminAbuseChristmasPending=true;window.adminAbusePaused=false;pauseStartedAt=0;
+ window.adminAbuseChristmasPending=true;window.adminAbuseJoined=true;window.adminAbusePaused=false;pauseStartedAt=0;
  document.body.classList.remove("mobile-mode");
  if(typeof window.openChristmasMapSetup==="function")window.openChristmasMapSetup();
  else {window.adminAbuseChristmasPending=false;if($("msg"))$("msg").textContent="クリスマスマップを読み込めませんでした。";}
@@ -17043,5 +17046,33 @@ function advanceStep2Mode(){
   };
   wrapped.__adminAbusePauseBridge=true;window.setScreen=wrapped;
  }
+})();
+</script>
+
+<script id="admin-abuse-dec12-code-handler">
+(function(){
+ const old=window.useSpecialCode;if(typeof old!=="function"||old.__adminAbuseDec12)return;
+ const expiry=Date.parse("2026-12-14T09:00:00+09:00");
+ const creditsKey="adminAbuseFusionSkipCreditsV1";
+ const handler=function(code){
+  const c=String(code||"").trim().toLowerCase();
+  if(c!=="sikp"&&c!=="rue")return old.apply(this,arguments);
+  const msg=document.getElementById("specialCodeMsg")||document.getElementById("msg");
+  const say=t=>{if(msg)msg.textContent=t;};
+  if(Date.now()>=expiry){say("⌛ このADMIN ABUSEコードは12月14日 9:00で期限切れです。");return false;}
+  let released=false;try{released=localStorage.getItem("adminAbuseCodeReleased_20261212_"+c)==="true"}catch(e){}
+  if(!released){say("🔒 このコードはまだ公開されていません。");return false;}
+  const usedKey="adminAbuseCodeUsed_20261212_"+c;
+  try{if(localStorage.getItem(usedKey)==="true"){say("⚠️ このコードは使用済みです。");return false;}}catch(e){}
+  if(c==="sikp"){
+   let n=0;try{n=Number(localStorage.getItem(creditsKey))||0;localStorage.setItem(creditsKey,String(n+1));localStorage.setItem(usedKey,"true")}catch(e){}
+   say("⚗️ ヒューズマシンスキップ権を1回獲得！");
+   return true;
+  }
+  try{localStorage.setItem("oekakiCampusFreeRouletteNextAtV1","0");localStorage.setItem(usedKey,"true")}catch(e){}
+  say("🎰 ルーレットの待ち時間を1回短縮しました！");
+  return true;
+ };
+ handler.__adminAbuseDec12=true;window.useSpecialCode=handler;
 })();
 </script>

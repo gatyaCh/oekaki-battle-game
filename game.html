@@ -15532,7 +15532,11 @@ function missionDamageCheck(before,after){if(active&&mission.oneState==="running
 function hide(e){e&&e.classList.add("hidden")}function show(e){e&&e.classList.remove("hidden")}
 function say(t,sec){const d=$("adminAbuseDialogue");if(!d)return;if(d.parentElement!==document.body)document.body.appendChild(d);token++;d.classList.remove("speaker-admin2","speaker-gacha");d.classList.add(String(t).startsWith("ADMIN2：")?"speaker-admin2":"speaker-gacha");d.textContent=t;d.classList.add("active")}
 function setBoost(v){boost=Object.assign(boost,v);["luck","attack","speed","soul","points"].forEach(k=>boost[k]=Number(boost[k])||1);window.adminAbuseLuckMultiplier=boost.luck;window.adminAbuseAttackMultiplier=boost.attack;window.adminAbuseSpeedMultiplier=boost.speed;window.adminAbuseSoulMultiplier=boost.soul;window.adminAbuseRankPointMultiplier=boost.points;const ids={luck:"adminAbuseLuckV2",attack:"adminAbuseAttackV2",speed:"adminAbuseSpeedV2",points:"adminAbusePointsV2"};Object.entries(ids).forEach(([k,id])=>{if($(id))$(id).textContent="×"+boost[k]});if($("adminAbuseBoostHUD"))$("adminAbuseBoostHUD").classList.add("active");updateInvincibleHud()}
-function later(t,fn){scheduled.push(setTimeout(()=>{if(active)fn()},Math.max(0,(t-(Date.now()-startAt)/1000)*1000)))}
+let pauseStartedAt=0;
+window.adminAbusePause=function(){if(active&&!window.adminAbusePaused){window.adminAbusePaused=true;pauseStartedAt=Date.now();}};
+window.adminAbuseResume=function(){if(active&&window.adminAbusePaused){startAt+=Date.now()-pauseStartedAt;window.adminAbusePaused=false;pauseStartedAt=0;}};
+window.adminAbuseBeginFromChristmas=function(){if(window.adminAbuseChristmasPending&&!active){window.adminAbuseChristmasPending=false;begin();}};
+function later(t,fn){const run=()=>{if(!active)return;if(window.adminAbusePaused){scheduled.push(setTimeout(run,200));return;}const elapsed=(Date.now()-startAt)/1000;if(elapsed+0.1<t){scheduled.push(setTimeout(run,Math.max(50,(t-elapsed)*1000)));return;}fn();};scheduled.push(setTimeout(run,Math.max(0,(t-(Date.now()-startAt)/1000)*1000)));}
 function spawnBoxes(n,item="🎃"){if(!Array.isArray(boxes))return;for(let i=0;i<n;i++){const reward=item==="🎁"?(typeof weightedItem==="function"?weightedItem():"❤"):item;boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:reward,adminGift:item==="🎁"})}}
 function spawnSatelliteBoxes(n){if(!Array.isArray(boxes))return;for(let i=0;i<n;i++)boxes.push({x:90+Math.random()*720,y:70+Math.random()*360,item:"🛰️"})}
 function updateInvincibleHud(){const el=$("adminAbuseInvincibleTimer");if(!el)return;const remaining=Math.max(0,(Number(window.adminAbuseEventInvincibleUntil)||0)-Date.now());const total=Math.ceil(remaining/1000);el.textContent=String(Math.floor(total/60)).padStart(2,"0")+":"+String(total%60).padStart(2,"0")}
@@ -15582,17 +15586,20 @@ function begin(){
  later(1150,()=>{if(Array.isArray(boxes))boxes.push({x:420,y:250,item:"💰",adminAbuseGold5000:true})});
 
 }
-function tick(){const left=Math.max(0,duration-Math.floor((Date.now()-startAt)/1000));if($("adminAbuseTimer"))$("adminAbuseTimer").textContent="👑 ADMIN ABUSE　"+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");const fusionTimer=$("adminAbuseFusionTimer"),fusionLeft=Math.max(0,Math.ceil(((Number(window.adminAbuseFusionTimerUntil)||0)-Date.now())/1000));if(fusionTimer&&fusionTimer.classList.contains("active")){fusionTimer.textContent="⚗️ ヒューズマシン　"+String(Math.floor(fusionLeft/60)).padStart(2,"0")+":"+String(fusionLeft%60).padStart(2,"0");if(!fusionLeft)fusionTimer.classList.remove("active")}updateInvincibleHud();if(!left)finish()}
+function tick(){if(window.adminAbusePaused)return;const left=Math.max(0,duration-Math.floor((Date.now()-startAt)/1000));if($("adminAbuseTimer"))$("adminAbuseTimer").textContent="👑 ADMIN ABUSE　"+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");const fusionTimer=$("adminAbuseFusionTimer"),fusionLeft=Math.max(0,Math.ceil(((Number(window.adminAbuseFusionTimerUntil)||0)-Date.now())/1000));if(fusionTimer&&fusionTimer.classList.contains("active")){fusionTimer.textContent="⚗️ ヒューズマシン　"+String(Math.floor(fusionLeft/60)).padStart(2,"0")+":"+String(fusionLeft%60).padStart(2,"0");if(!fusionLeft)fusionTimer.classList.remove("active")}updateInvincibleHud();if(!left)finish()}
 function finish(){
- active=false;clearInterval(interval);clearInterval(missionTimer);interval=missionTimer=null;scheduled.forEach(clearTimeout);scheduled=[];if(originalEventDamagePlayer){damagePlayer=originalEventDamagePlayer;originalEventDamagePlayer=null}
+ active=false;window.adminAbusePaused=false;window.adminAbuseChristmasPending=false;clearInterval(interval);clearInterval(missionTimer);interval=missionTimer=null;scheduled.forEach(clearTimeout);scheduled=[];if(originalEventDamagePlayer){damagePlayer=originalEventDamagePlayer;originalEventDamagePlayer=null}
  restoreTemporarySkin();window.adminAbuseActive=false;window.adminAbuseTestMode=false;window.adminAbuseFusionNoConsume=false;window.adminAbuseFusionSkipActive=false;window.adminAbuseFusionTimerUntil=0;if($("adminAbuseFusionTimer"))$("adminAbuseFusionTimer").classList.remove("active");testMode=false;window.adminAbuseEventInvincibleUntil=0;updateInvincibleHud();window.adminAbuseEnemySpeedMultiplier=1;window.adminAbusePlayerSpeedMultiplier=1;window.adminAbuseLuckMultiplier=window.adminAbuseAttackMultiplier=window.adminAbuseSpeedMultiplier=window.adminAbuseSoulMultiplier=window.adminAbuseRankPointMultiplier=1;
- if($("adminAbuseBoostHUD"))$("adminAbuseBoostHUD").classList.remove("active");if($("adminAbuseTimer"))$("adminAbuseTimer").classList.remove("active");if($("adminAbuseDialogue"))$("adminAbuseDialogue").classList.remove("active");if($("adminAbuseMissionHUD"))$("adminAbuseMissionHUD").style.display="none";document.body.classList.remove("admin-abuse-result-lock");hide(confirm);show(end);
+ if($("adminAbuseBoostHUD"))$("adminAbuseBoostHUD").classList.remove("active");if($("adminAbuseTimer"))$("adminAbuseTimer").classList.remove("active");if($("adminAbuseDialogue"))$("adminAbuseDialogue").classList.remove("active");if($("adminAbuseMissionHUD"))$("adminAbuseMissionHUD").style.display="none";document.body.classList.remove("admin-abuse-result-lock");hide(confirm);hide(end);if(typeof window.setScreen==="function")window.setScreen("title");
 }
 function start(){
  if(!testMode&&(Date.now()<from||Date.now()>=until))return;
  hide(confirm);hide(end);window.adminAbusePending=false;window.halloweenWaveActive=false;window.halloweenWaveTestRequested=false;
- if(typeof window.chooseDevice==="function")window.chooseDevice("pc");if(typeof window.selectNormalMap==="function")window.selectNormalMap();
- missionLoad();missionStatus();window.adminAbuseCountdownPending=true;
+ window.adminAbuseChristmasPending=true;window.adminAbusePaused=false;pauseStartedAt=0;
+ document.body.classList.remove("mobile-mode");
+ if(typeof window.openChristmasMapSetup==="function")window.openChristmasMapSetup();
+ else {window.adminAbuseChristmasPending=false;if($("msg"))$("msg").textContent="クリスマスマップを読み込めませんでした。";}
+ missionLoad();missionStatus();
 }
 window.adminAbuseStartOnCountdown=function(){if(window.adminAbuseCountdownPending&&!active){window.adminAbuseCountdownPending=false;begin()}};
 function updateButton(){const b=$("adminAbuseOpenBtn");if(!b)return;const now=Date.now(),open=now>=from&&now<until,ended=now>=until;b.disabled=!open;b.textContent=open?"👑 ADMIN ABUSE　開催中":ended?"👑 ADMIN ABUSE　終了":"👑 ADMIN ABUSE　12/12　22:00~22:25";b.title=open?"開催中！クリックして参加":ended?"今回の開催時間は終了しました":"開催時刻までお待ちください";b.style.background=open?"linear-gradient(135deg,#a5f3fc,#67e8f9)":"linear-gradient(135deg,#e5e7eb,#9ca3af)";b.style.borderColor=open?"#0891b2":"#6b7280";b.style.color=open?"#164e63":"#374151";b.style.opacity=open?"1":"0.65";b.style.cursor=open?"pointer":"not-allowed"}
@@ -17016,3 +17023,25 @@ function advanceStep2Mode(){
   #skinAttributeGachaMachine{top:calc(50% + 205px);}
 }
 </style>
+
+
+<script id="admin-abuse-christmas-bridge-v1">
+(function(){
+ "use strict";
+ const oldStart=window.startChristmasMission;
+ if(typeof oldStart==="function"&&!oldStart.__adminAbuseBridge){
+  const wrapped=function(){const result=oldStart.apply(this,arguments);if(window.adminAbuseChristmasPending&&typeof window.adminAbuseBeginFromChristmas==="function")window.adminAbuseBeginFromChristmas();return result;};
+  wrapped.__adminAbuseBridge=true;window.startChristmasMission=wrapped;
+ }
+ const oldSet=window.setScreen;
+ if(typeof oldSet==="function"&&!oldSet.__adminAbusePauseBridge){
+  const wrapped=function(screen){
+   if(screen==="christmasSetup"&&window.adminAbuseActive&&typeof window.adminAbusePause==="function")window.adminAbusePause();
+   const result=oldSet.apply(this,arguments);
+   if(screen==="christmasMission"&&window.adminAbuseActive&&typeof window.adminAbuseResume==="function")window.adminAbuseResume();
+   return result;
+  };
+  wrapped.__adminAbusePauseBridge=true;window.setScreen=wrapped;
+ }
+})();
+</script>

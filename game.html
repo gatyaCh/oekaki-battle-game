@@ -15782,20 +15782,20 @@ function begin(){
  later(7,()=>{invincible(300);activateVerticalSpeed(2,300)});
  later(180,()=>setBoost({luck:1,attack:1,speed:1,soul:1,points:1}));
  later(189,()=>spawnBoxes(2,"👑"));
- later(434,()=>{for(let i=0;i<5;i++)boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:"💎",adminAbuseRewardType:"diamond",adminAbuseRewardAmount:1})});
- later(455,()=>{for(let i=0;i<10;i++)boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:"💰",adminAbuseRewardType:"gold",adminAbuseRewardAmount:100})});
+ later(434,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("diamond",5,1));
+ later(455,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("gold",10,100));
  later(260,startMissionOne);
  later(372,()=>setTemporarySkin("santa"));
  let santaAttributePrevious=null;
  later(386,()=>{if(typeof window.getSkinAttribute==="function"&&typeof window.setSkinAttribute==="function"){santaAttributePrevious=window.getSkinAttribute("santa");window.setSkinAttribute("santa","silver",true)}});
  later(393,()=>{if(typeof window.setSkinAttribute==="function")window.setSkinAttribute("santa","diamond",true)});
  later(400,()=>{if(santaAttributePrevious&&typeof window.setSkinAttribute==="function"){window.setSkinAttribute("santa","silver",!!santaAttributePrevious.silver);window.setSkinAttribute("santa","diamond",!!santaAttributePrevious.diamond)}santaAttributePrevious=null;restoreTemporarySkin()});
- later(421,()=>{if(typeof window.addInventoryItem==="function"){for(let i=0;i<5;i++)window.addInventoryItem("🎃:zombie")}});
- later(512,()=>{spawnSatelliteBoxes(3);spawnBoxes(3,"👑")});
- later(533,()=>{spawnBoxes(5,"🎃");spawnBoxes(5,"🎁")});
- later(539,()=>{for(let i=0;i<4;i++)boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:"💎",adminAbuseRewardType:"diamond",adminAbuseRewardAmount:1})});
- later(602,()=>spawnBoxes(20,"🎁"));
- later(770,()=>spawnBoxes(3,"👑"));
+ later(421,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("zombie",5));
+ later(512,()=>{window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("satellite",3);window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("admin",3)});
+ later(533,()=>{window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("halloween",5);window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("gift",5)});
+ later(539,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("diamond",4,1));
+ later(602,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("gift",20));
+ later(770,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("admin",3));
  later(574,()=>{mission.one=false;mission.oneFailed=false;mission.oneState="waiting";missionSave();startMissionOne()});
  later(616,()=>{window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased.wrty=true;try{localStorage.setItem("adminAbuseCodeReleased_20261205_wrty","true")}catch(e){}});
  later(637,()=>{window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased.diy=true;try{localStorage.setItem("adminAbuseCodeReleased_20261205_diy","true")}catch(e){}});
@@ -15810,8 +15810,8 @@ function begin(){
  later(966,()=>restoreTemporarySkin());
  later(1024,()=>setBoost({luck:2.5,attack:2.5,speed:2.5,soul:2.5,points:2.5}));
  later(1115,()=>giveDiamonds(7));
- later(1150,()=>{if(Array.isArray(boxes))boxes.push({x:420,y:250,item:"💰",adminAbuseGold5000:true})});
- later(1303,()=>{for(let i=0;i<10;i++)boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:"💎",adminAbuseRewardType:"diamond",adminAbuseRewardAmount:1})});
+ later(1150,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("gold",1,5000));
+ later(1303,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("diamond",10,1));
  later(1471,()=>{if(typeof window.spawnChristmasAdminCodeCrates==="function"){window.spawnChristmasAdminCodeCrates()}else if($("msg"))$("msg").textContent="📦 特別な箱の出現に失敗しました。";});
 
 }
@@ -16992,6 +16992,7 @@ function advanceStep2Mode(){
     }
     // 飛来する雪玉・氷のかたまり
     mission.hazards.forEach(o=>{g.save();g.translate(o.x,o.y);if(o.type==="gift"){g.font="38px serif";g.textAlign="center";g.textBaseline="middle";g.fillText("🎁",0,0);}else if(o.type==="counterSnowball"){g.fillStyle=o.reflected?"#fde047":"#fff";g.strokeStyle=o.reflected?"#f97316":"#38a6d4";g.lineWidth=5;g.beginPath();g.arc(0,0,o.r,0,Math.PI*2);g.fill();g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(-o.r*.28,-o.r*.32,o.r*.25,0,Math.PI*2);g.fill();}else if(o.type==="snowball"){g.fillStyle="#fff";g.strokeStyle="#79b7d2";g.lineWidth=4;g.beginPath();g.arc(0,0,o.r,0,Math.PI*2);g.fill();g.stroke();g.fillStyle="#c8e9f7";g.beginPath();g.arc(-o.r*.3,-o.r*.35,o.r*.28,0,Math.PI*2);g.fill();}else{g.fillStyle="#80b9d0";g.strokeStyle="#477f9a";g.lineWidth=3;g.beginPath();g.moveTo(-o.r,o.r);g.lineTo(-o.r*.7,-o.r*.55);g.lineTo(0,-o.r);g.lineTo(o.r*.75,-o.r*.4);g.lineTo(o.r,o.r);g.closePath();g.fill();g.stroke();}g.restore();});
+    (mission.adminDrops||[]).forEach(drop=>{g.save();g.translate(drop.x,drop.y);g.shadowColor="#facc15";g.shadowBlur=12;g.font="36px serif";g.textAlign="center";g.textBaseline="middle";g.fillText(drop.icon,0,0);g.restore();});
     (mission.adminCodeCrates||[]).forEach(crate=>{g.save();g.translate(crate.x,crate.y);g.shadowColor="#facc15";g.shadowBlur=18;g.fillStyle="#6b3f16";g.strokeStyle="#facc15";g.lineWidth=4;g.fillRect(-22,-22,44,44);g.strokeRect(-22,-22,44,44);g.shadowBlur=0;g.font="29px serif";g.textAlign="center";g.textBaseline="middle";g.fillText("📦",0,1);g.restore();});
     // CPUは右から流れてくる。プレイヤーと高さを合わせて配達
     mission.targets.forEach(t=>{g.font="34px serif";g.textAlign="center";g.textBaseline="middle";g.fillText(t.delivered?"🎁":"🧑",t.x,t.y);g.font="14px sans-serif";g.fillStyle="#173047";g.fillText(t.delivered?"配達済み":"CPU",t.x,t.y+27);});
@@ -17080,6 +17081,8 @@ function advanceStep2Mode(){
       if(o.type==="counterSnowball"&&o.reflected&&o.x>=mission.bossX-45){o.remove=true;mission.bossHp=Math.max(0,mission.bossHp-1);mission.bossHits++;const p=document.getElementById("christmasMissionProgress");if(p)p.textContent="☃️ ボスHP "+mission.bossHp+" / "+mission.bossMaxHp;const m=document.getElementById("christmasMissionMessage");if(m)m.textContent="❄️ 雪玉を跳ね返してボスに命中！";if(mission.bossHp<=0)endChristmasMission(true,"巨大スノーマンを撃破！");}
     });
     mission.hazards=mission.hazards.filter(o=>o.x>-60&&!o.remove);
+    (mission.adminDrops||[]).forEach(drop=>{drop.x-=150*dt;if(!drop.claimed&&Math.hypot(drop.x-mission.playerX,drop.y-mission.y)<drop.r+25){drop.claimed=true;const message=document.getElementById("christmasMissionMessage");if(drop.type==="gold"){const n=Math.max(0,Math.floor(drop.amount||100));coins+=n;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);if(message)message.textContent="💰 ゴールド"+n+"G GET！";}else if(drop.type==="diamond"){const n=Math.max(1,Math.floor(drop.amount||1));if(typeof window.addMADiamonds==="function")window.addMADiamonds(n);if(message)message.textContent="💎 ダイヤ"+n+"個 GET！";}else if(drop.type==="gift"){const roll=Math.random()*100;if(roll<68){coins+=100;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);if(message)message.textContent="🎁 プレゼントGET！ゴールド100を獲得！";}else if(roll<88){mission.invincibleTimer=10;if(message)message.textContent="🎁 プレゼントGET！10秒間無敵！";}else if(roll<95){if(typeof window.addMADiamonds==="function")window.addMADiamonds(1);if(message)message.textContent="🎁 プレゼントGET！💎ダイヤ1個を獲得！";}else{mission.doubleReward=true;if(message)message.textContent="🎁 プレゼントGET！今回の報酬は3択から2つ選べる！";}}else if(drop.type==="admin"){if(typeof window.startAdminBoxRoulette==="function")window.startAdminBoxRoulette();if(message)message.textContent="👑 ADMINボックスを回収！";}else if(drop.type==="halloween"){if(typeof window.startHalloweenRoulette==="function")window.startHalloweenRoulette();if(message)message.textContent="🎃 ハロウィンボックスを回収！";}else if(drop.type==="satellite"){const pool=[["酸素ボンベ",50],["ロケット",30],["無重力",10],["UFO",6],["ブラックホール",3],["銀河",1]];let roll=Math.random()*100,got=pool[0][0];for(const [name,rate] of pool){roll-=rate;if(roll<0){got=name;break;}}if(typeof window.addInventoryItem==="function")window.addInventoryItem("🛰️:"+got);if(message)message.textContent="🛰️ "+got+" GET！";}else if(drop.type==="zombie"){if(typeof window.addInventoryItem==="function")window.addInventoryItem("🎃:zombie");if(message)message.textContent="🧟 ゾンビアイテム GET！";}}});
+    mission.adminDrops=(mission.adminDrops||[]).filter(drop=>drop.x>-60&&!drop.claimed);
     (mission.adminCodeCrates||[]).forEach(crate=>{crate.x-=150*dt;if(!crate.claimed&&Math.hypot(crate.x-mission.playerX,crate.y-mission.y)<48){crate.claimed=true;window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased[crate.code]=true;try{localStorage.setItem("adminAbuseCodeReleased_20261212_"+crate.code,"true")}catch(e){}const m=document.getElementById("christmasMissionMessage");if(m)m.textContent=crate.code==="sikp"?"📦 ADMIN ABUSE限定コード sikp を獲得！スペシャルコード画面で確認できるよ。":"📦 ADMIN ABUSE限定コード rue を獲得！スペシャルコード画面で確認できるよ。";}});
     mission.adminCodeCrates=(mission.adminCodeCrates||[]).filter(crate=>crate.x>-60&&!crate.claimed);
     mission.targets.forEach(t=>t.x-=(205+(mission.stage-1)*20)*dt);
@@ -17137,6 +17140,7 @@ function advanceStep2Mode(){
     updateChristmasHeartDisplays();
     setScreen("christmasMission");missionLast=performance.now();drawChristmasMission();missionRaf=requestAnimationFrame(updateChristmasMission);
   };
+  window.spawnAdminAbuseChristmasDrops=function(type,count,amount){if(!mission||mission.ended)return false;mission.adminDrops=mission.adminDrops||[];const icons={gold:"💰",diamond:"💎",admin:"👑",halloween:"🎃",gift:"🎁",satellite:"🛰️",zombie:"🧟"};for(let i=0;i<count;i++){mission.adminDrops.push({x:940+i*72,y:110+Math.random()*275,type,amount:amount||0,icon:icons[type]||"🎁",r:24});}return true;};
   window.spawnChristmasAdminCodeCrates=function(){
     if(!mission||mission.ended)return false;
     mission.adminCodeCrates=[{x:690,y:145,code:"sikp",claimed:false},{x:820,y:330,code:"rue",claimed:false}];

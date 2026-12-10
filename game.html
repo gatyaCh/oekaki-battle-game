@@ -15819,7 +15819,7 @@ function tick(){if(window.adminAbusePaused)return;const left=Math.max(0,duration
 function finish(){
  active=false;secondChanceUntil=0;verticalSpeedUntil=0;verticalSpeedMultiplier=1;window.adminAbusePaused=false;window.adminAbuseChristmasPending=false;clearInterval(interval);clearInterval(missionTimer);interval=missionTimer=null;scheduled.forEach(clearTimeout);scheduled=[];if(originalEventDamagePlayer){damagePlayer=originalEventDamagePlayer;originalEventDamagePlayer=null}
  restoreTemporarySkin();window.adminAbuseActive=false;window.adminAbuseTestMode=false;window.adminAbuseFusionNoConsume=false;window.adminAbuseFusionSkipActive=false;window.adminAbuseFusionTimerUntil=0;if($("adminAbuseFusionTimer"))$("adminAbuseFusionTimer").classList.remove("active");testMode=false;window.adminAbuseEventInvincibleUntil=0;updateInvincibleHud();updateAbilityHud();window.adminAbuseEnemySpeedMultiplier=1;window.adminAbusePlayerSpeedMultiplier=1;window.adminAbuseLuckMultiplier=window.adminAbuseAttackMultiplier=window.adminAbuseSpeedMultiplier=window.adminAbuseSoulMultiplier=window.adminAbuseRankPointMultiplier=1;
- if($("adminAbuseBoostHUD"))$("adminAbuseBoostHUD").classList.remove("active");if($("adminAbuseTimer"))$("adminAbuseTimer").classList.remove("active");if($("adminAbuseDialogue"))$("adminAbuseDialogue").classList.remove("active");if($("adminAbuseMissionHUD"))$("adminAbuseMissionHUD").style.display="none";document.body.classList.remove("admin-abuse-result-lock");hide(confirm);hide(end);if(typeof window.setScreen==="function")window.setScreen("title");
+ if($("adminAbuseBoostHUD"))$("adminAbuseBoostHUD").classList.remove("active");if($("adminAbuseTimer"))$("adminAbuseTimer").classList.remove("active");if($("adminAbuseDialogue"))$("adminAbuseDialogue").classList.remove("active");if($("adminAbuseMissionHUD"))$("adminAbuseMissionHUD").style.display="none";document.body.classList.remove("admin-abuse-result-lock");hide(confirm);hide(end);if(typeof window.setScreen==="function")window.setScreen(window.adminAbuseJoined?"christmasSetup":"title");
 }
 function start(){
  if(!testMode&&(Date.now()<from||Date.now()>=until))return;
@@ -17020,7 +17020,7 @@ function advanceStep2Mode(){
       const heading=document.getElementById("christmasLifeConfirmHeading");const detail=document.getElementById("christmasLifeConfirmText");const hint=document.getElementById("christmasLifeConfirmHint");const retryButton=document.getElementById("christmasLifeRetryButton");
       if(heading)heading.textContent=christmasLives>0?"💥 障害物にぶつかった！":"🏁 ストックがなくなった！";
       if(detail)detail.textContent=christmasLives>0?"ストックを1つ失ったよ。":"3つのストックをすべて使い切ったよ。";
-      if(hint)hint.textContent=christmasLives>0?"残りのストックで、このステージに再挑戦できるよ。":"今回の挑戦はここで終了。ソリの色選択に戻ろう。";
+      if(hint)hint.textContent=christmasLives>0?"残りのストックで、このステージに再挑戦できるよ。":"新しいソリを選んで、同じステージから再開しよう。";
       if(retryButton)retryButton.style.display=christmasLives>0?"inline-block":"none";
       if(overlay)overlay.style.display="flex";
       return;
@@ -17036,6 +17036,7 @@ function advanceStep2Mode(){
   }
   function updateChristmasMission(now){
     if(!mission||mission.ended)return;
+    if(window.adminAbuseActive&&window.adminAbusePaused){missionLast=now;missionRaf=requestAnimationFrame(updateChristmasMission);return;}
     const dt=Math.min(.04,(now-missionLast)/1000||0);missionLast=now;
     const adminVerticalMultiplier=window.adminAbuseActive&&typeof window.adminAbuseGetVerticalSpeedMultiplier==="function"?window.adminAbuseGetVerticalSpeedMultiplier():1;
     if(mission.keys.up||mission.keys.w||mission.keys.arrowup)mission.y-=mission.speed*adminVerticalMultiplier*dt;
@@ -17228,7 +17229,7 @@ function advanceStep2Mode(){
   };
   window.returnChristmasToSledSetup=function(){
     const overlay=document.getElementById("christmasLifeConfirm");if(overlay)overlay.style.display="none";
-    window.christmasRetired=false;window.christmasFinalResults=false;cancelAnimationFrame(missionRaf);mission=null;currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");
+    window.christmasRetired=false;window.christmasFinalResults=false;cancelAnimationFrame(missionRaf);mission=null;christmasLives=3;updateChristmasHeartDisplays();setScreen("christmasSetup");
   };
   window.continueChristmasMission=function(){
     if(window.christmasRetired||window.christmasFinalResults){window.christmasRetired=false;window.christmasFinalResults=false;cancelAnimationFrame(missionRaf);mission=null;currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");return;}

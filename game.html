@@ -15781,7 +15781,7 @@ function begin(){
  lines.forEach(([t,line],i)=>later(t,()=>{say(line,t);const my=token,next=lines[i+1],d=next?Math.max(2,next[0]-t):8;scheduled.push(setTimeout(()=>{if(active&&token===my&&$("adminAbuseDialogue"))$("adminAbuseDialogue").classList.remove("active")},d*1000))}));
  later(7,()=>{invincible(300);activateVerticalSpeed(2,300)});
  later(180,()=>setBoost({luck:1,attack:1,speed:1,soul:1,points:1}));
- later(189,()=>spawnBoxes(2,"👑"));
+ later(189,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("admin",2));
  later(434,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("diamond",5,1));
  later(455,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("gold",10,100));
  later(260,startMissionOne);

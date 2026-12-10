@@ -4967,8 +4967,8 @@ body {
     <h3>🎰 無料ルーレット</h3>
     <p class="roulette-sub">2時間に1回チャレンジ！</p>
     <div id="campusFreeRouletteWheel" aria-hidden="true"></div>
-    <button id="campusFreeRouletteSpin" type="button">🔒 コード入力で解放</button>
-    <p id="campusFreeRouletteStatus" role="status" aria-live="polite">🔒 ロック中：スペシャルコード「ruret」で解放</p>
+    <button id="campusFreeRouletteSpin" type="button">無料で回す！</button>
+    <p id="campusFreeRouletteStatus" role="status" aria-live="polite">🎁 無料で回せるよ！</p>
     <div id="campusFreeRouletteResult" role="status" aria-live="polite" style="margin:8px auto 0;padding:10px;border:2px solid #fbbf24;border-radius:10px;background:#1c1917;color:#fff;font-weight:bold;min-height:42px;text-align:center;">🎁 当選結果はここに表示されます</div>
     <div id="campusFreeRouletteOdds">💰 ゴールド100：50%<br>💰 ゴールド500：20%<br>💎×3：20%<br>💎×2＆ゴールド300：5%<br>🔁 もう一回：4.8%<br>🌟 スキン解放：0.2%</div>
   </section>
@@ -14670,7 +14670,7 @@ body.step2-admin-enabled #adminPanel{
  const STORAGE='oekakiCampusFreeRouletteNextAtV1';
  const UNLOCK_STORAGE='oekakiCampusFreeRouletteUnlockedV1';
  const BONUS_STORAGE='oekakiCampusFreeRouletteBonusV1';
- let unlocked=false;try{unlocked=localStorage.getItem(UNLOCK_STORAGE)==='true';}catch(e){}
+ let unlocked=true;try{localStorage.setItem(UNLOCK_STORAGE,'true');}catch(e){}
  window.unlockCampusFreeRoulette=()=>{
   unlocked=true;try{localStorage.setItem(UNLOCK_STORAGE,'true')}catch(e){}
   update();status.textContent='🔓 ルーレット解放！無料で回せるよ！';
@@ -14716,11 +14716,6 @@ body.step2-admin-enabled #adminPanel{
  const nextAt=()=>{try{return Number(localStorage.getItem(STORAGE)||0)||0}catch(e){return 0}};
  const saveNextAt=t=>{try{localStorage.setItem(STORAGE,String(t))}catch(e){}};
  const update=()=>{
-  if(!unlocked){
-   spin.disabled=false;spin.textContent='🔒 コード入力で解放';
-   status.textContent='🔒 ロック中：🤫スペシャルコードで「ruret」を入力';
-   return;
-  }
   const left=nextAt()-Date.now();
   if(bonusSpins>0){spin.disabled=spinning;spin.textContent='🔁 もう一回回す';status.textContent='ボーナススピン '+bonusSpins+'回！';return;}
   if(left<=0){spin.disabled=spinning;spin.textContent='無料で回す！';status.textContent='🎁 無料で回せるよ！';}
@@ -14728,7 +14723,6 @@ body.step2-admin-enabled #adminPanel{
  };
  const pick=()=>{let v=Math.random()*100;for(const p of prizes){v-=p.rate;if(v<0)return p;}return prizes[0];};
  const spinNow=(ignoreTimer=false)=>{
-  if(!unlocked){if(!ignoreTimer){const hush=document.getElementById('hushBtn');if(hush)hush.click();status.textContent='🤫 スペシャルコード画面で「ruret」を入力してね。';}return false;}
   if(spinning)return false;
   const isBonus=bonusSpins>0;
   if(!ignoreTimer&&!isBonus&&nextAt()>Date.now()){update();return false;}
@@ -14753,7 +14747,6 @@ body.step2-admin-enabled #adminPanel{
   return true;
  };
  window.adminSpinCampusFreeRoulette=()=>{
-  if(!unlocked){status.textContent='🔒 先にスペシャルコード「ruret」でルーレットを解放してね。';return false;}
   const ok=spinNow(true);
   if(ok)status.textContent='👑 管理者操作：タイマーを無視して抽選中！';
   return ok;

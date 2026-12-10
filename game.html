@@ -9232,6 +9232,8 @@ function update() {
     const box = boxes[i];
     if (Math.hypot(p.x - box.x, p.y - box.y) < 45) {
       if(box.adminAbuseGold5000||box.item==="adminAbuseGold5000"){coins+=5000;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);showBattlePickupNotice("💰 ゴールド5000G GET！");boxes.splice(i,1);continue;}
+      if(box.adminAbuseRewardType==="gold"){const amount=Math.max(0,Math.floor(Number(box.adminAbuseRewardAmount)||100));coins+=amount;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);showBattlePickupNotice("💰 ゴールド"+amount+"G GET！");boxes.splice(i,1);continue;}
+      if(box.adminAbuseRewardType==="diamond"){const amount=Math.max(1,Math.floor(Number(box.adminAbuseRewardAmount)||1));if(typeof window.addMADiamonds==="function")window.addMADiamonds(amount);showBattlePickupNotice("💎 "+amount+"個 GET！");boxes.splice(i,1);continue;}
       if (box.item === "🎃") { boxes.splice(i, 1); window.startHalloweenRoulette && window.startHalloweenRoulette(); continue; }
       if (box.item === "👑") { boxes.splice(i, 1); window.startAdminBoxRoulette && window.startAdminBoxRoulette(); continue; }
       if (box.item === "🛰️") {
@@ -9426,7 +9428,7 @@ function draw() {
   });
   ctx.font = "32px serif";
   boxes.forEach(box => {
-    const icon = box.item === "👑" ? "👑" : box.item === "🎃" ? "🎃" : box.item === "🛰️" ? "🛰️" : "🎁";
+    const icon = box.adminAbuseRewardType==="diamond" ? "💎" : box.adminAbuseRewardType==="gold" ? "💰" : box.item === "👑" ? "👑" : box.item === "🎃" ? "🎃" : box.item === "🛰️" ? "🛰️" : "🎁";
     if (box.item === "👑") {
       ctx.save();
       ctx.beginPath(); ctx.arc(box.x, box.y - 12, 23, 0, Math.PI * 2);
@@ -15780,6 +15782,8 @@ function begin(){
  later(7,()=>{invincible(300);activateVerticalSpeed(2,300)});
  later(180,()=>setBoost({luck:1,attack:1,speed:1,soul:1,points:1}));
  later(189,()=>spawnBoxes(2,"👑"));
+ later(434,()=>{for(let i=0;i<5;i++)boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:"💎",adminAbuseRewardType:"diamond",adminAbuseRewardAmount:1})});
+ later(455,()=>{for(let i=0;i<10;i++)boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:"💰",adminAbuseRewardType:"gold",adminAbuseRewardAmount:100})});
  later(260,startMissionOne);
  later(372,()=>setTemporarySkin("santa"));
  let santaAttributePrevious=null;
@@ -15789,6 +15793,9 @@ function begin(){
  later(421,()=>{if(typeof window.addInventoryItem==="function"){for(let i=0;i<5;i++)window.addInventoryItem("🎃:zombie")}});
  later(512,()=>{spawnSatelliteBoxes(3);spawnBoxes(3,"👑")});
  later(533,()=>{spawnBoxes(5,"🎃");spawnBoxes(5,"🎁")});
+ later(539,()=>{for(let i=0;i<4;i++)boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:"💎",adminAbuseRewardType:"diamond",adminAbuseRewardAmount:1})});
+ later(602,()=>spawnBoxes(20,"🎁"));
+ later(770,()=>spawnBoxes(3,"👑"));
  later(574,()=>{mission.one=false;mission.oneFailed=false;mission.oneState="waiting";missionSave();startMissionOne()});
  later(616,()=>{window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased.wrty=true;try{localStorage.setItem("adminAbuseCodeReleased_20261205_wrty","true")}catch(e){}});
  later(637,()=>{window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased.diy=true;try{localStorage.setItem("adminAbuseCodeReleased_20261205_diy","true")}catch(e){}});
@@ -15804,6 +15811,7 @@ function begin(){
  later(1024,()=>setBoost({luck:2.5,attack:2.5,speed:2.5,soul:2.5,points:2.5}));
  later(1115,()=>giveDiamonds(7));
  later(1150,()=>{if(Array.isArray(boxes))boxes.push({x:420,y:250,item:"💰",adminAbuseGold5000:true})});
+ later(1303,()=>{for(let i=0;i<10;i++)boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:"💎",adminAbuseRewardType:"diamond",adminAbuseRewardAmount:1})});
  later(1471,()=>{window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased.sikp=true;window.adminAbuseCodesReleased.rue=true;["sikp","rue"].forEach(c=>{try{localStorage.setItem("adminAbuseCodeReleased_20261212_"+c,"true")}catch(e){}});spawnBoxes(2,"📦")});
 
 }

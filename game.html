@@ -15840,7 +15840,7 @@ function start(){
  window.adminAbuseChristmasPending=true;window.adminAbuseJoined=true;window.adminAbusePaused=false;pauseStartedAt=0;
  document.body.classList.remove("mobile-mode");
  missionLoad();missionStatus();
- if(testMode){if(typeof window.startChristmasMission==="function"){window.startChristmasMission();if(window.adminAbuseChristmasPending&&typeof window.adminAbuseBeginFromChristmas==="function")window.adminAbuseBeginFromChristmas();}else{window.adminAbuseChristmasPending=false;if($("msg"))$("msg").textContent="クリスマスミッション本体を読み込めませんでした。";}return;}
+ if(testMode){if(typeof window.startChristmasMission==="function"){window.adminAbuseChristmasPending=false;window.startChristmasMission();begin();if(!active&&$("msg"))$("msg").textContent="⚠️ ADMIN ABUSE本体を開始できませんでした。";}else{window.adminAbuseChristmasPending=false;if($("msg"))$("msg").textContent="クリスマスミッション本体を読み込めませんでした。";}return;}
  if(typeof window.openChristmasMapSetup==="function")window.openChristmasMapSetup();
  else {window.adminAbuseChristmasPending=false;if($("msg"))$("msg").textContent="クリスマスマップを読み込めませんでした。";}
 }

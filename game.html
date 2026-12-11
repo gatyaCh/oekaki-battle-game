@@ -15863,9 +15863,12 @@ function start(){
  window.adminAbuseChristmasPending=true;window.adminAbuseJoined=true;window.adminAbusePaused=false;pauseStartedAt=0;
  document.body.classList.remove("mobile-mode");
  missionLoad();missionStatus();
- if(testMode){if(typeof window.startChristmasMission==="function"){window.adminAbuseChristmasPending=false;window.startChristmasMission();begin();if(!active&&$("msg"))$("msg").textContent="⚠️ ADMIN ABUSE本体を開始できませんでした。";}else{window.adminAbuseChristmasPending=false;if($("msg"))$("msg").textContent="クリスマスミッション本体を読み込めませんでした。";}return;}
- if(typeof window.openChristmasMapSetup==="function")window.openChristmasMapSetup();
- else {window.adminAbuseChristmasPending=false;if($("msg"))$("msg").textContent="クリスマスマップを読み込めませんでした。";}
+ if(typeof window.openChristmasMapSetup==="function"){
+   window.openChristmasMapSetup();
+ }else{
+   window.adminAbuseChristmasPending=false;
+   if($("msg"))$("msg").textContent="クリスマスマップのソリ選択画面を読み込めませんでした。";
+ }
 }
 window.adminAbuseStartOnCountdown=function(){if(window.adminAbuseCountdownPending&&!active){window.adminAbuseCountdownPending=false;begin()}};
 function updateButton(){const b=$("adminAbuseOpenBtn");if(!b)return;const now=Date.now(),open=now>=from&&now<until,ended=now>=until;b.disabled=!open;b.textContent=open?"👑 ADMIN ABUSE　開催中":ended?"👑 ADMIN ABUSE　終了":"👑 ADMIN ABUSE　12/12　22:00~22:25";b.title=open?"開催中！クリックして参加":ended?"今回の開催時間は終了しました":"開催時刻までお待ちください";b.style.background=open?"linear-gradient(135deg,#a5f3fc,#67e8f9)":"linear-gradient(135deg,#e5e7eb,#9ca3af)";b.style.borderColor=open?"#0891b2":"#6b7280";b.style.color=open?"#164e63":"#374151";b.style.opacity=open?"1":"0.65";b.style.cursor=open?"pointer":"not-allowed"}

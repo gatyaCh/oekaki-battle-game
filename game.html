@@ -17157,7 +17157,7 @@ function advanceStep2Mode(){
       const overlay=document.getElementById("christmasLifeConfirm");
       const heading=document.getElementById("christmasLifeConfirmHeading");const detail=document.getElementById("christmasLifeConfirmText");const hint=document.getElementById("christmasLifeConfirmHint");const retryButton=document.getElementById("christmasLifeRetryButton");
       if(heading)heading.textContent=christmasLives>0?"💥 障害物にぶつかった！":"🏁 ストックがなくなった！";
-      if(detail)detail.textContent=christmasLives>0?"ストックを1つ失ったよ。":"3つのストックをすべて使い切ったよ。";
+      if(detail)detail.textContent=christmasLives>0?"ストックを1つ失ったよ。":"すべてのストックを使い切ったよ。";
       if(hint)hint.textContent=christmasLives>0?"残りのストックで、このステージに再挑戦できるよ。":"新しいソリを選んで、同じステージから再開しよう。";
       if(retryButton)retryButton.style.display=christmasLives>0?"inline-block":"none";
       if(overlay)overlay.style.display="flex";

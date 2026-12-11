@@ -15863,7 +15863,7 @@ function syncAdminAbuseBoostHud(christmasVisible){
   document.body.appendChild(christmas);
  }
  const activeNow=!!active;
- if(normal){normal.style.setProperty("display",activeNow&&!mission?"block":"none","important");normal.style.visibility=activeNow&&!mission?"visible":"hidden";}
+ if(normal){const showNormal=activeNow&&!mission;normal.style.setProperty("display",showNormal?"block":"none","important");normal.style.setProperty("visibility",showNormal?"visible":"hidden","important");normal.style.setProperty("opacity",showNormal?"1":"0","important");}
  christmas.style.setProperty("display",activeNow&&mission?"block":"none","important");
  christmas.style.setProperty("visibility",activeNow&&mission?"visible":"hidden","important");
  const put=(id,value)=>{const el=$(id);if(el)el.textContent=value;};

@@ -14786,6 +14786,29 @@ body.step2-admin-enabled #adminPanel{
 })();
 </script>
 
+<style id="admin-abuse-christmas-overlay-fix">
+/* クリスマス画面(z-index:2000100)より前面にADMIN ABUSEの表示を固定 */
+body #adminAbuseDialogue,
+body #adminAbuseDialogue.active{
+ position:fixed!important;left:50%!important;top:max(10px,3vh)!important;
+ transform:translateX(-50%)!important;z-index:2147483000!important;
+ display:block!important;visibility:visible!important;opacity:1!important;
+ pointer-events:none!important;
+}
+body #adminAbuseDialogue:not(.active){display:none!important}
+body #adminAbuseBoostHUD,
+body #adminAbuseBoostHUD.active{
+ position:fixed!important;right:12px!important;bottom:12px!important;
+ left:auto!important;top:auto!important;z-index:2147483001!important;
+ visibility:visible!important;pointer-events:none!important;
+}
+body #adminAbuseBoostHUD:not(.active){display:none!important}
+body #adminAbuseTimer.active,
+body #adminAbuseFusionTimer.active,
+body #adminAbuseAbilityHUD{
+ z-index:2147483002!important;
+}
+</style>
 </body>
 </html>
 

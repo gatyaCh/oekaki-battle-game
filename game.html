@@ -17182,7 +17182,7 @@ function advanceStep2Mode(){
     mission.adminCodeCrates=(mission.adminCodeCrates||[]).filter(crate=>crate.x>-60&&!crate.claimed);
     mission.targets.forEach(t=>t.x-=(205+(mission.stage-1)*20)*dt);
     mission.targets=mission.targets.filter(t=>t.x>-60&&!t.delivered);
-    const hitObjects=mission.invincibleTimer<=0?mission.hazards.filter(o=>o.type!=="counterSnowball"&&o.type!=="gift"&&Math.hypot(o.x-mission.playerX,o.y-mission.y)<o.r+24):[];
+    const adminAbuseInvincible=!!(window.adminAbuseActive&&Date.now()<(Number(window.adminAbuseEventInvincibleUntil)||0));const hitObjects=(mission.invincibleTimer<=0&&!adminAbuseInvincible)?mission.hazards.filter(o=>o.type!=="counterSnowball"&&o.type!=="gift"&&Math.hypot(o.x-mission.playerX,o.y-mission.y)<o.r+24):[];
     if(hitObjects.length){
       mission.hits++;
       if(window.adminAbuseActive&&typeof window.adminAbuseTrySecondChance==="function"&&window.adminAbuseTrySecondChance()){

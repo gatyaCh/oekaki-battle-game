@@ -7960,7 +7960,7 @@ function showResult(cleared) {
     '<br>全敵撃破：'+(allEnemiesDefeated?"✅":"❌")+
     '　復活未使用：'+(!reviveUsed?"✅":"❌")+
     '　必殺技未使用：'+(!specialUsed?"✅":"❌")+
-    '　総ダメージ200以下：'+(totalDamageTaken<=200?"✅":"❌");
+    '　総ダメージ400以下：'+(totalDamageTaken<=400?"✅":"❌");
   // ゲームオーバー時は制度表側のボタンをリトライにする。
   // クリア時は今までどおり「結果画面へ戻る」。
   const resultBackBtn = document.getElementById("resultBackBtn");

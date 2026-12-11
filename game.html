@@ -8844,7 +8844,11 @@ function updateBossSpecial(dt) {
         const m=bossSpecialObjects.find(o=>o.type==="meteor"&&!o.active);
         if(m){
           m.active=true;
-          bossSpecialDamage(45);
+          // Stage 7の隕石は予告円（半径110px）の範囲内にいる場合だけ命中する。
+          // 円の外にいるプレイヤーにはダメージを与えない。
+          if(Math.hypot(p.x-m.x,p.y-m.y)<=110+p.r){
+            bossSpecialDamage(45);
+          }
           s.meteorIndex++;
         }
       }

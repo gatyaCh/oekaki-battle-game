@@ -15857,22 +15857,22 @@ function syncAdminAbuseBoostHud(christmasVisible){
  let christmas=$("adminAbuseChristmasBoostHUD");
  if(!christmas){
   christmas=document.createElement("div");christmas.id="adminAbuseChristmasBoostHUD";
-  christmas.innerHTML='<div style="font-size:14px;font-weight:900;color:#fde68a;margin-bottom:5px">🎄 クリスマスマップ専用ブースト</div><div>☘️ 運 <b id="adminAbuseXmasLuck">×1</b></div><div>⚔️ 攻撃 <b id="adminAbuseXmasAttack">×1</b></div><div>👟 移動 <b id="adminAbuseXmasSpeed">×1</b></div><div>✨ ポイント <b id="adminAbuseXmasPoints">×1</b></div><div id="adminAbuseXmasEffects" style="margin-top:4px;color:#a5f3fc">🎁 特別効果：なし</div>';
-  christmas.style.cssText="display:none;position:fixed;right:14px;bottom:14px;z-index:2147483001;padding:9px 12px;border:2px solid #38bdf8;border-radius:12px;background:rgba(8,35,55,.96);color:#fff;font-weight:800;font-size:14px;line-height:1.55;min-width:180px;box-shadow:0 4px 18px #0009;pointer-events:none;text-shadow:0 1px 2px #000";
-  christmas.querySelectorAll("b").forEach(b=>{b.style.color="#fde68a";b.style.marginLeft="10px";});
+  christmas.innerHTML='<div style="font-size:14px;font-weight:900;color:#fde68a;margin-bottom:6px">🎄 ADMIN ABUSE 特別効果</div><div>🛡️ 無敵時間 <b id="adminAbuseXmasInvincible">発動待ち</b></div><div>💖 セカンドチャンス <b id="adminAbuseXmasSecond">発動待ち</b></div><div>👟 移動速度 <b id="adminAbuseXmasMove">通常</b></div>';
+  christmas.style.cssText="display:none;position:fixed;right:14px;bottom:14px;z-index:2147483001;padding:10px 13px;border:2px solid #38bdf8;border-radius:12px;background:rgba(8,35,55,.97);color:#fff;font-weight:800;font-size:14px;line-height:1.7;min-width:205px;box-shadow:0 4px 18px #0009;pointer-events:none;text-shadow:0 1px 2px #000";
+  christmas.querySelectorAll("b").forEach(b=>{b.style.color="#fde68a";b.style.marginLeft="8px";});
   document.body.appendChild(christmas);
  }
  const activeNow=!!active;
  if(normal){const showNormal=activeNow&&!mission;normal.style.setProperty("display",showNormal?"block":"none","important");normal.style.setProperty("visibility",showNormal?"visible":"hidden","important");normal.style.setProperty("opacity",showNormal?"1":"0","important");}
  christmas.style.setProperty("display",activeNow&&mission?"block":"none","important");
  christmas.style.setProperty("visibility",activeNow&&mission?"visible":"hidden","important");
+ const ability=$("adminAbuseAbilityHUD");if(ability&&mission)ability.style.setProperty("display","none","important");
+ const now=eventElapsed(),fmt=s=>{const n=Math.max(0,Math.ceil(s));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");};
+ const inv=Math.max(0,(Number(window.adminAbuseEventInvincibleUntil)||0)-Date.now());
  const put=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
- put("adminAbuseXmasLuck","×"+boost.luck);put("adminAbuseXmasAttack","×"+boost.attack);put("adminAbuseXmasSpeed","×"+boost.speed);put("adminAbuseXmasPoints","×"+boost.points);
- const effects=[];const now=eventElapsed();const fmt=s=>{const n=Math.max(0,Math.ceil(s));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");};
- if(now<verticalSpeedUntil)effects.push("👟 上下移動速度 ×"+verticalSpeedMultiplier+"（"+fmt(verticalSpeedUntil-now)+"）");
- const inv=Math.max(0,(Number(window.adminAbuseEventInvincibleUntil)||0)-Date.now());if(inv>0)effects.push("🛡️ 無敵（"+fmt(inv/1000)+"）");
- if(now<secondChanceUntil)effects.push("💖 セカンドチャンス（"+fmt(secondChanceUntil-now)+"）");
- put("adminAbuseXmasEffects",effects.length?"🎁 特別効果："+effects.join(" / "):"🎁 特別効果：なし");
+ put("adminAbuseXmasInvincible",inv>0?fmt(inv/1000):"発動していません");
+ put("adminAbuseXmasSecond",now<secondChanceUntil?"30%で障害物を回避（"+fmt(secondChanceUntil-now)+"）":"発動していません");
+ put("adminAbuseXmasMove",now<verticalSpeedUntil?"上下移動 ×"+verticalSpeedMultiplier+"（"+fmt(verticalSpeedUntil-now)+"）":"通常速度");
 }
 function tick(){const christmasScreen=document.getElementById("christmasMissionScreen");const christmasMissionVisible=!!(christmasScreen&&!christmasScreen.classList.contains("hidden"));if(window.adminAbusePaused&&christmasMissionVisible&&active&&typeof window.adminAbuseResume==="function")window.adminAbuseResume();if(window.adminAbusePaused)return;const left=Math.max(0,duration-Math.floor((Date.now()-startAt)/1000));const timer=$("adminAbuseTimer");if(timer){timer.textContent="👑 ADMIN ABUSE　"+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");timer.style.setProperty("display","block","important");timer.style.setProperty("visibility","visible","important");timer.style.setProperty("opacity","1","important");timer.style.setProperty("z-index","2147483002","important");}const fusionTimer=$("adminAbuseFusionTimer"),fusionLeft=Math.max(0,Math.ceil(((Number(window.adminAbuseFusionTimerUntil)||0)-Date.now())/1000));if(fusionTimer&&fusionTimer.classList.contains("active")){fusionTimer.textContent="⚗️ ヒューズマシン　"+String(Math.floor(fusionLeft/60)).padStart(2,"0")+":"+String(fusionLeft%60).padStart(2,"0");fusionTimer.style.setProperty("visibility","visible","important");fusionTimer.style.setProperty("z-index","2147483002","important");if(!fusionLeft)fusionTimer.classList.remove("active")}syncAdminAbuseBoostHud(christmasMissionVisible);const dialogue=$("adminAbuseDialogue");if(dialogue&&dialogue.classList.contains("active")){dialogue.style.setProperty("display","block","important");dialogue.style.setProperty("visibility","visible","important");dialogue.style.setProperty("opacity","1","important");dialogue.style.setProperty("z-index","2147483000","important");}updateInvincibleHud();updateAbilityHud();if(!left)finish()}
 function finish(){

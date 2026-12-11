@@ -15833,6 +15833,7 @@ function finish(){
  restoreTemporarySkin();window.adminAbuseActive=false;window.adminAbuseTestMode=false;window.adminAbuseFusionNoConsume=false;window.adminAbuseFusionSkipActive=false;window.adminAbuseFusionTimerUntil=0;if($("adminAbuseFusionTimer"))$("adminAbuseFusionTimer").classList.remove("active");testMode=false;window.adminAbuseEventInvincibleUntil=0;updateInvincibleHud();updateAbilityHud();window.adminAbuseEnemySpeedMultiplier=1;window.adminAbusePlayerSpeedMultiplier=1;window.adminAbuseLuckMultiplier=window.adminAbuseAttackMultiplier=window.adminAbuseSpeedMultiplier=window.adminAbuseSoulMultiplier=window.adminAbuseRankPointMultiplier=1;
  if($("adminAbuseBoostHUD"))$("adminAbuseBoostHUD").classList.remove("active");if($("adminAbuseTimer"))$("adminAbuseTimer").classList.remove("active");if($("adminAbuseDialogue"))$("adminAbuseDialogue").classList.remove("active");if($("adminAbuseMissionHUD"))$("adminAbuseMissionHUD").style.display="none";document.body.classList.remove("admin-abuse-result-lock");hide(confirm);hide(end);if(typeof window.setScreen==="function")window.setScreen(window.adminAbuseJoined?"christmasSetup":"title");
 }
+window.adminAbuseForceBegin=function(){if(testMode&&window.adminAbuseChristmasPending&&!active){window.adminAbuseChristmasPending=false;begin();return true;}return false;};
 function start(){
  if(!testMode&&(Date.now()<from||Date.now()>=until))return;
  hide(confirm);hide(end);window.adminAbusePending=false;window.halloweenWaveActive=false;window.halloweenWaveTestRequested=false;
@@ -17184,7 +17185,7 @@ function advanceStep2Mode(){
     mission.paused=false;
     const pauseBtn=document.getElementById("christmasPauseButton");if(pauseBtn)pauseBtn.style.display="block";
     const pauseOverlay=document.getElementById("christmasPauseOverlay");if(pauseOverlay)pauseOverlay.classList.remove("active");
-    setScreen("christmasMission");missionLast=performance.now();drawChristmasMission();missionRaf=requestAnimationFrame(updateChristmasMission);if(window.adminAbuseChristmasPending&&typeof window.adminAbuseBeginFromChristmas==="function"){setTimeout(()=>{if(window.adminAbuseChristmasPending)window.adminAbuseBeginFromChristmas();},0);}
+    setScreen("christmasMission");missionLast=performance.now();drawChristmasMission();missionRaf=requestAnimationFrame(updateChristmasMission);if(window.adminAbuseTestMode&&window.adminAbuseChristmasPending&&typeof window.adminAbuseForceBegin==="function"){const started=window.adminAbuseForceBegin();const msg=document.getElementById("christmasMissionMessage");if(!started&&msg)msg.textContent="⚠️ ADMIN ABUSE開始処理を確認できませんでした。";}
   };
   window.pauseChristmasMission=function(){
     if(!mission||mission.ended||mission.paused||currentScreen!=="christmasMission")return;

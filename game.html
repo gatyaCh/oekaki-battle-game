@@ -17184,7 +17184,7 @@ function advanceStep2Mode(){
     mission.paused=false;
     const pauseBtn=document.getElementById("christmasPauseButton");if(pauseBtn)pauseBtn.style.display="block";
     const pauseOverlay=document.getElementById("christmasPauseOverlay");if(pauseOverlay)pauseOverlay.classList.remove("active");
-    setScreen("christmasMission");missionLast=performance.now();drawChristmasMission();missionRaf=requestAnimationFrame(updateChristmasMission);
+    setScreen("christmasMission");missionLast=performance.now();drawChristmasMission();missionRaf=requestAnimationFrame(updateChristmasMission);if(window.adminAbuseChristmasPending&&typeof window.adminAbuseBeginFromChristmas==="function"){setTimeout(()=>{if(window.adminAbuseChristmasPending)window.adminAbuseBeginFromChristmas();},0);}
   };
   window.pauseChristmasMission=function(){
     if(!mission||mission.ended||mission.paused||currentScreen!=="christmasMission")return;

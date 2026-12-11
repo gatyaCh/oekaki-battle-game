@@ -4555,40 +4555,44 @@ body {
   25%,75% { background: #ffedd5; filter: saturate(1.8); box-shadow: 0 0 12px #fb923c; }
   50% { background: #fed7aa; box-shadow: 0 0 28px #ef4444, inset 0 0 28px #f97316; }
 }
-/* 🌀・🌪️ ヒューズ限定報酬の出現演出 */
-#fusionMainScreen #fusionRewardResult.fusion-swirl-monochrome,
-#fusionMainScreen #fusionRewardResult.fusion-swirl-blue,
-#fusionMainScreen #fusionRewardResult.fusion-tornado-storm {
-  position:relative; isolation:isolate; overflow:hidden;
-  padding:18px 12px; border-radius:16px; border:2px solid transparent;
+/* 🌀・🌪️ ヒューズ限定報酬の出現演出：画面内の配置に依存しない */
+#fusionRewardResult.fusion-swirl-monochrome,
+#fusionRewardResult.fusion-swirl-blue,
+#fusionRewardResult.fusion-tornado-storm {
+  position:relative; box-sizing:border-box; overflow:hidden;
+  padding:22px 14px!important; min-height:76px;
+  border-radius:16px; border:2px solid transparent;
 }
-#fusionMainScreen #fusionRewardResult.fusion-swirl-monochrome {
-  color:#fff!important; background:linear-gradient(135deg,#171717,#777,#222);
-  border-color:#e5e7eb; animation:fusionMonoFlash 1.15s ease-in-out both;
+#fusionRewardResult.fusion-swirl-monochrome {
+  color:#fff!important; background:linear-gradient(135deg,#171717,#777,#222)!important;
+  border-color:#e5e7eb!important; animation:fusionMonoFlash 1.15s ease-in-out both;
   text-shadow:0 0 8px #fff,0 2px 4px #000;
 }
-#fusionMainScreen #fusionRewardResult.fusion-swirl-blue {
-  color:#eaf8ff!important; background:linear-gradient(135deg,#082f49,#0284c7,#1e40af);
-  border-color:#7dd3fc; box-shadow:0 0 18px #38bdf8, inset 0 0 18px #bae6fd66;
+#fusionRewardResult.fusion-swirl-blue {
+  color:#eaf8ff!important; background:linear-gradient(135deg,#082f49,#0284c7,#1e40af)!important;
+  border-color:#7dd3fc!important; box-shadow:0 0 18px #38bdf8, inset 0 0 18px #bae6fd66;
   animation:fusionBlueArrival 1.5s ease-out both;
   text-shadow:0 0 9px #7dd3fc,0 2px 4px #082f49;
 }
-#fusionMainScreen #fusionRewardResult.fusion-tornado-storm {
-  color:#f8fafc!important; background:radial-gradient(ellipse,#475569 0%,#172033 65%,#020617 100%);
-  border-color:#bae6fd; box-shadow:0 0 20px #94a3b8;
+#fusionRewardResult.fusion-tornado-storm {
+  color:#f8fafc!important;
+  background:conic-gradient(from 0deg,#0f172a,#bae6fd,#334155,#e0f2fe,#0f172a)!important;
+  background-size:180% 180%;
+  border-color:#bae6fd!important; box-shadow:0 0 24px #94a3b8,inset 0 0 20px #020617;
   text-shadow:0 0 8px #e0f2fe,0 2px 4px #020617;
+  animation:fusionTornadoStorm 1.15s linear infinite, fusionTornadoPulse .55s ease-in-out infinite alternate;
 }
-#fusionMainScreen #fusionRewardResult.fusion-tornado-storm::before,
-#fusionMainScreen #fusionRewardResult.fusion-tornado-storm::after {
-  content:""; position:absolute; z-index:-1; pointer-events:none; left:50%; top:50%;
-  width:170%; height:170%; border:5px solid #e0f2fe99; border-radius:42%;
-  transform:translate(-50%,-50%) rotate(0deg);
-  box-shadow:0 0 12px #bae6fd, inset 0 0 18px #cbd5e155;
-  animation:fusionTornadoSpin .75s linear infinite;
+#fusionRewardResult.fusion-tornado-storm::before,
+#fusionRewardResult.fusion-tornado-storm::after {
+  content:""; position:absolute; z-index:0; pointer-events:none; left:50%; top:50%;
+  width:150%; height:130%; border:5px solid #e0f2fecc; border-radius:48%;
+  transform:translate(-50%,-50%) rotate(0deg) scaleX(.58);
+  box-shadow:0 0 16px #bae6fd, inset 0 0 20px #cbd5e188;
+  animation:fusionTornadoSpin .62s linear infinite;
 }
-#fusionMainScreen #fusionRewardResult.fusion-tornado-storm::after {
-  width:125%; height:125%; border-width:3px; border-color:#fff8;
-  animation-duration:1.1s; animation-direction:reverse;
+#fusionRewardResult.fusion-tornado-storm::after {
+  width:110%; height:100%; border-width:3px; border-color:#fff;
+  animation-duration:.9s; animation-direction:reverse;
 }
 @keyframes fusionMonoFlash {
   0%{filter:grayscale(1) brightness(.45);transform:scale(.94)}
@@ -4603,6 +4607,14 @@ body {
 @keyframes fusionTornadoSpin {
   from{transform:translate(-50%,-50%) rotate(0deg) scaleX(.72)}
   to{transform:translate(-50%,-50%) rotate(360deg) scaleX(.72)}
+}
+@keyframes fusionTornadoStorm {
+  from{background-position:0% 50%; filter:hue-rotate(0deg) brightness(.85)}
+  to{background-position:100% 50%; filter:hue-rotate(35deg) brightness(1.25)}
+}
+@keyframes fusionTornadoPulse {
+  from{box-shadow:0 0 10px #94a3b8,inset 0 0 10px #020617}
+  to{box-shadow:0 0 34px #e0f2fe,inset 0 0 28px #bae6fd}
 }
 @keyframes phoenixTextHeat {
   from { color: #c2410c; text-shadow: 0 0 3px #fb923c; }

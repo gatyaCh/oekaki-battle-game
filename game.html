@@ -16036,7 +16036,9 @@ function step2Move(obj,dx,dy,r){
   if(!positionBlocked(obj.x,ny,r))obj.y=ny;
 }
 function keepPlayerOutsideEnemyAttackRanges(oldX,oldY){
-  const cfg=(typeof step2Mode!=="undefined"&&step2Mode.active)?step2Mode.stages[step2Mode.index-1]:null;
+  // 通常マップでは敵の攻撃範囲を移動禁止エリアにしない。距離制限はSTEP 2専用。
+  if(typeof step2Mode==="undefined"||!step2Mode.active)return true;
+  const cfg=step2Mode.stages[step2Mode.index-1];
   let units=[];
   if(enemy&&enemy.hp>0){
     let range=55;

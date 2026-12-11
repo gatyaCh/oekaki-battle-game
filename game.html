@@ -5720,7 +5720,7 @@ function openTutorialFeature(){
     content.innerHTML='<p>実績を達成するとトロフィーを獲得できるよ。展示室では獲得状況と達成率を確認できるよ。</p><div class="tutorial-feature-grid"><div class="tutorial-feature-item"><b>🏆 獲得済み</b>獲得したトロフィーのアイコンと名前が表示されるよ。</div><div class="tutorial-feature-item"><b>❔ 未獲得</b>「？」を選ぶと、解除条件を確認できるよ。</div><div class="tutorial-feature-item"><b>📊 進行状況</b>獲得数と達成率で、あとどれくらい実績が残っているか分かるよ。</div></div><p>実績はゲーム内の条件を達成すると自動で記録されるよ。条件を確認して、いろいろな遊び方に挑戦してみよう！</p>';
   }else if(item.feature==="pause"){
     title.textContent="⏸️ ストップボタンのメニュー";
-    content.innerHTML='<p>バトル中に画面右側の<strong>⏸️</strong>を押すと、ゲームが一時停止して次のメニューが表示されるよ。</p><div class="tutorial-feature-grid"><div class="tutorial-feature-item"><b>▶️ ゲームに戻る</b>一時停止を解除して、バトルを再開するよ。</div><div class="tutorial-feature-item"><b>🗄️ アイテム保管庫</b>保管しているアイテムを確認・利用する画面を開くよ。</div><div class="tutorial-feature-item"><b>⚗️ ヒューズスキンマシン</b>バトルを止めたまま、ヒューズマシンを開けるよ。</div><div class="tutorial-feature-item"><b>🤫 スペシャルコード</b>コード入力画面を開くよ。</div><div class="tutorial-feature-item"><b>💾 セーブする</b>現在の戦闘状態を保存できるよ。</div><div class="tutorial-feature-item"><b>✏️ キャンバスへ戻る</b>バトルを終了して、キャンバス画面へ戻るよ。</div></div><p>メニューを閉じて再開するまで、バトルは一時停止したままだよ。</p>';
+    content.innerHTML='<p>バトル中に画面右側の<strong>⏸️</strong>を押すと、ゲームが一時停止して次のメニューが表示されるよ。</p><div class="tutorial-feature-grid"><div class="tutorial-feature-item"><b>▶️ ゲームに戻る</b>一時停止を解除して、バトルを再開するよ。</div><div class="tutorial-feature-item"><b>🗄️ アイテム保管庫</b>保管しているアイテムを確認・利用する画面を開くよ。</div><div class="tutorial-feature-item"><b>⚗️ ヒューズスキンマシン</b>バトルを止めたまま、ヒューズマシンを開けるよ。</div><div class="tutorial-feature-item"><b>🤫 スペシャルコード</b>コード入力画面を開くよ。</div><div class="tutorial-feature-item"><b>💾 セーブする</b>現在の戦闘状態を保存できるよ。</div><div class="tutorial-feature-item"><b>🏳️ リタイアする</b>その時点の戦績画面を表示して、バトルを終了するよ。</div></div><p>メニューを閉じて再開するまで、バトルは一時停止したままだよ。</p>';
   }
   document.getElementById("tutorialPanel").classList.add("hidden");overlay.classList.remove("hidden");
 }
@@ -12358,7 +12358,7 @@ body.mobile-mode #battlePickupNotice {
   function showPauseMenu(){
     window.gameSavePaused=true;pauseBtn.style.display="none";
     const codeBtn=document.getElementById("gameSpecialCodePauseBtn");if(codeBtn)codeBtn.style.display="none";
-    showOverlay("⏸️ ポーズ中",'<p>ゲームは一時停止中です。</p><div class="game-save-actions"><button id="gameSaveResumeBtn">▶️ ゲームに戻る</button><button id="gameSaveOpenInventoryBtn">🗄️ アイテム保管庫</button><button id="gameSaveOpenFusionBtn">⚗️ ヒューズスキンマシン</button><button id="gameSaveOpenSpecialCodeBtn">🤫 スペシャルコード</button><button id="gameSaveStartSaveBtn">💾 セーブする</button><button id="gameSaveReturnDrawBtn">✏️ キャンバスへ戻る</button></div>',true);
+    showOverlay("⏸️ ポーズ中",'<p>ゲームは一時停止中です。</p><div class="game-save-actions"><button id="gameSaveResumeBtn">▶️ ゲームに戻る</button><button id="gameSaveOpenInventoryBtn">🗄️ アイテム保管庫</button><button id="gameSaveOpenFusionBtn">⚗️ ヒューズスキンマシン</button><button id="gameSaveOpenSpecialCodeBtn">🤫 スペシャルコード</button><button id="gameSaveStartSaveBtn">💾 セーブする</button><button id="gameSaveRetireBtn">🏳️ リタイアする</button></div>',true);
   }
   window.returnToBattlePauseMenu=function(){if(window.gameSavePaused)showPauseMenu();};
   window.openBattleSpecialCodeFromPause=function(){
@@ -12402,6 +12402,14 @@ body.mobile-mode #battlePickupNotice {
   body.addEventListener("click",e=>{
     const t=e.target.closest("button");if(!t)return;
     if(t.id==="gameSaveResumeBtn"){overlay.classList.add("hidden");window.gameSavePaused=false;keys={};charging=false;refreshPauseButton();return;}
+    if(t.id==="gameSaveRetireBtn"){
+      // リタイアも通常の結果処理を通し、その時点の戦績・報酬を確定する。
+      overlay.classList.add("hidden");window.gameSavePaused=false;keys={};charging=false;
+      const codeBox=document.getElementById("specialCodeBox");if(codeBox)codeBox.classList.add("hidden");
+      showResult(false);
+      const status=document.getElementById("resultStatus");if(status)status.textContent="🏳️ RETIRED";
+      return;
+    }
     if(t.id==="gameSaveOpenFusionBtn"){overlay.classList.add("hidden");window.gameSavePaused=true;if(window.openFusionMachineFromPause)window.openFusionMachineFromPause();else showPauseMenu();return;}
     if(t.id==="gameSaveOpenSpecialCodeBtn"){window.openBattleSpecialCodeFromPause();return;}
     if(t.id==="gameSaveOpenInventoryBtn"){overlay.classList.add("hidden");if(window.openBattleInventoryFromPause)window.openBattleInventoryFromPause();else showPauseMenu();return;}

@@ -16230,7 +16230,7 @@ function updateStep2Mode(){
     let mx=bnx*radial+(-bny)*side*0.72,my=bny*radial+bnx*side*0.72;
     const ml=Math.hypot(mx,my)||1;
     const windFactor=cfg.kind==="jupiter"&&step2Mode.windBurst>0?0.12:1;
-    const bossSpeed=cfg.kind==="mercury"?1.05:0.9;
+    const bossSpeed=(cfg.kind==="mercury"?1.05:0.9)*1.2;
     step2Move(enemy,mx/ml*bossSpeed*windFactor,my/ml*bossSpeed*windFactor,enemy.r);
     if(cfg.kind==="jupiter"&&step2Mode.windBurst>0)step2Move(enemy,step2Mode.windX*2.6,step2Mode.windY*2.6,enemy.r);
   }
@@ -16239,6 +16239,13 @@ function updateStep2Mode(){
   if(cfg.kind==="mars"){
     if(bd<125&&step2Mode.bossAttack>=0.9){step2Mode.bossAttack=0;step2Mode.hazards.push({x:enemy.x,y:enemy.y,r:62,life:1.4,kind:"🔥"});}
     step2Mode.rangedTimer+=dt;if(step2Mode.rangedTimer>=2){step2Mode.rangedTimer=0;step2Fire(enemy.x,enemy.y,"🔥",30,3.1,true);}
+  }else{
+    // 遠距離攻撃を持たないボス（月・水星・木星）は、2秒ごとに🔴を発射する。
+    step2Mode.rangedTimer+=dt;
+    if(step2Mode.rangedTimer>=2){
+      step2Mode.rangedTimer=0;
+      step2Fire(enemy.x,enemy.y,"🔴",8,3.4,false);
+    }
   }
   if(cfg.kind==="mercury"){
     if(bd<68&&step2Mode.bossAttack>=0.8){step2Mode.bossAttack=0;step2DamagePlayer(30);}

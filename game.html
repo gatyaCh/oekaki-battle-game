@@ -6950,10 +6950,17 @@ dc.addEventListener("pointercancel", stopDraw, { passive: false });
 function clearCanvas() {
   if (locked) return;
   if (window.adminAbuseActive) { const m=document.getElementById("msg"); if(m)m.textContent="🚫 ADMIN ABUSE中はキャンバス操作できません。"; return; }
+  resetDrawingCanvasState();
+}
+function resetDrawingCanvasState() {
+  // 画面を離れたときは途中の線・入力中フラグを破棄し、見本だけの状態に戻す。
   pts = [];
-  redrawCanvas();
-  document.getElementById("result").textContent = "";
-  document.getElementById("battleBtn").classList.add("hidden");
+  drawing = false;
+  if (typeof redrawCanvas === "function") redrawCanvas();
+  const resultNode = document.getElementById("result");
+  if (resultNode) resultNode.textContent = "";
+  const battleButton = document.getElementById("battleBtn");
+  if (battleButton) battleButton.classList.add("hidden");
 }
 let weapon = "⚔️";
 function calcAvgDistToPolyline(points, isClosed = true) {
@@ -8054,6 +8061,7 @@ function retryFromGameOver() {
 }
 
 function resetGame() {
+  if (typeof resetDrawingCanvasState === "function") resetDrawingCanvasState();
   if (typeof step2Mode !== "undefined") { step2Mode.active = false; step2Mode.clearedStages=[]; }
   step2ClearBonusPending=false;
   drawAccuracyScore = 0; drawHpBonus = 0; drawAttackBonus = 0; drawBonusPending = false;
@@ -12399,7 +12407,7 @@ body.mobile-mode #battlePickupNotice {
       const data=saveSnapshot(),list=readSaves();
       list.unshift({id:String(Date.now())+"-"+Math.random().toString(36).slice(2,8),createdAt:new Date().toISOString(),data});
       if(!writeSaves(list)){message.textContent="保存に失敗しました。空き容量を確認してください。";return;}
-      window.gameSavePaused=false;keys={};charging=false;currentScreen="title";syncScreenVisibility();
+      window.gameSavePaused=false;keys={};charging=false;if(typeof resetDrawingCanvasState==="function")resetDrawingCanvasState();currentScreen="title";syncScreenVisibility();
       overlay.classList.add("hidden");pauseBtn.style.display="none";
       const label=document.getElementById("stageLabel");if(label)label.style.display="";
       const shop=document.getElementById("halloweenSoulShop");if(shop)shop.classList.add("hidden");
@@ -12439,7 +12447,7 @@ body.mobile-mode #battlePickupNotice {
     if(t.id==="gameSaveOpenFusionBtn"){overlay.classList.add("hidden");window.gameSavePaused=true;if(window.openFusionMachineFromPause)window.openFusionMachineFromPause();else showPauseMenu();return;}
     if(t.id==="gameSaveOpenSpecialCodeBtn"){window.openBattleSpecialCodeFromPause();return;}
     if(t.id==="gameSaveOpenInventoryBtn"){overlay.classList.add("hidden");if(window.openBattleInventoryFromPause)window.openBattleInventoryFromPause();else showPauseMenu();return;}
-    if(t.id==="gameSaveReturnDrawBtn"){overlay.classList.add("hidden");const codeBox=document.getElementById("specialCodeBox");if(codeBox&&typeof window.closeSpecialCodeBox==="function")window.closeSpecialCodeBox();else if(codeBox)codeBox.classList.add("hidden");const inventoryOverlay=document.getElementById("gameInventoryOverlay");if(inventoryOverlay)inventoryOverlay.classList.add("hidden");window.gameSavePaused=false;keys={};charging=false;if(typeof setScreen==="function")setScreen("draw");else{currentScreen="draw";syncScreenVisibility();}const pause=document.getElementById("gameSavePauseBtn");if(pause)pause.style.display="none";const msgNode=document.getElementById("msg");if(msgNode)msgNode.textContent="✏️ キャンバス画面に戻りました。武器を描き直して戦闘を開始できます。";return;}
+    if(t.id==="gameSaveReturnDrawBtn"){overlay.classList.add("hidden");if(typeof resetDrawingCanvasState==="function")resetDrawingCanvasState();const codeBox=document.getElementById("specialCodeBox");if(codeBox&&typeof window.closeSpecialCodeBox==="function")window.closeSpecialCodeBox();else if(codeBox)codeBox.classList.add("hidden");const inventoryOverlay=document.getElementById("gameInventoryOverlay");if(inventoryOverlay)inventoryOverlay.classList.add("hidden");window.gameSavePaused=false;keys={};charging=false;if(typeof setScreen==="function")setScreen("draw");else{currentScreen="draw";syncScreenVisibility();}const pause=document.getElementById("gameSavePauseBtn");if(pause)pause.style.display="none";const msgNode=document.getElementById("msg");if(msgNode)msgNode.textContent="✏️ キャンバス画面に戻りました。武器を描き直して戦闘を開始できます。";return;}
     if(t.id==="gameSaveStartSaveBtn"){confirmSave();return;}
     if(t.id==="gameSaveConfirmNo"){showPauseMenu();return;}
     if(t.id==="gameSaveConfirmYes"){commitSave();return;}

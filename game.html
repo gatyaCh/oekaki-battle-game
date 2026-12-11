@@ -14340,7 +14340,7 @@ body.step2-admin-enabled #adminPanel{
     return true;
    }
    if(entry.effect==="randomSkin"){
-    const candidates=["limited2_unknown2","limited2_unknown3","limited2_unknown4","fuse_egg","fuse_tree","fuse_otter","fuse_panda","fuse_bear","fuse_eggroll","fuse_swirl","fuse_tornado","secret_neon_fusion","secret_shield_evolved","secret_animal_trio"];
+    const candidates=["limited2_unknown2","limited2_unknown3","limited2_unknown4","fuse_egg","fuse_tree","fuse_otter","fuse_panda","fuse_bear","fuse_eggroll","fuse_swirl","fuse_tornado","fuse_phoenix","secret_neon_fusion","secret_shield_evolved","secret_animal_trio"];
     let data={};try{data=JSON.parse(localStorage.getItem("oekakiBattleSkinsV1")||"{}")||{};}catch(e){}
     const unlocked=Array.isArray(data.unlocked)?data.unlocked:[];
     const available=candidates.filter(id=>!unlocked.includes(id));

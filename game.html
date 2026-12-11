@@ -16970,6 +16970,13 @@ function advanceStep2Mode(){
     style.textContent=`
       .christmas-play-screen{position:fixed;inset:0;z-index:2000100;background:linear-gradient(#9bdcf4 0 58%,#f5fbff 58%);color:#173047;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
       .christmas-play-screen.hidden{display:none!important}
+      #christmasPauseButton{position:fixed;top:12px;right:14px;z-index:2000300;padding:10px 14px;border:2px solid #fff;border-radius:12px;background:#173047;color:#fff;font-size:22px;font-weight:900;box-shadow:0 3px 12px #0006}
+      #christmasPauseOverlay{position:fixed;inset:0;z-index:2000400;display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:#071525dd;color:#173047}
+      #christmasPauseOverlay.active{display:flex}
+      #christmasPauseOverlay .christmas-pause-card{width:min(420px,94vw);padding:26px 18px;border:3px solid #8ec9df;border-radius:18px;background:linear-gradient(145deg,#fff,#e8f7ff);text-align:center;box-shadow:0 12px 40px #0008}
+      #christmasPauseOverlay button{display:block;width:100%;margin:10px auto 0;padding:13px;border:0;border-radius:10px;background:#176b9b;color:#fff;font-size:17px;font-weight:900}
+      #christmasPauseOverlay button.secondary{background:#64748b}
+      @media(max-width:600px){#christmasPauseButton{top:6px;right:7px;padding:8px 11px;font-size:20px}}
       .christmas-play-card{width:min(980px,100%);background:#ffffffed;border:2px solid #83b9cc;border-radius:18px;padding:14px;box-shadow:0 12px 34px #1235;box-sizing:border-box;text-align:center}
       .christmas-play-card h2{margin:4px 0 8px}.christmas-play-card p{margin:5px}
       #christmasMissionCanvas{width:100%;max-height:62vh;aspect-ratio:900/500;display:block;border:2px solid #6b9db1;border-radius:12px;background:#e7f6ff;touch-action:none}
@@ -16988,6 +16995,7 @@ function advanceStep2Mode(){
       '<div id="christmasMissionResultScreen" class="christmas-play-screen hidden"><div class="christmas-play-card"><h2 id="christmasMissionResultHeading">🏆 クリスマスマップ戦績</h2><div id="christmasMissionRecord" style="font-size:18px;line-height:2;margin:18px"></div><p id="christmasMissionRewardText"></p><button type="button" class="christmas-mission-controls deliver" id="christmasMissionNextButton" onclick="window.continueChristmasMission()">元の画面に戻る</button></div></div>'
     ];
     screens.push('<div id="christmasLifeConfirm" class="christmas-life-confirm"><div class="christmas-life-confirm-card"><h2 id="christmasLifeConfirmHeading">💥 障害物にぶつかった！</h2><p id="christmasLifeConfirmText">ストックが1つ減ったよ。</p><div id="christmasLifeConfirmHearts" class="christmas-life-confirm-hearts">❤️❤️❤️</div><p id="christmasLifeConfirmHint">残りのストックを使って再挑戦できるよ。</p><button type="button" id="christmasLifeRetryButton" onclick="window.retryChristmasStage()">このステージを再挑戦</button><button type="button" class="secondary" onclick="window.returnChristmasToSledSetup()">ソリの色選択に戻る</button></div></div>');
+    screens.push('<button type="button" id="christmasPauseButton" aria-label="ポーズ" onclick="window.pauseChristmasMission()">⏸️</button><div id="christmasPauseOverlay" role="dialog" aria-modal="true" aria-label="ポーズ中"><div class="christmas-pause-card"><h2>⏸️ ポーズ中</h2><p>ゲームは一時停止中です。</p><button type="button" onclick="window.resumeChristmasMission()">▶️ ゲームに戻る</button><button type="button" class="secondary" onclick="window.cancelChristmasMission()">ミッションを中断</button></div></div>');
     screens.forEach(html=>{const t=document.createElement("template");t.innerHTML=html;document.body.appendChild(t.content);});
   }
   function drawChristmasMission(){
@@ -17066,6 +17074,7 @@ function advanceStep2Mode(){
   }
   function updateChristmasMission(now){
     if(!mission||mission.ended)return;
+    if(mission.paused){missionLast=now;return;}
     if(window.adminAbuseActive&&window.adminAbusePaused){missionLast=now;missionRaf=requestAnimationFrame(updateChristmasMission);return;}
     const dt=Math.min(.04,(now-missionLast)/1000||0);missionLast=now;
     const adminVerticalMultiplier=window.adminAbuseActive&&typeof window.adminAbuseGetVerticalSpeedMultiplier==="function"?window.adminAbuseGetVerticalSpeedMultiplier():1;
@@ -17130,7 +17139,7 @@ function advanceStep2Mode(){
     if(!mission.ended)missionRaf=requestAnimationFrame(updateChristmasMission);
   }
   function deliverChristmasGift(){
-    if(!mission||mission.ended)return;
+    if(!mission||mission.ended||mission.paused)return;
     if(mission.stage===8){
       const ball=mission.hazards.find(o=>o.type==="counterSnowball"&&!o.reflected&&Math.abs(o.x-mission.playerX)<92&&Math.abs(o.y-mission.y)<58);
       const message=document.getElementById("christmasMissionMessage");
@@ -17166,7 +17175,25 @@ function advanceStep2Mode(){
     const message=document.getElementById("christmasMissionMessage");if(message)message.textContent="障害物を避けよう！たまに飛んでくる🎁に触れるとボーナス！";
     const lifeOverlay=document.getElementById("christmasLifeConfirm");if(lifeOverlay)lifeOverlay.style.display="none";
     updateChristmasHeartDisplays();
+    mission.paused=false;
+    const pauseBtn=document.getElementById("christmasPauseButton");if(pauseBtn)pauseBtn.style.display="block";
+    const pauseOverlay=document.getElementById("christmasPauseOverlay");if(pauseOverlay)pauseOverlay.classList.remove("active");
     setScreen("christmasMission");missionLast=performance.now();drawChristmasMission();missionRaf=requestAnimationFrame(updateChristmasMission);
+  };
+  window.pauseChristmasMission=function(){
+    if(!mission||mission.ended||mission.paused||currentScreen!=="christmasMission")return;
+    mission.paused=true;mission.keys=Object.create(null);cancelAnimationFrame(missionRaf);
+    const overlay=document.getElementById("christmasPauseOverlay");if(overlay)overlay.classList.add("active");
+    const btn=document.getElementById("christmasPauseButton");if(btn)btn.style.display="none";
+    if(window.adminAbuseActive&&typeof window.adminAbusePause==="function")window.adminAbusePause();
+  };
+  window.resumeChristmasMission=function(){
+    if(!mission||mission.ended||!mission.paused)return;
+    const overlay=document.getElementById("christmasPauseOverlay");if(overlay)overlay.classList.remove("active");
+    mission.paused=false;mission.keys=Object.create(null);missionLast=performance.now();
+    const btn=document.getElementById("christmasPauseButton");if(btn)btn.style.display="block";
+    if(window.adminAbuseActive&&typeof window.adminAbuseResume==="function")window.adminAbuseResume();
+    cancelAnimationFrame(missionRaf);missionRaf=requestAnimationFrame(updateChristmasMission);
   };
   window.spawnAdminAbuseChristmasDrops=function(type,count,amount){if(!mission||mission.ended)return false;mission.adminDrops=mission.adminDrops||[];const icons={gold:"💰",diamond:"💎",admin:"👑",halloween:"🎃",gift:"🎁",satellite:"🛰️",zombie:"🧟"};for(let i=0;i<count;i++){mission.adminDrops.push({x:940+i*72,y:110+Math.random()*275,type,amount:amount||0,icon:icons[type]||"🎁",r:24});}return true;};
   window.spawnChristmasAdminCodeCrates=function(){
@@ -17281,9 +17308,9 @@ function advanceStep2Mode(){
   };
   window.retryChristmasStage=function(){if(!mission||!mission.ended||mission.success||christmasLives<=0)return;const overlay=document.getElementById("christmasLifeConfirm");if(overlay)overlay.style.display="none";mission=null;window.startChristmasMission();};
   window.cancelChristmasMission=function(){
-    if(mission)mission.ended=true;cancelAnimationFrame(missionRaf);mission=null;const overlay=document.getElementById("christmasLifeConfirm");if(overlay)overlay.style.display="none";currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");
+    if(mission)mission.ended=true;cancelAnimationFrame(missionRaf);mission=null;const overlay=document.getElementById("christmasLifeConfirm");if(overlay)overlay.style.display="none";const pauseOverlay=document.getElementById("christmasPauseOverlay");if(pauseOverlay)pauseOverlay.classList.remove("active");const pauseBtn=document.getElementById("christmasPauseButton");if(pauseBtn)pauseBtn.style.display="none";if(window.adminAbuseActive&&typeof window.adminAbuseResume==="function")window.adminAbuseResume();currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");
   };
-  document.addEventListener("keydown",e=>{if(!mission||mission.ended)return;const k=e.key.toLowerCase();if(["w","s","arrowup","arrowdown"].includes(k)){mission.keys[k]=true;e.preventDefault();}if(k==="e"||k===" "){deliverChristmasGift();e.preventDefault();}},true);
+  document.addEventListener("keydown",e=>{if(!mission||mission.ended||mission.paused)return;const k=e.key.toLowerCase();if(["w","s","arrowup","arrowdown"].includes(k)){mission.keys[k]=true;e.preventDefault();}if(k==="e"||k===" "){deliverChristmasGift();e.preventDefault();}},true);
   document.addEventListener("keyup",e=>{if(mission)mission.keys[e.key.toLowerCase()]=false;},true);
   document.addEventListener("click",e=>{const b=e.target.closest("[data-drive]");if(!b||!mission||mission.ended)return;const dir=b.dataset.drive;mission.keys[dir]=true;setTimeout(()=>{if(mission)mission.keys[dir]=false;},180);});
   document.addEventListener("pointerdown",e=>{const b=e.target.closest("[data-drive]");if(!b||!mission||mission.ended)return;mission.keys[b.dataset.drive]=true;});

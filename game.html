@@ -5295,6 +5295,12 @@ body {
       <hr><h3>特殊効果</h3><p>⭐ 戦闘中、ランダムなタイミングで攻撃力が3秒間3倍</p>
       <button data-pick-special="sougo" style="width:100%;padding:14px;border:0;border-radius:12px;background:#8b35ff;color:white;font-size:20px;font-weight:bold;cursor:pointer">これにする！</button>
     </section>
+    <section style="background:#12301f;border:3px solid #22c55e;border-radius:20px;padding:16px;box-shadow:0 0 18px #16a34a">
+      <div style="display:flex;align-items:center;gap:14px"><div style="font-size:64px">✋</div><div><h2 style="margin:0;color:#86efac">indou</h2><b>専用武器：ゴットハンド</b><div>巨大な手で敵を左へ押し流す</div></div></div>
+      <hr><h3>武器の性能</h3><p>💥 初撃ダメージ：30</p><p>👊 押し出し中：1秒ごとに3ダメージ</p><p>⏱️ クールタイム：3秒（手が画面右端に到達後）</p>
+      <hr><h3>特殊効果</h3><p>✋ 画面左から巨大な手が出現し、触れた敵を左方向へ押しのける</p>
+      <button data-pick-special="indou" style="width:100%;padding:14px;border:0;border-radius:12px;background:#16a34a;color:white;font-size:20px;font-weight:bold;cursor:pointer">これにする！</button>
+    </section>
   </div>
   <p style="text-align:center"><button id="weaponCodeChoiceBack" style="padding:10px 24px;font-size:16px">戻る</button></p>
 </div>
@@ -10449,6 +10455,12 @@ loop();
       msg.textContent = "⚒️ sougo 発動！専用武器ハンマー（範囲3倍・20〜50ダメージ・CT3〜7秒）＋ランダムなタイミングで攻撃力3秒間3倍！";
       return true;
     }
+    if (c === "indou") {
+      specialCodes.indou = true;
+      weapon = "✋";
+      msg.textContent = "✋ indou 発動！ゴットハンド（初撃30ダメージ・押し出し中1秒ごとに3ダメージ・画面右端到達後CT3秒）！";
+      return true;
+    }
     if (c === "special code") {
       if (!specialCodes.specialFound) {
         msg.textContent = "🔒 Special Codeは宝箱から入手すると使用できます。";
@@ -10474,6 +10486,7 @@ loop();
       '<span>ryokutya → 📦ボックスが全ステージ4個（HP20とは別の効果）</span><br>' +
       '<span>kakeru → 専用武器🤜拳（攻撃6・最大HP350・剣の範囲1.5倍・チャージ適用・CTなし・敵の攻撃を妨害）＋アイテム各7個</span><br>' +
       '<span>sougo → 専用武器⚒️ハンマー（範囲3倍・20〜50ダメージ・CT3〜7秒）＋ランダムな攻撃力3倍（3秒間）</span><br>' +
+      '<span>indou → 専用武器✋ゴットハンド（初撃30ダメージ・押し出し中1秒ごとに3ダメージ・CT3秒）</span><br>' +
       '<span>？？？ → 🧰宝箱から発見できる3つ目の隠しコード</span><br>' +
       '<span id="specialCodeDiscovered" style="display:none">Special Code → 敵の攻撃力・HP低下</span>' +
       '<div style="margin-top:7px">' +

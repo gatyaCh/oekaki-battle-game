@@ -15546,10 +15546,10 @@ function startMissionOne(){if(mission.one||mission.oneFailed)return;mission.oneS
 function missionTick(){if(!active)return;if(mission.oneState==="running"&&Date.now()>=mission.oneEnd)finishMissionOne(true);missionStatus()}
 function missionDamageCheck(before,after){if(active&&mission.oneState==="running"&&after<before)finishMissionOne(false)}
 function hide(e){e&&e.classList.add("hidden")}function show(e){e&&e.classList.remove("hidden")}
-function say(t,sec){const d=$("adminAbuseDialogue");if(!d)return;if(d.parentElement!==document.body)document.body.appendChild(d);token++;d.classList.remove("speaker-admin2","speaker-gacha");d.classList.add(String(t).startsWith("ADMIN2：")?"speaker-admin2":"speaker-gacha");d.textContent=t;d.classList.add("active")}
+function say(t,sec){const d=$("adminAbuseDialogue");if(!d)return;if(d.parentElement!==document.body)document.body.appendChild(d);token++;d.classList.remove("speaker-admin2","speaker-gacha");d.classList.add(String(t).startsWith("ADMIN2：")?"speaker-admin2":"speaker-gacha");d.textContent=t;d.classList.add("active");d.style.setProperty("display","block","important");d.style.setProperty("visibility","visible","important");d.style.setProperty("opacity","1","important")}
 window.adminAbuseGetVerticalSpeedMultiplier=()=>active&&eventElapsed()<verticalSpeedUntil?verticalSpeedMultiplier:1;
 window.adminAbuseTrySecondChance=()=>{if(!active||eventElapsed()>=secondChanceUntil)return false;if(Math.random()>=0.30)return false;secondChanceUntil=0;updateAbilityHud();return true;};
-function setBoost(v){boost=Object.assign(boost,v);["luck","attack","speed","soul","points"].forEach(k=>boost[k]=Number(boost[k])||1);window.adminAbuseLuckMultiplier=boost.luck;window.adminAbuseAttackMultiplier=boost.attack;window.adminAbuseSpeedMultiplier=boost.speed;window.adminAbuseSoulMultiplier=boost.soul;window.adminAbuseRankPointMultiplier=boost.points;const ids={luck:"adminAbuseLuckV2",attack:"adminAbuseAttackV2",speed:"adminAbuseSpeedV2",points:"adminAbusePointsV2"};Object.entries(ids).forEach(([k,id])=>{if($(id))$(id).textContent="×"+boost[k]});if($("adminAbuseBoostHUD"))$("adminAbuseBoostHUD").classList.add("active");updateInvincibleHud()}
+function setBoost(v){boost=Object.assign(boost,v);["luck","attack","speed","soul","points"].forEach(k=>boost[k]=Number(boost[k])||1);window.adminAbuseLuckMultiplier=boost.luck;window.adminAbuseAttackMultiplier=boost.attack;window.adminAbuseSpeedMultiplier=boost.speed;window.adminAbuseSoulMultiplier=boost.soul;window.adminAbuseRankPointMultiplier=boost.points;const ids={luck:"adminAbuseLuckV2",attack:"adminAbuseAttackV2",speed:"adminAbuseSpeedV2",points:"adminAbusePointsV2"};Object.entries(ids).forEach(([k,id])=>{if($(id))$(id).textContent="×"+boost[k]});if($("adminAbuseBoostHUD")){$("adminAbuseBoostHUD").classList.add("active");$("adminAbuseBoostHUD").style.setProperty("display","block","important");$("adminAbuseBoostHUD").style.setProperty("visibility","visible","important");}updateInvincibleHud()}
 let pauseStartedAt=0;
 window.adminAbusePause=function(){if(active&&!window.adminAbusePaused){window.adminAbusePaused=true;pauseStartedAt=Date.now();}};
 window.adminAbuseResume=function(){if(active&&window.adminAbusePaused){const pausedFor=Date.now()-pauseStartedAt;startAt+=pausedFor;if(Number(window.adminAbuseEventInvincibleUntil)>0)window.adminAbuseEventInvincibleUntil+=pausedFor;window.adminAbusePaused=false;pauseStartedAt=0;updateInvincibleHud();updateAbilityHud();}};
@@ -17350,7 +17350,7 @@ function advanceStep2Mode(){
   const wrapped=function(screen){
    if(screen==="christmasSetup"&&window.adminAbuseActive&&typeof window.adminAbusePause==="function")window.adminAbusePause();
    const result=oldSet.apply(this,arguments);
-   if(screen==="christmasMission"&&window.adminAbuseActive&&typeof window.adminAbuseResume==="function")window.adminAbuseResume();
+   if(screen==="christmasMission"&&window.adminAbuseChristmasPending&&typeof window.adminAbuseBeginFromChristmas==="function")window.adminAbuseBeginFromChristmas();if(screen==="christmasMission"&&window.adminAbuseActive&&typeof window.adminAbuseResume==="function")window.adminAbuseResume();
    return result;
   };
   wrapped.__adminAbusePauseBridge=true;window.setScreen=wrapped;

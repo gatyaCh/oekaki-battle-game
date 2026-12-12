@@ -3929,6 +3929,29 @@ body.mobile-mode #draw:not(.hidden) #gearBtn {
   color:#cbd5e1 !important;
   font-weight:500;
 }
+
+/* Seasonal Christmas background: background layers only; gameplay/UI stay untouched. */
+body.christmas-season::before {
+  opacity:.72;
+  background:
+    radial-gradient(circle,rgba(255,255,255,.88) 0 1.3px,transparent 2px),
+    radial-gradient(circle,rgba(220,244,255,.72) 0 1px,transparent 2px),
+    radial-gradient(ellipse at 8% 100%,rgba(21,91,66,.19),transparent 35%),
+    radial-gradient(ellipse at 92% 100%,rgba(21,91,66,.17),transparent 35%),
+    radial-gradient(ellipse at 50% 0%,rgba(125,190,225,.18),transparent 55%),
+    linear-gradient(180deg,#eaf4f8 0%,#f4f7f4 55%,#e7f0e9 100%);
+  background-size:53px 59px,89px 97px,100% 100%,100% 100%,100% 100%,100% 100%;
+  background-position:0 0,27px 41px,center,center,center,center;
+}
+body.christmas-season::after {
+  opacity:.24;
+  background:
+    radial-gradient(ellipse at 0% 100%,rgba(18,92,65,.34),transparent 32%),
+    radial-gradient(ellipse at 100% 100%,rgba(18,92,65,.30),transparent 32%),
+    radial-gradient(ellipse at 50% 0%,rgba(190,35,48,.10),transparent 52%);
+  background-size:100% 100%;
+}
+
 </style>
 
 
@@ -14997,6 +15020,19 @@ body #adminAbuseAbilityHUD{
  z-index:2147483002!important;
 }
 </style>
+
+<script>
+/* Automatically enable the subtle Christmas background from 21:00 JST on Dec 12, 2026. */
+(()=>{
+  const start=new Date(2026,11,12,21,0,0,0);
+  const update=()=>{
+    document.body.classList.toggle("christmas-season",Date.now()>=start.getTime());
+  };
+  update();
+  window.setInterval(update,15000);
+})();
+</script>
+
 </body>
 </html>
 

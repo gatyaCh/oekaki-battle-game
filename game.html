@@ -14369,7 +14369,7 @@ body.step2-admin-enabled #adminPanel{
   <h2>⚜️ PRIME BOX</h2>
   <p id="primeBoxStatus">動くバーを緑の範囲で止めよう！</p>
   <div class="prime-rounds" id="primeBoxRounds">CHALLENGE 1 / 5</div>
-  <div class="prime-timer" id="primeBoxTimer">残り時間 10.0秒</div>
+  <div class="prime-timer" id="primeBoxTimer">残り時間 15.0秒</div>
   <div class="prime-lane"><div class="prime-target" id="primeBoxTarget"></div><div class="prime-cursor" id="primeBoxCursor"></div></div>
   <div class="prime-hint" id="primeBoxHint">緑の範囲に来たら「STOP」！</div>
   <button id="primeBoxStop" type="button">STOP</button>
@@ -17739,12 +17739,12 @@ function advanceStep2Mode(){
  }
  function finish(message){if(finalized)return;finalized=true;active=false;if(raf)cancelAnimationFrame(raf);raf=0;status.textContent=message;showReward();}
  function setPosition(now){const elapsed=Math.max(0,(now-last)/1000);position+=direction*elapsed*92;while(position>100||position<0){if(position>100){position=200-position;direction=-1;}else{position=-position;direction=1;}}last=now;cursor.style.left="calc("+position+"% - 4px)";}
- function draw(now){if(!active)return;setPosition(now);const left=Math.max(0,10-(now-startedAt)/1000);timer.textContent="残り時間 "+left.toFixed(1)+"秒";timer.classList.toggle("urgent",left<=3);if(left<=0){finish("⏰ 時間切れ！");return;}raf=requestAnimationFrame(draw);}
+ function draw(now){if(!active)return;setPosition(now);const left=Math.max(0,15-(now-startedAt)/1000);timer.textContent="残り時間 "+left.toFixed(1)+"秒";timer.classList.toggle("urgent",left<=3);if(left<=0){finish("⏰ 時間切れ！");return;}raf=requestAnimationFrame(draw);}
  function setupRound(){rounds.textContent="CHALLENGE "+round+" / 5";status.textContent="緑の範囲で止めよう！";targetWidth=widths[round-1];targetStart=8+Math.random()*(84-targetWidth);target.style.display="block";cursor.style.display="block";target.style.left=targetStart+"%";target.style.width=targetWidth+"%";position=0;direction=1;last=performance.now();cursor.style.left="calc(0% - 4px)";}
  function start(){if(active||overlay.classList.contains("hidden"))return;finalized=false;awarded=false;active=true;round=1;successes=0;stop.disabled=false;stop.textContent="STOP";stop.dataset.finish="";hint.textContent="緑の範囲に来たらSTOP！";setupRound();startedAt=performance.now();raf=requestAnimationFrame(draw);}
  window.startPrimeBoxTimingGame=function(){if(active||currentScreen!=="game")return;window.gameSavePaused=true;overlay.classList.remove("hidden");start();};
  function closeResult(){overlay.classList.add("hidden");window.gameSavePaused=false;stop.dataset.finish="";stop.textContent="STOP";target.style.display="block";cursor.style.display="block";}
- function judgeStop(){if(!active||finalized)return;const now=performance.now();setPosition(now);if(now-startedAt>=10000){finish("⏰ 時間切れ！");return;}if(position>=targetStart&&position<=targetStart+targetWidth){successes++;if(window.gameAudioSfx)window.gameAudioSfx("special");if(round>=5){round=5;finish("🎉 5回すべて成功！");return;}active=false;if(raf)cancelAnimationFrame(raf);raf=0;status.textContent="✨ 成功！次はもっと狭くなる！";hint.textContent="次のチャレンジへ…";stop.disabled=true;setTimeout(()=>{if(overlay.classList.contains("hidden")||finalized)return;round++;setupRound();active=true;stop.disabled=false;last=performance.now();raf=requestAnimationFrame(draw);},350);}else finish("💥 失敗！ここで終了");}
+ function judgeStop(){if(!active||finalized)return;const now=performance.now();setPosition(now);if(now-startedAt>=15000){finish("⏰ 時間切れ！");return;}if(position>=targetStart&&position<=targetStart+targetWidth){successes++;if(window.gameAudioSfx)window.gameAudioSfx("special");if(round>=5){round=5;finish("🎉 5回すべて成功！");return;}active=false;if(raf)cancelAnimationFrame(raf);raf=0;status.textContent="✨ 成功！次はもっと狭くなる！";hint.textContent="次のチャレンジへ…";stop.disabled=true;setTimeout(()=>{if(overlay.classList.contains("hidden")||finalized)return;round++;setupRound();active=true;stop.disabled=false;last=performance.now();raf=requestAnimationFrame(draw);},350);}else finish("💥 失敗！ここで終了");}
  stop.addEventListener("pointerdown",e=>{if(stop.dataset.finish==="1"||!active||finalized)return;e.preventDefault();judgeStop();});
  stop.addEventListener("click",e=>{if(stop.dataset.finish==="1"){closeResult();return;}if(e.detail===0)judgeStop();});
 })();

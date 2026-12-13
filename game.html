@@ -13,39 +13,47 @@ body { background: transparent; isolation: isolate; }
 body::before, body::after {
   content: "";
   position: fixed;
-  inset: -12%;
-  z-index: -1;
   pointer-events: none;
+  z-index: -1;
   will-change: transform, background-position, opacity;
 }
 body::before {
+  inset: -8% 0;
+  opacity: .78;
   background:
-    radial-gradient(ellipse at 18% 24%, rgba(90, 190, 220, .23), transparent 34%),
-    radial-gradient(ellipse at 82% 32%, rgba(183, 145, 235, .19), transparent 31%),
-    radial-gradient(ellipse at 55% 88%, rgba(255, 190, 105, .20), transparent 35%),
-    repeating-linear-gradient(0deg, rgba(62, 82, 100, .045) 0 1px, transparent 1px 34px),
-    repeating-linear-gradient(90deg, rgba(62, 82, 100, .04) 0 1px, transparent 1px 34px),
-    #f6f3eb;
-  background-size: 130% 130%, 125% 125%, 140% 140%, auto, auto, auto;
-  animation: sketchPaperDrift 24s ease-in-out infinite alternate;
+    radial-gradient(ellipse at 12% 18%, rgba(74, 180, 220, .25), transparent 36%),
+    radial-gradient(ellipse at 88% 24%, rgba(120, 160, 230, .22), transparent 34%),
+    radial-gradient(circle, rgba(255,255,255,.92) 0 1.4px, transparent 2px) 0 0 / 83px 97px,
+    radial-gradient(circle, rgba(220,245,255,.82) 0 1px, transparent 1.8px) 35px 42px / 127px 139px,
+    radial-gradient(circle, rgba(255,255,255,.72) 0 2px, transparent 2.8px) 18px 25px / 191px 173px,
+    linear-gradient(180deg, #102b4b 0%, #183d60 48%, #d8eaf4 100%);
+  animation: christmasSnowfall 18s linear infinite;
 }
 body::after {
-  opacity: .5;
+  inset: auto 0 0;
+  height: clamp(86px, 15vh, 150px);
+  width: 100%;
+  opacity: .62;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 0 3vw 3px;
+  white-space: pre;
+  font-size: clamp(38px, 7vw, 82px);
+  line-height: 1;
+  content: "🎄　　　🎄　　　　🎄　　　🎄";
   background:
-    linear-gradient(118deg, transparent 0 38%, rgba(65, 155, 190, .12) 38.1% 38.3%, transparent 38.4% 100%),
-    linear-gradient(62deg, transparent 0 62%, rgba(160, 112, 210, .10) 62.1% 62.3%, transparent 62.4% 100%),
-    radial-gradient(ellipse at 50% 50%, transparent 0 20%, rgba(255,255,255,.24) 20.2% 20.5%, transparent 20.7% 100%);
-  background-size: 180% 180%, 170% 170%, 100% 100%;
-  animation: sketchWeaponSweep 32s linear infinite;
+    linear-gradient(180deg, transparent 0%, rgba(10,35,57,.06) 35%, rgba(8,28,48,.58) 100%);
+  text-shadow: 0 0 14px rgba(80,210,255,.28);
 }
-@keyframes sketchPaperDrift {
-  0% { transform: translate3d(-1.5%, -1%, 0) scale(1); background-position: 0% 0%, 100% 10%, 40% 100%, 0 0, 0 0, 0 0; }
-  100% { transform: translate3d(1.5%, 1%, 0) scale(1.04); background-position: 100% 80%, 0% 90%, 70% 0%, 0 0, 0 0, 0 0; }
+@keyframes christmasSnowfall {
+  from { transform: translate3d(0,-3%,0); background-position: 0 0, 0 0, 0 0, 35px 42px, 18px 25px, center; }
+  to { transform: translate3d(0,3%,0); background-position: 0 0, 0 0, 0 620px, 35px 880px, 18px 1120px, center; }
 }
-@keyframes sketchWeaponSweep {
-  0% { transform: translate3d(-2%, 0, 0) rotate(-1deg); background-position: 0% 20%, 100% 80%, center; }
-  50% { transform: translate3d(1%, -1%, 0) rotate(0deg); background-position: 100% 70%, 0% 20%, center; }
-  100% { transform: translate3d(-2%, 0, 0) rotate(1deg); background-position: 0% 20%, 100% 80%, center; }
+html {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(70,140,190,.24), transparent 55%),
+    linear-gradient(180deg,#102b4b,#d8eaf4);
 }
 @media (prefers-reduced-motion: reduce) {
   body::before, body::after { animation: none; }
@@ -14579,7 +14587,7 @@ body.step2-admin-enabled #adminPanel{
   if(!btn){btn=document.createElement("button");btn.type="button";btn.className="login-reward-claim";btn.style.cssText="margin-top:7px;padding:6px 10px;font-size:12px;font-weight:900;border-radius:8px;background:#166534;color:#fff";slot.appendChild(btn);}
   const claimed=state[kind].includes(day);
   const unlocked=day<=(kind==="special"?consecutiveDays():unlockedDays());
-  btn.textContent=claimed?"✅ 受取済み":(unlocked?"🎁 受け取る":(kind==="special"?"🔒 連続ログイン"+day+"日が必要":"🔒 未解放"));
+  const revealed=kind==="daily"?slot.dataset.rewardRevealed==="true":true;btn.textContent=claimed?"✅ 受取済み":(unlocked?"🎁 受け取る":(kind==="special"?"🔒 連続ログイン"+day+"日が必要":(revealed?"🔒 ログイン日数が必要":"🔒 未公開")));
   btn.disabled=claimed||!unlocked||expired();
   btn.style.opacity=btn.disabled?".55":"1";
   btn.onclick=()=>{
@@ -14597,7 +14605,7 @@ body.step2-admin-enabled #adminPanel{
    makeClaimButton(slot,"daily",day,reward);
    slot.style.borderColor=state.daily.includes(day)?"#64748b":(day<=days?"#22c55e":"");
    const status=slot.querySelector(".login-reward-status");
-   if(status)status.textContent=state.daily.includes(day)?"受取済み":(day<=days?"受取可能":(day<=5?"5日分公開":"未公開"));
+   if(status){const revealed=slot.dataset.rewardRevealed==="true";status.textContent=state.daily.includes(day)?"受取済み":(day<=days?"受取可能":(revealed?"公開済み・ログイン待ち":"未公開"));}
   });
   special.forEach((slot,i)=>{
    const day=specialDays[i],reward=specialRewards[day];if(!reward)return;

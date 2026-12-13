@@ -3949,53 +3949,45 @@ body.mobile-mode #draw:not(.hidden) #gearBtn {
   font-weight:500;
 }
 
-/* Christmas night landscape: illuminated sky above, snowy forest below. */
-body.christmas-season::before {
-  position:fixed;
-  inset:0;
-  z-index:-1;
-  pointer-events:none;
-  opacity:1;
+/* Detailed Christmas night: aurora, stars, mountain silhouettes, snowy ground and a lit forest. */
+html,body{min-height:100%;background:#071a35!important}
+body{background:transparent!important}
+body.christmas-season::before{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:1;
   background:
-    radial-gradient(circle at 8% 8%,#fff7bd 0 3px,transparent 5px),
-    radial-gradient(circle at 20% 12%,#ff8fa3 0 3px,transparent 5px),
-    radial-gradient(circle at 32% 7%,#9fffe0 0 3px,transparent 5px),
-    radial-gradient(circle at 44% 13%,#a5d8ff 0 3px,transparent 5px),
-    radial-gradient(circle at 56% 7%,#fff0a6 0 3px,transparent 5px),
-    radial-gradient(circle at 68% 13%,#ff9db5 0 3px,transparent 5px),
-    radial-gradient(circle at 80% 7%,#a8f0ff 0 3px,transparent 5px),
-    radial-gradient(circle at 92% 12%,#d5b5ff 0 3px,transparent 5px),
-    linear-gradient(180deg,transparent 0 5.5%,rgba(255,224,145,.9) 5.7%,transparent 6.1%),
-    radial-gradient(circle,rgba(255,255,255,.95) 0 1.3px,transparent 2px) 0 0/67px 79px,
-    radial-gradient(circle,rgba(210,239,255,.8) 0 1px,transparent 2px) 23px 31px/103px 117px,
-    linear-gradient(180deg,#071a35 0%,#12385b 43%,#527b9a 66%,#d9eafa 84%,#f8fcff 100%);
+    radial-gradient(ellipse at 18% 25%,rgba(54,230,190,.32),transparent 28%),
+    radial-gradient(ellipse at 76% 20%,rgba(96,135,255,.30),transparent 31%),
+    radial-gradient(ellipse at 48% 8%,rgba(168,110,255,.18),transparent 25%),
+    radial-gradient(circle at 8% 10%,#fff5bf 0 2px,transparent 3px),
+    radial-gradient(circle at 21% 18%,#fff 0 1px,transparent 2px),
+    radial-gradient(circle at 34% 8%,#d9f7ff 0 1.5px,transparent 3px),
+    radial-gradient(circle at 49% 23%,#fff 0 1px,transparent 2px),
+    radial-gradient(circle at 64% 9%,#fff0b8 0 2px,transparent 3px),
+    radial-gradient(circle at 78% 27%,#fff 0 1px,transparent 2px),
+    radial-gradient(circle at 93% 12%,#d9f7ff 0 1.5px,transparent 3px),
+    radial-gradient(circle,rgba(255,255,255,.92) 0 1.2px,transparent 2px) 0 0/71px 83px,
+    radial-gradient(circle,rgba(220,244,255,.8) 0 1px,transparent 2px) 29px 37px/113px 127px,
+    linear-gradient(180deg,transparent 0 7%,rgba(255,224,150,.9) 7.2%,transparent 7.6%),
+    linear-gradient(180deg,#06152e 0%,#102d50 40%,#244a6b 57%,#7899b2 73%,#e7f3fc 88%,#fff 100%);
+  background-size:auto,auto,auto,auto,auto,auto,auto,auto,auto,auto,71px 83px,113px 127px,auto,auto;
   animation:christmasSnowfall 18s linear infinite;
 }
-body.christmas-season::after {
-  position:fixed;
-  inset:auto 0 0;
-  z-index:-1;
-  pointer-events:none;
-  width:100%;
-  height:clamp(145px,25vh,220px);
-  display:flex;
-  align-items:flex-end;
-  justify-content:space-around;
-  padding:0 2vw 8px;
-  content:"🎄　　　🎄　　　　🎄　　　🎄　　　　🎄";
-  white-space:pre;
-  font-size:clamp(48px,8vw,100px);
-  line-height:1;
-  opacity:1;
-  color:initial;
-  text-shadow:0 0 16px rgba(180,235,255,.65);
+body.christmas-season::after{
+  position:fixed;inset:auto 0 0;z-index:-1;pointer-events:none;width:100%;
+  height:clamp(170px,29vh,260px);display:flex;align-items:flex-end;justify-content:space-around;
+  padding:0 1vw 9px;content:"🌲　🎄　🌲　🎄　🌲　🎄　🌲";
+  white-space:pre;font-size:clamp(42px,7vw,88px);line-height:1;
+  text-shadow:0 0 12px #b9f4ff,0 0 26px #7dd3fc;
   background:
-    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.98),rgba(230,244,255,.92) 34%,transparent 70%),
-    linear-gradient(180deg,transparent 0 20%,rgba(255,255,255,.96) 48%,#f7fbff 100%);
+    linear-gradient(180deg,transparent 0 10%,rgba(255,255,255,.18) 30%,rgba(255,255,255,.96) 54%,#fff 100%),
+    radial-gradient(ellipse at 12% 100%,#d7e9f7 0 16%,transparent 17%),
+    radial-gradient(ellipse at 78% 100%,#d7e9f7 0 22%,transparent 23%),
+    linear-gradient(180deg,transparent 0 58%,#f8fcff 59% 100%);
+  border-top:1px solid rgba(255,255,255,.75);
   animation:christmasLightsGlow 2.6s ease-in-out infinite alternate;
 }
-html {
-  background:linear-gradient(180deg,#071a35 0%,#12385b 43%,#527b9a 66%,#d9eafa 84%,#f8fcff 100%) !important;
+html.christmas-season,body.christmas-season{
+  background:linear-gradient(180deg,#06152e 0%,#102d50 40%,#244a6b 57%,#7899b2 73%,#e7f3fc 88%,#fff 100%)!important;
 }
 
 </style>
@@ -15829,7 +15821,7 @@ const originalChooseDevice=chooseDevice;chooseDevice=function(mode){originalChoo
 "use strict";
 const $=id=>document.getElementById(id),confirm=$("adminAbuseConfirmScreen"),end=$("adminAbuseEndScreen");
 let active=false,startAt=0,interval=null,scheduled=[],token=0,testMode=false,boost={luck:1,attack:1,speed:1,soul:1,points:1},originalEventDamagePlayer=null,missionTimer=null,temporarySkinPrevious=null,temporarySkinActive=false,secondChanceUntil=0,verticalSpeedUntil=0,verticalSpeedMultiplier=1;
-const from=Date.parse("2026-12-12T22:00:00+09:00"),until=Date.parse("2026-12-12T22:25:00+09:00"),duration=1500,expireAt=Date.parse("2026-12-14T09:00:00+09:00");
+const from=Date.parse("2026-12-13T21:30:00+09:00"),until=Date.parse("2026-12-13T22:00:00+09:00"),duration=1800,expireAt=Date.parse("2026-12-14T09:00:00+09:00");
 const missionKey="adminAbuseMissions_20261205";
 const codeReleaseAt={3879:Date.parse("2026-11-27T22:17:10+09:00"),9999:Date.parse("2026-11-27T22:17:24+09:00")};
 let mission={one:false,oneFailed:false,oneState:"waiting",oneEnd:0};
@@ -16168,7 +16160,7 @@ function start(){
  }
 }
 window.adminAbuseStartOnCountdown=function(){if(window.adminAbuseCountdownPending&&!active){window.adminAbuseCountdownPending=false;begin()}};
-function updateButton(){const b=$("adminAbuseOpenBtn");if(!b)return;const open=Date.now()>=from&&Date.now()<until;b.disabled=!open;b.textContent=open?"👑 ADMIN ABUSE　開催中！":"👑 ADMIN ABUSE　12/12　22:00~22:25";b.title=open?"クリックして参加確認":"開催時間になると参加できます";b.style.background="linear-gradient(135deg,#31240a,#5a430e)";b.style.borderColor="#c9a227";b.style.color="#ffe58a";b.style.opacity=open?"1":".58";b.style.cursor=open?"pointer":"not-allowed"}
+function updateButton(){const b=$("adminAbuseOpenBtn");if(!b)return;const now=Date.now(),open=now>=from&&now<until;b.disabled=!open;b.textContent=open?"👑 ADMIN ABUSE　開催中！":"👑 ADMIN ABUSE　12/13　21:30~22:00";b.title=open?"クリックして参加確認":now<from?"12/13 21:30から参加できます":"今回の開催時間は終了しました";b.style.background=open?"linear-gradient(135deg,#31240a,#5a430e)":"linear-gradient(135deg,#4b5563,#374151)";b.style.borderColor=open?"#c9a227":"#9ca3af";b.style.color=open?"#ffe58a":"#d1d5db";b.style.opacity=open?"1":".82";b.style.filter=open?"none":"grayscale(1)";b.style.cursor=open?"pointer":"not-allowed"}
 updateButton();setInterval(updateButton,1000);if($("adminAbuseScheduleTimer"))$("adminAbuseScheduleTimer").style.display="none";
 $("adminAbuseOpenBtn")?.addEventListener("click",()=>{if(Date.now()<from||Date.now()>=until){updateButton();return;}testMode=false;window.adminAbuseTestMode=false;if($("adminAbuseConfirmScreen")){$("adminAbuseConfirmScreen").querySelector("h2").textContent="👑 ADMIN ABUSEをしますか？";$("adminAbuseConfirmScreen").querySelector("p").textContent="25分間の特別イベントを開始します。報酬は通常どおり受け取れます。"}show(confirm)});
  const testCodeScreen=$("adminAbuseCodeScreen"),testCodeInput=$("adminAbuseTestCodeInput"),testCodeMessage=$("adminAbuseTestCodeMessage");

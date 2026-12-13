@@ -5259,6 +5259,7 @@ body {
           <p>👑 ボス撃破：+40pt</p>
           <p>🪙 コイン：普通 +2 / レア +5 / 超レア +14 / 激レア +20</p>
           <p>🎁 宝箱：+7pt</p>
+          <p>⚜️ プライムボックス：+10pt</p>
           <p>❤️ 残りHP：100%以上 +50 / 80〜99% +30 / 60〜79% +25 / 40〜59% +18 / 20〜39% +7 / 1〜19% +5 / 0 +0</p>
           <p>💥 総ダメージ：0 +70 / 1〜20 +40 / 21〜40 +35 / 41〜60 +25 / 61〜80 +20 / 81〜100 +15 / 101〜150 +10 / 151〜200 +6 / 201以上 +0</p>
           <p>🏆 全8ステージクリア：+60pt</p>
@@ -5328,6 +5329,7 @@ body {
           <p>👑 ボス撃破：+40pt</p>
           <p>🪙 コイン：普通 +2 / レア +5 / 超レア +14 / 激レア +20</p>
           <p>🎁 宝箱：+7pt</p>
+          <p>⚜️ プライムボックス：+10pt</p>
           <p>❤️ 残りHP：100%以上 +50 / 80～99% +30 / 60～79% +25 / 40～59% +18 / 20～39% +7 / 1～19% +5 / 0 +0</p>
           <p>💥 総ダメージ：0 +70 / 1～20 +40 / 21～40 +35 / 41～60 +25 / 61～80 +20 / 81～100 +15 / 101～150 +10 / 151～200 +6 / 201以上 +0</p>
           <p>🏆 全8ステージクリア：+60pt</p>
@@ -9478,7 +9480,7 @@ function update() {
     const box = boxes[i];
     if (Math.hypot(p.x - box.x, p.y - box.y) < 45) {
       // ⚜️に接触したら独立したタイミングゲームを開始する。
-      if (box.item === "⚜️") { boxes.splice(i,1); if(typeof window.startPrimeBoxTimingGame==="function")window.startPrimeBoxTimingGame(); continue; }
+      if (box.item === "⚜️") { boxes.splice(i,1); coinPointTotal += 10; showBattlePickupNotice("⚜️ プライムボックス！ ランクポイント +10pt"); if(typeof window.startPrimeBoxTimingGame==="function")window.startPrimeBoxTimingGame(); continue; }
       if(box.adminAbuseGold5000||box.item==="adminAbuseGold5000"){coins+=5000;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);showBattlePickupNotice("💰 ゴールド5000G GET！");boxes.splice(i,1);continue;}
       if(box.adminAbuseRewardType==="gold"){const amount=Math.max(0,Math.floor(Number(box.adminAbuseRewardAmount)||100));coins+=amount;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);showBattlePickupNotice("💰 ゴールド"+amount+"G GET！");boxes.splice(i,1);continue;}
       if(box.adminAbuseRewardType==="diamond"){const amount=Math.max(1,Math.floor(Number(box.adminAbuseRewardAmount)||1));if(typeof window.addMADiamonds==="function")window.addMADiamonds(amount);showBattlePickupNotice("💎 "+amount+"個 GET！");boxes.splice(i,1);continue;}

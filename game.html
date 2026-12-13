@@ -16056,7 +16056,7 @@ const lines=[
 ];
 function begin(){
  if(active||(!testMode&&!window.adminAbuseJoined&&(Date.now()<from||Date.now()>=until)))return;
- hide(confirm);hide(end);active=true;window.adminAbuseActive=true;window.adminAbuseFusionNoConsume=true;window.adminAbuseFusionSkipActive=false;window.adminAbuseEventInvincibleUntil=0;secondChanceUntil=0;verticalSpeedUntil=0;verticalSpeedMultiplier=1;startAt=Date.now();missionLoad();missionStatus();updateAbilityHud();
+ hide(confirm);hide(end);active=true;window.adminAbuseActive=true;window.adminAbuseFusionNoConsume=true;window.adminAbuseFusionSkipActive=false;window.adminAbuseEventInvincibleUntil=0;secondChanceUntil=0;verticalSpeedUntil=0;verticalSpeedMultiplier=1;startAt=Date.now();mission.one=false;mission.oneFailed=false;mission.oneState="waiting";const oldMissionHud=$("adminAbuseMissionHUD");if(oldMissionHud)oldMissionHud.style.display="none";updateAbilityHud();
  setBoost({luck:1,attack:1,speed:1,soul:1,points:1});
  if($("adminAbuseTimer")){$("adminAbuseTimer").textContent="👑 ADMIN ABUSE　25:00";$("adminAbuseTimer").classList.add("active");}
  interval=setInterval(tick,250);tick();

@@ -10825,7 +10825,7 @@ loop();
       showSpecialFound();
       return;
     }
-    coins += (window.adminAbuseApplySoulMultiplier ? window.adminAbuseApplySoulMultiplier(rewardCoin) : rewardCoin);
+    coins += (window.applyPrimeBoxGoldMultiplier?window.applyPrimeBoxGoldMultiplier(window.adminAbuseApplySoulMultiplier?window.adminAbuseApplySoulMultiplier(rewardCoin):rewardCoin):(window.adminAbuseApplySoulMultiplier?window.adminAbuseApplySoulMultiplier(rewardCoin):rewardCoin));
     msg.textContent=`🧰 宝箱開封！ [${rarityName}] ${rewardCoin} G 獲得！`;
   };
 
@@ -17679,6 +17679,7 @@ function advanceStep2Mode(){
   };
   window.retryChristmasStage=function(){if(!mission||!mission.ended||mission.success||christmasLives<=0)return;const overlay=document.getElementById("christmasLifeConfirm");if(overlay)overlay.style.display="none";mission=null;window.startChristmasMission();};
   window.cancelChristmasMission=function(){
+    window.primeBoxTicketRunActive=false;window.primeBoxTicketSelected=false;if(typeof window.renderPrimeBoxTicketUse==="function")window.renderPrimeBoxTicketUse();
     if(mission)mission.ended=true;cancelAnimationFrame(missionRaf);mission=null;const overlay=document.getElementById("christmasLifeConfirm");if(overlay)overlay.style.display="none";const pauseOverlay=document.getElementById("christmasPauseOverlay");if(pauseOverlay)pauseOverlay.classList.remove("active");const pauseBtn=document.getElementById("christmasPauseButton");if(pauseBtn)pauseBtn.style.display="none";if(window.adminAbuseActive&&typeof window.adminAbuseResume==="function")window.adminAbuseResume();currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");
   };
   document.addEventListener("keydown",e=>{if(!mission||mission.ended||mission.paused)return;const k=e.key.toLowerCase();if(["w","s","arrowup","arrowdown"].includes(k)){mission.keys[k]=true;e.preventDefault();}if(k==="e"||k===" "){deliverChristmasGift();e.preventDefault();}},true);
@@ -17710,6 +17711,8 @@ function advanceStep2Mode(){
  window.applyPrimeBoxGoldMultiplier=amount=>Math.floor(Math.max(0,Number(amount)||0)*(Date.now()<(Number(window.primeBoxGoldRushUntil)||0)?3:1));
  const originalAddDiamonds=window.addMADiamonds;
  if(typeof originalAddDiamonds==="function"&&!originalAddDiamonds.__primeBoxWrapped){const wrapped=function(amount){const n=Math.max(0,Math.floor(Number(amount)||0));return originalAddDiamonds.call(this,n*(window.primeBoxDiamondRushActive&&currentScreen==="game"?2:1));};wrapped.__primeBoxWrapped=true;window.addMADiamonds=wrapped;}
+ const originalPrimeResult=window.showResult;
+ if(typeof originalPrimeResult==="function"&&!originalPrimeResult.__primeBoxWrapped){const wrappedResult=function(){const result=originalPrimeResult.apply(this,arguments);window.primeBoxDiamondRushActive=false;window.primeBoxGoldRushUntil=0;return result;};wrappedResult.__primeBoxWrapped=true;window.showResult=wrappedResult;}
  function ratesFor(challenge){
   if(challenge>=5){const boosted=BASE.slice(1).map(p=>p.rate*1.23);return [100-boosted.reduce((a,b)=>a+b,0),...boosted];}
   const forced=new Set(["ticket",ROUND_MAX[challenge-1]]),free=BASE.filter(p=>!forced.has(p.key)),freeBase=free.reduce((a,p)=>a+p.rate,0),remaining=100-forced.size*.5;

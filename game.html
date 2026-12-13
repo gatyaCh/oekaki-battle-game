@@ -16117,7 +16117,7 @@ const lines=[
 [1450,"来週のADMIN ABUSE"],
 [1457,"クリスマスマップでまた会おう！"],
 [1464,"最後の最後にコレとこれ渡しておくぞ！"],
-[1471,"がちゃがなにかのコードが入った📦️を二個召喚した！"],
+[1471,"がちゃがなにかのコードが入った箱を二個召喚した！"],
 [1478,"それはスペシャルコードを開いてのお楽しみ！"],
 [1485,"期限は14日朝９時までだ！"],
 [1492,"それじゃあまたねー！"]
@@ -17408,7 +17408,7 @@ function advanceStep2Mode(){
     // 飛来する雪玉・氷のかたまり
     mission.hazards.forEach(o=>{g.save();g.translate(o.x,o.y);if(o.type==="gift"){g.font="38px serif";g.textAlign="center";g.textBaseline="middle";g.fillText("🎁",0,0);}else if(o.type==="counterSnowball"){g.fillStyle=o.reflected?"#fde047":"#fff";g.strokeStyle=o.reflected?"#f97316":"#38a6d4";g.lineWidth=5;g.beginPath();g.arc(0,0,o.r,0,Math.PI*2);g.fill();g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(-o.r*.28,-o.r*.32,o.r*.25,0,Math.PI*2);g.fill();}else if(o.type==="snowball"){g.fillStyle="#fff";g.strokeStyle="#79b7d2";g.lineWidth=4;g.beginPath();g.arc(0,0,o.r,0,Math.PI*2);g.fill();g.stroke();g.fillStyle="#c8e9f7";g.beginPath();g.arc(-o.r*.3,-o.r*.35,o.r*.28,0,Math.PI*2);g.fill();}else{g.fillStyle="#80b9d0";g.strokeStyle="#477f9a";g.lineWidth=3;g.beginPath();g.moveTo(-o.r,o.r);g.lineTo(-o.r*.7,-o.r*.55);g.lineTo(0,-o.r);g.lineTo(o.r*.75,-o.r*.4);g.lineTo(o.r,o.r);g.closePath();g.fill();g.stroke();}g.restore();});
     (mission.adminDrops||[]).forEach(drop=>{g.save();g.translate(drop.x,drop.y);g.shadowColor="#facc15";g.shadowBlur=12;g.font="36px serif";g.textAlign="center";g.textBaseline="middle";g.fillText(drop.icon,0,0);g.restore();});
-    (mission.adminCodeCrates||[]).forEach(crate=>{g.save();g.translate(crate.x,crate.y);g.shadowColor="#facc15";g.shadowBlur=18;g.fillStyle="#6b3f16";g.strokeStyle="#facc15";g.lineWidth=4;g.fillRect(-22,-22,44,44);g.strokeRect(-22,-22,44,44);g.shadowBlur=0;g.font="29px serif";g.textAlign="center";g.textBaseline="middle";g.fillText("📦",0,1);g.restore();});
+    (mission.adminCodeCrates||[]).forEach(crate=>{g.save();g.translate(crate.x,crate.y);g.shadowColor="#facc15";g.shadowBlur=18;g.fillStyle="#6b3f16";g.strokeStyle="#facc15";g.lineWidth=4;g.fillRect(-22,-22,44,44);g.strokeRect(-22,-22,44,44);g.shadowBlur=0;g.font="29px serif";g.textAlign="center";g.textBaseline="middle";g.restore();});
     // CPUは右から流れてくる。プレイヤーと高さを合わせて配達
     mission.targets.forEach(t=>{g.font="34px serif";g.textAlign="center";g.textBaseline="middle";g.fillText(t.delivered?"🎁":"🧑",t.x,t.y);g.font="14px sans-serif";g.fillStyle="#173047";g.fillText(t.delivered?"配達済み":"CPU",t.x,t.y+27);});
     // ソリと装備中スキン（プレイヤーは左側に固定）
@@ -17581,7 +17581,7 @@ function advanceStep2Mode(){
   window.spawnChristmasAdminCodeCrates=function(){
     if(!mission||mission.ended)return false;
     mission.adminCodeCrates=[{x:690,y:145,code:"sikp",claimed:false},{x:820,y:330,code:"rue",claimed:false}];
-    const m=document.getElementById("christmasMissionMessage");if(m)m.textContent="📦 特別な箱が2個出現！触れて回収しよう！";
+    const m=document.getElementById("christmasMissionMessage");if(m)m.textContent="特別な箱が2個出現！触れて回収しよう！";
     return true;
   };
   const CHRISTMAS_REWARD_TABLE=[

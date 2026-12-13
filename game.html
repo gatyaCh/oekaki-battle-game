@@ -4913,7 +4913,7 @@ body {
   <path d="M87 92 L93 73 L204 73 L218 94" fill="#f4f7fa" stroke="#64748b" stroke-width="5" stroke-linejoin="round"/>
   <path d="M103 73 L103 56 M190 73 L190 56" stroke="#8b5a35" stroke-width="7" stroke-linecap="round"/>
   <path d="M95 55 L198 55" stroke="#8b5a35" stroke-width="9" stroke-linecap="round"/>
-</svg><canvas id="christmasSledRider" width="88" height="88" aria-label="使用中のスキン"></canvas></div><div class="christmas-sled-options"><button type="button" data-sled-color="red" onclick="selectChristmasSled('red')">🟥 赤いソリ</button><button type="button" data-sled-color="blue" onclick="selectChristmasSled('blue')">🟦 青いソリ</button><button type="button" data-sled-color="green" onclick="selectChristmasSled('green')">🟩 緑のソリ</button></div><p id="christmasSledMessage" aria-live="polite">選択中：赤いソリ</p><button type="button" id="christmasMissionStartButton" onclick="startChristmasMission()">🎄 クリスマスミッションスタート</button><button type="button" class="christmas-back-button" onclick="setScreen('mapSelect')">マップ選択に戻る</button></div></div>
+</svg><canvas id="christmasSledRider" width="88" height="88" aria-label="使用中のスキン"></canvas></div><div class="christmas-sled-options"><button type="button" data-sled-color="red" onclick="selectChristmasSled('red')">🟥 赤いソリ</button><button type="button" data-sled-color="blue" onclick="selectChristmasSled('blue')">🟦 青いソリ</button><button type="button" data-sled-color="green" onclick="selectChristmasSled('green')">🟩 緑のソリ</button><button type="button" id="primeBoxTicketUse" aria-pressed="false" style="border:2px solid #d8b4fe;background:#241735;color:#f5d0fe">？？？</button></div><p id="primeBoxTicketInfo" style="text-align:center;color:#6b4d75;font-weight:800">チケット所持数：0</p><p id="christmasSledMessage" aria-live="polite">選択中：赤いソリ</p><button type="button" id="christmasMissionStartButton" onclick="startChristmasMission()">🎄 クリスマスミッションスタート</button><button type="button" class="christmas-back-button" onclick="setScreen('mapSelect')">マップ選択に戻る</button></div></div>
 <div id="mapTutorialConfirm" class="hidden" role="dialog" aria-modal="true"><div class="map-confirm-card"><h2>📘 チュートリアル</h2><p>チュートリアルを見ますか？</p><button onclick="confirmMapTutorial(true)">はい</button><button onclick="confirmMapTutorial(false)">いいえ</button></div></div>
 
 <div id="storyCodeGate" class="story-screen hidden" role="dialog" aria-modal="true" aria-label="ストーリーモード認証">
@@ -7855,7 +7855,7 @@ function damageEnemy(amount) {
   if (enemy.hp <= 0 && actual > 0 && !bossDefeatAwardedForStage) {
     bossDefeatAwardedForStage = true;
     bossesDefeated++;
-    coins += (window.adminAbuseApplySoulMultiplier ? window.adminAbuseApplySoulMultiplier(25) : 25);
+    coins += (window.applyPrimeBoxGoldMultiplier?window.applyPrimeBoxGoldMultiplier(window.adminAbuseApplySoulMultiplier?window.adminAbuseApplySoulMultiplier(25):25):(window.adminAbuseApplySoulMultiplier?window.adminAbuseApplySoulMultiplier(25):25));
     showBattlePickupNotice("💰 コインGET！ +25 G");
   }
 }
@@ -7869,7 +7869,7 @@ function damageMinion(m, amount) {
     const adminPointMul = window.adminAbuseActive ? Math.max(1, Number(window.adminAbuseRankPointMultiplier) || 1) : 1;
     if (stage !== 4) minionPointTotal += 2 * adminPointMul;
     else if (stage4PointEligibleKills < 6) { stage4PointEligibleKills++; minionPointTotal += 2 * adminPointMul; }
-    coins += (window.adminAbuseApplySoulMultiplier ? window.adminAbuseApplySoulMultiplier(5) : 5);
+    coins += (window.applyPrimeBoxGoldMultiplier?window.applyPrimeBoxGoldMultiplier(window.adminAbuseApplySoulMultiplier?window.adminAbuseApplySoulMultiplier(5):5):(window.adminAbuseApplySoulMultiplier?window.adminAbuseApplySoulMultiplier(5):5));
     showBattlePickupNotice("💰 コインGET！ +5 G");
     if (m.type === "jellyfish") {
       slowDebuffTimer = 3.0;
@@ -8879,9 +8879,9 @@ function openTreasureChestReward() {
   } else {
     rewardCoin = 70; rarityName = "📦 通常";
   }
-  coins += (window.adminAbuseApplySoulMultiplier ? window.adminAbuseApplySoulMultiplier(rewardCoin) : rewardCoin);
+  coins += (window.applyPrimeBoxGoldMultiplier?window.applyPrimeBoxGoldMultiplier(window.adminAbuseApplySoulMultiplier?window.adminAbuseApplySoulMultiplier(rewardCoin):rewardCoin):(window.adminAbuseApplySoulMultiplier?window.adminAbuseApplySoulMultiplier(rewardCoin):rewardCoin));
   if (adminRankAbility === "bonus") {
-    coins += (window.adminAbuseApplySoulMultiplier ? window.adminAbuseApplySoulMultiplier(60) : 60);
+    coins += (window.applyPrimeBoxGoldMultiplier?window.applyPrimeBoxGoldMultiplier(window.adminAbuseApplySoulMultiplier?window.adminAbuseApplySoulMultiplier(60):60):(window.adminAbuseApplySoulMultiplier?window.adminAbuseApplySoulMultiplier(60):60));
     msg.textContent = `📦 ADMINボーナス！ 追加で60 G！ 合計 ${rewardCoin + 60} G獲得！`;
   }
   treasureChestsOpened++;
@@ -10326,7 +10326,7 @@ loop();
     else { admin[a] = !admin[a]; if (a === "noCooldown") window.adminNoCooldown = admin.noCooldown; }
   });
   document.getElementById("admHeal").onclick = () => { p.hp = p.max; };
-  document.getElementById("admAddCoin").onclick = () => { coins += 500; msg.textContent = "💰 コイン +500 追加！"; };
+  document.getElementById("admAddCoin").onclick = () => { coins += (window.applyPrimeBoxGoldMultiplier?window.applyPrimeBoxGoldMultiplier(500):500); msg.textContent = "💰 コイン +500 追加！"; };
   document.getElementById("admAddDiamond").onclick = () => { window.addMADiamonds(10); msg.textContent = "💎 MAダイヤを10個追加！"; };
   document.getElementById("admOpenShop").onclick = () => { openShop(1, false); };
   const admRouletteFast=document.getElementById("admRouletteFast");
@@ -17536,7 +17536,8 @@ function advanceStep2Mode(){
       8:{name:"決戦！巨大スノーマン",goal:10,speed:290,hazardMultiplier:1.8,intervalMultiplier:.72,scene:"☃️ 決戦！巨大スノーマン"}
     };
     const config=stageSettings[currentChristmasStage]||stageSettings[1];
-    mission={stage:currentChristmasStage,goal:config.goal,playerX:130,y:245,deliveredCount:0,invincibleTimer:0,doubleReward:false,rewardSelection:[],bossHits:0,bossHp:10,bossMaxHp:10,bossX:760,bossY:245,spawnBossSnowball:2.8,hits:0,elapsed:0,speed:config.speed,scrollSpeed:210+(currentChristmasStage-1)*22,hazardSpeedMultiplier:config.hazardMultiplier,hazardIntervalMultiplier:config.intervalMultiplier,sceneLabel:config.scene,spawnHazard:.8,spawnTarget:1.8,hazards:[],targets:[],keys:Object.create(null),ended:false,skinEmoji:typeof window.getSelectedSkinEmoji==="function"?window.getSelectedSkinEmoji():"😂"};
+    if(currentChristmasStage===1){window.primeBoxTicketRunActive=!!window.primeBoxTicketSelected&&typeof window.consumePrimeBoxTicket==="function"&&window.consumePrimeBoxTicket();window.primeBoxTicketSelected=false;if(typeof window.renderPrimeBoxTicketUse==="function")window.renderPrimeBoxTicketUse();}
+    mission={stage:currentChristmasStage,goal:config.goal,playerX:130,y:245,deliveredCount:0,invincibleTimer:0,doubleReward:false,rewardSelection:[],bossHits:0,bossHp:10,bossMaxHp:10,bossX:760,bossY:245,spawnBossSnowball:2.8,hits:0,elapsed:0,speed:config.speed,scrollSpeed:210+(currentChristmasStage-1)*22,hazardSpeedMultiplier:config.hazardMultiplier,hazardIntervalMultiplier:config.intervalMultiplier,sceneLabel:config.scene,spawnHazard:.8,spawnTarget:1.8,hazards:[],targets:[],keys:Object.create(null),ended:false,primeTicketActive:!!window.primeBoxTicketRunActive,skinEmoji:typeof window.getSelectedSkinEmoji==="function"?window.getSelectedSkinEmoji():"😂"};
     const heading=document.getElementById("christmasMissionHeading");if(heading)heading.textContent="🎅 第"+currentChristmasStage+"ステージ："+config.name;
     const progress=document.getElementById("christmasMissionProgress");if(progress)progress.textContent=currentChristmasStage===8?"☃️ ボスHP 10 / 10":"配達 0 / "+config.goal;const guide=document.getElementById("christmasMissionGuide");if(guide)guide.textContent=currentChristmasStage===8?"障害物を避けよう！🎁に触れるとボーナス。特別な雪玉が近づいたら攻撃ボタンで跳ね返してボスに当てよう。":"右から飛んでくる障害物を避けよう！たまに飛んでくる🎁に触れるとボーナスを獲得。CPUが近づいたら攻撃ボタンで配達！";
     const retry=document.getElementById("christmasRetryStageButton");if(retry)retry.style.display="none";
@@ -17607,8 +17608,9 @@ function advanceStep2Mode(){
     });
   }
   function applyChristmasReward(chosen){
-    if(chosen.type==="gold"){coins+=chosen.amount;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);}
-    else if(chosen.type==="diamond")window.addMADiamonds(chosen.amount);
+    const primeMultiplier=mission&&mission.primeTicketActive?3:1;
+    if(chosen.type==="gold"){coins+=chosen.amount*primeMultiplier;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);}
+    else if(chosen.type==="diamond")window.addMADiamonds(chosen.amount*primeMultiplier);
     else if(chosen.type==="skin"){if(typeof window.unlockGameSkin==="function")window.unlockGameSkin(chosen.id);}
     else if(chosen.type==="title"){if(typeof window.unlockPlayerTitle==="function")window.unlockPlayerTitle(chosen.id);}
   }
@@ -17626,7 +17628,8 @@ function advanceStep2Mode(){
     }
     const selectedRewards=mission.rewardSelection.map(i=>mission.rewardChoices[i]);
     selectedRewards.forEach(applyChristmasReward);
-    mission.rewardClaimed=true;mission.reward=selectedRewards.map(x=>x.label).join(" ＋ ");
+    mission.rewardClaimed=true;mission.reward=selectedRewards.map(x=>x.label+(mission.primeTicketActive&&(x.type==="gold"||x.type==="diamond")?" ×3":"")).join(" ＋ ");
+    if(mission.stage>=8)window.primeBoxTicketRunActive=false;
     const root=document.getElementById("christmasRewardOdds");if(root)root.style.display="none";
     const retire=document.getElementById("christmasRetireButton");if(retire)retire.style.display="none";
     const result=document.getElementById("christmasDrawResult");if(result)result.textContent="🎉 獲得："+mission.reward;
@@ -17660,7 +17663,7 @@ function advanceStep2Mode(){
     const reward=document.getElementById("christmasMissionRewardText");if(reward)reward.textContent="今回は報酬を受け取らずにリタイアしました。";
     const heading=document.getElementById("christmasMissionResultHeading");if(heading)heading.textContent="🏳️ クリスマスマップ リタイア戦績";
     const next=document.getElementById("christmasMissionNextButton");if(next)next.textContent="ソリの色選択に戻る";
-    window.christmasRetired=true;
+    window.christmasRetired=true;window.primeBoxTicketRunActive=false;
     setScreen("christmasResult");
   };
   window.returnChristmasToSledSetup=function(){
@@ -17668,10 +17671,10 @@ function advanceStep2Mode(){
     window.christmasRetired=false;window.christmasFinalResults=false;cancelAnimationFrame(missionRaf);mission=null;christmasLives=3;updateChristmasHeartDisplays();setScreen("christmasSetup");
   };
   window.continueChristmasMission=function(){
-    if(window.christmasRetired||window.christmasFinalResults){window.christmasRetired=false;window.christmasFinalResults=false;cancelAnimationFrame(missionRaf);mission=null;currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");return;}
+    if(window.christmasRetired||window.christmasFinalResults){window.christmasRetired=false;window.christmasFinalResults=false;window.primeBoxTicketRunActive=false;window.primeBoxTicketSelected=false;if(typeof window.renderPrimeBoxTicketUse==="function")window.renderPrimeBoxTicketUse();cancelAnimationFrame(missionRaf);mission=null;currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");return;}
     if(!mission||!mission.ended)return;
     const finishedStage=mission.stage;cancelAnimationFrame(missionRaf);mission=null;
-    if(finishedStage>=8){currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");return;}
+    if(finishedStage>=8){window.primeBoxTicketRunActive=false;window.primeBoxTicketSelected=false;if(typeof window.renderPrimeBoxTicketUse==="function")window.renderPrimeBoxTicketUse();currentChristmasStage=1;resetChristmasRunStats();setScreen("christmasSetup");return;}
     currentChristmasStage=finishedStage+1;window.startChristmasMission();
   };
   window.retryChristmasStage=function(){if(!mission||!mission.ended||mission.success||christmasLives<=0)return;const overlay=document.getElementById("christmasLifeConfirm");if(overlay)overlay.style.display="none";mission=null;window.startChristmasMission();};
@@ -17690,96 +17693,54 @@ function advanceStep2Mode(){
 <script id="prime-box-timing-game-v1">
 (function(){
  "use strict";
- const overlay=document.getElementById("primeBoxTiming");
- const status=document.getElementById("primeBoxStatus");
- const rounds=document.getElementById("primeBoxRounds");
- const timer=document.getElementById("primeBoxTimer");
- const hint=document.getElementById("primeBoxHint");
- const target=document.getElementById("primeBoxTarget");
- const cursor=document.getElementById("primeBoxCursor");
- const stop=document.getElementById("primeBoxStop");
+ const overlay=document.getElementById("primeBoxTiming"),status=document.getElementById("primeBoxStatus"),rounds=document.getElementById("primeBoxRounds"),timer=document.getElementById("primeBoxTimer"),hint=document.getElementById("primeBoxHint"),target=document.getElementById("primeBoxTarget"),cursor=document.getElementById("primeBoxCursor"),stop=document.getElementById("primeBoxStop");
  if(!overlay||!stop||!timer)return;
- let active=false,raf=0,round=1,successes=0,position=0,direction=1,last=0,startedAt=0;
- let targetStart=0,targetWidth=14,finalized=false;
- const widths=[14,10,7,5,3];
- function setPosition(now){
-  const elapsed=Math.max(0,(now-last)/1000);
-  position+=direction*elapsed*92;
-  while(position>100||position<0){
-   if(position>100){position=200-position;direction=-1;}
-   else if(position<0){position=-position;direction=1;}
-  }
-  last=now;
-  cursor.style.left="calc("+position+"% - 4px)";
+ const BASE=[{key:"gold2000",icon:"💰",label:"ゴールド 2,000G",rate:70},{key:"diamond5",icon:"💎",label:"💎 ×5",rate:20},{key:"combo",icon:"💰💎",label:"ゴールド1,500G ＆ 💎 ×3",rate:5},{key:"goldRush",icon:"🟡",label:"ゴールドラッシュ",rate:3},{key:"diamondRush",icon:"💎✨",label:"ダイヤラッシュ",rate:1.5},{key:"ticket",icon:"🎟️",label:"ダイヤ＆ゴールドラッシュチケット",rate:.5}];
+ const ROUND_MAX=["combo","goldRush","diamondRush","ticket"],widths=[14,10,7,5,3];
+ let active=false,raf=0,round=1,successes=0,position=0,direction=1,last=0,startedAt=0,targetStart=0,targetWidth=14,finalized=false,awarded=false;
+ const ticketCount=()=>{try{return Math.max(0,Math.floor(Number(localStorage.getItem("oekakiPrimeBoxTicketCountV1"))||0));}catch(e){return 0;}};
+ const saveTickets=n=>{try{localStorage.setItem("oekakiPrimeBoxTicketCountV1",String(Math.max(0,Math.floor(n))));}catch(e){}};
+ window.primeBoxTicketSelected=false;window.primeBoxTicketRunActive=false;
+ window.getPrimeBoxTicketCount=ticketCount;
+ window.addPrimeBoxTicket=()=>{saveTickets(ticketCount()+1);window.renderPrimeBoxTicketUse?.();};
+ window.consumePrimeBoxTicket=()=>{const n=ticketCount();if(n<1)return false;saveTickets(n-1);window.renderPrimeBoxTicketUse?.();return true;};
+ window.renderPrimeBoxTicketUse=()=>{const b=document.getElementById("primeBoxTicketUse"),info=document.getElementById("primeBoxTicketInfo"),n=ticketCount();if(info)info.textContent="チケット所持数："+n+"枚"+(window.primeBoxTicketSelected?" ／今回使用予定":"");if(b){b.textContent="？？？";b.disabled=n<1&&!window.primeBoxTicketSelected;b.setAttribute("aria-pressed",String(!!window.primeBoxTicketSelected));b.style.opacity=b.disabled?".55":"1";b.style.borderColor=window.primeBoxTicketSelected?"#facc15":"#d8b4fe";b.title=n>0?"今回のクリスマスマップでチケットを使用":"チケットを持っていません";}};
+ document.getElementById("primeBoxTicketUse")?.addEventListener("click",()=>{if(window.primeBoxTicketRunActive)return;if(!window.primeBoxTicketSelected&&ticketCount()<1)return;window.primeBoxTicketSelected=!window.primeBoxTicketSelected;window.renderPrimeBoxTicketUse();});
+ window.renderPrimeBoxTicketUse();
+ window.applyPrimeBoxGoldMultiplier=amount=>Math.floor(Math.max(0,Number(amount)||0)*(Date.now()<(Number(window.primeBoxGoldRushUntil)||0)?3:1));
+ const originalAddDiamonds=window.addMADiamonds;
+ if(typeof originalAddDiamonds==="function"&&!originalAddDiamonds.__primeBoxWrapped){const wrapped=function(amount){const n=Math.max(0,Math.floor(Number(amount)||0));return originalAddDiamonds.call(this,n*(window.primeBoxDiamondRushActive&&currentScreen==="game"?2:1));};wrapped.__primeBoxWrapped=true;window.addMADiamonds=wrapped;}
+ function ratesFor(challenge){
+  if(challenge>=5){const boosted=BASE.slice(1).map(p=>p.rate*1.23);return [100-boosted.reduce((a,b)=>a+b,0),...boosted];}
+  const forced=new Set(["ticket",ROUND_MAX[challenge-1]]),free=BASE.filter(p=>!forced.has(p.key)),freeBase=free.reduce((a,p)=>a+p.rate,0),remaining=100-forced.size*.5;
+  return BASE.map(p=>forced.has(p.key)?.5:p.rate/freeBase*remaining);
  }
- function finish(message){
-  if(finalized)return;
-  finalized=true;active=false;
-  if(raf)cancelAnimationFrame(raf);raf=0;
-  status.textContent=message;
-  hint.textContent="成功回数："+successes+" / 5";
-  rounds.textContent="CHALLENGE COMPLETE";
-  timer.classList.remove("urgent");
-  timer.textContent="チャレンジ終了";
-  stop.textContent="結果を確認";stop.disabled=false;stop.dataset.finish="1";
+ function pick(challenge){const rates=ratesFor(challenge);let r=Math.random()*100;for(let i=0;i<BASE.length;i++){if(r<rates[i])return {...BASE[i],rate:rates[i]};r-=rates[i];}return {...BASE[0],rate:rates[0]};}
+ function award(p){
+  if(p.key==="gold2000"){coins+=2000;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);return "ゴールド2,000Gを獲得！";}
+  if(p.key==="diamond5"){window.addMADiamonds(5);return "💎を5個獲得！";}
+  if(p.key==="combo"){coins+=1500;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);window.addMADiamonds(3);return "ゴールド1,500Gと💎3個を獲得！";}
+  if(p.key==="goldRush"){window.primeBoxGoldRushUntil=Date.now()+30000;return "30秒間、試合中に獲得するゴールドが3倍！";}
+  if(p.key==="diamondRush"){window.primeBoxDiamondRushActive=true;return "この試合中に獲得するダイヤが2倍！";}
+  if(p.key==="ticket"){window.addPrimeBoxTicket();return "クリスマスマップ用ラッシュチケットを1枚獲得！";}
+  return "";
  }
- function draw(now){
-  if(!active)return;
-  setPosition(now);
-  const left=Math.max(0,10-(now-startedAt)/1000);
-  timer.textContent="残り時間 "+left.toFixed(1)+"秒";
-  timer.classList.toggle("urgent",left<=3);
-  if(left<=0){finish("⏰ 時間切れ！チャレンジ終了");return;}
-  raf=requestAnimationFrame(draw);
+ function showReward(){
+  if(awarded)return;awarded=true;const p=pick(round),detail=award(p);
+  status.textContent="🎉 獲得報酬！";rounds.textContent="成功 "+successes+" / 5 回";timer.classList.remove("urgent");timer.textContent="当選確率 "+p.rate.toFixed(2)+"%";
+  target.style.display="none";cursor.style.display="none";hint.innerHTML="";
+  const name=document.createElement("div");name.style.cssText="font-size:clamp(24px,5vw,38px);font-weight:1000;color:#fde68a;margin:14px 0;text-shadow:0 0 14px #f59e0b";name.textContent=p.icon+" "+p.label;hint.appendChild(name);
+  const desc=document.createElement("div");desc.style.cssText="font-size:15px;color:#e9d5ff;line-height:1.6";desc.textContent=detail;hint.appendChild(desc);
+  stop.textContent="報酬を受け取る";stop.disabled=false;stop.dataset.finish="1";
  }
- function setupRound(){
-  rounds.textContent="CHALLENGE "+round+" / 5";
-  status.textContent="緑の範囲で止めよう！";
-  targetWidth=widths[round-1];
-  targetStart=8+Math.random()*(84-targetWidth);
-  target.style.left=targetStart+"%";target.style.width=targetWidth+"%";
-  position=0;direction=1;last=performance.now();
-  cursor.style.left="calc(0% - 4px)";
- }
- function start(){
-  if(active||overlay.classList.contains("hidden"))return;
-  finalized=false;active=true;round=1;successes=0;
-  stop.disabled=false;stop.textContent="STOP";stop.dataset.finish="";
-  hint.textContent="緑の範囲に来たらSTOP！";
-  setupRound();
-  startedAt=performance.now();
-  raf=requestAnimationFrame(draw);
- }
- window.startPrimeBoxTimingGame=function(){
-  if(active||currentScreen!=="game")return;
-  window.gameSavePaused=true;overlay.classList.remove("hidden");start();
- };
- function closeResult(){
-  overlay.classList.add("hidden");window.gameSavePaused=false;
-  stop.dataset.finish="";stop.textContent="STOP";
- }
- stop.addEventListener("click",()=>{
-  if(stop.dataset.finish==="1"){closeResult();return;}
-  if(!active||finalized)return;
-  const now=performance.now();
-  setPosition(now);
-  const left=10-(now-startedAt)/1000;
-  if(left<=0){finish("⏰ 時間切れ！チャレンジ終了");return;}
-  if(position>=targetStart&&position<=targetStart+targetWidth){
-   successes++;
-   if(window.gameAudioSfx)window.gameAudioSfx("special");
-   if(round>=5){finish("🎉 5回すべて成功！");return;}
-   status.textContent="✨ 成功！次はもっと狭くなる！";
-   hint.textContent="ナイス！次の範囲は小さくなるよ";
-   active=false;if(raf)cancelAnimationFrame(raf);raf=0;stop.disabled=true;
-   setTimeout(()=>{
-    if(overlay.classList.contains("hidden")||finalized)return;
-    round++;setupRound();active=true;stop.disabled=false;last=performance.now();raf=requestAnimationFrame(draw);
-   },450);
-  }else{
-   finish("💥 失敗！ここでチャレンジ終了");
-  }
- });
+ function finish(message){if(finalized)return;finalized=true;active=false;if(raf)cancelAnimationFrame(raf);raf=0;status.textContent=message;showReward();}
+ function setPosition(now){const elapsed=Math.max(0,(now-last)/1000);position+=direction*elapsed*92;while(position>100||position<0){if(position>100){position=200-position;direction=-1;}else{position=-position;direction=1;}}last=now;cursor.style.left="calc("+position+"% - 4px)";}
+ function draw(now){if(!active)return;setPosition(now);const left=Math.max(0,10-(now-startedAt)/1000);timer.textContent="残り時間 "+left.toFixed(1)+"秒";timer.classList.toggle("urgent",left<=3);if(left<=0){finish("⏰ 時間切れ！");return;}raf=requestAnimationFrame(draw);}
+ function setupRound(){rounds.textContent="CHALLENGE "+round+" / 5";status.textContent="緑の範囲で止めよう！";targetWidth=widths[round-1];targetStart=8+Math.random()*(84-targetWidth);target.style.display="block";cursor.style.display="block";target.style.left=targetStart+"%";target.style.width=targetWidth+"%";position=0;direction=1;last=performance.now();cursor.style.left="calc(0% - 4px)";}
+ function start(){if(active||overlay.classList.contains("hidden"))return;finalized=false;awarded=false;active=true;round=1;successes=0;stop.disabled=false;stop.textContent="STOP";stop.dataset.finish="";hint.textContent="緑の範囲に来たらSTOP！";setupRound();startedAt=performance.now();raf=requestAnimationFrame(draw);}
+ window.startPrimeBoxTimingGame=function(){if(active||currentScreen!=="game")return;window.gameSavePaused=true;overlay.classList.remove("hidden");start();};
+ function closeResult(){overlay.classList.add("hidden");window.gameSavePaused=false;stop.dataset.finish="";stop.textContent="STOP";target.style.display="block";cursor.style.display="block";}
+ stop.addEventListener("click",()=>{if(stop.dataset.finish==="1"){closeResult();return;}if(!active||finalized)return;const now=performance.now();setPosition(now);if(now-startedAt>=10000){finish("⏰ 時間切れ！");return;}if(position>=targetStart&&position<=targetStart+targetWidth){successes++;if(window.gameAudioSfx)window.gameAudioSfx("special");if(round>=5){round=5;finish("🎉 5回すべて成功！");return;}active=false;if(raf)cancelAnimationFrame(raf);raf=0;status.textContent="✨ 成功！次はもっと狭くなる！";hint.textContent="次のチャレンジへ…";stop.disabled=true;setTimeout(()=>{if(overlay.classList.contains("hidden")||finalized)return;round++;setupRound();active=true;stop.disabled=false;last=performance.now();raf=requestAnimationFrame(draw);},350);}else finish("💥 失敗！ここで終了");});
 })();
 </script>
 

@@ -14463,7 +14463,21 @@ body.step2-admin-enabled #adminPanel{
 </script>
 
 
-<script id="login-reward-campus-warning-v1">\n(function(){\n "use strict";\n const notice=document.getElementById("loginRewardCampusWarning");\n if(!notice)return;\n const START=Date.UTC(2026,11,12,12,0,0),END=Date.UTC(2027,0,6,0,0,0),DAY=86400000,KEY="oekakiBattleLoginRewardClaimsV1";\n function update(){\n  const now=Date.now(),cycle=Math.floor((now-START)/DAY);\n  let claimed=false;\n  try{const saved=JSON.parse(localStorage.getItem(KEY)||"{}");claimed=!!(saved&&Array.isArray(saved.daily)&&saved.daily.includes(cycle+1));}catch(e){}\n  notice.style.display=now>=START&&now<END&&cycle>=0&&cycle<15&&!claimed?"block":"none";\n }\n update();setInterval(update,1000);window.addEventListener("storage",update);\n})();\n</script>\n\n<script id="login-reward-claim-system-v1">
+<script id="login-reward-campus-warning-v1">
+(function(){
+ "use strict";
+ const notice=document.getElementById("loginRewardCampusWarning");
+ if(!notice)return;
+ const START=Date.UTC(2026,11,12,12,0,0),END=Date.UTC(2027,0,6,0,0,0),DAY=86400000,KEY="oekakiBattleLoginRewardClaimsV1";
+ function update(){
+  const now=Date.now(),cycle=Math.floor((now-START)/DAY);
+  let claimed=false;
+  try{const saved=JSON.parse(localStorage.getItem(KEY)||"{}");claimed=!!(saved&&Array.isArray(saved.daily)&&saved.daily.includes(cycle+1));}catch(e){}
+  notice.style.display=now>=START&&now<END&&cycle>=0&&cycle<15&&!claimed?"block":"none";
+ }
+ update();setInterval(update,1000);window.addEventListener("storage",update);
+})();
+</script>\n\n<script id="login-reward-claim-system-v1">
 (function(){
  "use strict";
  if(window.__loginRewardClaimSystemV1)return;

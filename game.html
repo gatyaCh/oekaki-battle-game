@@ -14240,7 +14240,7 @@ body.step2-admin-enabled #adminPanel{
       setSlotReveal(slot,revealed,day);
       let status=slot.querySelector(".login-reward-status");
       if(!status){status=document.createElement("small");status.className="login-reward-status";status.style.cssText="display:block;margin-top:5px;font-size:11px;font-weight:900;color:#bae6fd";slot.appendChild(status);}
-      status.textContent=!revealed?"未公開":(day<=unlockedDays?"解放済み":"解放まで待機");
+      // ステータス表示はログイン報酬受取側のrefresh()に一本化する。
       slot.dataset.rewardUnlocked=day<=unlockedDays?"true":"false";
       slot.style.borderColor=day<=unlockedDays?"#22c55e":"";
     });
@@ -14254,7 +14254,7 @@ body.step2-admin-enabled #adminPanel{
       if(!status){status=document.createElement("small");status.className="login-reward-status";status.style.cssText="display:block;margin-top:5px;font-size:11px;font-weight:900;color:#bae6fd";slot.appendChild(status);}
       let progress={streak:0};try{const saved=JSON.parse(localStorage.getItem(loginProgressKey)||"null");if(saved&&typeof saved==="object")progress.streak=Math.max(0,Math.min(15,Number(saved.streak)||0));}catch(e){}
       const unlocked=day<=progress.streak;
-      status.textContent=!revealed?"未公開":(unlocked?"連続ログイン達成":"連続ログイン"+day+"日で解放");
+      // ステータス表示はログイン報酬受取側のrefresh()に一本化する。
       slot.dataset.rewardUnlocked=unlocked?"true":"false";
       slot.style.borderColor=unlocked?"#22d3ee":"";
     });

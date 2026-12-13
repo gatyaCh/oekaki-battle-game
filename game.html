@@ -14333,7 +14333,7 @@ body.step2-admin-enabled #adminPanel{
  const result=document.getElementById("adminBoxResult");
  const close=document.getElementById("adminBoxClose");
  if(!summon||!overlay||!track||!close)return;
- let spinning=false,pausedBefore=false;
+ let spinning=false,pausedBefore=false,christmasRoulettePause=false;
  const titleDefs=[
   ["first_win","🏆 初勝利"],["battle_master_100","⚔️ 戦闘の達人"],["treasure_hunter","💎 お宝ハンター"],
   ["combo_master","🔥 コンボマスター"],["regular_player","👑 常連プレイヤー"],["never_give_up","😤 負けず嫌い"],
@@ -14389,8 +14389,10 @@ body.step2-admin-enabled #adminPanel{
   return null;
  }
  window.startAdminBoxRoulette=function(){
-  if(spinning||currentScreen!=="game")return;
-  spinning=true;pausedBefore=!!window.gameSavePaused;window.gameSavePaused=true;
+  const christmasMissionVisible=currentScreen==="christmasMission"&&!!document.getElementById("christmasMissionScreen")&&!document.getElementById("christmasMissionScreen").classList.contains("hidden");
+  if(spinning||(currentScreen!=="game"&&!christmasMissionVisible))return false;
+  spinning=true;pausedBefore=!!window.gameSavePaused;christmasRoulettePause=christmasMissionVisible;
+  if(christmasRoulettePause)window.adminAbuseRoulettePause=true;else window.gameSavePaused=true;
   const prize=pickPrize(),index=makeTrack(prize);
   overlay.classList.remove("hidden");overlay.classList.remove("admin-box-special","admin-box-skin");
   status.textContent="👑 ADMINルーレット抽選中！";result.textContent="報酬が流れている…";close.disabled=true;
@@ -14431,6 +14433,7 @@ body.step2-admin-enabled #adminPanel{
  close.addEventListener("click",()=>{
   if(spinning)return;
   overlay.classList.add("hidden");window.gameSavePaused=pausedBefore;
+  if(christmasRoulettePause){window.adminAbuseRoulettePause=false;christmasRoulettePause=false;}
   if(window.gameAudioSfx)window.gameAudioSfx("special");
  });
 })();
@@ -16056,15 +16059,14 @@ function begin(){
  hide(confirm);hide(end);active=true;window.adminAbuseActive=true;window.adminAbuseFusionNoConsume=true;window.adminAbuseFusionSkipActive=false;window.adminAbuseEventInvincibleUntil=0;secondChanceUntil=0;verticalSpeedUntil=0;verticalSpeedMultiplier=1;startAt=Date.now();missionLoad();missionStatus();updateAbilityHud();
  setBoost({luck:1,attack:1,speed:1,soul:1,points:1});
  if($("adminAbuseTimer")){$("adminAbuseTimer").textContent="👑 ADMIN ABUSE　25:00";$("adminAbuseTimer").classList.add("active");}
- interval=setInterval(tick,250);missionTimer=setInterval(missionTick,200);tick();
- if(!originalEventDamagePlayer){originalEventDamagePlayer=damagePlayer;damagePlayer=function(dmg){const before=Number(p.hp)||0;originalEventDamagePlayer.apply(this,arguments);missionDamageCheck(before,Number(p.hp)||0)}}
+ interval=setInterval(tick,250);tick();
  lines.forEach(([t,line],i)=>later(t,()=>{say(line,t);const my=token,next=lines[i+1],d=next?Math.max(2,next[0]-t):8;scheduled.push(setTimeout(()=>{if(active&&token===my&&$("adminAbuseDialogue"))$("adminAbuseDialogue").classList.remove("active")},d*1000))}));
  later(7,()=>{invincible(300);activateVerticalSpeed(2,300)});
  later(180,()=>setBoost({luck:1,attack:1,speed:1,soul:1,points:1}));
  later(189,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("admin",2));
  later(434,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("diamond",5,1));
  later(455,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("gold",10,100));
- later(260,startMissionOne);
+ // 今回のADMIN ABUSEでは前回の30秒回避ミッションを実施しない。
  later(372,()=>setTemporarySkin("santa"));
  let santaAttributePrevious=null;
  later(386,()=>{if(typeof window.getSkinAttribute==="function"&&typeof window.setSkinAttribute==="function"){santaAttributePrevious=window.getSkinAttribute("santa");window.setSkinAttribute("santa","silver",true)}});
@@ -16076,7 +16078,7 @@ function begin(){
  later(539,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("diamond",4,1));
  later(602,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("gift",20));
  later(770,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("admin",3));
- later(574,()=>{mission.one=false;mission.oneFailed=false;mission.oneState="waiting";missionSave();startMissionOne()});
+ // 今回のADMIN ABUSEでは前回の30秒回避ミッションを再起動しない。
  later(616,()=>{window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased.wrty=true;try{localStorage.setItem("adminAbuseCodeReleased_20261205_wrty","true")}catch(e){}});
  later(637,()=>{window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased.diy=true;try{localStorage.setItem("adminAbuseCodeReleased_20261205_diy","true")}catch(e){}});
  later(322,()=>activateSecondChance());
@@ -17383,7 +17385,7 @@ function advanceStep2Mode(){
   }
   function updateChristmasMission(now){
     if(!mission||mission.ended)return;
-    if(mission.paused){missionLast=now;return;}
+    if(mission.paused||window.adminAbuseRoulettePause){missionLast=now;missionRaf=requestAnimationFrame(updateChristmasMission);return;}
     if(window.adminAbuseActive&&window.adminAbusePaused){missionLast=now;missionRaf=requestAnimationFrame(updateChristmasMission);return;}
     const dt=Math.min(.04,(now-missionLast)/1000||0);missionLast=now;
     const adminVerticalMultiplier=window.adminAbuseActive&&typeof window.adminAbuseGetVerticalSpeedMultiplier==="function"?window.adminAbuseGetVerticalSpeedMultiplier():1;

@@ -9477,8 +9477,8 @@ function update() {
   for (let i = boxes.length - 1; i >= 0; i--) {
     const box = boxes[i];
     if (Math.hypot(p.x - box.x, p.y - box.y) < 45) {
-      // ⚜️は🎁とは独立したプライムボックス枠。正式なタイミングゲーム実装までは接触しても回収しない。
-      if (box.item === "⚜️") continue;
+      // ⚜️に接触したら独立したタイミングゲームを開始する。
+      if (box.item === "⚜️") { boxes.splice(i,1); if(typeof window.startPrimeBoxTimingGame==="function")window.startPrimeBoxTimingGame(); continue; }
       if(box.adminAbuseGold5000||box.item==="adminAbuseGold5000"){coins+=5000;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);showBattlePickupNotice("💰 ゴールド5000G GET！");boxes.splice(i,1);continue;}
       if(box.adminAbuseRewardType==="gold"){const amount=Math.max(0,Math.floor(Number(box.adminAbuseRewardAmount)||100));coins+=amount;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);showBattlePickupNotice("💰 ゴールド"+amount+"G GET！");boxes.splice(i,1);continue;}
       if(box.adminAbuseRewardType==="diamond"){const amount=Math.max(1,Math.floor(Number(box.adminAbuseRewardAmount)||1));if(typeof window.addMADiamonds==="function")window.addMADiamonds(amount);showBattlePickupNotice("💎 "+amount+"個 GET！");boxes.splice(i,1);continue;}
@@ -14348,6 +14348,29 @@ body.step2-admin-enabled #adminPanel{
  <div id="adminBoxResult" class="admin-box-result">どの報酬が当たるかな？</div>
  <button id="adminBoxClose" type="button" disabled>結果を確認</button></section>
 </div>
+<style id="prime-box-timing-style">
+#primeBoxTiming{position:fixed;inset:0;z-index:1000010;background:rgba(3,7,18,.96);display:flex;align-items:center;justify-content:center;padding:16px;color:#fff}
+#primeBoxTiming.hidden{display:none!important}
+#primeBoxTiming .prime-card{width:min(720px,96vw);padding:24px 18px;border:3px solid #d8b4fe;border-radius:20px;background:radial-gradient(ellipse at top,#43245f,#171329 65%,#080812);box-shadow:0 0 45px #c084fc66;text-align:center}
+#primeBoxTiming h2{color:#f5d0fe;font-size:clamp(23px,4vw,34px);margin-bottom:8px}
+#primeBoxTiming .prime-lane{height:76px;position:relative;margin:24px 0 14px;border:2px solid #c4b5fd;border-radius:12px;background:linear-gradient(90deg,#272044,#3c3261);overflow:hidden}
+#primeBoxTiming .prime-target{position:absolute;top:0;bottom:0;background:#22c55e55;border-left:2px solid #86efac;border-right:2px solid #86efac}
+#primeBoxTiming .prime-cursor{position:absolute;top:4px;bottom:4px;width:8px;border-radius:6px;background:#fff;box-shadow:0 0 12px #fff;left:0}
+#primeBoxTiming .prime-hint{min-height:28px;color:#e9d5ff;font-weight:800}
+#primeBoxTiming button{font-size:19px;font-weight:900;padding:12px 30px;background:linear-gradient(135deg,#7e22ce,#4c1d95);border:2px solid #e9d5ff;border-radius:12px}
+#primeBoxTiming button:disabled{opacity:.55}
+#primeBoxTiming .prime-rounds{font-size:15px;color:#ddd6fe}
+</style>
+<div id="primeBoxTiming" class="hidden" role="dialog" aria-modal="true" aria-label="プライムボックス タイミングゲーム">
+ <section class="prime-card">
+  <h2>⚜️ PRIME BOX</h2>
+  <p id="primeBoxStatus">動くバーを緑の範囲で止めよう！</p>
+  <div class="prime-rounds" id="primeBoxRounds">CHALLENGE 1 / 5</div>
+  <div class="prime-lane"><div class="prime-target" id="primeBoxTarget"></div><div class="prime-cursor" id="primeBoxCursor"></div></div>
+  <div class="prime-hint" id="primeBoxHint">緑の範囲に来たら「STOP」！</div>
+  <button id="primeBoxStop" type="button">STOP</button>
+ </section>
+</div>
 <script id="admin-special-box-system-v1">
 (function(){
  "use strict";
@@ -17658,6 +17681,68 @@ function advanceStep2Mode(){
   document.addEventListener("pointerup",e=>{const b=e.target.closest("[data-drive]");if(b&&mission)mission.keys[b.dataset.drive]=false;});
   document.addEventListener("click",e=>{if(e.target&&e.target.id==="christmasDeliverButton")deliverChristmasGift();});
   window.selectChristmasSled("red");
+})();
+</script>
+<script id="prime-box-timing-game-v1">
+(function(){
+ "use strict";
+ const overlay=document.getElementById("primeBoxTiming");
+ const status=document.getElementById("primeBoxStatus");
+ const rounds=document.getElementById("primeBoxRounds");
+ const hint=document.getElementById("primeBoxHint");
+ const target=document.getElementById("primeBoxTarget");
+ const cursor=document.getElementById("primeBoxCursor");
+ const stop=document.getElementById("primeBoxStop");
+ if(!overlay||!stop)return;
+ let active=false,raf=0,round=1,successes=0,position=0,direction=1,last=0,targetStart=0,targetWidth=14;
+ function finish(text){
+  active=false;if(raf)cancelAnimationFrame(raf);raf=0;
+  status.textContent=text;hint.textContent="成功回数："+successes+" / 5";
+  rounds.textContent="CHALLENGE COMPLETE";
+  stop.textContent="結果を確認";stop.disabled=false;stop.dataset.finish="1";
+ }
+ function draw(now){
+  if(!active)return;
+  const dt=Math.min(.04,(now-last)/1000||0);last=now;
+  position+=direction*dt*92;
+  if(position>=100){position=100;direction=-1}else if(position<=0){position=0;direction=1}
+  cursor.style.left="calc("+position+"% - 4px)";
+  raf=requestAnimationFrame(draw);
+ }
+ function nextRound(){
+  round++;if(round>5){finish("🎉 5回すべて成功！");return;}
+  rounds.textContent="CHALLENGE "+round+" / 5";
+  status.textContent="緑の範囲で止めよう！";
+  targetStart=12+Math.random()*68;targetWidth=Math.max(9,14-(round-1));target.style.left=targetStart+"%";target.style.width=targetWidth+"%";
+  position=0;direction=1;last=performance.now();
+ }
+ function start(){
+  if(active||overlay.classList.contains("hidden"))return;
+  active=true;round=1;successes=0;stop.disabled=false;stop.textContent="STOP";stop.dataset.finish="";
+  rounds.textContent="CHALLENGE 1 / 5";status.textContent="動くバーを緑の範囲で止めよう！";
+  hint.textContent="緑の範囲に来たらSTOP！";
+  targetStart=12+Math.random()*68;targetWidth=14;target.style.left=targetStart+"%";target.style.width=targetWidth+"%";
+  position=0;direction=1;last=performance.now();raf=requestAnimationFrame(draw);
+ }
+ window.startPrimeBoxTimingGame=function(){
+  if(active||currentScreen!=="game")return;
+  window.gameSavePaused=true;overlay.classList.remove("hidden");start();
+ };
+ stop.addEventListener("click",()=>{
+  if(stop.dataset.finish==="1"){overlay.classList.add("hidden");window.gameSavePaused=false;stop.dataset.finish="";stop.textContent="STOP";return;}
+  if(!active)return;
+  const center=position;
+  if(center>=targetStart&&center<=targetStart+targetWidth){
+   successes++;if(window.gameAudioSfx)window.gameAudioSfx("special");
+   if(round>=5){finish("🎉 PERFECT！5回成功！");return;}
+   status.textContent="✨ 成功！次のチャレンジへ";hint.textContent="ナイス！";
+   active=false;if(raf)cancelAnimationFrame(raf);raf=0;stop.disabled=true;
+   setTimeout(()=>{if(overlay.classList.contains("hidden"))return;nextRound();startRoundAgain()},650);
+  }else{
+   finish("💥 失敗！ここでチャレンジ終了");
+  }
+ });
+ function startRoundAgain(){active=true;last=performance.now();raf=requestAnimationFrame(draw);stop.disabled=false;}
 })();
 </script>
 

@@ -3949,26 +3949,53 @@ body.mobile-mode #draw:not(.hidden) #gearBtn {
   font-weight:500;
 }
 
-/* Seasonal Christmas background: background layers only; gameplay/UI stay untouched. */
+/* Christmas night landscape: illuminated sky above, snowy forest below. */
 body.christmas-season::before {
-  opacity:.72;
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:1;
   background:
-    radial-gradient(circle,rgba(255,255,255,.88) 0 1.3px,transparent 2px),
-    radial-gradient(circle,rgba(220,244,255,.72) 0 1px,transparent 2px),
-    radial-gradient(ellipse at 8% 100%,rgba(21,91,66,.19),transparent 35%),
-    radial-gradient(ellipse at 92% 100%,rgba(21,91,66,.17),transparent 35%),
-    radial-gradient(ellipse at 50% 0%,rgba(125,190,225,.18),transparent 55%),
-    linear-gradient(180deg,#eaf4f8 0%,#f4f7f4 55%,#e7f0e9 100%);
-  background-size:53px 59px,89px 97px,100% 100%,100% 100%,100% 100%,100% 100%;
-  background-position:0 0,27px 41px,center,center,center,center;
+    radial-gradient(circle at 8% 8%,#fff7bd 0 3px,transparent 5px),
+    radial-gradient(circle at 20% 12%,#ff8fa3 0 3px,transparent 5px),
+    radial-gradient(circle at 32% 7%,#9fffe0 0 3px,transparent 5px),
+    radial-gradient(circle at 44% 13%,#a5d8ff 0 3px,transparent 5px),
+    radial-gradient(circle at 56% 7%,#fff0a6 0 3px,transparent 5px),
+    radial-gradient(circle at 68% 13%,#ff9db5 0 3px,transparent 5px),
+    radial-gradient(circle at 80% 7%,#a8f0ff 0 3px,transparent 5px),
+    radial-gradient(circle at 92% 12%,#d5b5ff 0 3px,transparent 5px),
+    linear-gradient(180deg,transparent 0 5.5%,rgba(255,224,145,.9) 5.7%,transparent 6.1%),
+    radial-gradient(circle,rgba(255,255,255,.95) 0 1.3px,transparent 2px) 0 0/67px 79px,
+    radial-gradient(circle,rgba(210,239,255,.8) 0 1px,transparent 2px) 23px 31px/103px 117px,
+    linear-gradient(180deg,#071a35 0%,#12385b 43%,#527b9a 66%,#d9eafa 84%,#f8fcff 100%);
+  animation:christmasSnowfall 18s linear infinite;
 }
 body.christmas-season::after {
-  opacity:.24;
+  position:fixed;
+  inset:auto 0 0;
+  z-index:-1;
+  pointer-events:none;
+  width:100%;
+  height:clamp(145px,25vh,220px);
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-around;
+  padding:0 2vw 8px;
+  content:"🎄　　　🎄　　　　🎄　　　🎄　　　　🎄";
+  white-space:pre;
+  font-size:clamp(48px,8vw,100px);
+  line-height:1;
+  opacity:1;
+  color:initial;
+  text-shadow:0 0 16px rgba(180,235,255,.65);
   background:
-    radial-gradient(ellipse at 0% 100%,rgba(18,92,65,.34),transparent 32%),
-    radial-gradient(ellipse at 100% 100%,rgba(18,92,65,.30),transparent 32%),
-    radial-gradient(ellipse at 50% 0%,rgba(190,35,48,.10),transparent 52%);
-  background-size:100% 100%;
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.98),rgba(230,244,255,.92) 34%,transparent 70%),
+    linear-gradient(180deg,transparent 0 20%,rgba(255,255,255,.96) 48%,#f7fbff 100%);
+  animation:christmasLightsGlow 2.6s ease-in-out infinite alternate;
+}
+html {
+  background:linear-gradient(180deg,#071a35 0%,#12385b 43%,#527b9a 66%,#d9eafa 84%,#f8fcff 100%) !important;
 }
 
 </style>

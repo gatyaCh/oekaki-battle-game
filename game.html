@@ -7790,6 +7790,8 @@ function spawnBox() {
       item: weightedItem(),
     });
   }
+  // 正式実装：通常マップの各ステージにプライムボックスを必ず1個だけ追加。
+  boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:"⚜️",primeBoxStageSpawn:true});
   // KABOCHAコード解放後は、各ステージ開始時のボックスに🎃を3個追加する。
   if (window.dayTwoPumpkinBoxesEnabled) {
     for (let i = 0; i < 3; i++) {
@@ -9679,7 +9681,16 @@ function draw() {
   ctx.font = "32px serif";
   boxes.forEach(box => {
     const icon = box.adminAbuseRewardType==="diamond" ? "💎" : box.adminAbuseRewardType==="gold" ? "💰" : box.item === "⚜️" ? "⚜️" : box.item === "👑" ? "👑" : box.item === "🎃" ? "🎃" : box.item === "🛰️" ? "🛰️" : "🎁";
-    if (box.item === "👑") {
+    if (box.item === "⚜️") {
+      ctx.save();
+      const pulse=0.72+0.28*Math.sin(Date.now()/230);
+      ctx.beginPath();ctx.arc(box.x+13,box.y-12,27,0,Math.PI*2);
+      ctx.fillStyle="rgba(250,204,21,"+(0.16*pulse)+")";ctx.fill();
+      ctx.strokeStyle="rgba(250,204,21,"+(0.65*pulse)+")";ctx.lineWidth=3;ctx.stroke();
+      ctx.font="32px serif";ctx.textAlign="left";ctx.textBaseline="alphabetic";
+      ctx.shadowColor="#facc15";ctx.shadowBlur=18*pulse;ctx.fillText("⚜️",box.x,box.y);
+      ctx.restore();
+    } else if (box.item === "👑") {
       ctx.save();
       ctx.beginPath(); ctx.arc(box.x, box.y - 12, 23, 0, Math.PI * 2);
       ctx.fillStyle = "rgba(255, 196, 0, 0.22)"; ctx.fill();
@@ -17732,7 +17743,16 @@ function advanceStep2Mode(){
   return "";
  }
  function showReward(){
-  if(awarded)return;awarded=true;const p=pick(round),detail=award(p);
+  if(awarded)return;awarded=true;
+  if(window.primeBoxTutorialMode){
+   status.textContent="📘 チュートリアル終了！";
+   rounds.textContent="音ゲーの練習が終わりました";
+   timer.classList.remove("urgent");timer.textContent="報酬はありません";
+   target.style.display="none";cursor.style.display="none";hint.innerHTML="";
+   const note=document.createElement("div");note.style.cssText="font-size:19px;font-weight:900;color:#fde68a;margin:16px 0";note.textContent="💡 緑の範囲にカーソルが来たらSTOP！成功すると次のラウンドへ進みます。";hint.appendChild(note);
+   stop.textContent="次へ";stop.disabled=false;stop.dataset.finish="1";return;
+  }
+  const p=pick(round),detail=award(p);
   status.textContent="🎉 獲得報酬！";rounds.textContent="成功 "+successes+" / 5 回";timer.classList.remove("urgent");timer.textContent="当選確率 "+p.rate.toFixed(2)+"%";
   target.style.display="none";cursor.style.display="none";hint.innerHTML="";
   const name=document.createElement("div");name.style.cssText="font-size:clamp(24px,5vw,38px);font-weight:1000;color:#fde68a;margin:14px 0;text-shadow:0 0 14px #f59e0b";name.textContent=p.icon+" "+p.label;hint.appendChild(name);
@@ -17745,7 +17765,10 @@ function advanceStep2Mode(){
  function setupRound(){rounds.textContent="CHALLENGE "+round+" / 5";status.textContent="緑の範囲で止めよう！";targetWidth=widths[round-1];targetStart=8+Math.random()*(84-targetWidth);target.style.display="block";cursor.style.display="block";target.style.left=targetStart+"%";target.style.width=targetWidth+"%";position=0;direction=1;last=performance.now();cursor.style.left="calc(0% - 4px)";}
  function start(){if(active||overlay.classList.contains("hidden"))return;finalized=false;awarded=false;active=true;round=1;successes=0;stop.disabled=false;stop.textContent="STOP";stop.dataset.finish="";hint.textContent="緑の範囲に来たらSTOP！";setupRound();startedAt=performance.now();raf=requestAnimationFrame(draw);}
  window.startPrimeBoxTimingGame=function(){if(active||currentScreen!=="game")return;window.gameSavePaused=true;overlay.classList.remove("hidden");start();};
- function closeResult(){overlay.classList.add("hidden");window.gameSavePaused=false;stop.dataset.finish="";stop.textContent="STOP";target.style.display="block";cursor.style.display="block";}
+ function closeResult(){
+  overlay.classList.add("hidden");window.gameSavePaused=false;stop.dataset.finish="";stop.textContent="STOP";target.style.display="block";cursor.style.display="block";
+  if(window.primeBoxTutorialMode){window.primeBoxTutorialMode=false;window.finishPrimeBoxTutorial?.();}
+ }
  function judgeStop(){if(!active||finalized)return;const now=performance.now();setPosition(now);if(now-startedAt>=15000){finish("⏰ 時間切れ！");return;}if(position>=targetStart&&position<=targetStart+targetWidth){successes++;if(window.gameAudioSfx)window.gameAudioSfx("special");if(round>=5){round=5;finish("🎉 5回すべて成功！");return;}active=false;if(raf)cancelAnimationFrame(raf);raf=0;status.textContent="✨ 成功！次はもっと狭くなる！";hint.textContent="次のチャレンジへ…";stop.disabled=true;setTimeout(()=>{if(overlay.classList.contains("hidden")||finalized)return;round++;setupRound();active=true;stop.disabled=false;last=performance.now();raf=requestAnimationFrame(draw);},350);}else finish("💥 失敗！ここで終了");}
  stop.addEventListener("pointerdown",e=>{if(stop.dataset.finish==="1"||!active||finalized)return;e.preventDefault();judgeStop();});
  stop.addEventListener("click",e=>{if(stop.dataset.finish==="1"){closeResult();return;}if(e.detail===0)judgeStop();});
@@ -17809,5 +17832,26 @@ function advanceStep2Mode(){
   return true;
  };
  handler.__adminAbuseDec12=true;window.useSpecialCode=handler;
+})();
+</script>
+
+<!-- Prime Box first-play tutorial -->
+<style id="prime-box-onboarding-style">
+#primeBoxWelcome,#primeBoxTutorialNext{position:fixed;inset:0;z-index:1000020;background:#020617ed;display:flex;align-items:center;justify-content:center;padding:18px;color:#fff}#primeBoxWelcome.hidden,#primeBoxTutorialNext.hidden{display:none!important}.prime-onboard-card{width:min(92vw,480px);padding:24px;border:2px solid #facc15;border-radius:18px;background:linear-gradient(145deg,#29200a,#111827);text-align:center;box-shadow:0 0 35px #eab30866}.prime-onboard-card h2{color:#fde68a;margin-bottom:12px}.prime-onboard-card p{line-height:1.7;margin:12px 0}.prime-onboard-card button{margin:7px;padding:11px 18px;border:1px solid #fde68a;border-radius:10px;background:#a16207;color:#fff;font-weight:900;font-size:16px}.prime-onboard-card button.secondary{background:#334155;border-color:#94a3b8}
+</style>
+<div id="primeBoxWelcome" class="hidden" role="dialog" aria-modal="true"><section class="prime-onboard-card"><h2>⚜️ 新ボックス登場！</h2><p>プライムボックスのチュートリアルを受けますか？<br>音ゲー形式のSTOPチャレンジを練習できます。</p><button id="primeBoxTutorialAccept" type="button">チュートリアルを受ける</button><button id="primeBoxTutorialSkip" class="secondary" type="button">受けずに戦闘開始</button></section></div>
+<div id="primeBoxTutorialNext" class="hidden" role="dialog" aria-modal="true"><section class="prime-onboard-card"><h2>⚜️ チュートリアル完了！</h2><p>プライムボックスに触れると音ゲーが始まります。緑の範囲でSTOPすると成功し、最大5回まで挑戦できます。<br><b>チュートリアル中の報酬はありません。</b></p><button id="primeBoxTutorialBattle" type="button">⚔️ 戦闘開始</button><button id="primeBoxTutorialReplay" class="secondary" type="button">📘 チュートリアルをもう一度</button></section></div>
+<script id="prime-box-onboarding-v1">
+(function(){
+ const KEY="oekakiPrimeBoxTutorialPromptedV1",welcome=document.getElementById("primeBoxWelcome"),next=document.getElementById("primeBoxTutorialNext"),battle=document.getElementById("battleBtn");
+ if(!welcome||!next||!battle)return;
+ const originalBattleClick=battle.onclick;
+ function startTutorial(){next.classList.add("hidden");window.primeBoxTutorialMode=true;window.gameSavePaused=true;currentScreen="game";if(typeof window.startPrimeBoxTimingGame==="function")window.startPrimeBoxTimingGame();}
+ window.finishPrimeBoxTutorial=function(){currentScreen="draw";if(typeof syncScreenVisibility==="function")syncScreenVisibility();next.classList.remove("hidden");};
+ battle.onclick=function(e){let prompted=false;try{prompted=localStorage.getItem(KEY)==="1";}catch(_){}if(!prompted){e.preventDefault();e.stopPropagation();try{localStorage.setItem(KEY,"1");}catch(_){}welcome.classList.remove("hidden");return;}return originalBattleClick?.call(this,e);};
+ document.getElementById("primeBoxTutorialAccept").onclick=()=>{welcome.classList.add("hidden");startTutorial();};
+ document.getElementById("primeBoxTutorialSkip").onclick=e=>{welcome.classList.add("hidden");originalBattleClick?.call(battle,e);};
+ document.getElementById("primeBoxTutorialBattle").onclick=e=>{next.classList.add("hidden");originalBattleClick?.call(battle,e);};
+ document.getElementById("primeBoxTutorialReplay").onclick=()=>startTutorial();
 })();
 </script>

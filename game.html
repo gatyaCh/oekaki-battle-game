@@ -43,9 +43,20 @@ body::after {
   line-height: 1;
   content: "🎄　　　🎄　　　　🎄　　　🎄";
   background:
+    radial-gradient(circle at 8% 14px, #ffe38a 0 3px, transparent 5px),
+    radial-gradient(circle at 20% 22px, #ff7894 0 3px, transparent 5px),
+    radial-gradient(circle at 32% 13px, #a7f3d0 0 3px, transparent 5px),
+    radial-gradient(circle at 44% 24px, #93c5fd 0 3px, transparent 5px),
+    radial-gradient(circle at 56% 14px, #fda4af 0 3px, transparent 5px),
+    radial-gradient(circle at 68% 22px, #fde68a 0 3px, transparent 5px),
+    radial-gradient(circle at 80% 13px, #c4b5fd 0 3px, transparent 5px),
+    radial-gradient(circle at 92% 23px, #a7f3d0 0 3px, transparent 5px),
+    linear-gradient(180deg, transparent 0 10px, rgba(235,245,255,.72) 11px 12px, transparent 13px),
     linear-gradient(180deg, transparent 0%, rgba(10,35,57,.06) 35%, rgba(8,28,48,.58) 100%);
+  animation: christmasLightsGlow 2.6s ease-in-out infinite alternate;
   text-shadow: 0 0 14px rgba(80,210,255,.28);
 }
+@keyframes christmasLightsGlow { from { opacity: .48; } to { opacity: .78; } }
 @keyframes christmasSnowfall {
   from { transform: translate3d(0,-3%,0); background-position: 0 0, 0 0, 0 0, 35px 42px, 18px 25px, center; }
   to { transform: translate3d(0,3%,0); background-position: 0 0, 0 0, 0 620px, 35px 880px, 18px 1120px, center; }

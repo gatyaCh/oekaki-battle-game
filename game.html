@@ -5510,7 +5510,7 @@ body {
     </section>
     <section style="background:#1b103b;border:3px solid #a855f7;border-radius:20px;padding:16px;box-shadow:0 0 18px #8b35ff">
       <div style="display:flex;align-items:center;gap:14px"><div style="font-size:64px">⚒️</div><div><h2 style="margin:0;color:#d6a4ff">sougo</h2><b>専用武器：ハンマー</b><div>広範囲の強力な攻撃</div></div></div>
-      <hr><h3>武器の性能</h3><p>📏 最大攻撃範囲：マップ横幅の半分</p><p>💥 最大チャージ時：外側40／中央60／内側80ダメージ（3分割）</p><p>⏱️ クールタイム：10秒</p>
+      <hr><h3>武器の性能</h3><p>📏 最大攻撃範囲：マップ横幅の半分</p><p>💥 最大チャージ時：外側40／中央60／内側80ダメージ（3分割）</p><p>⏱️ クールタイム：チャージ0〜20%＝3秒／21〜50%＝5秒／51〜70%＝7秒／71〜100%＝10秒</p>
       <hr><h3>特殊効果</h3><p>⭐ 戦闘中、ランダムなタイミングで攻撃力が3秒間3倍</p>
       <button data-pick-special="sougo" style="width:100%;padding:14px;border:0;border-radius:12px;background:#8b35ff;color:white;font-size:20px;font-weight:bold;cursor:pointer">これにする！</button>
     </section>
@@ -7648,7 +7648,7 @@ function releaseAttackCharge() {
     } else {
       const hammerCharge = Math.max(0, Math.min(150, charge));
       attack();
-      attackCooldown = (window.adminNoCooldown || window.specialCodes?.kakeru) ? 0 : (window.specialCodes?.sougo ? 10 : 0.3);
+      attackCooldown = (window.adminNoCooldown || window.specialCodes?.kakeru) ? 0 : (window.specialCodes?.sougo ? (hammerCharge <= 30 ? 3 : hammerCharge <= 75 ? 5 : hammerCharge <= 105 ? 7 : 10) : 0.3);
     }
   }
   charging = false;
@@ -7963,9 +7963,11 @@ function attack() {
     });
     const enemyDistance = Math.hypot(p.x - enemy.x, p.y - enemy.y);
     if (enemyDistance < hammerRange) damageEnemy((fullCharge ? ringDamage(enemyDistance) : hammerBaseDamage) * hammerMultiplier);
+    const hammerCooldown = hammerChargeValue <= 30 ? 3 : hammerChargeValue <= 75 ? 5 : hammerChargeValue <= 105 ? 7 : 10;
+    attackCooldown = window.adminNoCooldown ? 0 : hammerCooldown;
     msg.textContent = fullCharge
-      ? "⚒️ 最大チャージ！外側40 / 中央60 / 内側80ダメージ！ 範囲半分 / CT 10秒"
-      : "⚒️ ハンマー！ " + Math.round(hammerBaseDamage) + "ダメージ / 範囲拡大 / CT 10秒";
+      ? "⚒️ 最大チャージ！外側40 / 中央60 / 内側80ダメージ！ 範囲半分 / CT " + hammerCooldown + "秒"
+      : "⚒️ ハンマー！ " + Math.round(hammerBaseDamage) + "ダメージ / 範囲拡大 / CT " + hammerCooldown + "秒";
     return;
   }
   const dmg = getDamage();
@@ -16792,7 +16794,7 @@ function attackStep2Mode(){
   }else if(window.specialCodes?.sougo){
     const hammerChargeValue=Math.max(0,Math.min(150,charge)),hammerCharge=hammerChargeValue/150,hammerBaseDamage=20+30*hammerCharge,halloweenFx=window.halloweenEffects||{};
     specialDamage=hammerBaseDamage*atkBuff*(1+drawAttackBonus)*1.03*(kizuku2Active?2:1)*(window.sougoBoostActive?3:1)*(adminRankAbility==="damage4"?4:1)*(halloweenFx.candy>0?1.8:1)*(halloweenFx.zombie>0?2.3:1)*(1+upgradeLevels.atk*0.04);
-    range=216+234*hammerCharge;cooldown=10;
+    range=216+234*hammerCharge;cooldown=hammerChargeValue<=30?3:hammerChargeValue<=75?5:hammerChargeValue<=105?7:10;
     if(hammerChargeValue>=150){
       const multiplier=atkBuff*(1+drawAttackBonus)*1.03*(kizuku2Active?2:1)*(window.sougoBoostActive?3:1)*(adminRankAbility==="damage4"?4:1)*(halloweenFx.candy>0?1.8:1)*(halloweenFx.zombie>0?2.3:1)*(1+upgradeLevels.atk*0.04);
       const ringDamage=d=>d<=range/3?80:d<=range*2/3?60:40;

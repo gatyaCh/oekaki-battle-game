@@ -5302,7 +5302,7 @@ body {
   <div style="display:flex;justify-content:space-between;gap:12px"><span>チャージ</span><b id="sougoHammerChargeText">0%</b></div>
   <progress id="sougoHammerChargeBar" max="150" value="0" style="width:100%;height:14px;accent-color:#c084fc"></progress>
   <div style="display:flex;justify-content:space-between;gap:12px;margin-top:4px"><span>次の攻撃まで</span><b id="sougoHammerCooldownText">攻撃可能</b></div>
-  <progress id="sougoHammerCooldownBar" max="7" value="0" style="width:100%;height:10px;accent-color:#f59e0b"></progress>
+  <progress id="sougoHammerCooldownBar" max="10" value="0" style="width:100%;height:10px;accent-color:#f59e0b"></progress>
   <div id="sougoHammerDamageText" style="text-align:center;margin-top:3px">予想ダメージ：20</div>
 </div>
   <div id="msg"></div>
@@ -5510,7 +5510,7 @@ body {
     </section>
     <section style="background:#1b103b;border:3px solid #a855f7;border-radius:20px;padding:16px;box-shadow:0 0 18px #8b35ff">
       <div style="display:flex;align-items:center;gap:14px"><div style="font-size:64px">⚒️</div><div><h2 style="margin:0;color:#d6a4ff">sougo</h2><b>専用武器：ハンマー</b><div>広範囲の強力な攻撃</div></div></div>
-      <hr><h3>武器の性能</h3><p>📏 攻撃範囲：剣の3倍</p><p>💥 基本ダメージ：20〜50（チャージで変化）</p><p>⏱️ クールタイム：3〜7秒（チャージで増加）</p>
+      <hr><h3>武器の性能</h3><p>📏 最大攻撃範囲：マップ横幅の半分</p><p>💥 最大チャージ時：外側40／中央60／内側80ダメージ（3分割）</p><p>⏱️ クールタイム：10秒</p>
       <hr><h3>特殊効果</h3><p>⭐ 戦闘中、ランダムなタイミングで攻撃力が3秒間3倍</p>
       <button data-pick-special="sougo" style="width:100%;padding:14px;border:0;border-radius:12px;background:#8b35ff;color:white;font-size:20px;font-weight:bold;cursor:pointer">これにする！</button>
     </section>
@@ -7648,7 +7648,7 @@ function releaseAttackCharge() {
     } else {
       const hammerCharge = Math.max(0, Math.min(150, charge));
       attack();
-      attackCooldown = (window.adminNoCooldown || window.specialCodes?.kakeru) ? 0 : (window.specialCodes?.sougo ? 3 + 4 * (hammerCharge / 150) : 0.3);
+      attackCooldown = (window.adminNoCooldown || window.specialCodes?.kakeru) ? 0 : (window.specialCodes?.sougo ? 10 : 0.3);
     }
   }
   charging = false;
@@ -7944,21 +7944,28 @@ function attack() {
     return;
   }
   if (window.specialCodes?.sougo) {
-    const hammerCharge = Math.max(0, Math.min(150, charge)) / 150;
+    const hammerChargeValue = Math.max(0, Math.min(150, charge));
+    const hammerCharge = hammerChargeValue / 150;
     const hammerBaseDamage = 20 + 30 * hammerCharge;
     const halloweenFx = window.halloweenEffects || {};
-    const hammerDamage = hammerBaseDamage * atkBuff * (1 + drawAttackBonus) * 1.03
+    const hammerMultiplier = atkBuff * (1 + drawAttackBonus) * 1.03
       * (kizuku2Active ? 2 : 1) * (window.sougoBoostActive ? 3 : 1)
       * (adminRankAbility === "damage4" ? 4 : 1)
       * (halloweenFx.candy > 0 ? 1.8 : 1) * (halloweenFx.zombie > 0 ? 2.3 : 1)
       * (1 + upgradeLevels.atk * 0.04);
-    const hammerRange = (72 + charge / 2) * 3;
+    const hammerRange = 216 + 234 * hammerCharge; // 最大チャージでマップ横幅の半分
+    const fullCharge = hammerChargeValue >= 150;
+    const ringDamage = distance => distance <= hammerRange / 3 ? 80 : distance <= hammerRange * 2 / 3 ? 60 : 40;
     slashTimer = 20;
     minions.forEach(m => {
-      if (Math.hypot(p.x - m.x, p.y - m.y) < hammerRange) damageMinion(m, hammerDamage);
+      const distance = Math.hypot(p.x - m.x, p.y - m.y);
+      if (distance < hammerRange) damageMinion(m, (fullCharge ? ringDamage(distance) : hammerBaseDamage) * hammerMultiplier);
     });
-    if (Math.hypot(p.x - enemy.x, p.y - enemy.y) < hammerRange) damageEnemy(hammerDamage);
-    msg.textContent = "⚒️ ハンマー！ " + Math.round(hammerBaseDamage) + "ダメージ / 範囲3倍 / CT " + (3 + 4 * hammerCharge).toFixed(1) + "秒";
+    const enemyDistance = Math.hypot(p.x - enemy.x, p.y - enemy.y);
+    if (enemyDistance < hammerRange) damageEnemy((fullCharge ? ringDamage(enemyDistance) : hammerBaseDamage) * hammerMultiplier);
+    msg.textContent = fullCharge
+      ? "⚒️ 最大チャージ！外側40 / 中央60 / 内側80ダメージ！ 範囲半分 / CT 10秒"
+      : "⚒️ ハンマー！ " + Math.round(hammerBaseDamage) + "ダメージ / 範囲拡大 / CT 10秒";
     return;
   }
   const dmg = getDamage();
@@ -10130,8 +10137,8 @@ function loop() {
       if(chargeText)chargeText.textContent=Math.round(c/150*100)+"%";
       if(chargeBar)chargeBar.value=c;
       if(cooldownText)cooldownText.textContent=cd>0?cd.toFixed(1)+"秒":"攻撃可能";
-      if(cooldownBar){cooldownBar.max=7;cooldownBar.value=cd;}
-      if(damageText)damageText.textContent="予想ダメージ："+Math.round(20+30*c/150);
+      if(cooldownBar){cooldownBar.max=10;cooldownBar.value=cd;}
+      if(damageText)damageText.textContent=c>=150?"最大チャージ：外40 / 中60 / 内80": "予想ダメージ："+Math.round(20+30*c/150);
     }
   }
   // 描画の取りこぼしを避けるため、Canvas描画は従来どおり毎フレーム実行する。
@@ -16783,9 +16790,20 @@ function attackStep2Mode(){
     specialDamage=4*atkBuff*(1+drawAttackBonus)*(kizuku2Active?2:1)*(window.sougoBoostActive?3:1)*(adminRankAbility==="damage4"?4:1)*((window.halloweenEffects||{}).candy>0?1.8:1)*((window.halloweenEffects||{}).zombie>0?2.3:1)*(1+upgradeLevels.atk*0.04)*kakeruCriticalMultiplier;
     cooldown=0;
   }else if(window.specialCodes?.sougo){
-    const hammerCharge=Math.max(0,Math.min(150,charge))/150,hammerBaseDamage=20+30*hammerCharge,halloweenFx=window.halloweenEffects||{};
+    const hammerChargeValue=Math.max(0,Math.min(150,charge)),hammerCharge=hammerChargeValue/150,hammerBaseDamage=20+30*hammerCharge,halloweenFx=window.halloweenEffects||{};
     specialDamage=hammerBaseDamage*atkBuff*(1+drawAttackBonus)*1.03*(kizuku2Active?2:1)*(window.sougoBoostActive?3:1)*(adminRankAbility==="damage4"?4:1)*(halloweenFx.candy>0?1.8:1)*(halloweenFx.zombie>0?2.3:1)*(1+upgradeLevels.atk*0.04);
-    range=(72+charge/2)*3;cooldown=3+4*hammerCharge;
+    range=216+234*hammerCharge;cooldown=10;
+    if(hammerChargeValue>=150){
+      const multiplier=atkBuff*(1+drawAttackBonus)*1.03*(kizuku2Active?2:1)*(window.sougoBoostActive?3:1)*(adminRankAbility==="damage4"?4:1)*(halloweenFx.candy>0?1.8:1)*(halloweenFx.zombie>0?2.3:1)*(1+upgradeLevels.atk*0.04);
+      const ringDamage=d=>d<=range/3?80:d<=range*2/3?60:40;
+      const apply=(x,y,fn)=>{const d=Math.hypot(p.x-x,p.y-y);if(d<range){fn(ringDamage(d)*multiplier);return true;}return false;};
+      slashTimer=20;let did=false;
+      minions.forEach(m=>{if(m.hp>0&&apply(m.x,m.y,v=>damageMinion(m,v)))did=true;});
+      if(enemy.hp>0&&apply(enemy.x,enemy.y,damageEnemy))did=true;
+      attackCooldown=window.adminNoCooldown?0:10;
+      msg.textContent=did?"⚒️ 最大チャージ！外側40 / 中央60 / 内側80ダメージ！":"⚒️ 最大チャージ！攻撃範囲内に敵がいない！";
+      return;
+    }
   }
   slashTimer=window.specialCodes?.sougo?20:12;
   const hit=(x,y)=>Math.hypot(p.x-x,p.y-y)<range;

@@ -15370,16 +15370,21 @@ body #adminAbuseAbilityHUD{
  ];
  let sceneIndex=0,timerId=0,seconds=90,hasKey=false,armoryOpen=false,finished=false,px=50,py=88;
  const objects=[
-  ...Array.from({length:7},(_,i)=>({kind:"shelf",id:i,x:[19,29,39,49,59,69,79][i],y:i<4?20:30,label:"棚"})),
-  ...[{x:25,y:28},{x:45,y:43},{x:55,y:65},{x:45,y:84}].map((p,i)=>({kind:"skull",id:i,x:p.x,y:p.y,label:"ドクロ"})),
-  {kind:"armory",id:0,x:76,y:23,label:"武器庫"}
+  ...Array.from({length:7},(_,i)=>({kind:"shelf",id:i,x:[45,50,55,60,45,50,55][i],y:[16,16,16,16,23,23,23][i],label:"保管棚"})),
+  ...[38,53,68,83].map((y,i)=>({kind:"skull",id:i,x:50,y,label:"ドクロ"})),
+  {kind:"armory",id:0,x:59,y:22,label:"武器庫"}
  ];
  function showScene(){const d=scenes[sceneIndex];$("w4-46-speaker").textContent=d[0];$("w4-46-line").textContent=d[1];$("w4-46-scene").dataset.scene=String(sceneIndex);$("w4-46-next").textContent=sceneIndex===scenes.length-1?"ルールを見る ▶":"次へ ▶";}
  window.openStoryWorld46=function(){sceneIndex=0;try{window.dispatchEvent(new Event("blur"));}catch(e){}intro.classList.add("active");intro.setAttribute("aria-hidden","false");rules.classList.remove("active");puzzle.classList.remove("active");stopTimer();showScene();};
  $("w4-46-next").addEventListener("click",()=>{if(sceneIndex<scenes.length-1){sceneIndex++;showScene();return;}intro.classList.remove("active");intro.setAttribute("aria-hidden","true");rules.classList.add("active");rules.setAttribute("aria-hidden","false");});
  function stopTimer(){if(timerId){clearInterval(timerId);timerId=0;}}
  function setStatus(t){$("w4-46-status").textContent=t;}
- function onFloor(x,y){return (x>=39&&x<=61&&y>=25&&y<=96)||(x>=14&&x<=86&&y>=11&&y<=35);}
+ function onFloor(x,y){
+  // 数字の「1」型：細い縦 shaft と、右上から斜めに降りる短い頭部だけを歩行可能にする
+  const shaft=x>=42&&x<=58&&y>=25&&y<=96;
+  const cap=y>=10&&y<=31&&x>=42&&x<=62&&x>=(62-(y-10)*0.9);
+  return shaft||cap;
+ }
  function drawPlayer(){
   const p=$("w4-46-player");p.style.left=px+"%";p.style.top=py+"%";
   const bombs=armoryOpen?Array.from({length:3},(_,i)=>({kind:"bomb",id:i,x:68+i*7,y:23,label:"エーテル爆弾"})):[];
@@ -15387,8 +15392,27 @@ body #adminAbuseAbilityHUD{
   $("w4-46-prompt").textContent=near?(near.kind==="armory"?"スペースキー：武器庫を調べる":near.kind==="bomb"?"スペースキー：実物のエーテル爆弾を回収":"スペースキー："+(near.kind==="skull"?"ドクロ":"棚")+"を調べる"):"近くに調べられるものはありません。";
   map.dataset.near=near?near.kind+":"+near.id:"";return near;
  }
- function move(dx,dy){if(finished)return;const nx=Math.max(4,Math.min(96,px+dx)),ny=Math.max(4,Math.min(96,py+dy));if(onFloor(nx,ny)){px=nx;py=ny;drawPlayer();}}
- function finish(success,message){if(finished)return;finished=true;stopTimer();$("w4-46-result").className="w4-46-result "+(success?"success":"failure");$("w4-46-result").textContent=message;$("w4-46-result").classList.remove("hidden");$("w4-46-retry").textContent=success?"閉じる":"もう一度挑戦";$("w4-46-retry").classList.remove("hidden");}
+ let moveKeys=new Set(),moveFrame=0,lastMoveTime=0;
+ const moveDirections={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
+ function stopMoveLoop(){moveKeys.clear();if(moveFrame)cancelAnimationFrame(moveFrame);moveFrame=0;lastMoveTime=0;}
+ function moveTick(now){
+  if(!puzzle.classList.contains("active")||finished){stopMoveLoop();return;}
+  let dx=0,dy=0;moveKeys.forEach(k=>{const d=moveDirections[k];if(d){dx+=d[0];dy+=d[1];}});
+  if(dx||dy){
+   const dt=lastMoveTime?Math.min(32,now-lastMoveTime):16;
+   const len=Math.hypot(dx,dy)||1;
+   const step=0.022*dt/len;
+   const nx=Math.max(4,Math.min(96,px+dx*step));
+   const ny=Math.max(4,Math.min(96,py+dy*step));
+   // 軸ごとに判定して壁際でも引っかからず、壁沿いに移動できるようにする
+   if(onFloor(nx,py))px=nx;
+   if(onFloor(px,ny))py=ny;
+   drawPlayer();
+  }
+  lastMoveTime=now;moveFrame=requestAnimationFrame(moveTick);
+ }
+ function startMoveLoop(){if(!moveFrame){lastMoveTime=0;moveFrame=requestAnimationFrame(moveTick);}}
+ function finish(success,message){if(finished)return;finished=true;stopMoveLoop();stopTimer();$("w4-46-result").className="w4-46-result "+(success?"success":"failure");$("w4-46-result").textContent=message;$("w4-46-result").classList.remove("hidden");$("w4-46-retry").textContent=success?"閉じる":"もう一度挑戦";$("w4-46-retry").classList.remove("hidden");}
  function interact(){
   if(finished)return;const near=drawPlayer();if(!near){setStatus("もう少し近づいてからスペースキーで調べよう。");return;}
   if(near.kind==="shelf"){document.querySelector('[data-shelf="'+near.id+'"]').classList.add("searched");setStatus("棚を調べた。中には何もない……。ほかの場所も探そう。");return;}
@@ -15397,14 +15421,22 @@ body #adminAbuseAbilityHUD{
   if(near.kind==="bomb"){const bomb=document.querySelector('[data-bomb="'+near.id+'"]');if(bomb)bomb.classList.add("collected");try{localStorage.setItem("storyWorld46Cleared","1");}catch(e){}finish(true,"💣 エーテル爆弾の実物を発見！主人公たちは爆弾を回収した。 — 4-6 クリア！");}
  }
  function startPuzzle(){
-  rules.classList.remove("active");rules.setAttribute("aria-hidden","true");puzzle.classList.add("active");puzzle.setAttribute("aria-hidden","false");seconds=90;hasKey=false;armoryOpen=false;finished=false;px=50;py=88;
+  rules.classList.remove("active");rules.setAttribute("aria-hidden","true");puzzle.classList.add("active");puzzle.setAttribute("aria-hidden","false");stopMoveLoop();seconds=90;hasKey=false;armoryOpen=false;finished=false;px=50;py=88;
   $("w4-46-timer").textContent="残り 90秒";$("w4-46-result").classList.add("hidden");$("w4-46-retry").classList.add("hidden");$("w4-46-safe").textContent="🚪🔒";$("w4-46-bombs").classList.add("hidden");document.querySelectorAll("[data-bomb]").forEach(e=>e.classList.remove("collected"));
   document.querySelectorAll("[data-shelf]").forEach(e=>e.classList.remove("searched"));document.querySelectorAll("[data-skull]").forEach(e=>{e.textContent="💀";e.classList.remove("searched","found");delete e.dataset.searched;});
   setStatus("ドクロから鍵を見つけ、武器庫を開けて実物の爆弾を回収しよう！");drawPlayer();stopTimer();timerId=setInterval(()=>{if(finished)return;seconds--;const m=Math.floor(seconds/60),sec=seconds%60;$("w4-46-timer").textContent="残り "+m+":"+String(sec).padStart(2,"0");if(seconds<=0)finish(false,"⏰ 時間切れ！もう一度最初から探索しよう。");},1000);map.focus();
  }
  $("w4-46-start").addEventListener("click",startPuzzle);
  $("w4-46-retry").addEventListener("click",()=>{if($("w4-46-result").classList.contains("success")){puzzle.classList.remove("active");puzzle.setAttribute("aria-hidden","true");const nearby=$("storyWorld4Nearby");if(nearby){nearby.textContent="✅ 4-6 クリア！ またいつでも挑戦できるよ";nearby.classList.add("active");setTimeout(()=>nearby.classList.remove("active"),2600);}return;}startPuzzle();});
- document.addEventListener("keydown",e=>{if(!puzzle.classList.contains("active")){if(e.code==="Space"&&(intro.classList.contains("active")||rules.classList.contains("active"))){e.preventDefault();e.stopImmediatePropagation();}return;}const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"," "].includes(k)){e.preventDefault();e.stopImmediatePropagation();if(finished)return;if(k==="arrowup"||k==="w")move(0,-2.5);else if(k==="arrowdown"||k==="s")move(0,2.5);else if(k==="arrowleft"||k==="a")move(-2.5,0);else if(k==="arrowright"||k==="d")move(2.5,0);else interact();}},true);
+ document.addEventListener("keydown",e=>{
+  if(!puzzle.classList.contains("active")){if(e.code==="Space"&&(intro.classList.contains("active")||rules.classList.contains("active"))){e.preventDefault();e.stopImmediatePropagation();}return;}
+  const k=e.key.toLowerCase();
+  if(moveDirections[k]){e.preventDefault();e.stopImmediatePropagation();if(!finished){moveKeys.add(k);startMoveLoop();}return;}
+  if(e.code==="Space"){e.preventDefault();e.stopImmediatePropagation();interact();}
+ },true);
+ document.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(moveDirections[k])moveKeys.delete(k);},true);
+ window.addEventListener("blur",stopMoveLoop);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)stopMoveLoop();});
 })();
 </script>
 
@@ -18324,3 +18356,40 @@ function advanceStep2Mode(){
  document.getElementById("primeBoxTutorialReplay").onclick=()=>startTutorial();
 })();
 </script>
+
+
+<style id="world4-stage46-layout-and-motion-v2">
+/* 4-6: 横長のT字をやめ、斜めの頭部＋細い縦通路で数字の「1」に統一 */
+#storyWorld46Puzzle #w4-46-map .w4-46-floor-top{
+ left:42%!important;top:9%!important;width:20%!important;height:24%!important;
+ border:3px solid #a5b4c7!important;border-radius:4px!important;
+ clip-path:polygon(100% 0,100% 58%,0 100%,0 43%)!important;
+}
+#storyWorld46Puzzle #w4-46-map .w4-46-floor-stem{
+ left:42%!important;top:27%!important;width:16%!important;height:69%!important;
+ border:3px solid #a5b4c7!important;border-top:0!important;border-radius:0 0 4px 4px!important;
+}
+#storyWorld46Puzzle #w4-46-map .w4-46-floor-stem:after{left:-9%!important;width:118%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-shelves span{
+ width:5.5%!important;height:7%!important;left:auto!important;top:auto!important;
+}
+#storyWorld46Puzzle #w4-46-map .w4-46-shelves span:nth-child(1){left:45%!important;top:15%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-shelves span:nth-child(2){left:51%!important;top:15%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-shelves span:nth-child(3){left:57%!important;top:15%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-shelves span:nth-child(4){left:45%!important;top:23%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-shelves span:nth-child(5){left:51%!important;top:23%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-shelves span:nth-child(6){left:57%!important;top:23%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-shelves span:nth-child(7){left:63%!important;top:23%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-skulls span{
+ left:50%!important;transform:translate(-50%,-50%)!important;display:grid!important;
+}
+#storyWorld46Puzzle #w4-46-map .w4-46-skulls span:nth-child(1){top:38%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-skulls span:nth-child(2){top:53%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-skulls span:nth-child(3){top:68%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-skulls span:nth-child(4){top:83%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-safe{left:59%!important;top:22%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-bombs span:nth-child(1){left:55%!important;top:16%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-bombs span:nth-child(2){left:61%!important;top:16%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-bombs span:nth-child(3){left:67%!important;top:16%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-player{transition:none!important;will-change:left,top}
+</style>

@@ -7954,7 +7954,7 @@ function attack() {
       * (adminRankAbility === "damage4" ? 4 : 1)
       * (halloweenFx.candy > 0 ? 1.8 : 1) * (halloweenFx.zombie > 0 ? 2.3 : 1)
       * (1 + upgradeLevels.atk * 0.04);
-    const hammerRange = 216 + 584 * hammerCharge; // 最大チャージでマップ幅に近い広範囲
+    const hammerRange = 180 + 370 * hammerCharge; // 最大チャージで半径550
     const fullCharge = hammerChargeValue >= 150;
     const ringDamage = distance => distance <= hammerRange / 3 ? 80 : distance <= hammerRange * 2 / 3 ? 60 : 40;
     slashTimer = 20;
@@ -9536,6 +9536,12 @@ function update() {
   updateSpecialGauge();
   if (slashTimer > 0) slashTimer--;
 }
+function drawSougoHammerZones(ctx,x,y,range,alpha=0.22){
+  ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle="#168bff";ctx.beginPath();ctx.arc(x,y,range,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#ffd21a";ctx.beginPath();ctx.arc(x,y,range*2/3,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#ff3030";ctx.beginPath();ctx.arc(x,y,range/3,0,Math.PI*2);ctx.fill();ctx.globalAlpha=0.98;
+  [[range,"#168bff"],[range*2/3,"#ffd21a"],[range/3,"#ff3030"]].forEach(([r,c])=>{ctx.strokeStyle=c;ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();});ctx.restore();
+}
 function draw() {
   if (typeof step2Mode !== "undefined" && step2Mode.active) { drawStep2Mode(); return; }
   // ダメージ表示の寿命は描画ループ側で管理し、更新処理の一時停止で数字が残り続けないようにする。
@@ -9845,13 +9851,10 @@ function draw() {
     ctx.save(); ctx.font = "bold 20px sans-serif"; ctx.lineWidth = 5;
     ctx.strokeStyle = "#000"; ctx.strokeText(t.t, t.x, t.y); ctx.fillStyle = "#ffeb00"; ctx.fillText(t.t, t.x, t.y); ctx.restore();
   });
-  if (slashTimer > 0 && sougoHammerVisual) {
-    const v=sougoHammerVisual,r=v.range;
-    ctx.save();ctx.globalAlpha=0.22;ctx.fillStyle="#168bff";ctx.beginPath();ctx.arc(v.x,v.y,r,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#ffd21a";ctx.beginPath();ctx.arc(v.x,v.y,r*2/3,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#ff3030";ctx.beginPath();ctx.arc(v.x,v.y,r/3,0,Math.PI*2);ctx.fill();ctx.globalAlpha=0.95;
-    [[r,"#168bff"],[r*2/3,"#ffd21a"],[r/3,"#ff3030"]].forEach(([radius,color])=>{ctx.strokeStyle=color;ctx.lineWidth=5;ctx.beginPath();ctx.arc(v.x,v.y,radius,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#ffffff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(v.x,v.y,radius,0,Math.PI*2);ctx.stroke();});ctx.restore();
-  } else if (slashTimer > 0) {
+  const sougoMaxCharging=charging&&window.specialCodes?.sougo&&charge>=150;
+  if (sougoMaxCharging) drawSougoHammerZones(ctx,p.x,p.y,180+370*Math.min(1,charge/150),0.18);
+  else if (slashTimer > 0 && sougoHammerVisual) drawSougoHammerZones(ctx,sougoHammerVisual.x,sougoHammerVisual.y,sougoHammerVisual.range,0.22);
+  else if (slashTimer > 0) {
     ctx.strokeStyle = "yellow"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(p.x, p.y, 72 + charge / 2, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1;
   }
   if (shieldActive) { ctx.font = "34px serif"; ctx.fillText("🛡️", p.x, p.y - 35); }
@@ -16802,7 +16805,7 @@ function attackStep2Mode(){
   }else if(window.specialCodes?.sougo){
     const hammerChargeValue=Math.max(0,Math.min(150,charge)),hammerCharge=hammerChargeValue/150,hammerBaseDamage=20+30*hammerCharge,halloweenFx=window.halloweenEffects||{};
     specialDamage=hammerBaseDamage*atkBuff*(1+drawAttackBonus)*1.03*(kizuku2Active?2:1)*(window.sougoBoostActive?3:1)*(adminRankAbility==="damage4"?4:1)*(halloweenFx.candy>0?1.8:1)*(halloweenFx.zombie>0?2.3:1)*(1+upgradeLevels.atk*0.04);
-    range=216+584*hammerCharge;cooldown=hammerChargeValue<=30?3:hammerChargeValue<=75?5:hammerChargeValue<=105?7:10;
+    range=180+370*hammerCharge;cooldown=hammerChargeValue<=30?3:hammerChargeValue<=75?5:hammerChargeValue<=105?7:10;
     if(hammerChargeValue>=150){
       const multiplier=atkBuff*(1+drawAttackBonus)*1.03*(kizuku2Active?2:1)*(window.sougoBoostActive?3:1)*(adminRankAbility==="damage4"?4:1)*(halloweenFx.candy>0?1.8:1)*(halloweenFx.zombie>0?2.3:1)*(1+upgradeLevels.atk*0.04);
       const ringDamage=d=>d<=range/3?80:d<=range*2/3?60:40;
@@ -16882,7 +16885,7 @@ function drawStep2Mode(){
   const step2SkinSize=(typeof window.getSelectedSkinEmoji==="function"&&window.getSelectedSkinEmoji()==="🌸")?60:(["secret_neon_fusion","secret_shield_evolved","secret_animal_trio"].includes(step2SkinId)?50:36);
   if(!(window.drawSelectedSkin&&window.drawSelectedSkin(ctx,p.x,p.y,step2SkinSize))){ctx.font="34px serif";ctx.fillText(typeof window.getSelectedSkinEmoji==="function"?window.getSelectedSkinEmoji():"🙂",p.x,p.y);}
   // STEP 1と同じ既存の攻撃範囲リング・武器絵文字をSTEP 2でも表示。
-  if(slashTimer>0&&sougoHammerVisual){const v=sougoHammerVisual,r=v.range;ctx.save();ctx.globalAlpha=.22;ctx.fillStyle="#168bff";ctx.beginPath();ctx.arc(v.x,v.y,r,0,Math.PI*2);ctx.fill();ctx.fillStyle="#ffd21a";ctx.beginPath();ctx.arc(v.x,v.y,r*2/3,0,Math.PI*2);ctx.fill();ctx.fillStyle="#ff3030";ctx.beginPath();ctx.arc(v.x,v.y,r/3,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.95;[[r,"#168bff"],[r*2/3,"#ffd21a"],[r/3,"#ff3030"]].forEach(([q,c])=>{ctx.strokeStyle=c;ctx.lineWidth=5;ctx.beginPath();ctx.arc(v.x,v.y,q,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(v.x,v.y,q,0,Math.PI*2);ctx.stroke();});ctx.restore();}else if(slashTimer>0){ctx.strokeStyle="yellow";ctx.lineWidth=6;ctx.beginPath();ctx.arc(p.x,p.y,72+charge/2,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;}if(slashTimer>0){ctx.font="24px serif";ctx.fillText(weapon,p.x+25,p.y+28);}
+  if(charging&&window.specialCodes?.sougo&&charge>=150){drawSougoHammerZones(ctx,p.x,p.y,180+370*Math.min(1,charge/150),0.18);}else if(slashTimer>0&&sougoHammerVisual){drawSougoHammerZones(ctx,sougoHammerVisual.x,sougoHammerVisual.y,sougoHammerVisual.range,0.22);}else if(slashTimer>0){ctx.strokeStyle="yellow";ctx.lineWidth=6;ctx.beginPath();ctx.arc(p.x,p.y,72+charge/2,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;}if(slashTimer>0){ctx.font="24px serif";ctx.fillText(weapon,p.x+25,p.y+28);}
   ctx.fillStyle="#111";ctx.fillRect(p.x-22,p.y-31,44,5);ctx.fillStyle="#22c55e";ctx.fillRect(p.x-22,p.y-31,44*Math.max(0,p.hp/p.max),5);
   if(cfg.kind==="jupiter"&&step2Mode.windBurst>0){ctx.save();ctx.globalAlpha=1;ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=5;for(let i=0;i<10;i++){const x=25+i*95,y=45+(i%3)*170;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+step2Mode.windX*95,y+step2Mode.windY*95);ctx.stroke();}ctx.fillStyle="#fff";ctx.font="bold 24px sans-serif";ctx.strokeStyle="#5b3b12";ctx.lineWidth=4;ctx.strokeText("🌪️ 強風！",CANVAS_WIDTH/2,35);ctx.fillText("🌪️ 強風！",CANVAS_WIDTH/2,35);ctx.restore();}
   // STEP 1と同じダメージ表示（黒フチ＋黄色文字）に統一。

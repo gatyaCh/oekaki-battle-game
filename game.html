@@ -7670,6 +7670,20 @@ document.addEventListener("keydown", e => {
   // 描画画面・カウントダウン中は攻撃入力を受け付けない。
   // 押しっぱなしやキー設定の取りこぼしで、開始前に雷攻撃が発動するのを防ぐ。
   if (currentScreen !== "game") return;
+  // sougo専用：Kキーで攻撃力3倍を手動発動。効果終了後に10秒CT。
+  if (k === "k" && specialCodes.sougo && !e.repeat && !gameOver && !stageClear && !isPausedForSpecial && !halloweenWaveActive) {
+    e.preventDefault();
+    if (sougoBoostFrames > 0) {
+      msg.textContent = "🔥 sougoの攻撃力3倍効果は発動中！（残り約" + Math.ceil(sougoBoostFrames/60) + "秒）";
+    } else if (sougoBoostCooldownFrames > 0) {
+      msg.textContent = "⏳ sougoのKキーはクールタイム中！残り約" + Math.ceil(sougoBoostCooldownFrames/60) + "秒";
+    } else {
+      sougoBoostFrames = 180;
+      window.sougoBoostActive = true;
+      msg.textContent = "🔥 Kキー発動！sougoの攻撃力3倍！（3秒間）";
+    }
+    return;
+  }
   if ((k === "q" || k === "Q") && !isPausedForSpecial && !gameOver && !stageClear) {
     if (specialGaugeMaxed || tutorialActive) {
       openSpecialCanvas();
@@ -10581,9 +10595,8 @@ loop();
     kakeru:false,
     sougo:false
   };
-  let sougoFramesUntilBoost = 0;
   let sougoBoostFrames = 0;
-  let sougoBoostUsed = false;
+  let sougoBoostCooldownFrames = 0;
 
   const normalItems = {"❤":59.1,"💪":24.3,"🛡️":10,"👻":4.1,"🔮":1.7,"⚡️":0.7};
   const luckyItems  = {"❤":54.1,"💪":22.3,"🛡️":11,"👻":6.1,"🔮":3.7,"⚡️":2.8};
@@ -10703,7 +10716,7 @@ loop();
       sougoFramesUntilBoost = 300 + Math.floor(Math.random() * 901);
       sougoBoostFrames = 0;
       sougoBoostUsed = false;
-      msg.textContent = "⚒️ sougo 発動！専用武器ハンマー（範囲3倍・20〜50ダメージ・CT3〜7秒）＋ランダムなタイミングで攻撃力3秒間3倍！";
+      msg.textContent = "⚒️ sougo 発動！専用武器ハンマー（範囲3倍・20〜50ダメージ・CT3〜7秒）＋Kキーで攻撃力3倍を手動発動（効果3秒・終了後CT10秒）！";
       return true;
     }
     if (c === "indou") {
@@ -10799,15 +10812,13 @@ loop();
     if(specialCodes.sougo && currentScreen === "game" && !gameOver && !stageClear && !halloweenWaveActive){
       if(sougoBoostFrames > 0){
         sougoBoostFrames--;
-        if(sougoBoostFrames === 0) { window.sougoBoostActive=false; msg.textContent = "⚔️ sougoの攻撃力3倍効果が終了したよ。"; }
-      }else if(!sougoBoostUsed){
-        if(sougoFramesUntilBoost > 0) sougoFramesUntilBoost--;
-        if(sougoFramesUntilBoost <= 0){
-          sougoBoostFrames = 180;
-          window.sougoBoostActive=true;
-          sougoBoostUsed = true;
-          msg.textContent = "🔥 sougo発動！攻撃力3倍！（3秒間）";
+        if(sougoBoostFrames === 0) {
+          window.sougoBoostActive=false;
+          sougoBoostCooldownFrames=600;
+          msg.textContent = "⚔️ sougoの攻撃力3倍効果が終了！Kキーのクールタイム開始（10秒）";
         }
+      }else if(sougoBoostCooldownFrames > 0){
+        sougoBoostCooldownFrames--;
       }
     }
     return result;
@@ -10875,10 +10886,9 @@ loop();
     specialCodes.kakeruPreviousWeapon = null;
     specialCodes.kakeru=false;
     specialCodes.sougo=false;
-    sougoFramesUntilBoost=0;
     sougoBoostFrames=0;
+    sougoBoostCooldownFrames=0;
     window.sougoBoostActive=false;
-    sougoBoostUsed=false;
     if(p && p.__hp20Applied){
       p.max=Math.max(0,p.max-20);
       p.__hp20Applied=false;

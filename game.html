@@ -7953,7 +7953,7 @@ function attack() {
       * (adminRankAbility === "damage4" ? 4 : 1)
       * (halloweenFx.candy > 0 ? 1.8 : 1) * (halloweenFx.zombie > 0 ? 2.3 : 1)
       * (1 + upgradeLevels.atk * 0.04);
-    const hammerRange = 216 + 234 * hammerCharge; // 最大チャージでマップ横幅の半分
+    const hammerRange = 216 + 584 * hammerCharge; // 最大チャージでマップ幅に近い広範囲
     const fullCharge = hammerChargeValue >= 150;
     const ringDamage = distance => distance <= hammerRange / 3 ? 80 : distance <= hammerRange * 2 / 3 ? 60 : 40;
     slashTimer = 20;
@@ -16794,7 +16794,7 @@ function attackStep2Mode(){
   }else if(window.specialCodes?.sougo){
     const hammerChargeValue=Math.max(0,Math.min(150,charge)),hammerCharge=hammerChargeValue/150,hammerBaseDamage=20+30*hammerCharge,halloweenFx=window.halloweenEffects||{};
     specialDamage=hammerBaseDamage*atkBuff*(1+drawAttackBonus)*1.03*(kizuku2Active?2:1)*(window.sougoBoostActive?3:1)*(adminRankAbility==="damage4"?4:1)*(halloweenFx.candy>0?1.8:1)*(halloweenFx.zombie>0?2.3:1)*(1+upgradeLevels.atk*0.04);
-    range=216+234*hammerCharge;cooldown=hammerChargeValue<=30?3:hammerChargeValue<=75?5:hammerChargeValue<=105?7:10;
+    range=216+584*hammerCharge;cooldown=hammerChargeValue<=30?3:hammerChargeValue<=75?5:hammerChargeValue<=105?7:10;
     if(hammerChargeValue>=150){
       const multiplier=atkBuff*(1+drawAttackBonus)*1.03*(kizuku2Active?2:1)*(window.sougoBoostActive?3:1)*(adminRankAbility==="damage4"?4:1)*(halloweenFx.candy>0?1.8:1)*(halloweenFx.zombie>0?2.3:1)*(1+upgradeLevels.atk*0.04);
       const ringDamage=d=>d<=range/3?80:d<=range*2/3?60:40;

@@ -15370,7 +15370,7 @@ body #adminAbuseAbilityHUD{
  ];
  let sceneIndex=0,timerId=0,seconds=90,hasKey=false,armoryOpen=false,finished=false,px=50,py=88;
  const objects=[
-  ...Array.from({length:7},(_,i)=>({kind:"shelf",id:i,x:[45,50,55,60,45,50,55][i],y:[16,16,16,16,23,23,23][i],label:"保管棚"})),
+  ...Array.from({length:7},(_,i)=>({kind:"shelf",id:i,x:[45,51,57,63,45,51,57][i],y:[15,15,15,23,23,23,23][i],label:"保管棚"})),
   ...[38,53,68,83].map((y,i)=>({kind:"skull",id:i,x:50,y,label:"ドクロ"})),
   {kind:"armory",id:0,x:59,y:22,label:"武器庫"}
  ];
@@ -15387,7 +15387,7 @@ body #adminAbuseAbilityHUD{
  }
  function drawPlayer(){
   const p=$("w4-46-player");p.style.left=px+"%";p.style.top=py+"%";
-  const bombs=armoryOpen?Array.from({length:3},(_,i)=>({kind:"bomb",id:i,x:68+i*7,y:23,label:"エーテル爆弾"})):[];
+  const bombs=armoryOpen?Array.from({length:3},(_,i)=>({kind:"bomb",id:i,x:50+i*6,y:16,label:"エーテル爆弾"})):[];
   const near=[...objects.filter(o=>!armoryOpen||o.kind!=="armory"),...bombs].filter(o=>o.kind!=="shelf"||!document.querySelector('[data-shelf="'+o.id+'"]').classList.contains("searched")).map(o=>({...o,d:Math.hypot((px-o.x)*.85,py-o.y)})).filter(o=>o.d<10).sort((a,b)=>a.d-b.d)[0];
   $("w4-46-prompt").textContent=near?(near.kind==="armory"?"スペースキー：武器庫を調べる":near.kind==="bomb"?"スペースキー：実物のエーテル爆弾を回収":"スペースキー："+(near.kind==="skull"?"ドクロ":"棚")+"を調べる"):"近くに調べられるものはありません。";
   map.dataset.near=near?near.kind+":"+near.id:"";return near;
@@ -18388,8 +18388,8 @@ function advanceStep2Mode(){
 #storyWorld46Puzzle #w4-46-map .w4-46-skulls span:nth-child(3){top:68%!important}
 #storyWorld46Puzzle #w4-46-map .w4-46-skulls span:nth-child(4){top:83%!important}
 #storyWorld46Puzzle #w4-46-map .w4-46-safe{left:59%!important;top:22%!important}
-#storyWorld46Puzzle #w4-46-map .w4-46-bombs span:nth-child(1){left:55%!important;top:16%!important}
-#storyWorld46Puzzle #w4-46-map .w4-46-bombs span:nth-child(2){left:61%!important;top:16%!important}
-#storyWorld46Puzzle #w4-46-map .w4-46-bombs span:nth-child(3){left:67%!important;top:16%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-bombs span:nth-child(1){left:50%!important;top:16%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-bombs span:nth-child(2){left:56%!important;top:16%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-bombs span:nth-child(3){left:62%!important;top:16%!important}
 #storyWorld46Puzzle #w4-46-map .w4-46-player{transition:none!important;will-change:left,top}
 </style>

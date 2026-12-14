@@ -10713,9 +10713,9 @@ loop();
     }
     if (c === "sougo") {
       specialCodes.sougo = true;
-      sougoFramesUntilBoost = 300 + Math.floor(Math.random() * 901);
       sougoBoostFrames = 0;
-      sougoBoostUsed = false;
+      sougoBoostCooldownFrames = 0;
+      window.sougoBoostActive = false;
       msg.textContent = "⚒️ sougo 発動！専用武器ハンマー（範囲3倍・20〜50ダメージ・CT3〜7秒）＋Kキーで攻撃力3倍を手動発動（効果3秒・終了後CT10秒）！";
       return true;
     }

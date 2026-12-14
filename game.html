@@ -5057,6 +5057,7 @@ body {
       <div class="story-explore-rift-art" aria-hidden="true"><span>🌀</span><small>空間がゆがんでいる……</small></div>
       <div class="story-explore-dark-art" aria-hidden="true"><span>🌑</span><span>⚫</span><span>🌑</span><small>光の届かない未知の領域</small></div>
       <div id="storyWorld2StageEntrances" class="story-explore-stage-layer" aria-label="ワールド2ステージ入口"></div>
+      <button type="button" id="storyWorld4GrassPortal" aria-label="闇の世界への入口" onclick="openStoryWorld4Gate()">🌀<small>闇の世界</small></button>
       <div class="story-explore-road story-explore-road-main"></div>
       <div class="story-explore-road story-explore-road-branch"></div>
       <button type="button" id="storyExploreSpaceStation" class="story-explore-building story-explore-space-station" style="left:12px;top:560px" onclick="openStorySpaceStation()">🛰️<br>宇宙ステーション<br><small>入る</small></button><div class="story-explore-building story-explore-lab">🚀<br>宇宙研究施設</div>
@@ -5079,7 +5080,7 @@ body {
   <div id="storyWorldMove" class="story-world-move" aria-label="ワールド移動">
     <strong>🌐 ワールド移動</strong>
     <button type="button" onclick="switchStoryWorld(1)">🌍 ワールド1</button>
-    <button type="button" onclick="switchStoryWorld(2)">🔴 ワールド2</button><button type="button" onclick="openStorySpaceStation()">🛰️ 宇宙ステーション</button><button type="button" id="storySecretAdminButton" onclick="openStoryAdminCodeGate()" aria-label="特殊コード">🤫</button>
+    <button type="button" onclick="switchStoryWorld(2)">🔴 ワールド2</button><button type="button" onclick="openStorySpaceStation()">🛰️ 宇宙ステーション</button><button type="button" onclick="openStoryWorld4Gate()">🌑 ワールド4</button><button type="button" id="storySecretAdminButton" onclick="openStoryAdminCodeGate()" aria-label="特殊コード">🤫</button>
   </div>
   <div id="storyAdminCodeGate" class="hidden" role="dialog" aria-modal="true" aria-label="特殊コード認証" style="position:fixed;inset:0;z-index:2147483600;display:none;align-items:center;justify-content:center;padding:18px;background:#020617dd;color:#fff">
     <section style="width:min(420px,100%);padding:24px;border:1px solid #64748b;border-radius:18px;background:#101b30;box-shadow:0 18px 60px #000b;text-align:center">
@@ -15120,6 +15121,60 @@ body #adminAbuseAbilityHUD{
   };
   update();
   window.setInterval(update,15000);
+})();
+</script>
+
+
+<style id="story-world4-hub-style">
+#storyWorld4GrassPortal{position:absolute;left:2130px;top:690px;z-index:8;width:100px;height:100px;border:2px solid #64748b;border-radius:50%;background:radial-gradient(circle,#020617 25%,#111827 55%,#000 75%);color:#c4b5fd;font-size:52px;box-shadow:0 0 22px #000,0 0 30px #6d28d9;animation:w4portalPulse 2s ease-in-out infinite}
+#storyWorld4GrassPortal small{display:block;font-size:12px;color:#e9d5ff;font-weight:900}
+@keyframes w4portalPulse{50%{filter:brightness(1.7);box-shadow:0 0 36px #7c3aed}}
+#storyWorld4Gate,#storyWorld4Screen{position:fixed;inset:0;z-index:2147483605;color:#f8fafc}
+#storyWorld4Gate{display:none;align-items:center;justify-content:center;padding:18px;background:#020617ed}
+#storyWorld4Gate:not(.hidden){display:flex}
+#storyWorld4Gate .w4-gate-card{width:min(430px,100%);padding:24px;border:1px solid #8b5cf6;border-radius:18px;background:linear-gradient(145deg,#1e1b4b,#09090b);text-align:center;box-shadow:0 0 35px #7c3aed66}
+#storyWorld4Gate input{width:100%;padding:12px;margin:12px 0;background:#020617;color:#fff;border:1px solid #8b5cf6;border-radius:8px;font-size:18px}
+#storyWorld4Gate button{padding:10px 16px;margin:4px;border:1px solid #a78bfa;border-radius:9px;background:#312e81;color:white;font-weight:900}
+#storyWorld4Screen{display:none;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#241044,#090611 70%,#020207)}
+#storyWorld4Screen.active{display:block}
+#storyWorld4Screen .w4-stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.6px),radial-gradient(#c4b5fd 1px,transparent 1.8px);background-size:67px 71px,113px 127px;background-position:0 0,31px 42px;opacity:.7}
+#storyWorld4Screen .w4-island{position:absolute;width:clamp(170px,26vw,340px);height:90px;background:linear-gradient(180deg,#555064,#171321 40%,#05040a);clip-path:polygon(0 0,100% 0,82% 40%,62% 100%,30% 76%,14% 100%);filter:drop-shadow(0 12px 16px #000)}
+#storyWorld4Screen .w4-island:before{content:"";position:absolute;inset:0 0 55%;background:linear-gradient(90deg,#293c35,#53634c,#293c35)}
+#storyWorld4Screen .w4-island.i1{left:4%;top:67%}
+#storyWorld4Screen .w4-island.i2{left:35%;top:53%;transform:scale(.8)}
+#storyWorld4Screen .w4-island.i3{right:4%;top:40%;transform:scale(.9)}
+#storyWorld4Screen .w4-island.i4{left:12%;top:25%;transform:scale(.75)}
+#storyWorld4Screen .w4-city{position:absolute;top:5%;left:50%;transform:translateX(-50%);font-size:clamp(38px,8vw,86px);filter:grayscale(1) drop-shadow(0 0 22px #a78bfa);text-align:center}
+#storyWorld4Screen .w4-city small{display:block;font-size:clamp(12px,2vw,18px);color:#c4b5fd;letter-spacing:.2em}
+#storyWorld4Screen .w4-start{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:min(360px,90vw);padding:16px;border:2px solid #a78bfa;border-radius:16px;background:linear-gradient(145deg,#27213b,#0b0a12);text-align:center;box-shadow:0 0 25px #7c3aed77}
+#storyWorld4Screen .w4-start button{padding:11px 24px;border:1px solid #c4b5fd;border-radius:10px;background:#4c1d95;color:white;font-weight:900}
+#storyWorld4Screen .w4-rocket{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);font-size:clamp(50px,8vw,78px);filter:drop-shadow(0 0 16px #a78bfa)}
+#storyWorld4Screen .w4-back{position:absolute;top:12px;left:12px;padding:9px 13px;border:1px solid #8b5cf6;border-radius:9px;background:#171126;color:white;font-weight:900}
+</style>
+<div id="storyWorld4Gate" class="hidden" role="dialog" aria-modal="true">
+ <section class="w4-gate-card"><h2>🌀 闇の世界への入口</h2><p>確認コードを入力してください。</p>
+ <input id="storyWorld4CodeInput" type="password" autocomplete="off" placeholder="確認コード">
+ <p id="storyWorld4CodeMessage" role="status" style="min-height:22px;color:#fca5a5"></p>
+ <button type="button" onclick="submitStoryWorld4Code()">認証する</button><button type="button" onclick="closeStoryWorld4Gate()">戻る</button></section>
+</div>
+<div id="storyWorld4Screen" aria-label="ワールド4 闇の世界探索フィールド">
+ <div class="w4-stars"></div>
+ <div class="w4-city">🏙️<small>崩壊した都市</small></div>
+ <div class="w4-island i1"></div><div class="w4-island i2"></div><div class="w4-island i3"></div><div class="w4-island i4"></div>
+ <div class="w4-rocket">🚀</div>
+ <button class="w4-back" type="button" onclick="closeStoryWorld4()">← 草原へ戻る</button>
+ <section class="w4-start"><h2>🌑 ワールド4：闇の世界</h2><p>浮島の最下層。故障したロケットが残されている。</p><button type="button" onclick="openStoryWorld41()">4-1 ここは…？</button></section>
+</div>
+<script id="story-world4-entry-v1">
+(function(){
+ const $=id=>document.getElementById(id);
+ let world4Return=false;
+ window.openStoryWorld4Gate=function(){world4Return=!!($("storyExploreScreen")&&!$("storyExploreScreen").classList.contains("hidden"));$("storyWorld4Gate").classList.remove("hidden");$("storyWorld4CodeMessage").textContent="";$("storyWorld4CodeInput").value="";$("storyWorld4CodeInput").focus();};
+ window.closeStoryWorld4Gate=function(){$("storyWorld4Gate").classList.add("hidden");};
+ window.submitStoryWorld4Code=function(){const input=$("storyWorld4CodeInput"),msg=$("storyWorld4CodeMessage");if(String(input.value||"").trim().toLowerCase()!=="utor"){msg.textContent="❌ コードが違います。";input.select();return;}window.closeStoryWorld4Gate();$("storyWorld4Screen").classList.add("active");if($("storyExploreScreen"))$("storyExploreScreen").classList.add("hidden");};
+ window.closeStoryWorld4=function(){$("storyWorld4Screen").classList.remove("active");if(world4Return&&$("storyExploreScreen"))$("storyExploreScreen").classList.remove("hidden");else if(typeof window.openStoryExplore==="function")window.openStoryExplore();};
+ window.openStoryWorld41=function(){alert("4-1「ここは…？」のアニメーションとセリフは、次の制作工程で追加するよ。");};
+ document.addEventListener("keydown",function(e){if(e.code!=="Space"||$("storyWorld4Gate").classList.contains("hidden")===false||!$("storyExploreScreen")||$("storyExploreScreen").classList.contains("hidden"))return;const dx=storyExplorePosition.x-2180,dy=storyExplorePosition.y-740;if(Math.hypot(dx,dy)<150){e.preventDefault();window.openStoryWorld4Gate();}});
 })();
 </script>
 

@@ -16618,21 +16618,28 @@ function step2Move(obj,dx,dy,r){
   if(!positionBlocked(obj.x,ny,r))obj.y=ny;
 }
 function keepPlayerOutsideEnemyAttackRanges(oldX,oldY){
-  // 通常マップでは敵の攻撃範囲を移動禁止エリアにしない。距離制限はSTEP 2専用。
-  if(typeof step2Mode==="undefined"||!step2Mode.active)return true;
-  const cfg=step2Mode.stages[step2Mode.index-1];
+  const inStep2=typeof step2Mode!=="undefined"&&step2Mode.active;
+  // 魔法の杖を装備中は、敵の攻撃が届く距離より内側へプレイヤーが進めない。
+  // STEP 2では従来どおりステージごとの専用範囲を使用する。
+  if(!inStep2&&weapon!=="🪄")return true;
+  const cfg=inStep2?step2Mode.stages[step2Mode.index-1]:null;
   let units=[];
   if(enemy&&enemy.hp>0){
-    let range=55;
+    let range=inStep2?55:90;
     if(cfg){if(cfg.kind==="moon")range=62;else if(cfg.kind==="mercury"||cfg.kind==="jupiter")range=68;else if(cfg.kind==="mars")range=0;}
     units.push({unit:enemy,range:range});
   }
-  minions.forEach(m=>{if(m.hp>0)units.push({unit:m,range:cfg?(m.type==="step2_turret"?0:48):48});});
+  minions.forEach(m=>{
+    if(m.hp<=0)return;
+    const range=inStep2?(cfg?(m.type==="step2_turret"?0:48):48):72;
+    units.push({unit:m,range:range});
+  });
   for(const item of units){
     if(item.range<=0)continue;
+    const safeDistance=item.range+(item.unit.r||25)+p.r;
     const before=Math.hypot(oldX-item.unit.x,oldY-item.unit.y);
     const after=Math.hypot(p.x-item.unit.x,p.y-item.unit.y);
-    if(before>=item.range+25&&after<item.range+25){p.x=oldX;p.y=oldY;return false;}
+    if(before>=safeDistance&&after<safeDistance){p.x=oldX;p.y=oldY;return false;}
   }
   return true;
 }

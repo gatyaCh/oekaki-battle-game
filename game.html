@@ -15381,8 +15381,9 @@ body #adminAbuseAbilityHUD{
  function setStatus(t){$("w4-46-status").textContent=t;}
  function onFloor(x,y){
   // 数字の「1」型：細い縦 shaft と、右上から斜めに降りる短い頭部だけを歩行可能にする
-  const shaft=x>=42&&x<=58&&y>=25&&y<=96;
-  const cap=(y>=9&&y<=23&&x>=42&&x<=62)||(y>23&&y<=33&&x>=42&&x<=(62-(y-23)*2));
+  // 拡張した「1」型施設：幅広の縦通路と、斜めに傾いた上部区画
+  const shaft=x>=36&&x<=64&&y>=27&&y<=96;
+  const cap=(y>=8&&y<=24&&x>=28&&x<=74)||(y>24&&y<=36&&x>=28&&x<=(74-(y-24)*3.3));
   return shaft||cap;
  }
  function drawPlayer(){
@@ -18361,15 +18362,15 @@ function advanceStep2Mode(){
 <style id="world4-stage46-layout-and-motion-v2">
 /* 4-6: 横長のT字をやめ、斜めの頭部＋細い縦通路で数字の「1」に統一 */
 #storyWorld46Puzzle #w4-46-map .w4-46-floor-top{
- left:42%!important;top:9%!important;width:20%!important;height:24%!important;
- border:3px solid #a5b4c7!important;border-radius:4px!important;
- clip-path:polygon(100% 0,100% 58%,0 100%,0 43%)!important;
+ left:28%!important;top:8%!important;width:46%!important;height:28%!important;
+ border:3px solid #a5b4c7!important;border-radius:5px!important;
+ clip-path:polygon(100% 0,100% 57%,0 100%,0 43%)!important;
 }
 #storyWorld46Puzzle #w4-46-map .w4-46-floor-stem{
- left:42%!important;top:27%!important;width:16%!important;height:69%!important;
- border:3px solid #a5b4c7!important;border-top:0!important;border-radius:0 0 4px 4px!important;
+ left:36%!important;top:29%!important;width:28%!important;height:67%!important;
+ border:3px solid #a5b4c7!important;border-top:0!important;border-radius:0 0 5px 5px!important;
 }
-#storyWorld46Puzzle #w4-46-map .w4-46-floor-stem:after{left:-9%!important;width:118%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-floor-stem:after{left:-5%!important;width:110%!important}
 #storyWorld46Puzzle #w4-46-map .w4-46-shelves span{
  width:5.5%!important;height:7%!important;left:auto!important;top:auto!important;
 }
@@ -18383,10 +18384,10 @@ function advanceStep2Mode(){
 #storyWorld46Puzzle #w4-46-map .w4-46-skulls span{
  left:50%!important;transform:translate(-50%,-50%)!important;display:grid!important;
 }
-#storyWorld46Puzzle #w4-46-map .w4-46-skulls span:nth-child(1){top:38%!important}
-#storyWorld46Puzzle #w4-46-map .w4-46-skulls span:nth-child(2){top:53%!important}
-#storyWorld46Puzzle #w4-46-map .w4-46-skulls span:nth-child(3){top:68%!important}
-#storyWorld46Puzzle #w4-46-map .w4-46-skulls span:nth-child(4){top:83%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-skulls span:nth-child(1){left:50%!important;top:39%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-skulls span:nth-child(2){left:50%!important;top:54%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-skulls span:nth-child(3){left:50%!important;top:69%!important}
+#storyWorld46Puzzle #w4-46-map .w4-46-skulls span:nth-child(4){left:50%!important;top:84%!important}
 #storyWorld46Puzzle #w4-46-map .w4-46-safe{left:59%!important;top:22%!important}
 #storyWorld46Puzzle #w4-46-map .w4-46-bombs span:nth-child(1){left:50%!important;top:16%!important}
 #storyWorld46Puzzle #w4-46-map .w4-46-bombs span:nth-child(2){left:56%!important;top:16%!important}

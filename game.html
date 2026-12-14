@@ -15382,7 +15382,7 @@ body #adminAbuseAbilityHUD{
  function onFloor(x,y){
   // 数字の「1」型：細い縦 shaft と、右上から斜めに降りる短い頭部だけを歩行可能にする
   const shaft=x>=42&&x<=58&&y>=25&&y<=96;
-  const cap=y>=10&&y<=31&&x>=42&&x<=62&&x>=(62-(y-10)*0.9);
+  const cap=(y>=9&&y<=23&&x>=42&&x<=62)||(y>23&&y<=33&&x>=42&&x<=(62-(y-23)*2));
   return shaft||cap;
  }
  function drawPlayer(){

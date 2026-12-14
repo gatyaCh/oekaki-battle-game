@@ -5355,7 +5355,6 @@ body {
   <button id="mobileAttack" class="mobile-btn">⚔️<br>攻撃</button>
   <button id="mobileSpecial" class="mobile-btn">Q<br>必殺</button>
   <button id="mobileShield" class="mobile-btn">🛡️<br>盾</button>
-  <button id="mobileChest" class="mobile-btn">📦<br>宝箱</button>
 </div>
 <div id="shopModal" class="hidden">
   <div class="shop-container">
@@ -5770,9 +5769,9 @@ const tutorialBattleSteps = [
   {title:"① 移動方法",text:"まずは練習場を歩いてみよう！このステージではプレイヤーの体力は無限。敵の攻撃もダメージ0だから安心して操作できるよ。",hint:()=>deviceMode==="mobile"?"左側のスティックを動かして、キャラクターを移動させよう。":"設定キーの移動操作（初期設定は W・A・S・D）で、キャラクターを動かしてみよう。",practice:true},
   {title:"② 通常攻撃",text:"目の前の敵に攻撃してみよう！敵の体力も無限なので、何度でも攻撃の操作を練習できるよ。",hint:()=>deviceMode==="mobile"?"攻撃ボタンを長押しして、離してみよう。":"攻撃キー（初期設定は E）を長押ししてから離そう。",practice:true},
   {title:"③ 🎁 アイテム",text:"🎁 はポイントにつながるアイテムだよ。通常のバトルでは、見つけたら近づいて回収しよう。",hint:()=>"この説明中は練習ステージが一時停止するよ。読み終えたら「次へ」を押そう。",practice:false},
-  {title:"④ 📦 宝箱",text:"📦 は宝箱！近づいて宝箱キーを長押しすると開けられるよ。中からコインなどの報酬が出るよ。",hint:()=>deviceMode==="mobile"?"宝箱の近くで画面の「宝箱」ボタンを長押ししよう。":"宝箱の近くで宝箱キー（初期設定は F）を長押ししよう。",practice:false},
+  {title:"④ ⚜️ プライムボックス",text:"⚜️ プライムボックスに触れるとSTOPチャレンジが始まるよ。緑の範囲で止めて報酬を獲得しよう！",hint:()=>"プライムボックスは通常マップのステージに出現するよ。",practice:false},
   {title:"⑤ 👿 ボス（敵）の必殺技",text:"ボスはバトル中、HPが一定まで減ると強力な必殺技を使うことがあるよ。発動前の警告や予告表示を見て、攻撃の特徴を覚えよう。ここではプレイヤーが使う必殺技ではなく、敵ボスの攻撃を紹介するよ。",hint:()=>"この練習場では敵は動かず、攻撃ダメージも0。ここではボスの必殺技の仕組みを覚えよう。",practice:false},
-  {title:"⑥ ランクの紹介",text:"ゲーム終了時にポイントに応じたランクが表示されるよ。敵撃破・宝箱・残りHP・受けたダメージなどがポイントに影響するんだ。",hint:()=>"これで練習ステージはおしまい！「次へ」でキャンバスの説明に進むよ。",practice:false}
+  {title:"⑥ ランクの紹介",text:"ゲーム終了時にポイントに応じたランクが表示されるよ。敵撃破・プライムボックス・残りHP・受けたダメージなどがポイントに影響するんだ。",hint:()=>"これで練習ステージはおしまい！「次へ」でキャンバスの説明に進むよ。",practice:false}
 ];
 const tutorialCanvasSteps = [
   {title:"⑦ 絵の描き方",text:"キャンバスで狙う武器を選び、見本をなぞって描こう。描いたら「武器決定」で判定して、戦闘を始めるよ。",hint:()=>"スマホではキャンバス下の「大きくする」で描きやすくできるよ。",practice:false},
@@ -5786,7 +5785,6 @@ const tutorialShopSteps = [
   {title:"⑬ ✨ 自己強化ショップのお手本",text:"ステージクリア後の自己強化ショップでは、攻撃力・移動速度・防御力・ポイント倍率・回復・必殺技チャージ・最大HPを強化できるよ。",hint:()=>"お手本：各カードの「Lv」と価格を見て、コインを使う順番を考えよう。強化は次のステージにも引き継がれるよ。",practice:false},
   {title:"⑭ 📈 強化レベルと価格",text:"強化にはレベルと購入価格があるよ。回復は1レベルごとに回復量が＋10、最大HPは1レベルごとに＋10。強化はゲーム中有効で、次のゲームには持ち越されないよ。",hint:()=>"レベルが上がるほど、次の強化価格も変わるよ。",practice:false},
   {title:"⑮ 🎰 ロシアンルーレット",text:"ショップでは30コインでルーレットに挑戦できるよ。当たりは20%、ハズレは80%。当たると自己強化ショップの価格が20% OFFになるよ！",hint:()=>"お手本：ルーレット画面で「ルーレットを回す」を押すと抽選されるよ。割引は重複しないよ。",practice:false},
-  {title:"⑯ 📦 宝箱のコイン報酬",text:"宝箱のコイン報酬は通常70、レア160、超レア310、ウルトラレア510コイン。レア度によって報酬が変わるよ。",hint:()=>"次はゲーム内の便利な機能を紹介するよ。",practice:false},
   {title:"⑰ ⚗️ ヒューズマシン",text:"スキンを3つ素材にして、新しいスキンを獲得できる機能だよ。専用画面で素材のポイントや排出確率、待ち時間を確認できるよ。",hint:()=>"「専用画面を見る」を押して、ヒューズマシンの使い方を確認しよう。",practice:false,feature:"fusion"},
   {title:"⑱ 🏆 トロフィー展示室",text:"ゲーム中の条件を達成すると実績が解除され、トロフィー展示室に記録されるよ。未獲得の実績も、条件を確認できるよ。",hint:()=>"「専用画面を見る」を押して、トロフィー展示室の見方を確認しよう。",practice:false,feature:"achievements"},
   {title:"⑲ ⏸️ ストップボタン（ポーズ）",text:"バトル中に画面右側の⏸️ボタンを押すと、ゲームが一時停止してメニューが開くよ。メニューからできることを確認しよう。",hint:()=>"「専用画面を見る」を押すと、ストップボタンを押したときのメニューを確認できるよ。",practice:false,feature:"pause"}
@@ -9206,18 +9204,9 @@ function update() {
   } else {
     shieldActive = false;
   }
-  // Key Handler for Treasure Chest Opening
-  const chestKey = window.controlKeys.chest;
-  if (keys[chestKey] && !treasureChest.opened && Math.hypot(p.x - treasureChest.x, p.y - treasureChest.y) < 50) {
-    isOpeningChest = true;
-    treasureChest.progress += 0.35;
-    if (treasureChest.progress >= treasureChest.maxProgress) {
-      treasureChest.opened = true;
-      openTreasureChestReward();
-    }
-  } else {
-    isOpeningChest = false;
-  }
+  // 旧宝箱機能は終了。プライムボックスのみ出現する。
+  isOpeningChest = false;
+  treasureChest.opened = true;
   // Stage 8 Boss 召喚ロジック (前半：同時最大2体、累計10体まで召喚)
   if (stage === 8 && stage8TotalSummoned < 10 && minions.length < 2 && !admin.enemyStopped) {
     enemy.spawnTimer--;
@@ -9574,16 +9563,6 @@ function draw() {
     ctx.beginPath(); ctx.arc(mz.x, mz.y, mz.r, 0, Math.PI * 2); ctx.fill();
     ctx.font = "24px serif"; ctx.fillText("🌋", mz.x, mz.y);
   });
-  if (!treasureChest.opened) {
-    ctx.font = "32px serif";
-    ctx.fillText("📦", treasureChest.x, treasureChest.y);
-    if (treasureChest.progress > 0) {
-      ctx.fillStyle = "rgba(0,0,0,0.7)";
-      ctx.fillRect(treasureChest.x - 20, treasureChest.y - 25, 40, 6);
-      ctx.fillStyle = "#ffd700";
-      ctx.fillRect(treasureChest.x - 20, treasureChest.y - 25, 40 * (treasureChest.progress / treasureChest.maxProgress), 6);
-    }
-  }
   // Stage 8 ボス無敵バリア描画
   if (stage === 8 && stage8TotalSummoned < 10) {
     ctx.strokeStyle = "rgba(56, 189, 248, 0.8)";
@@ -9701,6 +9680,7 @@ function draw() {
     const icon = box.adminAbuseRewardType==="diamond" ? "💎" : box.adminAbuseRewardType==="gold" ? "💰" : box.item === "⚜️" ? "⚜️" : box.item === "👑" ? "👑" : box.item === "🎃" ? "🎃" : box.item === "🛰️" ? "🛰️" : "🎁";
     if (box.item === "⚜️") {
       ctx.save();
+      ctx.globalAlpha=1;
       const pulse=0.72+0.28*Math.sin(Date.now()/230);
       ctx.beginPath();ctx.arc(box.x+13,box.y-12,27,0,Math.PI*2);
       ctx.fillStyle="rgba(250,204,21,"+(0.16*pulse)+")";ctx.fill();
@@ -10020,7 +10000,6 @@ function updateRikuUI() {
   const attackBtn = document.getElementById('mobileAttack');
   const specialBtn = document.getElementById('mobileSpecial');
   const shieldBtn = document.getElementById('mobileShield');
-  const chestBtn = document.getElementById('mobileChest');
   let movePointer = null, aimPointer = null;
   const resetKeys = () => {
     keys['arrowup'] = keys['arrowdown'] = keys['arrowleft'] = keys['arrowright'] = false;
@@ -10127,7 +10106,6 @@ function updateRikuUI() {
     btn.addEventListener('pointercancel', stop, {passive:false});
   }
   holdKeyButton(shieldBtn, window.controlKeys.shield);
-  holdKeyButton(chestBtn, window.controlKeys.chest);
 })();
 function loop() {
   // ゲーム画面では、閉じた管理者パネル由来の入力ロックを残さない。

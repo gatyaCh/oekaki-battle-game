@@ -15364,7 +15364,7 @@ body #adminAbuseAbilityHUD{
  function drawPlayer(){
   const p=$("w4-46-player");p.style.left=px+"%";p.style.top=py+"%";
   const bombs=armoryOpen?Array.from({length:3},(_,i)=>({kind:"bomb",id:i,x:42+i*8,y:17,label:"エーテル爆弾"})):[];
-  const near=[...objects,...bombs].filter(o=>o.kind!=="shelf"||!document.querySelector('[data-shelf="'+o.id+'"]').classList.contains("searched")).map(o=>({...o,d:Math.hypot((px-o.x)*.85,py-o.y)})).filter(o=>o.d<10).sort((a,b)=>a.d-b.d)[0];
+  const near=[...objects.filter(o=>!armoryOpen||o.kind!=="armory"),...bombs].filter(o=>o.kind!=="shelf"||!document.querySelector('[data-shelf="'+o.id+'"]').classList.contains("searched")).map(o=>({...o,d:Math.hypot((px-o.x)*.85,py-o.y)})).filter(o=>o.d<10).sort((a,b)=>a.d-b.d)[0];
   $("w4-46-prompt").textContent=near?(near.kind==="armory"?"スペースキー：武器庫を調べる":near.kind==="bomb"?"スペースキー：実物のエーテル爆弾を回収":"スペースキー："+(near.kind==="skull"?"ドクロ":"棚")+"を調べる"):"近くに調べられるものはありません。";
   map.dataset.near=near?near.kind+":"+near.id:"";return near;
  }

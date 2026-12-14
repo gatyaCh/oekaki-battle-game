@@ -15183,7 +15183,7 @@ body #adminAbuseAbilityHUD{
  <div id="storyWorld42Intro" class="w4-intro" aria-hidden="true"><div class="w4-intro-scene w4-origin-scene"><div class="w4-intro-stars"></div><div class="w4-origin-city">🏙️<small>かつて栄えた巨大都市</small></div><div class="w4-origin-ether">💠</div><div class="w4-origin-mirror">🧍</div><div class="w4-origin-smoke">🌫️</div><div class="w4-origin-darkners">👾　👿　👾</div><div class="w4-origin-crystal">🔮</div><div class="w4-origin-rocket">🚀</div><div class="w4-intro-dialog"><small id="storyWorld42Speaker">生き残りの原住民</small><p id="storyWorld42Line"></p><button type="button" id="storyWorld42Next">次へ ▶</button></div></div></div>
  <div id="storyWorld43Intro" class="w4-intro" aria-hidden="true"><div class="w4-intro-scene w4-ether-scene"><div class="w4-intro-stars"></div><div class="w4-ether-islands"><span>🏝️</span><span>🏝️</span><span>🏝️</span></div><div class="w4-ether-explorer">🧑‍🚀</div><div class="w4-ether-beam">✨</div><div class="w4-ether-ground">🌑🌑🌑🌑🌑</div><div class="w4-ether-source">💠</div><div class="w4-ether-crystal">⬛</div><div class="w4-intro-dialog"><small id="storyWorld43Speaker">生き残りの原住民</small><p id="storyWorld43Line"></p><button type="button" id="storyWorld43Next">次へ ▶</button></div></div></div>
  <div id="storyWorld44Intro" class="w4-intro" aria-hidden="true"><div class="w4-intro-scene w4-assault-scene"><div class="w4-intro-stars"></div><div class="w4-assault-crystal">⬛</div><div class="w4-assault-ether">💠</div><div class="w4-assault-smoke"><i>🌫️</i><i>🌫️</i><i>🌫️</i></div><div class="w4-assault-enemies"><b>👾</b><b>👿</b><b>👾</b></div><div class="w4-assault-survivor">🧑</div><div class="w4-assault-heroes">🧑‍🚀　🧑‍🚀</div><div class="w4-assault-flash">✴️</div><div class="w4-intro-dialog"><small id="storyWorld44Speaker">ナレーション</small><p id="storyWorld44Line"></p><button type="button" id="storyWorld44Next">次へ ▶</button></div></div></div>
- <div id="storyWorld45Intro" class="w4-intro" aria-hidden="true"><div class="w4-intro-scene w4-cause-scene"><div class="w4-intro-stars"></div><div class="w4-cause-ether">💠</div><div class="w4-cause-crystal">⬛</div><div class="w4-cause-cracks">✴️</div><div class="w4-cause-blast">⚡</div><div class="w4-cause-heroes">🧑‍🚀　🧑‍🚀</div><div class="w4-cause-haze">🌫️</div><div class="w4-cause-boss">👁️</div><div class="w4-cause-core">◼️</div><div class="w4-intro-dialog"><small id="storyWorld45Speaker">ナレーション</small><p id="storyWorld45Line"></p><button type="button" id="storyWorld45Next">次へ ▶</button></div></div></div>
+ <div id="storyWorld45Intro" class="w4-intro" aria-hidden="true"><div class="w4-intro-scene w4-cause-scene"><div class="w4-intro-stars"></div><div class="w4-cause-ether">💠</div><div class="w4-cause-crystal">⬛</div><div class="w4-cause-cracks">✴️</div><div class="w4-cause-blast">⚡</div><div class="w4-cause-heroes">🧑‍🚀　🧑‍🚀</div><div class="w4-cause-haze">🌫️</div><div class="w4-cause-boss" aria-label="ブラック・ヘイズ"></div><div class="w4-cause-core">◼️</div><div class="w4-intro-dialog"><small id="storyWorld45Speaker">ナレーション</small><p id="storyWorld45Line"></p><button type="button" id="storyWorld45Next">次へ ▶</button></div></div></div>
 </div>
 <script id="story-world4-entry-v1">
 (function(){
@@ -15385,6 +15385,62 @@ body #adminAbuseAbilityHUD{
 @keyframes w45CorePulse{50%{transform:translate(-50%,-50%) scale(1.18);filter:drop-shadow(0 0 35px #f87171)}}
 @keyframes w45BossHover{50%{transform:translate(-50%,-54%) scale(1.04)}}
 @media(prefers-reduced-motion:reduce){.w4-cause-scene *{animation:none!important;transition:none!important}}
+</style>
+
+<style id="world4-black-haze-visual-fix">
+/* ブラック・ヘイズ本体を黒い霧と影で構成 */
+.w4-cause-boss{
+ width:clamp(120px,23vw,245px);
+ height:clamp(155px,27vw,285px);
+ border-radius:48% 52% 42% 58% / 35% 38% 62% 65%;
+ background:
+  radial-gradient(ellipse at 50% 48%,#25252b 0%,#101014 42%,#050507 72%,#000 100%);
+ color:transparent;
+ box-shadow:
+  0 0 22px 10px #000,
+  0 0 48px 20px #08080c,
+  0 0 78px 32px #17171d,
+  inset 0 -22px 32px #000,
+  inset 0 12px 22px #35353b;
+ filter:drop-shadow(0 0 24px #000)!important;
+ overflow:visible;
+}
+.w4-cause-boss::before{
+ content:"";
+ position:absolute;
+ inset:-22% -24% -12%;
+ border-radius:50%;
+ background:
+  radial-gradient(ellipse at 50% 24%,#050507 0 22%,transparent 46%),
+  radial-gradient(ellipse at 20% 48%,#08080b 0 18%,transparent 45%),
+  radial-gradient(ellipse at 80% 55%,#09090d 0 20%,transparent 48%),
+  radial-gradient(ellipse at 50% 82%,#030305 0 22%,transparent 50%);
+ filter:blur(8px);
+ opacity:.95;
+ z-index:-1;
+}
+.w4-cause-boss::after{
+ content:"";
+ position:absolute;
+ left:50%;
+ top:39%;
+ width:42%;
+ height:9%;
+ transform:translateX(-50%);
+ border-radius:50%;
+ background:linear-gradient(90deg,transparent 0 8%,#8b0000 20%,#ff2424 50%,#8b0000 80%,transparent 92%);
+ box-shadow:0 0 10px 3px #b91c1c,0 0 24px 7px #450a0a;
+}
+.w4-cause-haze{
+ color:transparent;
+ filter:blur(7px) drop-shadow(0 0 30px #050505)!important;
+ opacity:.9;
+}
+.w4-cause-core{
+ color:#050505;
+ text-shadow:0 0 12px #000,0 0 28px #27272a;
+ filter:drop-shadow(0 0 18px #000)!important;
+}
 </style>
 </body>
 </html>

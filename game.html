@@ -15144,6 +15144,12 @@ body #adminAbuseAbilityHUD{
 #storyWorld4Screen .w4-island.i2{left:35%;top:53%;transform:scale(.8)}
 #storyWorld4Screen .w4-island.i3{right:4%;top:40%;transform:scale(.9)}
 #storyWorld4Screen .w4-island.i4{left:12%;top:25%;transform:scale(.75)}
+#storyWorld4Screen .w4-island.i5{right:13%;top:72%;transform:scale(.62)}#storyWorld4Screen .w4-island.i6{left:54%;top:28%;transform:scale(.58)}#storyWorld4Screen .w4-island.i7{right:1%;top:16%;transform:scale(.48)}
+#storyWorld4Screen .w4-island:after{content:"🌑　🌿　🪨";position:absolute;left:8%;top:-30px;font-size:clamp(15px,2.5vw,25px);filter:drop-shadow(0 2px 4px #000)}
+#storyWorld4Screen .w4-rocket{left:50%;bottom:21%;z-index:3;font-size:clamp(48px,7vw,76px);filter:drop-shadow(0 0 18px #a78bfa)}
+#storyWorld4Screen .w4-spawn-label{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);z-index:4;color:#ddd6fe;font-weight:900;font-size:12px;text-shadow:0 2px 5px #000;white-space:nowrap}
+#storyWorld4Screen .w4-start{bottom:2%;z-index:5;padding:9px 12px;width:min(340px,90vw)}#storyWorld4Screen .w4-start h2{font-size:18px}#storyWorld4Screen .w4-start p{font-size:12px;margin:4px 0}
+#storyWorld4Screen .w4-intro{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:14px;background:#020208f2}#storyWorld4Screen .w4-intro.active{display:flex}.w4-intro-scene{position:relative;width:min(1000px,96vw);height:min(620px,88vh);overflow:hidden;border:2px solid #7c3aed;border-radius:18px;background:radial-gradient(ellipse at 50% 20%,#382052,#100b1c 65%,#030208);box-shadow:0 0 36px #7c3aed66}.w4-intro-stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.7px),radial-gradient(#c4b5fd 1px,transparent 1.8px);background-size:51px 59px,97px 101px;animation:w4StarsDrift 18s linear infinite}.w4-intro-portal{position:absolute;left:50%;top:12%;transform:translateX(-50%);font-size:clamp(60px,12vw,110px);filter:drop-shadow(0 0 24px #a78bfa);animation:w4PortalFloat 2s ease-in-out infinite}.w4-intro-rocket{position:absolute;left:50%;bottom:30%;font-size:clamp(60px,10vw,92px);filter:drop-shadow(0 0 18px #a78bfa);animation:w4RocketFall 2.8s ease-in both}.w4-intro-smoke{position:absolute;left:55%;bottom:24%;font-size:clamp(55px,10vw,90px);opacity:0;animation:w4SmokeRise 1.4s 2.5s ease-out forwards}.w4-intro-survivor{position:absolute;right:15%;bottom:27%;font-size:54px;opacity:0;animation:w4SurvivorReveal 1s 4s ease-out forwards}.w4-intro-dialog{position:absolute;left:4%;right:4%;bottom:3%;padding:14px 16px;border:1px solid #a78bfa;border-radius:13px;background:#090612ed;text-align:left;color:#fff;z-index:3}.w4-intro-dialog small{color:#c4b5fd;font-weight:900}.w4-intro-dialog p{min-height:56px;line-height:1.65;margin:7px 0}.w4-intro-dialog button{display:block;margin-left:auto;padding:9px 18px;border-radius:9px;background:#5b21b6;color:#fff;font-weight:900}@keyframes w4StarsDrift{to{background-position:0 300px,97px 401px}}@keyframes w4PortalFloat{50%{transform:translate(-50%,-9px) scale(1.06)}}@keyframes w4RocketFall{0%{transform:translate(80px,-150px) rotate(18deg);opacity:0}25%{opacity:1}75%{transform:translate(-10px,80px) rotate(-8deg)}100%{transform:translate(-10px,120px) rotate(-5deg)}}@keyframes w4SmokeRise{to{opacity:.85;transform:translateY(-30px) scale(1.2)}}@keyframes w4SurvivorReveal{to{opacity:1}}
 #storyWorld4Screen .w4-city{position:absolute;top:5%;left:50%;transform:translateX(-50%);font-size:clamp(38px,8vw,86px);filter:grayscale(1) drop-shadow(0 0 22px #a78bfa);text-align:center}
 #storyWorld4Screen .w4-city small{display:block;font-size:clamp(12px,2vw,18px);color:#c4b5fd;letter-spacing:.2em}
 #storyWorld4Screen .w4-start{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:min(360px,90vw);padding:16px;border:2px solid #a78bfa;border-radius:16px;background:linear-gradient(145deg,#27213b,#0b0a12);text-align:center;box-shadow:0 0 25px #7c3aed77}
@@ -15160,10 +15166,12 @@ body #adminAbuseAbilityHUD{
 <div id="storyWorld4Screen" aria-label="ワールド4 闇の世界探索フィールド">
  <div class="w4-stars"></div>
  <div class="w4-city">🏙️<small>崩壊した都市</small></div>
- <div class="w4-island i1"></div><div class="w4-island i2"></div><div class="w4-island i3"></div><div class="w4-island i4"></div>
+ <div class="w4-island i1"></div><div class="w4-island i2"></div><div class="w4-island i3"></div><div class="w4-island i4"></div><div class="w4-island i5"></div><div class="w4-island i6"></div><div class="w4-island i7"></div>
  <div class="w4-rocket">🚀</div>
+ <div class="w4-spawn-label">▼ 初期スポーン地点</div>
  <button class="w4-back" type="button" onclick="closeStoryWorld4()">← 草原へ戻る</button>
- <section class="w4-start"><h2>🌑 ワールド4：闇の世界</h2><p>浮島の最下層。故障したロケットが残されている。</p><button type="button" onclick="openStoryWorld41()">4-1 ここは…？</button></section>
+ <section class="w4-start"><h2>🌑 ワールド4：闇の世界</h2><p>浮島の最下層。故障したロケットが残されている。</p><button type="button" onclick="openStoryWorld41()">🚩 4-1 ここは…？</button></section>
+ <div id="storyWorld41Intro" class="w4-intro" aria-hidden="true"><div class="w4-intro-scene"><div class="w4-intro-stars"></div><div class="w4-intro-portal">🌀</div><div class="w4-intro-rocket">🚀</div><div class="w4-intro-smoke">☁️</div><div class="w4-intro-survivor">🧑</div><div class="w4-intro-dialog"><small id="storyWorld41Speaker">ナレーション</small><p id="storyWorld41Line"></p><button type="button" id="storyWorld41Next">次へ ▶</button></div></div></div>
 </div>
 <script id="story-world4-entry-v1">
 (function(){
@@ -15173,7 +15181,22 @@ body #adminAbuseAbilityHUD{
  window.closeStoryWorld4Gate=function(){$("storyWorld4Gate").classList.add("hidden");};
  window.submitStoryWorld4Code=function(){const input=$("storyWorld4CodeInput"),msg=$("storyWorld4CodeMessage");if(String(input.value||"").trim().toLowerCase()!=="utor"){msg.textContent="❌ コードが違います。";input.select();return;}window.closeStoryWorld4Gate();$("storyWorld4Screen").classList.add("active");if($("storyExploreScreen"))$("storyExploreScreen").classList.add("hidden");};
  window.closeStoryWorld4=function(){$("storyWorld4Screen").classList.remove("active");if(world4Return&&$("storyExploreScreen"))$("storyExploreScreen").classList.remove("hidden");else if(typeof window.openStoryExplore==="function")window.openStoryExplore();};
- window.openStoryWorld41=function(){alert("4-1「ここは…？」のアニメーションとセリフは、次の制作工程で追加するよ。");};
+ const world41Scenes=[
+  ["ナレーション","ワープホールを抜けた主人公たち。そこに広がっていたのは、かつて2-8で見たあの闇の空間だった。"],
+  ["主人公","「ここは……あの時に見た場所なのか？」"],
+  ["ナレーション","周囲を確認していると、ロケットの警告音が鳴り響く。エンジンが異常な熱を持ち始めた！"],
+  ["同僚","「まずい！オーバーヒートしている！このままじゃ飛べない！」"],
+  ["ナレーション","ロケットは島の下層へと落下し、不時着した。機体は大きく損傷し、修理が必要な状態になってしまった。"],
+  ["主人公","「これじゃ帰れない……。まずは周りを探索しよう。」"],
+  ["ナレーション","周囲を探索していると、こちらに気づいた原住民が近づいてきた。あの日の出来事を生き延びた人物だった。"],
+  ["生き残りの原住民","「君たちは外の世界から来たのか……？ あの日、この世界で何が起きたのか、話しておこう。」"],
+  ["ナレーション","主人公たちは、闇の世界に隠された過去を知るため、原住民の話に耳を傾けた。 — 4-1 完了 —"]
+ ];
+ let world41Index=0;
+ window.openStoryWorld41=function(){world41Index=0;const intro=$("storyWorld41Intro");if(!intro)return;intro.classList.add("active");intro.setAttribute("aria-hidden","false");$("storyWorld41Next").textContent="次へ ▶";renderWorld41();};
+ function renderWorld41(){const d=world41Scenes[world41Index];$("storyWorld41Speaker").textContent=d[0];$("storyWorld41Line").textContent=d[1];}
+ $("storyWorld41Next").addEventListener("click",()=>{if(world41Index<world41Scenes.length-1){world41Index++;renderWorld41();return;}const intro=$("storyWorld41Intro");intro.classList.remove("active");intro.setAttribute("aria-hidden","true");try{localStorage.setItem("storyWorld41Cleared","1");}catch(e){}const button=document.querySelector("#storyWorld4Screen .w4-start button");if(button){button.textContent="✅ 4-1 クリア";button.disabled=true;}});
+
  document.addEventListener("keydown",function(e){if(e.code!=="Space"||$("storyWorld4Gate").classList.contains("hidden")===false||!$("storyExploreScreen")||$("storyExploreScreen").classList.contains("hidden"))return;const player=$("storyExplorePlayer");if(!player)return;const px=parseFloat(player.style.left)||420,py=parseFloat(player.style.top)||760;const dx=px-2180,dy=py-740;if(Math.hypot(dx,dy)<150){e.preventDefault();window.openStoryWorld4Gate();}});
 })();
 </script>

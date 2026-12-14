@@ -15174,7 +15174,7 @@ body #adminAbuseAbilityHUD{
  window.submitStoryWorld4Code=function(){const input=$("storyWorld4CodeInput"),msg=$("storyWorld4CodeMessage");if(String(input.value||"").trim().toLowerCase()!=="utor"){msg.textContent="❌ コードが違います。";input.select();return;}window.closeStoryWorld4Gate();$("storyWorld4Screen").classList.add("active");if($("storyExploreScreen"))$("storyExploreScreen").classList.add("hidden");};
  window.closeStoryWorld4=function(){$("storyWorld4Screen").classList.remove("active");if(world4Return&&$("storyExploreScreen"))$("storyExploreScreen").classList.remove("hidden");else if(typeof window.openStoryExplore==="function")window.openStoryExplore();};
  window.openStoryWorld41=function(){alert("4-1「ここは…？」のアニメーションとセリフは、次の制作工程で追加するよ。");};
- document.addEventListener("keydown",function(e){if(e.code!=="Space"||$("storyWorld4Gate").classList.contains("hidden")===false||!$("storyExploreScreen")||$("storyExploreScreen").classList.contains("hidden"))return;const dx=storyExplorePosition.x-2180,dy=storyExplorePosition.y-740;if(Math.hypot(dx,dy)<150){e.preventDefault();window.openStoryWorld4Gate();}});
+ document.addEventListener("keydown",function(e){if(e.code!=="Space"||$("storyWorld4Gate").classList.contains("hidden")===false||!$("storyExploreScreen")||$("storyExploreScreen").classList.contains("hidden"))return;const player=$("storyExplorePlayer");if(!player)return;const px=parseFloat(player.style.left)||420,py=parseFloat(player.style.top)||760;const dx=px-2180,dy=py-740;if(Math.hypot(dx,dy)<150){e.preventDefault();window.openStoryWorld4Gate();}});
 })();
 </script>
 

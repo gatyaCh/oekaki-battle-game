@@ -15541,6 +15541,13 @@ body #adminAbuseAbilityHUD{
 .w5-shell{width:min(980px,98vw);max-height:96vh;overflow:auto;border:2px solid #8b5cf6;border-radius:18px;background:linear-gradient(145deg,#17152e,#050711);box-shadow:0 0 45px #7c3aed66;padding:clamp(10px,2vw,18px)}
 .w5-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:1000;color:#ddd6fe}
 .w5-head span:last-child{font-size:12px;color:#cbd5e1}
+.w5-scene[data-kind="install"]{animation:w5InstallFlash .55s ease-in-out 4;background:radial-gradient(ellipse,#0e7490,#020617 72%)}
+.w5-scene[data-kind="crack"]{animation:w5DimensionCrack .3s ease-in-out 8;background:radial-gradient(ellipse,#7f1d1d,#020617 72%)}
+.w5-scene[data-kind="wrecked"]{animation:w5WreckShake .18s linear 12;background:radial-gradient(ellipse,#292524,#020617 72%)}
+.w5-scene[data-kind="credits"]{background:radial-gradient(ellipse at 50% 50%,#172554,#02030a 72%)}
+@keyframes w5InstallFlash{50%{filter:brightness(2.3);transform:scale(1.01)}}
+@keyframes w5DimensionCrack{25%{transform:translateX(-5px)}75%{transform:translateX(5px);filter:brightness(1.8)}}
+@keyframes w5WreckShake{25%{transform:translate(-5px,2px)}75%{transform:translate(5px,-2px)}}
 .w5-scene{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:16/9;min-height:220px;max-height:48vh;border-radius:12px;background:radial-gradient(ellipse at 50% 60%,#25345c,#080b1b 70%,#02030a);border:1px solid #475569}
 .w5-stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#c4b5fd 1px,transparent 1.5px);background-size:53px 61px,91px 103px;animation:w5StarsDrift 18s linear infinite}
 @keyframes w5StarsDrift{to{background-position:160px 130px,-140px 190px}}
@@ -15719,13 +15726,12 @@ body #adminAbuseAbilityHUD{
  function show(){root.classList.add("active");root.setAttribute("aria-hidden","false");active=true;}
  function hide(){stopGame();clearInterval(creditInterval);root.classList.remove("active");root.setAttribute("aria-hidden","true");active=false;}
  function setScene(kind){scene.dataset.kind=kind;const h=scene.querySelector(".w5-haze");if(h)h.style.opacity=kind==="calm"?".18":"1";}
- function startList(items,done){list=items;idx=0;mode="dialog";mini.hidden=true;credits.hidden=true;dialogActions.hidden=false;setScene("dialog");setLine(list[0]);next.textContent=list.length===1?"続ける ▶":"次へ ▶";next.onclick=()=>{idx++;if(idx<list.length){setLine(list[idx]);next.textContent=idx===list.length-1?"続ける ▶":"次へ ▶";}else done();};}
- function setStatus(t){status.textContent=t;}
+  function setStatus(t){status.textContent=t;}
  function stopGame(){if(gameFrame)cancelAnimationFrame(gameFrame);gameFrame=0;lastFrame=0;moveKeys.clear();clearTimeout(attackTimer);attackTimer=0;shots=[];hazards=[];field.querySelectorAll(".w5-hazard,.w5-boss-shot").forEach(n=>n.remove());}
  function drawPlayer(){player.style.left=playerX+"%";player.style.top=playerY+"%";}
  function spawnHazard(){const el=document.createElement("div");el.className="w5-hazard";el.textContent="◆";const x=8+Math.random()*84;el.style.left=x+"%";el.style.top="-8%";field.appendChild(el);hazards.push({el,x,y:-8,speed:0.13+Math.random()*.09});}
  function collision(a,b,r){return Math.hypot(a.x-b.x,a.y-b.y)<r;}
- function dodgeTick(now){if(!active||mode!=="dodge")return;const dt=Math.min(35,now-(lastFrame||now));lastFrame=now;let dx=0,dy=0;moveKeys.forEach(k=>{const d=dirs[k];if(d){dx+=d[0];dy+=d[1];}});const len=Math.hypot(dx,dy)||1;playerX=Math.max(4,Math.min(96,playerX+dx*.34*dt/16/len));playerY=Math.max(12,Math.min(94,playerY+dy*.34*dt/16/len));drawPlayer();hazards.forEach(h=>{h.y+=h.speed*dt;h.el.style.top=h.y+"%";if(collision({x:playerX,y:playerY},{x:h.x,y:h.y},5)&&now-lastDamage>850){lastDamage=now;lives--;h.y=110;setStatus("攻撃を受けた！ 残り耐久 "+lives);if(lives<=0){startDodge();return;}}});hazards=hazards.filter(h=>{if(h.y>108){h.el.remove();return false;}return true;});if(Math.random()<.045)spawnHazard();const elapsed=(now-dodgeStarted)/1000;setStatus("ヘイズの攻撃を回避！　残り "+Math.max(0,Math.ceil(30-elapsed))+" 秒");if(elapsed>=30){stopGame();mode="dialog";dialogActions.hidden=false;startList(afterDodge,beginBossSetup);return;}gameFrame=requestAnimationFrame(dodgeTick);}
+ function dodgeTick(now){if(!active||mode!=="dodge")return;const dt=Math.min(35,now-(lastFrame||now));lastFrame=now;let dx=0,dy=0;moveKeys.forEach(k=>{const d=dirs[k];if(d){dx+=d[0];dy+=d[1];}});const len=Math.hypot(dx,dy)||1;playerX=Math.max(4,Math.min(96,playerX+dx*.34*dt/16/len));playerY=Math.max(12,Math.min(94,playerY+dy*.34*dt/16/len));drawPlayer();hazards.forEach(h=>{h.y+=h.speed*dt;h.el.style.top=h.y+"%";if(collision({x:playerX,y:playerY},{x:h.x,y:h.y},5)&&now-lastDamage>850){lastDamage=now;lives--;h.y=110;setStatus("攻撃を受けた！ 残り耐久 "+lives);if(lives<=0){lives=3;setStatus("体勢を立て直した！ 引き続き30秒間回避しよう。");}}});hazards=hazards.filter(h=>{if(h.y>108){h.el.remove();return false;}return true;});if(Math.random()<.045)spawnHazard();const elapsed=(now-dodgeStarted)/1000;setStatus("ヘイズの攻撃を回避！　残り "+Math.max(0,Math.ceil(30-elapsed))+" 秒");if(elapsed>=30){stopGame();mode="dialog";dialogActions.hidden=false;startList(afterDodge,beginBossSetup);return;}gameFrame=requestAnimationFrame(dodgeTick);}
  let dodgeStarted=0;
  function startDodge(){stopGame();mode="dodge";phase="dodge";lives=3;playerX=50;playerY=80;lastDamage=0;mini.hidden=false;dialogActions.hidden=true;credits.hidden=true;boss.hidden=true;hpWrap.hidden=true;attackControls.hidden=true;moveControls.hidden=false;player.textContent="🧑‍🚀";field.querySelectorAll(".w5-hazard,.w5-boss-shot").forEach(n=>n.remove());hazards=[];drawPlayer();dodgeStarted=performance.now();lastFrame=0;setStatus("30秒間、ヘイズの攻撃を避け続けよう！");gameFrame=requestAnimationFrame(dodgeTick);}
  function beginBossSetup(){mini.hidden=true;dialogActions.hidden=false;startList([["ナレーション","機材の取り付けが完了した。次元の割れ目からブラック・ヘイズが現れる！"]],startBoss);}
@@ -15737,22 +15743,19 @@ body #adminAbuseAbilityHUD{
  function startWrecked(){mini.hidden=true;dialogActions.hidden=false;setScene("wrecked");startList(wrecked,startCredits);}
  function startCredits(){mini.hidden=true;dialogActions.hidden=true;credits.hidden=false;mode="credits";stageTitle.textContent="STORY MODE　CHAPTER 1";stageCount.textContent="ENDING";setScene("credits");creditText.textContent="";finish.hidden=true;const cards=[
  "ストーリーモード第１章",
- "制作者\\nがちゃちゃんねる　ADMIN2",
- "制作期間\\n39日間",
- "登場人物\\n主人公　同僚　生き残りの人（ダイダ）\\nヘイズ（ミラー・クエル）",
- "登場勢力\\nダークナー",
- "ゲーム名\\nお絵かきバトル",
- "代表者\\nがちゃちゃんねる",
+ "制作者\nがちゃちゃんねる　ADMIN2",
+ "制作期間\n39日間",
+ "登場人物\n主人公　同僚　生き残りの人（ダイダ）\nヘイズ（ミラー・クエル）",
+ "登場勢力\nダークナー",
+ "ゲーム名\nお絵かきバトル",
+ "代表者\nがちゃちゃんねる",
  "END"
  ];creditsStart=performance.now();creditInterval=setInterval(()=>{const elapsed=(performance.now()-creditsStart)/1000;const index=Math.min(cards.length-1,Math.floor(elapsed/ (30/cards.length)));creditText.textContent=cards[index];creditProgress.style.width=Math.min(100,elapsed/30*100)+"%";creditTimer.textContent="エンドロール "+Math.max(0,30-Math.floor(elapsed))+"秒";if(elapsed>=30){clearInterval(creditInterval);creditText.textContent="END";finish.hidden=false;creditTimer.textContent="STORY MODE COMPLETE";try{localStorage.setItem("storyWorld51Cleared","1");}catch(e){}}},100);}
  function beginOpening(){stageTitle.textContent="WORLD 5　最終章";stageCount.textContent="5-1";setScene("recap");startList(recap,()=>{setScene("dialog");startList(opening,startDodge);});}
- window.openStoryWorld5=function(){if(!root.classList.contains("active")){show();stopGame();clearInterval(creditInterval);beginOpening();}};
- next.onclick=()=>{};
  close.onclick=hide;
  $("w5-abort").onclick=hide;
  $("w5-fire").onclick=fireShot;
  finish.onclick=hide;
- $("w5-next").onclick=()=>{};
  document.addEventListener("keydown",e=>{if(!active)return;if(e.key==="Escape"){e.preventDefault();hide();return;}const k=e.key.toLowerCase();if(dirs[k]&&(mode==="dodge"||mode==="boss")){e.preventDefault();moveKeys.add(k);}if(e.code==="Space"&&mode==="boss"){e.preventDefault();fireShot();}},true);
  document.addEventListener("keyup",e=>moveKeys.delete(e.key.toLowerCase()),true);
  document.querySelectorAll("[data-w5-dir]").forEach(btn=>{const k=btn.dataset.w5Dir;btn.addEventListener("pointerdown",e=>{e.preventDefault();moveKeys.add(k);});["pointerup","pointercancel","pointerleave"].forEach(t=>btn.addEventListener(t,()=>moveKeys.delete(k)));});

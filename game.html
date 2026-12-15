@@ -15180,17 +15180,17 @@ body #adminAbuseAbilityHUD{
  <button class="w4-back" type="button" onclick="closeStoryWorld4()">← 草原へ戻る</button>
  <div class="w4-hud"><strong>🌑 ワールド4：闇の世界</strong><span>移動：WASD / 方向キー　調べる：スペース</span></div><div class="w4-player" id="storyWorld4Player">🧑‍🚀</div><button type="button" class="w4-stage-marker" id="storyWorld41Marker" onclick="openStoryWorld41()">🚩<small>4-1<br>ここは…？</small></button><button type="button" class="w4-stage-marker w4-stage-marker-42" id="storyWorld42Marker" onclick="openStoryWorld42()">🚩<small>4-2<br>闇の世界の起源</small></button><button type="button" class="w4-stage-marker w4-stage-marker-43" id="storyWorld43Marker" onclick="openStoryWorld43()">🚩<small>4-3<br>エーテル</small></button><button type="button" class="w4-stage-marker w4-stage-marker-44" id="storyWorld44Marker" onclick="openStoryWorld44()">🚩<small>4-4<br>ダークナーの襲来</small></button><button type="button" class="w4-stage-marker w4-stage-marker-45" id="storyWorld45Marker" onclick="openStoryWorld45()">🚩<small>4-5<br>元凶</small></button>
 <button type="button" class="w4-stage-marker w4-stage-marker-46" id="storyWorld46Marker" onclick="openStoryWorld46()">🚩<small>4-6<br>終わりの始まり</small></button>
-<div id="storyWorld46Intro" class="w4-46-overlay" aria-hidden="true"><section class="w4-46-cinematic"><div class="w4-46-scene" id="w4-46-scene"><div class="w4-46-stars"></div><div class="w4-46-haze">🌫️</div><div class="w4-46-building">🏭</div><div class="w4-46-door">🚪</div><div class="w4-46-heroes">🧑‍🚀　🧑‍🚀</div><div class="w4-46-shelves">▤　▤　▤　▤　▤　▤　▤</div><div class="w4-46-skulls">💀　💀　💀　💀</div><div class="w4-46-safe">🔐</div></div><div class="w4-46-dialog"><small id="w4-46-speaker">ナレーション</small><p id="w4-46-line"></p><button type="button" id="w4-46-next">次へ ▶</button></div></section></div>
-<div id="storyWorld46Rules" class="w4-46-overlay" aria-hidden="true"><section class="w4-46-card"><h2>🧩 4-6 謎解きルール</h2><p>ブラック・ヘイズから逃げ込み、建物の中に隠された武器庫を開け、エーテル爆弾の実物を見つけよう！</p><ul><li>制限時間は <b>1分30秒</b>。</li><li>部屋を調べて、4つのドクロのうち1つから鍵を見つけよう。</li><li>鍵を手に入れたら、金庫を開けよう。</li><li>金庫の中にあるものを調べて回収しよう。</li><li>時間切れや失敗になったら、最初からやり直し。</li></ul><p class="w4-46-warning">準備ができたらスタート！</p><button type="button" id="w4-46-start">謎解きスタート！</button></section></div>
+<div id="storyWorld46Intro" class="w4-46-overlay" aria-hidden="true"><section class="w4-46-cinematic"><div class="w4-46-scene" id="w4-46-scene"><div class="w4-46-stars"></div><div class="w4-46-haze">🌫️</div><div class="w4-46-building">🏭</div><div class="w4-46-door">🚪</div><div class="w4-46-heroes">🧑‍🚀　🧑‍🚀</div><div class="w4-46-shelves">▤　▤　▤　▤　▤　▤　▤</div><div class="w4-46-skulls">💀　💀　💀　💀</div><div class="w4-46-armory">🗄️<small>武器庫</small></div></div><div class="w4-46-dialog"><small id="w4-46-speaker">ナレーション</small><p id="w4-46-line"></p><button type="button" id="w4-46-next">次へ ▶</button></div></section></div>
+<div id="storyWorld46Rules" class="w4-46-overlay" aria-hidden="true"><section class="w4-46-card"><h2>🧩 4-6 謎解きルール</h2><p>ブラック・ヘイズから逃げ込み、施設の中にある武器庫を開けて、エーテル爆弾の実物を回収しよう！</p><ul><li>部屋の中央にある4つのドクロを調べよう。</li><li>鍵を見つけたら、部屋の下にある武器庫を開けよう。</li><li>武器庫の中にあるエーテル爆弾を実際に調べて回収しよう。</li><li>時間切れや失敗になったら、最初からやり直し。</li></ul><p class="w4-46-warning">準備ができたらスタート！</p><button type="button" id="w4-46-start">謎解きスタート！</button></section></div>
 <div id="storyWorld46Overlay" class="w4-46-overlay" aria-hidden="true">
  <section class="w4-46-card">
   <header><strong>🔎 4-6「終わりの始まり」</strong><span id="w4-46-timer">探索エリア</span></header>
-  <p class="w4-46-description">4つの💀を調べて金庫の鍵を見つけ、下にある金庫を開けよう！</p>
+  <p class="w4-46-description">中央の4つの💀から鍵を見つけ、下にある武器庫を開けてエーテル爆弾を回収しよう！</p>
   <div id="w4-46-room" class="w4-46-room" tabindex="0" aria-label="探索する部屋">
    <div class="w4-46-shelves" aria-label="棚"><span class="w4-46-shelf" data-shelf="0"><i></i><i></i><i></i></span><span class="w4-46-shelf" data-shelf="1"><i></i><i></i><i></i></span><span class="w4-46-shelf" data-shelf="2"><i></i><i></i><i></i></span><span class="w4-46-shelf" data-shelf="3"><i></i><i></i><i></i></span><span class="w4-46-shelf" data-shelf="4"><i></i><i></i><i></i></span><span class="w4-46-shelf" data-shelf="5"><i></i><i></i><i></i></span><span class="w4-46-shelf" data-shelf="6"><i></i><i></i><i></i></span></div>
    <div class="w4-46-skulls"><button type="button" class="w4-46-skull" data-skull="0" aria-label="ドクロ 1">💀</button><button type="button" class="w4-46-skull" data-skull="1" aria-label="ドクロ 2">💀</button><button type="button" class="w4-46-skull" data-skull="2" aria-label="ドクロ 3">💀</button><button type="button" class="w4-46-skull" data-skull="3" aria-label="ドクロ 4">💀</button></div>
-   <button type="button" class="w4-46-safe" id="w4-46-safe" aria-label="金庫">🔐<small>金庫</small></button>
-   <div class="w4-46-paper" id="w4-46-paper"><span>施設メモ</span><strong>■■1</strong></div>
+   <button type="button" class="w4-46-armory" id="w4-46-armory" aria-label="武器庫">🗄️<small>武器庫</small></button>
+   <button type="button" class="w4-46-bomb" id="w4-46-bomb" aria-label="エーテル爆弾">💣<small>エーテル爆弾</small></button>
    <div class="w4-46-explorer" id="w4-46-player">🧑‍🚀</div>
   </div>
   <div class="w4-46-status" id="w4-46-status">WASD / 方向キーで移動、スペースキーで調べる</div>
@@ -18243,12 +18243,33 @@ function advanceStep2Mode(){
 .w4-46-status{margin:9px 0;padding:10px;border-radius:9px;background:#1e293b;color:#fde68a;text-align:center;font-weight:800;min-height:40px}
 .w4-46-exit{display:block;margin:0 auto;background:#334155;color:#fff;border:1px solid #64748b;border-radius:8px;padding:8px 22px;font-weight:800;cursor:pointer}
 @media(max-width:520px){.w4-46-card{padding:9px}.w4-46-room{min-height:280px;height:48vh}.w4-46-shelves{left:10%;right:10%;gap:4px}.w4-46-skulls{left:8%;right:8%}.w4-46-paper{right:1%;width:13%;min-width:52px}}
+
+/* 4-6: 「1」の形を廃止。上段7棚・中央4ドクロ・下段武器庫 */
+#storyWorld46Intro .w4-46-shelves{left:18%!important;right:18%!important;top:12%!important;width:auto!important;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:clamp(4px,1vw,12px)!important}
+#storyWorld46Intro .w4-46-skulls{left:22%!important;right:22%!important;top:43%!important;width:auto!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;justify-items:center!important}
+#storyWorld46Intro .w4-46-armory{position:absolute;left:50%;top:76%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 18px;border:2px solid #94a3b8;border-radius:9px;background:linear-gradient(145deg,#475569,#1e293b);font-size:clamp(30px,4vw,46px);box-shadow:0 0 18px #64748b88}
+#storyWorld46Intro .w4-46-armory small{font-size:11px;color:#fff;font-weight:900}
+.w4-46-armory{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(145deg,#475569,#1e293b);border:3px solid #94a3b8;border-radius:9px;padding:6px 28px;color:#fff;font-size:clamp(32px,5vw,48px);box-shadow:0 5px 12px #0009;cursor:pointer}
+.w4-46-armory small{font-size:12px;font-weight:800}
+.w4-46-armory.open{border-color:#facc15;background:linear-gradient(145deg,#854d0e,#422006)}
+.w4-46-bomb{display:none;position:absolute;left:50%;bottom:18%;transform:translateX(-50%);flex-direction:column;align-items:center;gap:2px;padding:5px 13px;border:2px solid #fbbf24;border-radius:10px;background:#422006;color:#fff;font-size:clamp(27px,4vw,38px);cursor:pointer;z-index:4}
+.w4-46-bomb.visible{display:flex}
+.w4-46-bomb small{font-size:11px;font-weight:900}
+.w4-46-bomb.collected{opacity:.35;filter:grayscale(1)}
+@media(max-width:520px){#storyWorld46Intro .w4-46-shelves{left:9%!important;right:9%!important;gap:3px!important}#storyWorld46Intro .w4-46-skulls{left:10%!important;right:10%!important}}
 </style>
 <script id="world4-stage46-v3-logic">
 (function(){
- const $=id=>document.getElementById(id),overlay=$("storyWorld46Overlay"),room=$("w4-46-room"),player=$("w4-46-player"),status=$("w4-46-status"),safe=$("w4-46-safe");
- if(!overlay||!room||!player||!status||!safe)return;
- let x=50,y=72,keys=new Set(),frame=0,last=0,hasKey=false,opened=false,sceneIndex=0; const scenes=[["ナレーション","ブラック・ヘイズが迫る！ 主人公たちは、かつてエーテルを管理していた巨大施設へ駆け込んだ。"],["同僚","「ここはエーテル制御施設の内部だ……！ まだ設備が動いている。だが、隔壁がロックされている！」"],["主人公","「施設の記録に武器庫の場所が残っているかもしれない。まずは管理区画を調べよう！」"],["ナレーション","エーテルの供給路に沿って造られた施設の奥には、数字の『1』のような形をした管理通路が続いていた。ドクロの印が付いた保管物から鍵を探し、武器庫に眠るエーテル爆弾の実物を回収しよう！"]];
+ const $=id=>document.getElementById(id);
+ const overlay=$("storyWorld46Overlay"),room=$("w4-46-room"),player=$("w4-46-player"),status=$("w4-46-status"),armory=$("w4-46-armory"),bomb=$("w4-46-bomb");
+ if(!overlay||!room||!player||!status||!armory||!bomb)return;
+ let x=50,y=72,keys=new Set(),frame=0,last=0,hasKey=false,opened=false,collected=false,sceneIndex=0;
+ const scenes=[
+  ["ナレーション","ブラック・ヘイズが迫る！ 主人公たちは、かつてエーテルを管理していた巨大施設へ駆け込んだ。"],
+  ["同僚","「ここはエーテル制御施設の内部だ……！ まだ設備が動いている。だが、隔壁がロックされている！」"],
+  ["主人公","「施設の記録に武器庫の場所が残っているかもしれない。まずは管理区画を調べよう！」"],
+  ["ナレーション","施設の中央には4つのドクロが並び、上部には7つの棚が設置されている。ドクロのどれかに隠された鍵を見つけ、下部の武器庫を開けてエーテル爆弾の実物を回収しよう！"]
+ ];
  const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
  function draw(){player.style.left=x+"%";player.style.top=y+"%";}
  function stop(){keys.clear();if(frame)cancelAnimationFrame(frame);frame=0;last=0;}
@@ -18261,37 +18282,72 @@ function advanceStep2Mode(){
  function start(){if(!frame)frame=requestAnimationFrame(tick);}
  function nearest(){
   const items=[...room.querySelectorAll("[data-skull]")].map(el=>({el,kind:"skull",id:Number(el.dataset.skull),x:[29,43,57,71][Number(el.dataset.skull)],y:49}));
-  items.push({el:safe,kind:"safe",x:50,y:88});
-  items.push({el:$("w4-46-paper"),kind:"paper",x:91,y:46});
-  let best=null,dist=Infinity;for(const item of items){const d=Math.hypot((x-item.x)*.85,y-item.y);if(d<dist){best=item;dist=d;}}
+  items.push({el:armory,kind:"armory",x:50,y:88});
+  if(opened&&!collected)items.push({el:bomb,kind:"bomb",x:50,y:73});
+  let best=null,dist=Infinity;
+  for(const item of items){const d=Math.hypot((x-item.x)*.85,y-item.y);if(d<dist){best=item;dist=d;}}
   return dist<13?best:null;
  }
+ function clearStage(){
+  try{localStorage.setItem("storyWorld46Cleared","1");}catch(e){}
+  const nearby=$("storyWorld4Nearby");
+  if(nearby){nearby.textContent="✅ 4-6 クリア！ エーテル爆弾を回収した！";nearby.classList.add("active");}
+ }
  function interact(){
-  const n=nearest();if(!n){status.textContent="近くに調べられるものはありません。";return;}
+  const n=nearest();
+  if(!n){status.textContent="近くに調べられるものはありません。";return;}
   if(n.kind==="skull"){
-   if(n.id===0&&!hasKey){hasKey=true;n.el.classList.add("found");status.textContent="🗝️ 一番左のドクロのそばから金庫の鍵を見つけた！";return;}
+   if(n.id===0&&!hasKey){hasKey=true;n.el.classList.add("found");status.textContent="🗝️ ドクロのそばから武器庫の鍵を見つけた！";return;}
    status.textContent=n.id===0?"このドクロはもう調べた。":"ドクロを調べたが、鍵は見つからなかった。";return;
   }
-  if(n.kind==="paper"){status.textContent="施設メモには「■■1」と書かれている。最初の2文字は黒く塗りつぶされている。";return;}
-  if(n.kind==="safe"){
-   if(!hasKey){status.textContent="金庫は施錠されている。鍵を探そう！";return;}
-   if(!opened){opened=true;safe.classList.add("open");safe.textContent="🔓";const label=document.createElement("small");label.textContent="開いた金庫";safe.appendChild(label);status.textContent="🔓 金庫の鍵が開いた！中を調べられるようになった。";return;}
-   status.textContent="金庫はすでに開いている。";return;
+  if(n.kind==="armory"){
+   if(!hasKey){status.textContent="武器庫はロックされている。中央の4つのドクロを調べて鍵を探そう！";return;}
+   if(!opened){opened=true;armory.classList.add("open");armory.innerHTML="🚪<small>武器庫・開</small>";bomb.classList.add("visible");status.textContent="🔓 武器庫が開いた！中にエーテル爆弾がある。近づいて回収しよう！";return;}
+   status.textContent="武器庫は開いている。中のエーテル爆弾を回収しよう！";return;
+  }
+  if(n.kind==="bomb"){
+   if(!opened){status.textContent="武器庫を開けてから回収しよう。";return;}
+   if(!collected){collected=true;bomb.classList.add("collected");status.textContent="💣 エーテル爆弾の実物を回収した！ 4-6クリア！";clearStage();return;}
+   status.textContent="エーテル爆弾は回収済み！";return;
   }
  }
- function showScene(){const d=scenes[sceneIndex];$("w4-46-speaker").textContent=d[0];$("w4-46-line").textContent=d[1];$("w4-46-scene").dataset.scene=String(sceneIndex);$("w4-46-next").textContent=sceneIndex===scenes.length-1?"ルールを見る ▶":"次へ ▶";}
- function open(){stop();sceneIndex=0;showScene();$("storyWorld46Intro").classList.add("active");$("storyWorld46Intro").setAttribute("aria-hidden","false");$("storyWorld46Rules").classList.remove("active");overlay.classList.remove("active");}
- $("w4-46-next").addEventListener("click",()=>{if(sceneIndex<scenes.length-1){sceneIndex++;showScene();return;}$("storyWorld46Intro").classList.remove("active");$("storyWorld46Intro").setAttribute("aria-hidden","true");$("storyWorld46Rules").classList.add("active");$("storyWorld46Rules").setAttribute("aria-hidden","false");});
- $("w4-46-start").addEventListener("click",()=>{$("storyWorld46Rules").classList.remove("active");$("storyWorld46Rules").setAttribute("aria-hidden","true");x=50;y=72;hasKey=false;opened=false;safe.classList.remove("open");safe.innerHTML="🔐<small>金庫</small>";room.querySelectorAll(".w4-46-skull").forEach(el=>el.classList.remove("found"));draw();status.textContent="WASD / 方向キーで移動、スペースキーで調べる";overlay.classList.add("active");overlay.setAttribute("aria-hidden","false");room.focus();start();});
+ function showScene(){
+  const d=scenes[sceneIndex];
+  $("w4-46-speaker").textContent=d[0];$("w4-46-line").textContent=d[1];
+  $("w4-46-scene").dataset.scene=String(sceneIndex);
+  $("w4-46-next").textContent=sceneIndex===scenes.length-1?"ルールを見る ▶":"次へ ▶";
+ }
+ function open(){
+  stop();sceneIndex=0;showScene();
+  $("storyWorld46Intro").classList.add("active");$("storyWorld46Intro").setAttribute("aria-hidden","false");
+  $("storyWorld46Rules").classList.remove("active");overlay.classList.remove("active");
+ }
+ $("w4-46-next").addEventListener("click",()=>{
+  if(sceneIndex<scenes.length-1){sceneIndex++;showScene();return;}
+  $("storyWorld46Intro").classList.remove("active");$("storyWorld46Intro").setAttribute("aria-hidden","true");
+  $("storyWorld46Rules").classList.add("active");$("storyWorld46Rules").setAttribute("aria-hidden","false");
+ });
+ $("w4-46-start").addEventListener("click",()=>{
+  $("storyWorld46Rules").classList.remove("active");$("storyWorld46Rules").setAttribute("aria-hidden","true");
+  x=50;y=72;hasKey=false;opened=false;collected=false;
+  armory.classList.remove("open");armory.innerHTML="🗄️<small>武器庫</small>";
+  bomb.classList.remove("visible","collected");
+  room.querySelectorAll(".w4-46-skull").forEach(el=>el.classList.remove("found"));
+  draw();status.textContent="WASD / 方向キーで移動、スペースキーで調べる";
+  overlay.classList.add("active");overlay.setAttribute("aria-hidden","false");room.focus();start();
+ });
  function close(){stop();overlay.classList.remove("active");overlay.setAttribute("aria-hidden","true");}
  window.openStoryWorld46=open;
  $("w4-46-exit").addEventListener("click",close);
- room.querySelectorAll(".w4-46-skull").forEach(el=>el.addEventListener("click",()=>{x=[29,43,57,71][Number(el.dataset.skull)];y=49;draw();interact();}));
- safe.addEventListener("click",()=>{x=50;y=88;draw();interact();});
- $("w4-46-paper").addEventListener("click",()=>{x=91;y=46;draw();interact();});
+ room.querySelectorAll(".w4-46-skull").forEach(el=>el.addEventListener("click",()=>{
+  const id=Number(el.dataset.skull);x=[29,43,57,71][id];y=49;draw();interact();
+ }));
+ armory.addEventListener("click",()=>{x=50;y=88;draw();interact();});
+ bomb.addEventListener("click",()=>{x=50;y=73;draw();interact();});
  document.addEventListener("keydown",e=>{
   if(!overlay.classList.contains("active"))return;
-  const k=e.key.toLowerCase();if(dirs[k]){e.preventDefault();keys.add(k);start();return;}
+  const k=e.key.toLowerCase();
+  if(dirs[k]){e.preventDefault();keys.add(k);start();return;}
   if(e.code==="Space"){e.preventDefault();interact();}
   if(e.key==="Escape"){e.preventDefault();close();}
  },true);

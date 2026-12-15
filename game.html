@@ -15179,7 +15179,7 @@ body #adminAbuseAbilityHUD{
  <div class="w4-spawn-label">▼ 初期スポーン地点</div>
  <button class="w4-back" type="button" onclick="closeStoryWorld4()">← 草原へ戻る</button>
  <div class="w4-hud"><strong>🌑 ワールド4：闇の世界</strong><span>移動：WASD / 方向キー　調べる：スペース</span></div><div class="w4-player" id="storyWorld4Player">🧑‍🚀</div><button type="button" class="w4-stage-marker" id="storyWorld41Marker" onclick="openStoryWorld41()">🚩<small>4-1<br>ここは…？</small></button><button type="button" class="w4-stage-marker w4-stage-marker-42" id="storyWorld42Marker" onclick="openStoryWorld42()">🚩<small>4-2<br>闇の世界の起源</small></button><button type="button" class="w4-stage-marker w4-stage-marker-43" id="storyWorld43Marker" onclick="openStoryWorld43()">🚩<small>4-3<br>エーテル</small></button><button type="button" class="w4-stage-marker w4-stage-marker-44" id="storyWorld44Marker" onclick="openStoryWorld44()">🚩<small>4-4<br>ダークナーの襲来</small></button><button type="button" class="w4-stage-marker w4-stage-marker-45" id="storyWorld45Marker" onclick="openStoryWorld45()">🚩<small>4-5<br>元凶</small></button>
-<button type="button" class="w4-stage-marker w4-stage-marker-46" id="storyWorld46Marker" onclick="openStoryWorld46()">🚩<small>4-6<br>終わりの始まり</small></button><button type="button" class="w4-stage-marker w4-stage-marker-47" id="storyWorld47Marker" onclick="openStoryWorld47()">🚩<small>4-7<br>脱出</small></button>
+<button type="button" class="w4-stage-marker w4-stage-marker-46" id="storyWorld46Marker" onclick="openStoryWorld46()">🚩<small>4-6<br>終わりの始まり</small></button><button type="button" class="w4-stage-marker w4-stage-marker-47" id="storyWorld47Marker" onclick="openStoryWorld47()">🚩<small>4-7<br>脱出</small></button><button type="button" id="storyWorld5Mystery" onclick="openStoryWorld5()" aria-label="ワールド5 最終章">？？？<small>最終章</small></button><div id="storyWorld5Intro" aria-hidden="true"><section class="w5-intro-card"><div class="w5-intro-scene"><div class="w5-intro-stars"></div><div class="w5-intro-rocket">🚀</div><div class="w5-intro-hero">🧑‍🚀</div><div class="w5-intro-fairy">🧚</div><div class="w5-intro-haze"></div></div><div class="w5-intro-dialog"><small id="w5-intro-speaker">ナレーション</small><p id="w5-intro-line"></p><div><button type="button" id="w5-intro-next">次へ ▶</button><button type="button" id="w5-intro-close">閉じる</button></div></div></section></div>
 <div id="storyWorld46Intro" class="w4-46-overlay" aria-hidden="true"><section class="w4-46-cinematic"><div class="w4-46-scene" id="w4-46-scene"><div class="w4-46-stars"></div><div class="w4-46-haze">🌫️</div><div class="w4-46-building">🏭</div><div class="w4-46-door">🚪</div><div class="w4-46-heroes">🧑‍🚀　🧑‍🚀</div></div><div class="w4-46-dialog"><small id="w4-46-speaker">ナレーション</small><p id="w4-46-line"></p><button type="button" id="w4-46-next">次へ ▶</button></div></section></div>
 <div id="storyWorld46Rules" class="w4-46-overlay" aria-hidden="true"><section class="w4-46-card"><h2>🧩 4-6 謎解きルール</h2><p>ブラック・ヘイズから逃げ込み、施設の中にある武器庫を開けよう！</p><ul><li>部屋の中央にある4つのドクロから鍵を探そう。</li><li>右側の紙に書かれたヒント「〇〇1」を確認しよう。</li><li>武器庫の入力画面で3桁のパスワード「741」を入力しよう。</li><li>武器庫が開いた瞬間にステージクリア！</li><li>制限時間は1分30秒。時間切れになったら最初からやり直し。</li></ul><p class="w4-46-warning">準備ができたらスタート！</p><button type="button" id="w4-46-start">謎解きスタート！</button></section></div>
 <div id="storyWorld46Overlay" class="w4-46-overlay" aria-hidden="true">
@@ -15532,6 +15532,39 @@ body #adminAbuseAbilityHUD{
  filter:drop-shadow(0 0 18px #000)!important;
 }
 </style>
+<style id="story-world5-entry-style">
+#storyWorld4Screen #storyWorld5Mystery{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;min-width:108px;min-height:76px;padding:10px 14px;border:2px solid #c4b5fd;border-radius:16px;background:radial-gradient(circle at 50% 35%,#312e81,#09090b 75%);color:#fff;font-size:24px;font-weight:1000;letter-spacing:2px;box-shadow:0 0 18px #8b5cf6,0 0 38px #6d28d966;animation:w5MysteryPulse 1.8s ease-in-out infinite}
+#storyWorld5Mystery small{display:block;font-size:11px;letter-spacing:1px;color:#ddd6fe}
+@keyframes w5MysteryPulse{50%{filter:brightness(1.6);box-shadow:0 0 30px #a78bfa,0 0 54px #7c3aed}}
+#storyWorld5Intro{display:none;position:fixed;inset:0;z-index:2147483608;align-items:center;justify-content:center;padding:12px;background:#020617f2;color:#f8fafc}
+#storyWorld5Intro.active{display:flex}
+.w5-intro-card{width:min(900px,97vw);padding:16px;border:2px solid #8b5cf6;border-radius:18px;background:linear-gradient(145deg,#17152e,#050711);box-shadow:0 0 45px #7c3aed66}
+.w5-intro-scene{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:16/9;min-height:210px;border-radius:12px;background:radial-gradient(ellipse at 50% 60%,#25345c,#080b1b 70%,#02030a)}
+.w5-intro-stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#c4b5fd 1px,transparent 1.5px);background-size:53px 61px,91px 103px;opacity:.8}
+.w5-intro-rocket{position:absolute;left:22%;top:46%;font-size:clamp(42px,8vw,82px);filter:drop-shadow(0 0 14px #93c5fd);animation:w5RocketFloat 3s ease-in-out infinite}
+.w5-intro-hero{position:absolute;left:48%;top:57%;font-size:clamp(30px,5vw,54px)}
+.w5-intro-fairy{position:absolute;left:58%;top:58%;font-size:clamp(30px,5vw,54px);filter:drop-shadow(0 0 12px #f0abfc)}
+.w5-intro-haze{position:absolute;right:7%;top:18%;width:25%;height:45%;border-radius:50%;background:radial-gradient(ellipse,#111 0%,#050505bb 45%,transparent 72%);filter:blur(14px);animation:w5HazePulse 2.4s ease-in-out infinite}
+@keyframes w5RocketFloat{50%{transform:translateY(-9px) rotate(-2deg)}}@keyframes w5HazePulse{50%{transform:scale(1.2);opacity:.7}}
+.w5-intro-dialog{padding:12px 4px 2px;text-align:center}.w5-intro-dialog small{color:#c4b5fd;font-weight:900}.w5-intro-dialog p{min-height:3em;font-size:clamp(15px,2.4vw,20px);line-height:1.7}.w5-intro-dialog button{margin:4px;padding:10px 18px;border:1px solid #a78bfa;border-radius:9px;background:#312e81;color:white;font-weight:900}
+</style>
+<script id="story-world5-entry-script">
+(()=>{const lines=[
+["ナレーション","これまでのあらすじ――主人公は草原での冒険から宇宙へ旅立ち、仲間と出会い、数々の危機を乗り越えてきた。"],
+["ナレーション","そして闇の世界で、ミラー・クエルとブラック・ヘイズ、エーテルをめぐる真実を知った。"],
+["ナレーション","ダイダの助けによってヘイズから逃れた主人公たちは、ワープホールを抜けて宇宙を進んでいた。"],
+["主人公","「なんとかにげれたね」"],
+["生き残りの人","「あぁ、にしてもあいつがエーテルを、、、」"],
+["主人公","「てか、ここまでついてきてよかったの？」"],
+["生き残りの人","「まぁどうせあの場所はあいつに取られたし、」"],
+["同僚","「…おい！…ｻﾞｰ…聞こ…える…か？」"],
+["主人公","「この声はもしかして！」"],
+["同僚","「良かった…やっと通信がつながった！」"],
+["生き残りの人","「この人は？」"],
+["主人公","「俺が行ってる会社の人。このロケットもその会社のものだよ」"],
+["生き残りの人","「そうなんだね」"]
+];let index=0;const root=document.getElementById("storyWorld5Intro"),speaker=document.getElementById("w5-intro-speaker"),line=document.getElementById("w5-intro-line"),next=document.getElementById("w5-intro-next"),close=document.getElementById("w5-intro-close");if(!root||!speaker||!line||!next||!close)return;function render(){speaker.textContent=lines[index][0];line.textContent=lines[index][1];next.textContent=index===lines.length-1?"続きへ ▶":"次へ ▶";}window.openStoryWorld5=function(){index=0;render();root.classList.add("active");root.setAttribute("aria-hidden","false");};function hide(){root.classList.remove("active");root.setAttribute("aria-hidden","true");}next.addEventListener("click",()=>{if(index<lines.length-1){index++;render();}else hide();});close.addEventListener("click",hide);})();
+</script>
 </body>
 </html>
 

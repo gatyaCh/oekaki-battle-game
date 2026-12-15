@@ -18258,6 +18258,45 @@ function advanceStep2Mode(){
 .w4-46-bomb small{font-size:11px;font-weight:900}
 .w4-46-bomb.collected{opacity:.35;filter:grayscale(1)}
 @media(max-width:520px){#storyWorld46Intro .w4-46-shelves{left:9%!important;right:9%!important;gap:3px!important}#storyWorld46Intro .w4-46-skulls{left:10%!important;right:10%!important}}
+
+/* 4-6 rebuild: opening cinematic and a clearly separated exploration room */
+#storyWorld46Intro{background:radial-gradient(ellipse at 50% 35%,#172554f2,#020617 72%)!important}
+#storyWorld46Intro .w4-46-cinematic{width:min(980px,96vw);display:grid;gap:12px;grid-template-rows:auto auto}
+#storyWorld46Intro .w4-46-scene{position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:16/9;min-height:230px;border:2px solid #64748b;border-radius:16px;background:linear-gradient(#020617 0 52%,#111827 52% 100%);box-shadow:0 0 40px #2563eb44}
+#storyWorld46Intro .w4-46-stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#93c5fd 1px,transparent 1.5px);background-size:47px 47px,71px 71px;background-position:0 0,22px 18px;opacity:.65;animation:w46Stars 7s linear infinite}
+#storyWorld46Intro .w4-46-haze{position:absolute;z-index:2;left:-35%;top:38%;width:170%;font-size:clamp(65px,13vw,150px);opacity:.42;filter:blur(3px);animation:w46Haze 8s ease-in-out infinite}
+#storyWorld46Intro .w4-46-building{position:absolute;z-index:1;left:28%;bottom:14%;font-size:clamp(90px,18vw,190px);filter:drop-shadow(0 0 20px #64748b);animation:w46Building 2.2s ease-out both}
+#storyWorld46Intro .w4-46-door{position:absolute;z-index:3;left:50%;bottom:19%;font-size:clamp(40px,7vw,76px);transform:translateX(-50%);transform-origin:50% 100%;animation:w46Door 5s ease-in-out infinite}
+#storyWorld46Intro .w4-46-heroes{position:absolute;z-index:4;left:50%;bottom:13%;font-size:clamp(24px,4vw,42px);white-space:nowrap;transform:translateX(-50%);animation:w46Heroes 5s ease-in-out infinite}
+#storyWorld46Intro .w4-46-shelves{position:absolute!important;z-index:5;left:10%!important;right:10%!important;top:8%!important;height:12%!important;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:clamp(3px,1vw,10px)!important;opacity:.9}
+#storyWorld46Intro .w4-46-shelves:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#8b5e34 0 8%,#d6b477 8.5% 9.5%,transparent 10% 14%);border-bottom:5px solid #d6b477}
+#storyWorld46Intro .w4-46-skulls{position:absolute!important;z-index:6;left:22%!important;right:22%!important;top:44%!important;height:22%!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;justify-items:center!important;align-items:center!important;font-size:clamp(26px,5vw,48px);filter:drop-shadow(0 4px 6px #000)}
+#storyWorld46Intro .w4-46-armory{position:absolute!important;z-index:7;left:50%!important;top:76%!important;bottom:auto!important;transform:translateX(-50%);display:flex!important;flex-direction:column;align-items:center;padding:4px 18px;border:2px solid #94a3b8;border-radius:10px;background:linear-gradient(145deg,#475569,#0f172a);font-size:clamp(28px,4vw,44px);box-shadow:0 0 20px #94a3b855}
+#storyWorld46Intro .w4-46-armory small{font-size:11px;color:#fff;font-weight:900}
+#storyWorld46Intro .w4-46-dialog{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 14px;padding:14px 16px;border:1px solid #64748b;border-radius:12px;background:linear-gradient(120deg,#111827,#1e293b);color:#f8fafc}
+#storyWorld46Intro .w4-46-dialog small{grid-column:1/-1;color:#fbbf24;font-weight:900}
+#storyWorld46Intro .w4-46-dialog p{margin:0;line-height:1.65;font-weight:700}
+#storyWorld46Intro .w4-46-dialog button{grid-column:2;grid-row:2;background:#b45309;color:white;border:1px solid #fbbf24;border-radius:9px;padding:10px 18px;font-weight:900;cursor:pointer}
+#storyWorld46Intro .w4-46-scene[data-scene="0"] .w4-46-building{animation:w46Building 2.2s ease-out both}
+#storyWorld46Intro .w4-46-scene[data-scene="1"] .w4-46-door{animation:w46Door 1.2s ease-in-out infinite}
+#storyWorld46Intro .w4-46-scene[data-scene="2"] .w4-46-heroes{animation:w46Heroes 1.5s ease-in-out infinite}
+#storyWorld46Intro .w4-46-scene[data-scene="3"] .w4-46-skulls{animation:w46Reveal .9s ease-out both}
+#storyWorld46Overlay .w4-46-room{height:min(58vh,470px);min-height:320px;border:3px solid #64748b;border-radius:14px;background:linear-gradient(180deg,#172554 0%,#1e293b 48%,#292524 49%,#0c0a09 100%);box-shadow:inset 0 0 0 8px #020617, inset 0 -35px 45px #0009}
+#storyWorld46Overlay .w4-46-room:before{content:"";position:absolute;inset:0 0 auto;height:24%;background:repeating-linear-gradient(90deg,transparent 0 13%,#64748b33 13.2% 13.6%),linear-gradient(#334155,#1e293b);border-bottom:5px solid #a16207;pointer-events:none}
+#storyWorld46Overlay .w4-46-shelves{left:8%;right:8%;top:7%;height:17%;gap:clamp(4px,1vw,12px)}
+#storyWorld46Overlay .w4-46-shelf{border:3px solid #a16207;background:linear-gradient(90deg,#422006,#a16207 45%,#422006);box-shadow:0 5px 9px #000b}
+#storyWorld46Overlay .w4-46-skulls{left:13%;right:13%;top:39%;height:24%;z-index:2}
+#storyWorld46Overlay .w4-46-skull{min-width:42px;min-height:48px;border:2px solid #cbd5e1;background:linear-gradient(145deg,#475569,#0f172a);box-shadow:0 5px 12px #000b;transition:transform .18s,border-color .18s}
+#storyWorld46Overlay .w4-46-skull:active{transform:scale(.92)}
+#storyWorld46Overlay .w4-46-armory{z-index:3;bottom:4%;padding:5px 32px;border:3px solid #cbd5e1;background:linear-gradient(145deg,#64748b,#1e293b);box-shadow:0 0 22px #94a3b855}
+#storyWorld46Overlay .w4-46-bomb{z-index:4;bottom:19%;box-shadow:0 0 25px #f59e0b99}
+@keyframes w46Stars{to{background-position:47px 47px,-49px 71px}}
+@keyframes w46Haze{0%,100%{transform:translateX(0);opacity:.22}50%{transform:translateX(20%);opacity:.62}}
+@keyframes w46Building{0%{transform:translateY(45px) scale(.65);opacity:0}70%{transform:translateY(-4px) scale(1.03);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes w46Door{0%,35%,100%{transform:translateX(-50%) rotateY(0)}55%,80%{transform:translateX(-50%) rotateY(-58deg)}}
+@keyframes w46Heroes{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-12px)}}
+@keyframes w46Reveal{0%{opacity:0;transform:translateY(16px) scale(.7)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){#storyWorld46Intro .w4-46-dialog{grid-template-columns:1fr}#storyWorld46Intro .w4-46-dialog button{grid-column:1;grid-row:auto;width:100%}#storyWorld46Intro .w4-46-scene{min-height:210px}#storyWorld46Overlay .w4-46-room{min-height:280px;height:48vh}#storyWorld46Overlay .w4-46-shelves{left:5%;right:5%;gap:3px}#storyWorld46Overlay .w4-46-skulls{left:5%;right:5%}}
 </style>
 <script id="world4-stage46-v3-logic">
 (function(){

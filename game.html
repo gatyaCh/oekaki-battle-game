@@ -15134,7 +15134,7 @@ body #adminAbuseAbilityHUD{
 
 
 <style id="story-world4-hub-style">
-#storyWorld4GrassPortal{position:absolute;left:2130px;top:690px;z-index:8;width:100px;height:100px;border:2px solid #64748b;border-radius:50%;background:radial-gradient(circle,#020617 25%,#111827 55%,#000 75%);color:#c4b5fd;font-size:52px;box-shadow:0 0 22px #000,0 0 30px #6d28d9;animation:w4portalPulse 2s ease-in-out infinite}
+#storyWorld4GrassPortal{position:absolute;left:1700px;top:650px;z-index:8;width:100px;height:100px;border:2px solid #64748b;border-radius:50%;background:radial-gradient(circle,#020617 25%,#111827 55%,#000 75%);color:#c4b5fd;font-size:52px;box-shadow:0 0 22px #000,0 0 30px #6d28d9;animation:w4portalPulse 2s ease-in-out infinite}
 #storyWorld4GrassPortal small{display:block;font-size:12px;color:#e9d5ff;font-weight:900}
 @keyframes w4portalPulse{50%{filter:brightness(1.7);box-shadow:0 0 36px #7c3aed}}
 #storyWorld4Gate,#storyWorld4Screen{position:fixed;inset:0;z-index:2147483605;color:#f8fafc}
@@ -15165,12 +15165,6 @@ body #adminAbuseAbilityHUD{
 #storyWorld4Screen .w4-rocket{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);font-size:clamp(50px,8vw,78px);filter:drop-shadow(0 0 16px #a78bfa)}
 #storyWorld4Screen .w4-back{position:absolute;top:12px;left:12px;padding:9px 13px;border:1px solid #8b5cf6;border-radius:9px;background:#171126;color:white;font-weight:900}
 </style>
-<div id="storyWorld4Gate" class="hidden" role="dialog" aria-modal="true">
- <section class="w4-gate-card"><h2>🌀 闇の世界への入口</h2><p>確認コードを入力してください。</p>
- <input id="storyWorld4CodeInput" type="password" autocomplete="off" placeholder="確認コード">
- <p id="storyWorld4CodeMessage" role="status" style="min-height:22px;color:#fca5a5"></p>
- <button type="button" onclick="submitStoryWorld4Code()">認証する</button><button type="button" onclick="closeStoryWorld4Gate()">戻る</button></section>
-</div>
 <div id="storyWorld4Screen" aria-label="ワールド4 闇の世界探索フィールド">
  <div class="w4-stars"></div>
  <div class="w4-city">🏙️<small>崩壊した都市</small></div>
@@ -15277,9 +15271,9 @@ body #adminAbuseAbilityHUD{
 (function(){
  const $=id=>document.getElementById(id);
  let world4Return=false;
- window.openStoryWorld4Gate=function(){world4Return=!!($("storyExploreScreen")&&!$("storyExploreScreen").classList.contains("hidden"));$("storyWorld4Gate").classList.remove("hidden");$("storyWorld4CodeMessage").textContent="";$("storyWorld4CodeInput").value="";$("storyWorld4CodeInput").focus();};
+ window.openStoryWorld4Gate=function(){world4Return=!!($("storyExploreScreen")&&!$("storyExploreScreen").classList.contains("hidden"));$("storyWorld4Screen").classList.add("active");if($("storyExploreScreen"))$("storyExploreScreen").classList.add("hidden");};
  window.closeStoryWorld4Gate=function(){$("storyWorld4Gate").classList.add("hidden");};
- window.submitStoryWorld4Code=function(){const input=$("storyWorld4CodeInput"),msg=$("storyWorld4CodeMessage");if(String(input.value||"").trim().toLowerCase()!=="utor"){msg.textContent="❌ コードが違います。";input.select();return;}window.closeStoryWorld4Gate();$("storyWorld4Screen").classList.add("active");if($("storyExploreScreen"))$("storyExploreScreen").classList.add("hidden");};
+ window.submitStoryWorld4Code=function(){window.openStoryWorld4Gate();};
  window.closeStoryWorld4=function(){$("storyWorld4Screen").classList.remove("active");if(world4Return&&$("storyExploreScreen"))$("storyExploreScreen").classList.remove("hidden");else if(typeof window.openStoryExplore==="function")window.openStoryExplore();};
  const world41Scenes=[
   ["ナレーション","ワープホールを抜けた主人公たち。そこに広がっていたのは、黒い霧に包まれた不気味な空間だった。"],
@@ -16047,6 +16041,24 @@ body #adminAbuseAbilityHUD{
  function beginOpening(){hazeAbsorbed=false;survivorSacrificed=false;stageTitle.textContent="WORLD 5　最終章";stageCount.textContent="5-1";setScene("recap-title");startList(recap,()=>{setScene("cockpit-warp");startList(opening,startDodge);});}
  // Rebind controls after all progression helpers are initialized.
  window.openStoryWorld5=function(){if(!root.classList.contains("active")){show();stopGame();clearInterval(creditInterval);beginOpening();}};
+})();
+</script>
+<script id="story-world5-code-gate">
+(function(){
+ const style=document.createElement("style");
+ style.textContent="#storyWorld5CodeGate{position:fixed;inset:0;z-index:2147483610;display:none;align-items:center;justify-content:center;padding:18px;background:#020617ed;color:#fff}#storyWorld5CodeGate.active{display:flex}#storyWorld5CodeGate .w5-code-card{width:min(430px,100%);padding:24px;border:1px solid #8b5cf6;border-radius:18px;background:linear-gradient(145deg,#1e1b4b,#09090b);text-align:center;box-shadow:0 0 35px #7c3aed66}#storyWorld5CodeGate input{width:100%;box-sizing:border-box;padding:12px;margin:12px 0;background:#020617;color:#fff;border:1px solid #8b5cf6;border-radius:8px;font-size:18px}#storyWorld5CodeGate button{padding:10px 16px;margin:4px;border:1px solid #a78bfa;border-radius:9px;background:#312e81;color:white;font-weight:900}";
+ document.head.appendChild(style);
+ const gate=document.createElement("div");gate.id="storyWorld5CodeGate";gate.setAttribute("role","dialog");gate.setAttribute("aria-modal","true");
+ gate.innerHTML='<section class="w5-code-card"><h2>🔒 ワールド５（？？？）</h2><p>最終章へのコードを入力してください。</p><input id="storyWorld5CodeInput" type="password" autocomplete="off" placeholder="コード"><p id="storyWorld5CodeMessage" role="status" style="min-height:22px;color:#fca5a5"></p><button type="button" id="storyWorld5CodeSubmit">認証する</button><button type="button" id="storyWorld5CodeCancel">戻る</button></section>';
+ document.body.appendChild(gate);
+ const input=gate.querySelector("#storyWorld5CodeInput"),message=gate.querySelector("#storyWorld5CodeMessage");
+ const originalOpen=window.openStoryWorld5;
+ window.openStoryWorld5=function(){gate.classList.add("active");message.textContent="";input.value="";setTimeout(()=>input.focus(),30);};
+ function close(){gate.classList.remove("active");}
+ function submit(){if(String(input.value||"").trim().toLowerCase()!=="utor"){message.textContent="❌ コードが違います。";input.select();return;}close();if(typeof originalOpen==="function")originalOpen();}
+ gate.querySelector("#storyWorld5CodeSubmit").addEventListener("click",submit);
+ gate.querySelector("#storyWorld5CodeCancel").addEventListener("click",close);
+ input.addEventListener("keydown",e=>{if(e.key==="Enter")submit();if(e.key==="Escape")close();});
 })();
 </script>
 </body>

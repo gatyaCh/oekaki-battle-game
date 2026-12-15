@@ -15178,7 +15178,23 @@ body #adminAbuseAbilityHUD{
  <div class="w4-rocket">🚀</div>
  <div class="w4-spawn-label">▼ 初期スポーン地点</div>
  <button class="w4-back" type="button" onclick="closeStoryWorld4()">← 草原へ戻る</button>
- <div class="w4-hud"><strong>🌑 ワールド4：闇の世界</strong><span>移動：WASD / 方向キー　調べる：スペース</span></div><div class="w4-player" id="storyWorld4Player">🧑‍🚀</div><button type="button" class="w4-stage-marker" id="storyWorld41Marker" onclick="openStoryWorld41()">🚩<small>4-1<br>ここは…？</small></button><button type="button" class="w4-stage-marker w4-stage-marker-42" id="storyWorld42Marker" onclick="openStoryWorld42()">🚩<small>4-2<br>闇の世界の起源</small></button><button type="button" class="w4-stage-marker w4-stage-marker-43" id="storyWorld43Marker" onclick="openStoryWorld43()">🚩<small>4-3<br>エーテル</small></button><button type="button" class="w4-stage-marker w4-stage-marker-44" id="storyWorld44Marker" onclick="openStoryWorld44()">🚩<small>4-4<br>ダークナーの襲来</small></button><button type="button" class="w4-stage-marker w4-stage-marker-45" id="storyWorld45Marker" onclick="openStoryWorld45()">🚩<small>4-5<br>元凶</small></button><div class="w4-nearby" id="storyWorld4Nearby">🚩 ステージ入口に近づいてスペースキー</div>
+ <div class="w4-hud"><strong>🌑 ワールド4：闇の世界</strong><span>移動：WASD / 方向キー　調べる：スペース</span></div><div class="w4-player" id="storyWorld4Player">🧑‍🚀</div><button type="button" class="w4-stage-marker" id="storyWorld41Marker" onclick="openStoryWorld41()">🚩<small>4-1<br>ここは…？</small></button><button type="button" class="w4-stage-marker w4-stage-marker-42" id="storyWorld42Marker" onclick="openStoryWorld42()">🚩<small>4-2<br>闇の世界の起源</small></button><button type="button" class="w4-stage-marker w4-stage-marker-43" id="storyWorld43Marker" onclick="openStoryWorld43()">🚩<small>4-3<br>エーテル</small></button><button type="button" class="w4-stage-marker w4-stage-marker-44" id="storyWorld44Marker" onclick="openStoryWorld44()">🚩<small>4-4<br>ダークナーの襲来</small></button><button type="button" class="w4-stage-marker w4-stage-marker-45" id="storyWorld45Marker" onclick="openStoryWorld45()">🚩<small>4-5<br>元凶</small></button>
+<button type="button" class="w4-stage-marker w4-stage-marker-46" id="storyWorld46Marker" onclick="openStoryWorld46()">🚩<small>4-6<br>終わりの始まり</small></button>
+<div id="storyWorld46Overlay" class="w4-46-overlay" aria-hidden="true">
+ <section class="w4-46-card">
+  <header><strong>🔎 4-6「終わりの始まり」</strong><span id="w4-46-timer">探索エリア</span></header>
+  <p class="w4-46-description">4つの💀を調べて金庫の鍵を見つけ、下にある金庫を開けよう！</p>
+  <div id="w4-46-room" class="w4-46-room" tabindex="0" aria-label="探索する部屋">
+   <div class="w4-46-shelves" aria-label="棚"><span class="w4-46-shelf" data-shelf="0"><i></i><i></i><i></i></span><span class="w4-46-shelf" data-shelf="1"><i></i><i></i><i></i></span><span class="w4-46-shelf" data-shelf="2"><i></i><i></i><i></i></span><span class="w4-46-shelf" data-shelf="3"><i></i><i></i><i></i></span><span class="w4-46-shelf" data-shelf="4"><i></i><i></i><i></i></span><span class="w4-46-shelf" data-shelf="5"><i></i><i></i><i></i></span><span class="w4-46-shelf" data-shelf="6"><i></i><i></i><i></i></span></div>
+   <div class="w4-46-skulls"><button type="button" class="w4-46-skull" data-skull="0" aria-label="ドクロ 1">💀</button><button type="button" class="w4-46-skull" data-skull="1" aria-label="ドクロ 2">💀</button><button type="button" class="w4-46-skull" data-skull="2" aria-label="ドクロ 3">💀</button><button type="button" class="w4-46-skull" data-skull="3" aria-label="ドクロ 4">💀</button></div>
+   <button type="button" class="w4-46-safe" id="w4-46-safe" aria-label="金庫">🔐<small>金庫</small></button>
+   <div class="w4-46-paper" id="w4-46-paper"><span>施設メモ</span><strong>■■1</strong></div>
+   <div class="w4-46-explorer" id="w4-46-player">🧑‍🚀</div>
+  </div>
+  <div class="w4-46-status" id="w4-46-status">WASD / 方向キーで移動、スペースキーで調べる</div>
+  <button type="button" class="w4-46-exit" id="w4-46-exit">探索を終了</button>
+ </section>
+</div><div class="w4-nearby" id="storyWorld4Nearby">🚩 ステージ入口に近づいてスペースキー</div>
  <div id="storyWorld41Intro" class="w4-intro" aria-hidden="true"><div class="w4-intro-scene"><div class="w4-intro-stars"></div><div class="w4-intro-portal">🌀</div><div class="w4-intro-rocket">🚀</div><div class="w4-intro-smoke">☁️</div><div class="w4-intro-survivor">🧑</div><div class="w4-intro-dialog"><small id="storyWorld41Speaker">ナレーション</small><p id="storyWorld41Line"></p><button type="button" id="storyWorld41Next">次へ ▶</button></div></div></div>
  <div id="storyWorld42Intro" class="w4-intro" aria-hidden="true"><div class="w4-intro-scene w4-origin-scene"><div class="w4-intro-stars"></div><div class="w4-origin-city">🏙️<small>かつて栄えた巨大都市</small></div><div class="w4-origin-ether">💠</div><div class="w4-origin-mirror">🧍</div><div class="w4-origin-smoke">🌫️</div><div class="w4-origin-darkners">👾　👿　👾</div><div class="w4-origin-crystal">🔮</div><div class="w4-origin-rocket">🚀</div><div class="w4-intro-dialog"><small id="storyWorld42Speaker">生き残りの原住民</small><p id="storyWorld42Line"></p><button type="button" id="storyWorld42Next">次へ ▶</button></div></div></div>
  <div id="storyWorld43Intro" class="w4-intro" aria-hidden="true"><div class="w4-intro-scene w4-ether-scene"><div class="w4-intro-stars"></div><div class="w4-ether-islands"><span>🏝️</span><span>🏝️</span><span>🏝️</span></div><div class="w4-ether-explorer">🧑‍🚀</div><div class="w4-ether-beam">✨</div><div class="w4-ether-ground">🌑🌑🌑🌑🌑</div><div class="w4-ether-source">💠</div><div class="w4-ether-crystal">⬛</div><div class="w4-intro-dialog"><small id="storyWorld43Speaker">生き残りの原住民</small><p id="storyWorld43Line"></p><button type="button" id="storyWorld43Next">次へ ▶</button></div></div></div>
@@ -18196,3 +18212,84 @@ function advanceStep2Mode(){
 
 
 
+
+
+<style id="world4-stage46-v3-style">
+#storyWorld4Screen .w4-stage-marker-46{left:8%;top:25%;border-color:#fbbf24;background:linear-gradient(145deg,#713f12f5,#1c1917f5);box-shadow:0 0 25px #f59e0b66}
+#storyWorld4Screen .w4-stage-marker-46>small{color:#fde68a}
+.w4-46-overlay{display:none;position:fixed;inset:0;z-index:10050;background:#020617ed;align-items:center;justify-content:center;padding:12px}
+.w4-46-overlay.active{display:flex}
+.w4-46-card{width:min(765px,96vw);background:linear-gradient(145deg,#111827,#030712);border:1px solid #eab308;border-radius:16px;padding:14px;color:#f8fafc;box-shadow:0 20px 70px #000b}
+.w4-46-card header{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:900}
+#w4-46-timer{color:#fde68a}
+.w4-46-description{text-align:center;margin:12px 0;color:#e2e8f0}
+.w4-46-room{height:min(56vh,430px);min-height:310px;position:relative;overflow:hidden;border:1px solid #64748b;border-radius:12px;background:radial-gradient(#334155 1px,transparent 1.5px),linear-gradient(145deg,#0f172a,#020617);background-size:20px 20px,auto;outline:none}
+.w4-46-shelves{position:absolute;left:18%;right:18%;top:5%;height:15%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.w4-46-shelf{position:relative;border:2px solid #b38a50;border-radius:3px;background:linear-gradient(90deg,#3f2b18,#8b6338,#3f2b18);box-shadow:0 3px 6px #0009}
+.w4-46-shelf i{position:absolute;left:0;right:0;height:3px;background:#d6b477;box-shadow:0 1px 2px #000}
+.w4-46-shelf i:nth-child(1){top:28%}.w4-46-shelf i:nth-child(2){top:58%}.w4-46-shelf i:nth-child(3){top:88%}
+.w4-46-skulls{position:absolute;left:17%;right:17%;top:39%;height:20%;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;justify-items:center}
+.w4-46-skull{border:1px solid #94a3b8;background:#1e293b;border-radius:12px;padding:5px 9px;font-size:clamp(25px,4vw,38px);cursor:pointer;filter:drop-shadow(0 3px 5px #000)}
+.w4-46-skull.found{opacity:.35;filter:grayscale(1)}
+.w4-46-safe{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:#334155;border:3px solid #94a3b8;border-radius:9px;padding:6px 28px;color:#fff;font-size:clamp(32px,5vw,48px);box-shadow:0 5px 12px #0009;cursor:pointer}
+.w4-46-safe small{font-size:12px;font-weight:800}
+.w4-46-safe.open{border-color:#facc15;background:#713f12}
+.w4-46-paper{position:absolute;right:3%;top:34%;width:14%;min-width:65px;min-height:95px;background:#fef3c7;color:#1e293b;border:1px solid #d6b477;box-shadow:0 4px 10px #0009;transform:rotate(2deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.w4-46-paper span{font-size:10px;font-weight:800}.w4-46-paper strong{font-size:clamp(19px,3vw,28px);letter-spacing:2px;color:#111827}
+.w4-46-explorer{position:absolute;left:50%;top:72%;transform:translate(-50%,-50%);font-size:clamp(27px,4vw,38px);z-index:5;pointer-events:none;filter:drop-shadow(0 3px 5px #000);will-change:left,top}
+.w4-46-status{margin:9px 0;padding:10px;border-radius:9px;background:#1e293b;color:#fde68a;text-align:center;font-weight:800;min-height:40px}
+.w4-46-exit{display:block;margin:0 auto;background:#334155;color:#fff;border:1px solid #64748b;border-radius:8px;padding:8px 22px;font-weight:800;cursor:pointer}
+@media(max-width:520px){.w4-46-card{padding:9px}.w4-46-room{min-height:280px;height:48vh}.w4-46-shelves{left:10%;right:10%;gap:4px}.w4-46-skulls{left:8%;right:8%}.w4-46-paper{right:1%;width:13%;min-width:52px}}
+</style>
+<script id="world4-stage46-v3-logic">
+(function(){
+ const $=id=>document.getElementById(id),overlay=$("storyWorld46Overlay"),room=$("w4-46-room"),player=$("w4-46-player"),status=$("w4-46-status"),safe=$("w4-46-safe");
+ if(!overlay||!room||!player||!status||!safe)return;
+ let x=50,y=72,keys=new Set(),frame=0,last=0,hasKey=false,opened=false;
+ const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
+ function draw(){player.style.left=x+"%";player.style.top=y+"%";}
+ function stop(){keys.clear();if(frame)cancelAnimationFrame(frame);frame=0;last=0;}
+ function tick(now){
+  if(!overlay.classList.contains("active")){stop();return;}
+  let dx=0,dy=0;keys.forEach(k=>{const d=dirs[k];if(d){dx+=d[0];dy+=d[1];}});
+  if(dx||dy){const dt=last?Math.min(32,now-last):16,len=Math.hypot(dx,dy)||1,step=.025*dt/len;x=Math.max(5,Math.min(95,x+dx*step));y=Math.max(8,Math.min(94,y+dy*step));draw();}
+  last=now;frame=requestAnimationFrame(tick);
+ }
+ function start(){if(!frame)frame=requestAnimationFrame(tick);}
+ function nearest(){
+  const items=[...room.querySelectorAll("[data-skull]")].map(el=>({el,kind:"skull",id:Number(el.dataset.skull),x:[29,43,57,71][Number(el.dataset.skull)],y:49}));
+  items.push({el:safe,kind:"safe",x:50,y:88});
+  items.push({el:$("w4-46-paper"),kind:"paper",x:91,y:46});
+  let best=null,dist=Infinity;for(const item of items){const d=Math.hypot((x-item.x)*.85,y-item.y);if(d<dist){best=item;dist=d;}}
+  return dist<13?best:null;
+ }
+ function interact(){
+  const n=nearest();if(!n){status.textContent="近くに調べられるものはありません。";return;}
+  if(n.kind==="skull"){
+   if(n.id===0&&!hasKey){hasKey=true;n.el.classList.add("found");status.textContent="🗝️ 一番左のドクロのそばから金庫の鍵を見つけた！";return;}
+   status.textContent=n.id===0?"このドクロはもう調べた。":"ドクロを調べたが、鍵は見つからなかった。";return;
+  }
+  if(n.kind==="paper"){status.textContent="施設メモには「■■1」と書かれている。最初の2文字は黒く塗りつぶされている。";return;}
+  if(n.kind==="safe"){
+   if(!hasKey){status.textContent="金庫は施錠されている。鍵を探そう！";return;}
+   if(!opened){opened=true;safe.classList.add("open");safe.textContent="🔓";const label=document.createElement("small");label.textContent="開いた金庫";safe.appendChild(label);status.textContent="🔓 金庫の鍵が開いた！中を調べられるようになった。";return;}
+   status.textContent="金庫はすでに開いている。";return;
+  }
+ }
+ function open(){stop();x=50;y=72;hasKey=false;opened=false;safe.classList.remove("open");safe.innerHTML="🔐<small>金庫</small>";room.querySelectorAll(".w4-46-skull").forEach(el=>el.classList.remove("found"));draw();status.textContent="WASD / 方向キーで移動、スペースキーで調べる";overlay.classList.add("active");overlay.setAttribute("aria-hidden","false");room.focus();start();}
+ function close(){stop();overlay.classList.remove("active");overlay.setAttribute("aria-hidden","true");}
+ window.openStoryWorld46=open;
+ $("w4-46-exit").addEventListener("click",close);
+ room.querySelectorAll(".w4-46-skull").forEach(el=>el.addEventListener("click",()=>{x=[29,43,57,71][Number(el.dataset.skull)];y=49;draw();interact();}));
+ safe.addEventListener("click",()=>{x=50;y=88;draw();interact();});
+ $("w4-46-paper").addEventListener("click",()=>{x=91;y=46;draw();interact();});
+ document.addEventListener("keydown",e=>{
+  if(!overlay.classList.contains("active"))return;
+  const k=e.key.toLowerCase();if(dirs[k]){e.preventDefault();keys.add(k);start();return;}
+  if(e.code==="Space"){e.preventDefault();interact();}
+  if(e.key==="Escape"){e.preventDefault();close();}
+ },true);
+ document.addEventListener("keyup",e=>{keys.delete(e.key.toLowerCase());});
+ window.addEventListener("blur",stop);
+})();
+</script>

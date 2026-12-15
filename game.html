@@ -15207,7 +15207,7 @@ body #adminAbuseAbilityHUD{
    <div class="w47-cinematic-armory">🗄️</div>
    <div class="w47-cinematic-bombs">💣 💣 💣 💣</div>
    <div class="w47-cinematic-survivor">🧑</div>
-   <div class="w47-cinematic-haze">🌫️</div>
+   <div class="w47-cinematic-haze" aria-hidden="true"></div>
    <div class="w47-cinematic-rocket">🚀</div>
    <div class="w47-cinematic-portal">🌀</div>
   </div>
@@ -15226,7 +15226,7 @@ body #adminAbuseAbilityHUD{
   <div class="w47-field" id="w47-field" tabindex="0" aria-label="ヘイズの攻撃を避けながら進むフィールド">
    <div class="w47-field-stars"></div>
    <div class="w47-field-islands">🌑　　🏝️　　　🌑　　🏝️</div>
-   <div class="w47-haze">🌫️<small>BLACK HAZE</small></div>
+   <div class="w47-haze" aria-hidden="true"><i></i><i></i><i></i><small>BLACK HAZE</small></div>
    <div class="w47-armory">🗄️<small>武器庫</small><b>💣💣💣</b></div>
    <div class="w47-rocket" id="w47-rocket">🚀<small>ロケット</small><b>燃料セル</b></div>
    <div class="w47-portal" id="w47-portal">🌀<small>ワープホール</small></div>
@@ -18364,7 +18364,7 @@ function advanceStep2Mode(){
 .w47-cinematic-armory{position:absolute;left:15%;bottom:20%;font-size:clamp(48px,9vw,95px);animation:w47Discover 1.4s ease-out both}
 .w47-cinematic-bombs{position:absolute;left:50%;top:38%;transform:translateX(-50%);font-size:clamp(27px,5vw,55px);filter:drop-shadow(0 0 14px #fbbf24);opacity:0;animation:w47BombReveal 1.5s .25s ease-out forwards}
 .w47-cinematic-survivor{position:absolute;right:23%;bottom:18%;font-size:clamp(35px,7vw,72px);opacity:0;animation:w47SurvivorReveal .8s 1s forwards}
-.w47-cinematic-haze{position:absolute;right:-8%;top:8%;font-size:clamp(80px,15vw,155px);opacity:.22;filter:blur(2px);animation:w47HazeMove 3s ease-in-out infinite}
+.w47-cinematic-haze{position:absolute;right:-8%;top:8%;width:clamp(180px,36vw,430px);height:clamp(105px,22vw,230px);opacity:.62;filter:blur(5px);border-radius:50%;background:radial-gradient(ellipse at 50% 50%,#000 0 19%,#08090d 38%,rgba(0,0,0,.72) 56%,transparent 76%),radial-gradient(ellipse at 22% 58%,#030407 0 18%,transparent 62%),radial-gradient(ellipse at 78% 35%,#08090d 0 20%,transparent 64%);animation:w47HazeMove 3s ease-in-out infinite}.w47-cinematic-haze:before,.w47-cinematic-haze:after{content:"";position:absolute;border-radius:50%;background:radial-gradient(ellipse,#000 0 24%,#090a0e 50%,transparent 75%);filter:blur(9px)}.w47-cinematic-haze:before{width:58%;height:85%;left:4%;top:8%}.w47-cinematic-haze:after{width:52%;height:90%;right:0;top:0}
 .w47-cinematic-rocket{position:absolute;right:8%;bottom:15%;font-size:clamp(55px,10vw,105px);opacity:.25}
 .w47-cinematic-portal{position:absolute;left:50%;top:12%;font-size:clamp(38px,7vw,70px);opacity:0}
 .w4-47-scene[data-scene="1"] .w47-cinematic-survivor{opacity:1}
@@ -18381,8 +18381,8 @@ function advanceStep2Mode(){
 .w47-field{position:relative;isolation:isolate;overflow:hidden;width:100%;height:min(48vh,440px);min-height:290px;border:2px solid #64748b;border-radius:13px;background:radial-gradient(ellipse at 50% 70%,#26364d,#0b1424 62%,#050914);box-shadow:inset 0 0 35px #000}
 .w47-field-stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#93c5fd 1px,transparent 1.5px);background-size:51px 51px,79px 79px;background-position:0 0,24px 18px;opacity:.5}
 .w47-field-islands{position:absolute;inset:auto 0 0;padding:10px 3%;font-size:clamp(24px,5vw,48px);opacity:.55;white-space:nowrap;letter-spacing:2vw}
-.w47-haze{position:absolute;z-index:2;left:50%;top:8%;transform:translate(-50%,-50%);font-size:clamp(42px,8vw,74px);opacity:.65;filter:drop-shadow(0 0 20px #000);text-align:center;pointer-events:none}
-.w47-haze small{display:block;font-size:9px;letter-spacing:2px;color:#94a3b8}
+.w47-haze{position:absolute;z-index:2;left:50%;top:13%;transform:translate(-50%,-50%);width:clamp(180px,34vw,390px);height:clamp(100px,19vw,205px);opacity:.88;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,#000 0 18%,#08090d 39%,rgba(0,0,0,.86) 57%,transparent 78%),radial-gradient(ellipse at 19% 62%,#020307 0 20%,transparent 66%),radial-gradient(ellipse at 82% 35%,#090a0e 0 23%,transparent 65%);filter:blur(3px) drop-shadow(0 0 18px #000);animation:w47HazeMove 3.3s ease-in-out infinite}.w47-haze i{position:absolute;display:block;border-radius:50%;background:radial-gradient(ellipse,#000 0 24%,#090a0e 52%,transparent 76%);filter:blur(8px);animation:w47SmokePuff 2.4s ease-in-out infinite alternate}.w47-haze i:nth-child(1){left:5%;top:22%;width:42%;height:68%}.w47-haze i:nth-child(2){left:35%;top:0;width:43%;height:82%;animation-delay:-.8s}.w47-haze i:nth-child(3){right:0;top:22%;width:39%;height:65%;animation-delay:-1.4s}
+.w47-haze small{position:absolute;left:50%;top:78%;transform:translateX(-50%);display:block;font-size:9px;letter-spacing:2px;color:#94a3b8;white-space:nowrap;text-shadow:0 2px 5px #000;filter:none}
 .w47-armory,.w47-rocket,.w47-portal{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;gap:2px;transform:translate(-50%,-50%);text-shadow:0 2px 5px #000;font-size:clamp(31px,5vw,48px);pointer-events:none}
 .w47-armory{left:9%;top:71%;color:#fde68a}
 .w47-rocket{left:85%;top:51%;color:#bae6fd;filter:drop-shadow(0 0 9px #38bdf8)}
@@ -18404,7 +18404,7 @@ function advanceStep2Mode(){
 @keyframes w47Discover{0%{transform:translateY(35px) scale(.65);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
 @keyframes w47BombReveal{0%{transform:translate(-50%,20px) scale(.35);opacity:0}70%{transform:translate(-50%,-5px) scale(1.15);opacity:1}100%{transform:translate(-50%,0) scale(1);opacity:1}}
 @keyframes w47SurvivorReveal{to{opacity:1}}
-@keyframes w47HazeMove{0%,100%{transform:translate(0,0) scale(.9)}50%{transform:translate(-18px,15px) scale(1.12)}}
+@keyframes w47HazeMove{0%,100%{translate:0 0;scale:.92}50%{translate:-18px 15px;scale:1.1}}@keyframes w47SmokePuff{from{transform:translateY(8px) scale(.88);opacity:.72}to{transform:translateY(-12px) scale(1.12);opacity:1}}
 @keyframes w47RocketReady{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-54%) scale(1.08)}}
 @keyframes w47PortalPulse{0%,100%{transform:translate(-50%,-50%) scale(.9);opacity:.75}50%{transform:translate(-50%,-50%) scale(1.12);opacity:1}}
 @keyframes w47WarningPulse{to{opacity:.55;transform:translate(-50%,-50%) scale(.86)}}
@@ -18508,7 +18508,7 @@ function advanceStep2Mode(){
   ["同僚","「ロケットに着いたら燃料セルへエーテルを入れるんだ！ そのあとはワープホールへ向かおう！」"]
  ];
  const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
- let sceneIndex=0,phase="rocket",x=12,y=71,hearts=3,keys=new Set(),frame=0,last=0,gameActive=false;
+ let sceneIndex=0,phase="rocket",x=12,y=71,hearts=3,keys=new Set(),frame=0,last=0,gameActive=false,burstRemaining=0;
  let attackTimer=0,warningTimer=0,blastTimer=0,refuelTimer=0,targetX=0,targetY=0;
  function unlocked(){try{return localStorage.getItem("storyWorld46Cleared")==="1";}catch(e){return false;}}
  function setStatus(t){status.textContent=t;}
@@ -18516,7 +18516,7 @@ function advanceStep2Mode(){
  function draw(){player.style.left=x+"%";player.style.top=y+"%";}
  function clearAttackTimers(){
   clearTimeout(attackTimer);clearTimeout(warningTimer);clearTimeout(blastTimer);
-  attackTimer=warningTimer=blastTimer=0;
+  attackTimer=warningTimer=blastTimer=0;burstRemaining=0;
   warning.classList.remove("active");blast.classList.remove("active");
  }
  function stopFrame(){keys.clear();if(frame)cancelAnimationFrame(frame);frame=0;last=0;}
@@ -18584,20 +18584,26 @@ function advanceStep2Mode(){
  }
  function scheduleAttack(){
   if(!gameActive||(phase!=="rocket"&&phase!=="portal"))return;
+  if(burstRemaining<=0)burstRemaining=3;
   attackTimer=setTimeout(()=>{
    if(!gameActive||(phase!=="rocket"&&phase!=="portal"))return;
-   targetX=Math.max(10,Math.min(90,x));targetY=Math.max(15,Math.min(85,y));
+   targetX=Math.max(8,Math.min(92,x+(Math.random()*24-12)));
+   targetY=Math.max(13,Math.min(87,y+(Math.random()*20-10)));
    setPoint(warning,targetX,targetY);warning.classList.add("active");
-   setStatus("⚠️ ヘイズの攻撃が来る！ 赤い予告マークから離れよう！");
+   setStatus("⚠️ ヘイズの連続攻撃！ 赤い予告マークからすぐに離れよう！");
    warningTimer=setTimeout(()=>{
     warning.classList.remove("active");setPoint(blast,targetX,targetY);blast.classList.add("active");
-    if(Math.hypot((x-targetX)*.85,y-targetY)<9.5)hit();
+    if(Math.hypot((x-targetX)*.85,y-targetY)<10.5)hit();
     blastTimer=setTimeout(()=>{
      blast.classList.remove("active");
-     if(gameActive){setStatus(phase==="rocket"?"ロケットまであと少し！ 攻撃を避けながら進もう。":"ワープホールは左上！ 最後まで攻撃を避けよう。");scheduleAttack();}
-    },450);
-   },900);
-  },1450);
+     if(gameActive){
+      burstRemaining--;
+      setStatus(phase==="rocket"?"ヘイズの連続攻撃が続いている！ ロケットへ急ごう。":"ヘイズの攻撃が続いている！ ワープホールへ急ごう。");
+      attackTimer=setTimeout(()=>{attackTimer=0;scheduleAttack();},burstRemaining>0?180:520);
+     }
+    },340);
+   },620);
+  },820);
  }
  function tick(now){
   if(!gameActive){stopFrame();return;}

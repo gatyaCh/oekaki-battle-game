@@ -15248,6 +15248,23 @@ body #adminAbuseAbilityHUD{
   </div>
   <p class="w47-footnote">ロケットに着いたらスペースキーでエーテルを補給。補給後はワープホールを目指そう！</p>
  </section>
+
+ <div class="w47-ending" id="w47-ending" aria-hidden="true">
+  <div class="w47-ending-scene" id="w47-ending-scene" data-phase="waiting">
+   <div class="w47-ending-stars"></div>
+   <div class="w47-ending-smoke"></div>
+   <div class="w47-ending-portal"><i></i><b></b></div>
+   <div class="w47-ending-rocket">🚀</div>
+   <div class="w47-ending-crew">🧑‍🚀　🧑‍🚀</div>
+   <div class="w47-ending-flash"></div>
+  </div>
+  <div class="w47-ending-dialog">
+   <small id="w47-ending-speaker">同僚</small>
+   <p id="w47-ending-line">ワープホールだ！急げ、飛び込むぞ！</p>
+   <div class="w47-ending-clear" id="w47-ending-clear" hidden>WORLD 4 COMPLETE</div>
+   <button type="button" id="w47-ending-return" hidden>ワールド4に戻る</button>
+  </div>
+ </div>
 </div>
 <div class="w4-nearby" id="storyWorld4Nearby">🚩 ステージ入口に近づいてスペースキー</div>
  <div id="storyWorld41Intro" class="w4-intro" aria-hidden="true"><div class="w4-intro-scene"><div class="w4-intro-stars"></div><div class="w4-intro-portal">🌀</div><div class="w4-intro-rocket">🚀</div><div class="w4-intro-smoke">☁️</div><div class="w4-intro-survivor">🧑</div><div class="w4-intro-dialog"><small id="storyWorld41Speaker">ナレーション</small><p id="storyWorld41Line"></p><button type="button" id="storyWorld41Next">次へ ▶</button></div></div></div>
@@ -18410,6 +18427,47 @@ function advanceStep2Mode(){
 @keyframes w47WarningPulse{to{opacity:.55;transform:translate(-50%,-50%) scale(.86)}}
 @keyframes w47Blast{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}100%{transform:translate(-50%,-50%) scale(1.2);opacity:1}}
 @media(max-width:540px){.w4-47-dialog{grid-template-columns:1fr}.w4-47-dialog button{width:100%}.w47-field{height:43vh;min-height:270px}.w47-controls button{width:54px;height:48px}.w47-instruction,.w47-footnote{font-size:12px}}
+
+.w47-ending{display:none;position:absolute;inset:0;z-index:30;overflow:hidden;align-items:stretch;justify-content:center;background:#02030a;color:#fff}
+.w47-ending.active{display:flex}
+.w47-ending-scene{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 66% 46%,#172554 0,#080b1b 48%,#010207 100%);transition:background 1s ease}
+.w47-ending-stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#93c5fd 1px,transparent 1.7px);background-size:39px 39px,61px 61px;background-position:0 0,17px 23px;opacity:.7;animation:w47EndStars 5s linear infinite}
+.w47-ending-smoke{position:absolute;right:-8%;top:4%;width:62%;height:84%;border-radius:48%;background:radial-gradient(ellipse at 50% 48%,#000 0 18%,#050609 35%,rgba(0,0,0,.8) 56%,transparent 78%),radial-gradient(ellipse at 18% 55%,#000 0 19%,transparent 64%),radial-gradient(ellipse at 82% 36%,#08090d 0 22%,transparent 66%);filter:blur(9px);opacity:.92;animation:w47EndSmoke 4s ease-in-out infinite}
+.w47-ending-portal{position:absolute;left:73%;top:43%;width:clamp(140px,24vw,250px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:8px solid #67e8f9;background:radial-gradient(circle,#e0f2fe 0 4%,#38bdf8 9%,#1e3a8a 25%,#020617 50%,transparent 68%);box-shadow:0 0 18px #22d3ee,0 0 48px #2563eb,0 0 95px #0ea5e9,inset 0 0 28px #fff;animation:w47EndPortal 1.8s ease-in-out infinite}
+.w47-ending-portal:before,.w47-ending-portal:after{content:"";position:absolute;inset:9%;border:4px solid #bae6fd;border-radius:50%;box-shadow:0 0 18px #67e8f9;animation:w47EndRing 2.1s linear infinite}
+.w47-ending-portal:after{inset:23%;border-color:#fff;animation-direction:reverse;animation-duration:1.3s}
+.w47-ending-portal i,.w47-ending-portal b{position:absolute;inset:18%;border-radius:50%;background:conic-gradient(from 0deg,transparent,#67e8f9,transparent,#a5f3fc,transparent);filter:blur(5px);animation:w47EndRing 1.4s linear infinite}
+.w47-ending-portal b{inset:32%;background:radial-gradient(circle,#fff,#38bdf8 35%,#1e3a8a 70%,transparent);animation:w47EndPortalCore 1.2s ease-in-out infinite}
+.w47-ending-rocket{position:absolute;left:13%;bottom:19%;font-size:clamp(42px,7vw,72px);filter:drop-shadow(0 0 18px #38bdf8);animation:w47EndRocket 2s ease-in-out infinite}
+.w47-ending-crew{position:absolute;left:19%;top:65%;font-size:clamp(34px,6vw,62px);white-space:nowrap;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 8px #000);z-index:3}
+.w47-ending-flash{position:absolute;inset:0;background:#e0f2fe;opacity:0;pointer-events:none}
+.w47-ending-dialog{position:absolute;z-index:5;left:50%;bottom:clamp(12px,4vh,32px);transform:translateX(-50%);width:min(760px,92%);padding:clamp(12px,2vw,20px);border:1px solid #7dd3fc;border-radius:14px;background:linear-gradient(120deg,rgba(2,6,23,.96),rgba(15,23,42,.94));box-shadow:0 0 28px #020617;text-align:left}
+.w47-ending-dialog small{display:block;margin-bottom:6px;color:#67e8f9;font-weight:900}
+.w47-ending-dialog p{margin:0;min-height:2.8em;line-height:1.7;font-size:clamp(14px,2vw,19px);font-weight:800}
+.w47-ending-clear{margin-top:10px;color:#fde68a;font-size:clamp(19px,3vw,28px);font-weight:1000;letter-spacing:3px;text-align:center;text-shadow:0 0 14px #f59e0b}
+.w47-ending-dialog button{display:block;margin:12px auto 0;padding:11px 24px;border:1px solid #67e8f9;border-radius:9px;background:linear-gradient(110deg,#0e7490,#1d4ed8);color:#fff;font-weight:900;cursor:pointer}
+.w47-ending-dialog button[hidden],.w47-ending-clear[hidden]{display:none!important}
+.w47-ending-scene[data-phase="entering"] .w47-ending-crew{animation:w47CrewEnter 2.25s cubic-bezier(.2,.72,.25,1) forwards}
+.w47-ending-scene[data-phase="entering"] .w47-ending-portal{animation:w47PortalReceive 2.25s ease-in forwards}
+.w47-ending-scene[data-phase="entering"] .w47-ending-smoke{animation:w47SmokeSurge 2.25s ease-in forwards}
+.w47-ending-scene[data-phase="flash"] .w47-ending-flash{animation:w47EndFlash 1.5s ease-out forwards}
+.w47-ending-scene[data-phase="flash"] .w47-ending-crew{opacity:0}
+.w47-ending-scene[data-phase="escaped"]{background:radial-gradient(ellipse at 50% 35%,#164e63,#0f172a 48%,#020617 100%)}
+.w47-ending-scene[data-phase="escaped"] .w47-ending-portal{opacity:.12;transform:translate(-50%,-50%) scale(.2);filter:blur(8px)}
+.w47-ending-scene[data-phase="escaped"] .w47-ending-smoke{opacity:.08;transform:scale(.6)}
+.w47-ending-scene[data-phase="finished"] .w47-ending-stars{opacity:1}
+@keyframes w47EndStars{to{background-position:39px 39px,-44px 61px}}
+@keyframes w47EndSmoke{0%,100%{transform:translate(0,0) scale(.92)}50%{transform:translate(-20px,15px) scale(1.08)}}
+@keyframes w47EndPortal{0%,100%{box-shadow:0 0 18px #22d3ee,0 0 48px #2563eb,0 0 95px #0ea5e9,inset 0 0 28px #fff}50%{box-shadow:0 0 28px #fff,0 0 70px #22d3ee,0 0 130px #0ea5e9,inset 0 0 44px #fff}}
+@keyframes w47EndRing{to{transform:rotate(360deg)}}
+@keyframes w47EndPortalCore{50%{transform:scale(.76);opacity:.7}}
+@keyframes w47EndRocket{50%{transform:translate(8px,-6px) rotate(-5deg)}}
+@keyframes w47CrewEnter{0%{left:19%;top:65%;transform:translate(-50%,-50%) scale(1);opacity:1}65%{left:64%;top:46%;transform:translate(-50%,-50%) scale(.72);opacity:1}88%,100%{left:73%;top:43%;transform:translate(-50%,-50%) scale(.04);opacity:0}}
+@keyframes w47PortalReceive{0%{transform:translate(-50%,-50%) scale(1)}75%{transform:translate(-50%,-50%) scale(1.18)}100%{transform:translate(-50%,-50%) scale(.96)}}
+@keyframes w47SmokeSurge{to{opacity:1;transform:scale(1.25)}}
+@keyframes w47EndFlash{0%{opacity:0}35%{opacity:.95}100%{opacity:0}}
+@media(max-width:540px){.w47-ending-dialog{width:94%;bottom:10px}.w47-ending-portal{left:72%;width:clamp(130px,42vw,200px)}.w47-ending-crew{font-size:34px}.w47-ending-dialog p{min-height:3.5em}}
+
 @media(prefers-reduced-motion:reduce){.w4-47-overlay *{animation:none!important;transition:none!important}}
 </style>
 <script id="world4-stage46-v3-logic">
@@ -18500,7 +18558,8 @@ function advanceStep2Mode(){
  const warning=$("w47-warning"),blast=$("w47-blast"),status=$("w47-status"),livesLabel=$("w47-lives");
  const action=$("w47-action"),retry=$("w47-retry"),returnBtn=$("w47-return"),exitBtn=$("w47-exit");
  const marker=$("storyWorld47Marker"),nearby=$("storyWorld4Nearby");
- if(!intro||!overlay||!scene||!field||!player||!rocket||!portal||!warning||!blast||!status||!livesLabel||!action||!retry||!returnBtn||!exitBtn||!marker)return;
+ const ending=$("w47-ending"),endingScene=$("w47-ending-scene"),endingSpeaker=$("w47-ending-speaker"),endingLine=$("w47-ending-line"),endingClear=$("w47-ending-clear"),endingReturn=$("w47-ending-return");
+ if(!intro||!overlay||!scene||!field||!player||!rocket||!portal||!warning||!blast||!status||!livesLabel||!action||!retry||!returnBtn||!exitBtn||!marker||!ending||!endingScene||!endingSpeaker||!endingLine||!endingClear||!endingReturn)return;
  const scenes=[
   ["ナレーション","武器庫を調べていた主人公は、奥に大量のエーテル爆弾が保管されているのを見つけた。"],
   ["生き残りの原住民","「このエーテルがあればロケットを直せる！ 燃料セルに入れよう！」"],
@@ -18509,7 +18568,7 @@ function advanceStep2Mode(){
  ];
  const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
  let sceneIndex=0,phase="rocket",x=12,y=71,hearts=3,keys=new Set(),frame=0,last=0,gameActive=false,burstRemaining=0;
- let attackTimer=0,warningTimer=0,blastTimer=0,refuelTimer=0,targetX=0,targetY=0;
+ let attackTimer=0,warningTimer=0,blastTimer=0,refuelTimer=0,targetX=0,targetY=0,endingTimers=[];
  function unlocked(){try{return localStorage.getItem("storyWorld46Cleared")==="1";}catch(e){return false;}}
  function setStatus(t){status.textContent=t;}
  function updateHearts(){livesLabel.textContent="❤️".repeat(hearts)+"🖤".repeat(3-hearts);}
@@ -18520,7 +18579,8 @@ function advanceStep2Mode(){
   warning.classList.remove("active");blast.classList.remove("active");
  }
  function stopFrame(){keys.clear();if(frame)cancelAnimationFrame(frame);frame=0;last=0;}
- function stopAll(){gameActive=false;stopFrame();clearAttackTimers();clearTimeout(refuelTimer);refuelTimer=0;}
+ function clearEndingTimers(){endingTimers.forEach(clearTimeout);endingTimers=[];}
+ function stopAll(){gameActive=false;stopFrame();clearAttackTimers();clearTimeout(refuelTimer);refuelTimer=0;clearEndingTimers();}
  function setPoint(el,px,py){el.style.left=px+"%";el.style.top=py+"%";}
  function renderScene(){
   const d=scenes[sceneIndex];$("w47-speaker").textContent=d[0];$("w47-line").textContent=d[1];
@@ -18532,16 +18592,17 @@ function advanceStep2Mode(){
    if(nearby){nearby.textContent="🔒 4-7「脱出」は4-6をクリアすると解放！";nearby.classList.add("active");}
    return;
   }
-  stopAll();sceneIndex=0;renderScene();intro.classList.add("active");intro.setAttribute("aria-hidden","false");
+  stopAll();ending.classList.remove("active");ending.setAttribute("aria-hidden","true");endingClear.hidden=true;endingReturn.hidden=true;overlay.classList.remove("w47-ending-active");sceneIndex=0;renderScene();intro.classList.add("active");intro.setAttribute("aria-hidden","false");
  }
  window.openStoryWorld47=open;
  function close(){
   stopAll();intro.classList.remove("active");intro.setAttribute("aria-hidden","true");
+  ending.classList.remove("active");ending.setAttribute("aria-hidden","true");overlay.classList.remove("w47-ending-active");
   overlay.classList.remove("active");overlay.setAttribute("aria-hidden","true");
-  action.hidden=true;retry.hidden=true;returnBtn.hidden=true;exitBtn.hidden=false;
+  action.hidden=true;retry.hidden=true;returnBtn.hidden=true;exitBtn.hidden=false;endingClear.hidden=true;endingReturn.hidden=true;
  }
  function beginGame(){
-  stopAll();phase="rocket";x=12;y=71;hearts=3;gameActive=true;
+  stopAll();ending.classList.remove("active");ending.setAttribute("aria-hidden","true");endingClear.hidden=true;endingReturn.hidden=true;overlay.classList.remove("w47-ending-active");phase="rocket";x=12;y=71;hearts=3;gameActive=true;
   rocket.classList.remove("ready");portal.classList.remove("visible");
   action.hidden=true;retry.hidden=true;returnBtn.hidden=true;exitBtn.hidden=false;
   updateHearts();draw();setStatus("💣 エーテル爆弾を持ってロケットへ！ 赤い予告マークから離れよう。");
@@ -18564,12 +18625,31 @@ function advanceStep2Mode(){
    startMove();scheduleAttack();
   },1450);
  }
+ function setEndingLine(speaker,line){endingSpeaker.textContent=speaker;endingLine.textContent=line;}
  function complete(){
-  if(!gameActive)return;
-  stopAll();phase="complete";setStatus("🌌 ワープホールに到着！ ワールド4クリア！");
-  returnBtn.hidden=false;exitBtn.hidden=true;
-  try{localStorage.setItem("storyWorld47Cleared","1");}catch(e){}
-  if(nearby){nearby.textContent="✅ ワールド4クリア！ また4-7に挑戦できるよ";nearby.classList.add("active");}
+  if(!gameActive||phase!=="portal")return;
+  stopAll();phase="ending";action.hidden=true;retry.hidden=true;exitBtn.hidden=true;returnBtn.hidden=true;
+  overlay.classList.add("w47-ending-active");ending.classList.add("active");ending.setAttribute("aria-hidden","false");
+  endingScene.dataset.phase="waiting";endingClear.hidden=true;endingReturn.hidden=true;
+  setEndingLine("同僚","ワープホールだ！ 急げ、飛び込むぞ！");
+  const later=(delay,fn)=>endingTimers.push(setTimeout(fn,delay));
+  later(1500,()=>{
+   endingScene.dataset.phase="entering";
+   setEndingLine("ナレーション","ブラック・ヘイズの攻撃が背後に迫る！ 主人公たちはワープホールへ飛び込んだ！");
+  });
+  later(3900,()=>{
+   endingScene.dataset.phase="flash";
+   setEndingLine("ナレーション","強烈な光が闇の空間を包み込み、主人公たちの姿が消えていく……。");
+  });
+  later(5650,()=>{
+   endingScene.dataset.phase="escaped";
+   setEndingLine("主人公","なんとか逃げれた……！");
+  });
+  later(7450,()=>{
+   endingScene.dataset.phase="finished";endingClear.hidden=false;endingReturn.hidden=false;
+   try{localStorage.setItem("storyWorld47Cleared","1");}catch(e){}
+   if(nearby){nearby.textContent="✅ ワールド4クリア！ また4-7に挑戦できるよ";nearby.classList.add("active");}
+  });
  }
  function gameOver(){
   stopAll();setStatus("💥 ヘイズの攻撃を受けすぎた……。もう一度挑戦しよう！");
@@ -18612,7 +18692,7 @@ function advanceStep2Mode(){
    const dt=last?Math.min(40,now-last):16,len=Math.hypot(dx,dy)||1,step=.30*dt/16/len;
    x=Math.max(5,Math.min(95,x+dx*step));y=Math.max(10,Math.min(90,y+dy*step));draw();
    if(phase==="rocket"&&Math.hypot((x-85)*.85,y-51)<8.5)renderRocketAction();
-   else if(phase==="portal"&&Math.hypot((x-14)*.85,y-22)<9)complete();
+   else if(phase==="portal"&&Math.hypot((x-14)*.85,y-22)<9){complete();return;}
   }
   last=now;frame=requestAnimationFrame(tick);
  }
@@ -18634,6 +18714,7 @@ function advanceStep2Mode(){
  action.addEventListener("click",doRefuel);
  retry.addEventListener("click",beginGame);
  returnBtn.addEventListener("click",close);
+ endingReturn.addEventListener("click",close);
  exitBtn.addEventListener("click",close);
  document.addEventListener("keydown",handleKeyDown,true);
  document.addEventListener("keyup",handleKeyUp,true);

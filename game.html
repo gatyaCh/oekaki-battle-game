@@ -15600,6 +15600,19 @@ body #adminAbuseAbilityHUD{
 @media(max-height:620px){.w5-shell{gap:3px;padding:5px}.w5-dialog p{font-size:13px;line-height:1.3;margin:2px 0}.w5-controls button{min-height:32px}.w5-btn{padding:6px 11px}.w5-status{min-height:1em;font-size:11px}}
 
 /* World 5 scene-specific cinematic direction */
+#w5-minigame[hidden]{display:none!important}
+#w5-credits{grid-row:2 / span 4;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+#w5-credits[hidden]{display:none!important}
+.w5-scene[data-kind="recap-w2"]{background:radial-gradient(ellipse at 50% 48%,#7c2d12,#271027 45%,#02030a)}
+.w5-scene[data-kind="recap-w2"] .w5-scene-props{color:#fed7aa;animation:w5PortalGrow 2s ease-in-out infinite alternate}
+.w5-scene[data-kind="recap-w3"]{background:radial-gradient(ellipse at 50% 48%,#164e63,#082f49 42%,#02030a)}
+.w5-scene[data-kind="recap-w3"] .w5-rocket{left:42%;top:32%;animation:w5RocketFloat 1.6s ease-in-out infinite}
+.w5-scene[data-kind="recap-w3"] .w5-scene-props{top:70%;color:#bae6fd}
+.w5-scene[data-kind="recap-w4"]{background:radial-gradient(ellipse at 50% 50%,#272044,#0a0a18 55%,#02030a)}
+.w5-scene[data-kind="recap-w4"] .w5-haze{opacity:1!important;animation:w5HazePursuit 2s ease-in-out infinite alternate}
+.w5-scene[data-kind="recap-escape"]{background:radial-gradient(ellipse at 50% 55%,#0e7490,#020617 72%)}
+.w5-scene[data-kind="recap-escape"] .w5-rocket{animation:w5RocketFloat 1s ease-in-out infinite}
+
 .w5-comms{position:fixed;z-index:20;top:12px;right:14px;width:min(360px,42vw);padding:10px 13px;border:1px solid #67e8f9;border-radius:12px;background:#082f49ee;box-shadow:0 0 24px #0891b255;text-align:left;animation:w5CommsIn .28s ease-out}
 .w5-comms b{display:block;color:#a5f3fc;font-size:12px;margin-bottom:4px}
 .w5-comms span{display:block;font-size:clamp(12px,1.6vw,15px);line-height:1.4}
@@ -15686,10 +15699,10 @@ body #adminAbuseAbilityHUD{
  ["ナレーション","ワールド１。主人公は宇宙にある惑星を観察・研究する仕事をしていた。","recap-w1"],
  ["ナレーション","観測中、ある惑星の軌道がずれていることに気づく。離れていた惑星同士が、少しずつ近づき始めていた。","recap-w1"],
  ["ナレーション","さらに地球にも隕石が落下しているという臨時ニュースが入る。主人公は観測室を飛び出し、現地調査へ向かった。","recap-w1"],
- ["ナレーション","ワールド２。新たな場所で仲間や敵と出会い、宇宙へつながる大きな謎に近づいた。"],
- ["ナレーション","ワールド３。宇宙ステーションとロケットを経て、主人公は未知の闇の世界へたどり着いた。"],
- ["ナレーション","ワールド４。闇の世界の起源、エーテル、ダークナー、そしてブラック・ヘイズの正体が明らかになった。"],
- ["ナレーション","ダイダの助けでヘイズから逃げ出した主人公たち。物語は、その直後から続いていく。"]
+ ["ナレーション","ワールド２。新たな場所で仲間や敵と出会い、宇宙へつながる大きな謎に近づいた。","recap-w2"],
+ ["ナレーション","ワールド３。宇宙ステーションとロケットを経て、主人公は未知の闇の世界へたどり着いた。","recap-w3"],
+ ["ナレーション","ワールド４。闇の世界の起源、エーテル、ダークナー、そしてブラック・ヘイズの正体が明らかになった。","recap-w4"],
+ ["ナレーション","ダイダの助けでヘイズから逃げ出した主人公たち。物語は、その直後から続いていく。","recap-escape"]
  ];
  const opening=[
  ["主人公","「なんとかにげれたね」"],
@@ -15789,7 +15802,7 @@ body #adminAbuseAbilityHUD{
  function setLine(pair){clearTimeout(textGlitchTimer);clearTimeout(commsTimer);next.disabled=false;speaker.textContent=pair[0];line.textContent=pair[1];setScene(pair[2]||visualKindFor(pair));if(pair[0]==="同僚"){const panel=$("w5-comms"),msg=$("w5-comms-text");if(panel&&msg){msg.textContent=pair[1];panel.hidden=false;commsTimer=setTimeout(()=>{panel.hidden=true;},5200);}}if(pair[0]==="ブラック・ヘイズ"&&pair[1].includes("ダ、、イ、、ダ")){next.disabled=true;textGlitchTimer=setTimeout(()=>{if(mode==="dialog"&&list[idx]===pair){speaker.textContent="ミラー・クエル";line.textContent="「ダイダ……？」";next.disabled=false;}},3000);}}
  function show(){root.classList.add("active");root.setAttribute("aria-hidden","false");active=true;scene.hidden=false;const c=$("w5-comms");if(c)c.hidden=true;}
  function hide(){clearTimeout(textGlitchTimer);clearTimeout(commsTimer);const c=$("w5-comms");if(c)c.hidden=true;stopGame();clearInterval(creditInterval);root.classList.remove("active");root.setAttribute("aria-hidden","true");active=false;}
- function visualKindFor(pair){const t=pair[1]||"",n=pair[0]||"";if(t.includes("機材をロケットへ取り付けた"))return "install";if(t.includes("次元に大きな亀裂"))return "crack";if(t.includes("大破")||t.includes("衝撃がロケット"))return "wrecked";if(t.includes("光があふれ")||t.includes("エーテルを吸い込み"))return "sacrifice";if(t.includes("機器がひとつずつ復活"))return "restored";if(t.includes("ロケットが後ろを振り向く")||t.includes("追ってきている"))return "haze-chase";if(t.includes("レーダー")||n==="同僚")return "radar";if(t.includes("ワープホール"))return "portal";if(t.includes("物資")||t.includes("機材"))return "supplies";if(n==="ブラック・ヘイズ"||t.includes("ヘイズ"))return "haze";if(t.includes("惑星")||t.includes("隕石")||t.includes("観測"))return "recap-w1";if(t.includes("ダークナー")||t.includes("エーテル")||t.includes("闇の世界"))return "dark-world";return "dialog";}
+ function visualKindFor(pair){const t=pair[1]||"",n=pair[0]||"";if(t.includes("ワールド２"))return "recap-w2";if(t.includes("ワールド３"))return "recap-w3";if(t.includes("ワールド４"))return "recap-w4";if(t.includes("機材をロケットへ取り付けた"))return "install";if(t.includes("次元に大きな亀裂"))return "crack";if(t.includes("大破")||t.includes("衝撃がロケット"))return "wrecked";if(t.includes("光があふれ")||t.includes("エーテルを吸い込み"))return "sacrifice";if(t.includes("機器がひとつずつ復活"))return "restored";if(t.includes("ロケットが後ろを振り向く")||t.includes("追ってきている"))return "haze-chase";if(t.includes("レーダー")||n==="同僚")return "radar";if(t.includes("ワープホール"))return "portal";if(t.includes("物資")||t.includes("機材"))return "supplies";if(n==="ブラック・ヘイズ"||t.includes("ヘイズ"))return "haze";if(t.includes("惑星")||t.includes("隕石")||t.includes("観測"))return "recap-w1";if(t.includes("ダークナー")||t.includes("エーテル")||t.includes("闇の世界"))return "dark-world";return "dialog";}
  function setScene(kind){scene.dataset.kind=kind;const h=scene.querySelector(".w5-haze");if(h)h.style.opacity=(kind==="recap-w1"||kind==="recap-title"||kind==="radar"||kind==="supplies"||kind==="restored")?".12":"1";const props=$("w5-scene-props");if(props){const art={"recap-title":"STORY MODE / CHAPTER 1","recap-w1":"🪐　☄️　🌍","radar":"📡　SCAN　📡","haze-chase":"⚠ BLACK HAZE APPROACHING ⚠","dark-world":"🌑　💎　🌌","portal":"🌀","supplies":"📦　🔧　⚙️","install":"🔩　⚙️　🔧","crack":"裂ける次元","wrecked":"SYSTEM FAILURE","sacrifice":"✨　エーテル共鳴　✨","restored":"SYSTEM RESTORED"};props.textContent=art[kind]||"";}}
   function setStatus(t){status.textContent=t;}
  function stopGame(){if(gameFrame)cancelAnimationFrame(gameFrame);gameFrame=0;lastFrame=0;moveKeys.clear();clearTimeout(attackTimer);attackTimer=0;shots=[];hazards=[];field.querySelectorAll(".w5-hazard,.w5-boss-shot").forEach(n=>n.remove());}

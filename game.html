@@ -15702,6 +15702,53 @@ body #adminAbuseAbilityHUD{
 @media(max-height:560px){#w5Game .w5-shell{gap:3px!important;padding:4px!important}#w5Game .w5-dialog p{font-size:13px!important;margin:1px 0!important}#w5Game .w5-controls button{min-height:32px}}
 
 /* World 5: location continuity, enclosed cockpit, and guaranteed dodge attacks */
+
+/* World 5 cinematic corrections: persistent crew/ship, changing locations, portal seal and escape pod */
+.w5-scene .w5-rocket{display:block!important;z-index:7;left:5%!important;top:auto!important;bottom:17%!important;font-size:clamp(48px,8vw,100px);opacity:1!important;filter:drop-shadow(0 0 18px #7dd3fc)}
+.w5-scene .w5-hero{left:43%!important;top:62%!important;z-index:8}
+.w5-scene .w5-fairy{left:55%!important;top:59%!important;z-index:8;opacity:1;transition:opacity .5s ease;filter:drop-shadow(0 0 16px #f0abfc)}
+.w5-scene .w5-escape-pod{position:absolute;z-index:12;left:44%;bottom:18%;font-size:clamp(44px,8vw,92px);opacity:0;transform:translate(0,0) scale(.55);filter:drop-shadow(0 0 20px #67e8f9)}
+.w5-scene[data-kind="cockpit"],.w5-scene[data-kind="pilot"],.w5-scene[data-kind="survivor"],.w5-scene[data-kind="radio"],.w5-scene[data-kind="ship-system"]{background:linear-gradient(180deg,#26364b,#111827 50%,#050914)!important}
+.w5-scene[data-kind="cockpit"]::before,.w5-scene[data-kind="pilot"]::before,.w5-scene[data-kind="survivor"]::before,.w5-scene[data-kind="radio"]::before,.w5-scene[data-kind="ship-system"]::before{
+ content:"";position:absolute;inset:0 0 20%;z-index:1;border:10px solid #475569;border-bottom-width:22px;border-radius:18px 18px 42% 42%;background:radial-gradient(ellipse at 50% 42%,#164e63,#071426 72%);box-shadow:inset 0 0 35px #020617;
+}
+.w5-scene[data-kind="cockpit"]::after,.w5-scene[data-kind="pilot"]::after,.w5-scene[data-kind="survivor"]::after,.w5-scene[data-kind="radio"]::after,.w5-scene[data-kind="ship-system"]::after{
+ content:"";position:absolute;z-index:5;left:0;right:0;bottom:0;height:25%;background:linear-gradient(180deg,#64748b,#1e293b 24%,#020617);border-top:7px solid #94a3b8;clip-path:polygon(0 40%,20% 8%,80% 8%,100% 40%,100% 100%,0 100%);
+}
+.w5-scene[data-kind="survivor"] .w5-fairy{animation:w5FairyTalk .9s ease-in-out infinite alternate}
+.w5-scene[data-kind="radio"] .w5-hero{animation:w5PilotRadio .65s ease-in-out 2}
+.w5-scene[data-kind="ship-system"] .w5-scene-props{color:#86efac}
+.w5-scene[data-kind="warp-close"]{background:radial-gradient(ellipse at 78% 45%,#155e75,#071426 58%,#020617)!important}
+.w5-scene[data-kind="warp-close"]::before{content:"";position:absolute;z-index:10;right:7%;top:13%;width:26%;height:68%;border:12px solid #22d3ee;border-radius:50%;box-shadow:0 0 45px #22d3ee,inset 0 0 30px #22d3ee;animation:w5PortalShut 2.2s cubic-bezier(.5,0,.7,1) forwards}
+.w5-scene[data-kind="warp-close"]::after{content:"";position:absolute;z-index:9;right:5%;top:12%;width:30%;height:70%;border-radius:50%;background:#67e8f9;filter:blur(18px);opacity:.7;animation:w5PortalFlash 2.2s ease-out forwards}
+.w5-scene[data-kind="destination"]{background:linear-gradient(130deg,#0c4a6e,#1e293b 52%,#020617)!important}
+.w5-scene[data-kind="sacrifice"]{background:radial-gradient(ellipse at 52% 48%,#fef3c7,#a16207 22%,#020617 80%)!important}
+.w5-scene[data-kind="sacrifice"] .w5-fairy{left:51%!important;top:24%!important;font-size:clamp(64px,10vw,120px)!important;animation:w5FairyAbsorb 2.1s ease-in-out infinite alternate}
+.w5-scene[data-kind="sacrifice"] .w5-haze{right:12%!important;top:12%!important;width:38%!important;height:70%!important;animation:w5HazeSucked 2.2s ease-in forwards}
+.w5-scene[data-kind="haze-defeated"] .w5-haze{opacity:0!important;transform:scale(.05)!important;transition:opacity 1.1s ease,transform 1.1s ease}
+.w5-scene[data-kind="haze-defeated"]{background:radial-gradient(ellipse at 50% 40%,#78350f,#1e293b 55%,#020617)!important}
+.w5-scene[data-kind="haze-defeated"] .w5-scene-props{color:#fde68a;animation:w5RestorePulse 1.2s ease-in-out infinite alternate}
+.w5-scene[data-kind="escape-pod"]{background:radial-gradient(ellipse at 50% 42%,#0c4a6e,#071426 60%,#020617)!important}
+.w5-scene[data-kind="escape-pod"] .w5-escape-pod{animation:w5PodLaunch 3.6s cubic-bezier(.2,.7,.3,1) forwards}
+.w5-scene[data-kind="escape-pod"] .w5-rocket{animation:w5ShipDrift 3.6s ease-in forwards}
+.w5-scene[data-kind="escape-pod"] .w5-fairy{opacity:0!important}
+.w5-scene[data-kind="restored"]{background:radial-gradient(ellipse at 50% 42%,#0e7490,#05202b 48%,#02030a)!important}
+.w5-scene[data-kind="restored"] .w5-rocket{filter:drop-shadow(0 0 28px #6ee7b7);animation:w5ShipRestore 1.2s ease-in-out infinite alternate}
+.w5-scene[data-kind="credits"] .w5-rocket{display:none!important}
+.w5-scene[data-action="seal"]{animation:w5CockpitShake .16s linear 5}
+.w5-scene[data-action="launch"] .w5-escape-pod{animation:w5PodLaunch 3.6s cubic-bezier(.2,.7,.3,1) forwards}
+.w5-scene[data-action="absorb"] .w5-fairy{animation:w5FairyAbsorb 2s ease-in-out infinite alternate}
+.w5-scene[data-action="impact"]{animation:w5CockpitShake .12s linear 8}
+.w5-scene[data-action="survivor"] .w5-fairy{animation:w5FairyTalk .9s ease-in-out infinite alternate}
+@keyframes w5FairyTalk{to{transform:translateY(-9px) rotate(4deg);filter:drop-shadow(0 0 25px #f0abfc)}}
+@keyframes w5FairyAbsorb{to{transform:translate(0,-34px) scale(1.18);filter:drop-shadow(0 0 42px #fde68a) brightness(1.8)}}
+@keyframes w5HazeSucked{to{transform:translate(-34vw,18vh) scale(.03);opacity:0}}
+@keyframes w5PortalShut{0%{transform:scale(1) rotate(0);opacity:1}60%{transform:scale(.7,.9) rotate(15deg);opacity:1}90%{transform:scale(.06,.7) rotate(35deg);opacity:.8}100%{transform:scale(0);opacity:0}}
+@keyframes w5PortalFlash{0%,55%{opacity:.8}100%{opacity:0;transform:scale(.2)}}
+@keyframes w5PodLaunch{0%{opacity:0;transform:translate(0,0) scale(.45)}15%{opacity:1;transform:translate(0,-8px) scale(.8)}100%{opacity:1;transform:translate(38vw,-28vh) scale(.18)}}
+@keyframes w5ShipDrift{to{transform:translate(-14vw,5vh) rotate(9deg);opacity:.45}}
+@keyframes w5ShipRestore{to{filter:drop-shadow(0 0 32px #6ee7b7) brightness(1.45)}}
+
 .w5-scene[data-kind="cockpit-warp"],.w5-scene[data-kind="haze-chase"],.w5-scene[data-kind="radar"],.w5-scene[data-kind="warp-space"]{
  background:radial-gradient(ellipse at 50% 42%,#164e63 0%,#09243b 38%,#020713 78%)!important;
 }
@@ -15761,7 +15808,7 @@ body #adminAbuseAbilityHUD{
 <div id="w5Game" aria-hidden="true">
  <section class="w5-shell">
   <div class="w5-head"><span id="w5-stage-title">WORLD 5　最終章</span><span id="w5-stage-count">5-1</span></div>
-  <div class="w5-scene" id="w5-cinematic-scene"><div class="w5-stars"></div><div class="w5-rocket">🚀</div><div class="w5-hero">🧑‍🚀</div><div class="w5-fairy">🧚</div><div class="w5-haze"></div><div class="w5-boss-reveal" id="w5-boss-reveal" hidden>⬛</div><div class="w5-scene-props" id="w5-scene-props" aria-hidden="true"></div></div>
+  <div class="w5-scene" id="w5-cinematic-scene"><div class="w5-stars"></div><div class="w5-rocket">🚀</div><div class="w5-hero">🧑‍🚀</div><div class="w5-fairy">🧚</div><div class="w5-haze"></div><div class="w5-escape-pod" id="w5-escape-pod" aria-hidden="true">🛸</div><div class="w5-boss-reveal" id="w5-boss-reveal" hidden>⬛</div><div class="w5-scene-props" id="w5-scene-props" aria-hidden="true"></div></div>
   <div id="w5-comms" class="w5-comms" hidden><b>📡 同僚からの通信</b><span id="w5-comms-text"></span></div>
   <div class="w5-dialog"><small id="w5-speaker">ナレーション</small><p id="w5-line"></p></div>
   <div class="w5-status" id="w5-status" aria-live="polite"></div>
@@ -15905,46 +15952,57 @@ body #adminAbuseAbilityHUD{
  if(t.includes("ワールド２"))return "recap-w2";
  if(t.includes("ワールド３"))return "recap-w3";
  if(t.includes("ワールド４"))return "recap-w4";
- if(t.includes("機材をロケットへ取り付けた"))return "install";
+ if(t.includes("ワープホール閉鎖")||t.includes("ワープホール閉鎖！"))return "warp-close";
+ if(t.includes("ワープホールを抜ける"))return "destination";
+ if(t.includes("ワープホール"))return "warp-space";
+ if(t.includes("脱出ポット")||t.includes("脱出！"))return "escape-pod";
+ if(t.includes("ダイダがブラック・ヘイズ")||t.includes("エーテルを吸い込み"))return "sacrifice";
+ if(n==="ミラー・クエル"||t.includes("声が乱れ"))return "haze-defeated";
+ if(t.includes("機材をロケットへ取り付け"))return "install";
  if(t.includes("次元に大きな亀裂")||t.includes("亀裂が走"))return "crack";
  if(t.includes("大破")||t.includes("衝撃がロケット"))return "wrecked";
- if(t.includes("光があふれ")||t.includes("エーテルを吸い込み"))return "sacrifice";
- if(t.includes("機器がひとつずつ復活"))return "restored";
- if(t.includes("ロケットが後ろを振り向く")||t.includes("まだ追ってきている")||t.includes("嘘だろ"))return "haze-chase";
+ if(t.includes("機器がひとつずつ復活")||t.includes("機器が回復"))return "restored";
  if(t.includes("レーダーにあやしい"))return "radar";
- if(t.includes("ワープホールを抜ける")||t.includes("ワープホール閉鎖"))return "destination";
- if(t.includes("ワープホール"))return "warp-space";
+ if(t.includes("ロケットが後ろを振り向く")||t.includes("まだ追ってきている")||t.includes("嘘だろ"))return "haze-chase";
  if(t.includes("物資")||t.includes("機材"))return "supplies";
- if(n==="ブラック・ヘイズ"||n==="ミラー・クエル")return "haze";
+ if(n==="ブラック・ヘイズ")return "haze";
+ if(t.includes("なんとかにげれた")||t.includes("ワープ空間"))return "warp-space";
  if(t.includes("惑星")||t.includes("隕石")||t.includes("観測"))return "recap-w1";
  if(t.includes("ダークナー")||t.includes("エーテル")||t.includes("闇の世界"))return "dark-world";
- return "cockpit-warp";
+ if(n==="同僚")return "radio";
+ if(n==="生き残りの人")return "survivor";
+ if(n==="主人公")return "pilot";
+ if(n==="ロケットAI")return "ship-system";
+ return "cockpit";
  }
  function setScene(kind){
  scene.dataset.kind=kind;
- const haze=scene.querySelector(".w5-haze");
- if(haze){const visible=["haze-chase","haze","crack","sacrifice"].includes(kind);haze.style.opacity=visible?(kind==="sacrifice"?".9":"1"):"0";}
+ const haze=scene.querySelector(".w5-haze"),fairy=scene.querySelector(".w5-fairy"),pod=$("w5-escape-pod");
+ if(haze){const visible=["haze-chase","haze","crack","sacrifice"].includes(kind);haze.style.opacity=visible?(kind==="sacrifice"?"1":"1"):"0";}
+ if(fairy){fairy.style.opacity=["haze-defeated","escape-pod","restored","credits"].includes(kind)?"0":"1";}
+ if(pod){pod.style.opacity=kind==="escape-pod"?"1":"0";pod.style.pointerEvents="none";}
  const props=$("w5-scene-props");
- if(props){const art={"recap-title":"STORY MODE / CHAPTER 1","recap-w1":"🪐　☄️　🌍","recap-w2":"惑星接近","recap-w3":"宇宙ステーション","recap-w4":"闇の世界","recap-escape":"ワープ脱出","radar":"📡 RADAR SCAN","haze-chase":"BLACK HAZE DETECTED","dark-world":"🌑　💎　🌌","warp-space":"WARP TUNNEL","destination":"到着地点","portal":"🌀","supplies":"補給物資","install":"機材接続","crack":"次元崩壊","wrecked":"SYSTEM FAILURE","sacrifice":"ETHER RESONANCE","restored":"SYSTEM RESTORED"};props.textContent=art[kind]||"";}
+ if(props){const art={"recap-title":"STORY MODE / CHAPTER 1","recap-w1":"🪐　☄️　🌍","recap-w2":"惑星接近","recap-w3":"宇宙ステーション","recap-w4":"闇の世界","recap-escape":"ワープ脱出","radar":"📡 RADAR SCAN","haze-chase":"BLACK HAZE DETECTED","dark-world":"🌑　💎　🌌","warp-space":"WARP TUNNEL","destination":"到着地点","warp-close":"WARP GATE CLOSING","survivor":"🧚","radio":"📡 COMMUNICATION","pilot":"操縦席","ship-system":"ROCKET SYSTEM","cockpit":"COCKPIT","supplies":"補給物資","install":"機材接続","crack":"次元崩壊","wrecked":"SYSTEM FAILURE","sacrifice":"ETHER RESONANCE","haze-defeated":"HAZE DEFEATED","escape-pod":"ESCAPE POD LAUNCH","restored":"SYSTEM RESTORED"};props.textContent=art[kind]||"";}
  }
   function choreograph(pair,kind){
  const t=pair[1]||"",n=pair[0]||"";
  const rocket=scene.querySelector(".w5-rocket"),hero=scene.querySelector(".w5-hero"),fairy=scene.querySelector(".w5-fairy");
- // All people remain inside the rocket cabin; only the view outside the windows changes.
- if(rocket){rocket.style.left="";rocket.style.right="";rocket.style.top="";rocket.style.transform="";rocket.style.opacity="0";}
- if(hero){hero.style.left="";hero.style.right="";hero.style.top="";hero.style.transform="";hero.style.opacity="1";hero.style.animation="";}
- if(fairy){fairy.style.left="";fairy.style.right="";fairy.style.top="";fairy.style.transform="";fairy.style.opacity=(n==="生き残りの人"||kind==="sacrifice"||kind==="wrecked")?"1":"0";fairy.style.animation="";}
+ if(rocket){rocket.style.opacity="1";rocket.style.animation="w5RocketFloat 3s ease-in-out infinite";}
+ if(hero){hero.style.opacity="1";hero.style.animation="";}
+ if(fairy){fairy.style.opacity=["haze-defeated","escape-pod","restored"].includes(kind)?"0":"1";fairy.style.animation="";}
  scene.dataset.action="idle";
  if(t.includes("通信")||n==="同僚")scene.dataset.action="radio";
  else if(t.includes("振り向く"))scene.dataset.action="turn";
  else if(t.includes("攻撃を避け"))scene.dataset.action="shake";
  else if(t.includes("物資")||t.includes("到着"))scene.dataset.action="cargo";
- else if(t.includes("閉鎖"))scene.dataset.action="seal";
+ else if(t.includes("ワープホール閉鎖"))scene.dataset.action="seal";
  else if(t.includes("取り付け"))scene.dataset.action="repair";
  else if(t.includes("亀裂")||t.includes("割れ"))scene.dataset.action="crack";
  else if(t.includes("大破")||t.includes("衝撃"))scene.dataset.action="impact";
  else if(t.includes("吸い込")||t.includes("光があふ"))scene.dataset.action="absorb";
  else if(t.includes("復活"))scene.dataset.action="restore";
+ else if(t.includes("脱出"))scene.dataset.action="launch";
+ else if(n==="生き残りの人")scene.dataset.action="survivor";
  }
  function setStatus(t){status.textContent=t;}
  function stopGame(){if(gameFrame)cancelAnimationFrame(gameFrame);gameFrame=0;lastFrame=0;moveKeys.clear();clearTimeout(attackTimer);attackTimer=0;shots=[];hazards=[];field.querySelectorAll(".w5-hazard,.w5-boss-shot").forEach(n=>n.remove());}

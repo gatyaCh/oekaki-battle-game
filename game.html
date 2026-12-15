@@ -15179,7 +15179,7 @@ body #adminAbuseAbilityHUD{
  <div class="w4-spawn-label">▼ 初期スポーン地点</div>
  <button class="w4-back" type="button" onclick="closeStoryWorld4()">← 草原へ戻る</button>
  <div class="w4-hud"><strong>🌑 ワールド4：闇の世界</strong><span>移動：WASD / 方向キー　調べる：スペース</span></div><div class="w4-player" id="storyWorld4Player">🧑‍🚀</div><button type="button" class="w4-stage-marker" id="storyWorld41Marker" onclick="openStoryWorld41()">🚩<small>4-1<br>ここは…？</small></button><button type="button" class="w4-stage-marker w4-stage-marker-42" id="storyWorld42Marker" onclick="openStoryWorld42()">🚩<small>4-2<br>闇の世界の起源</small></button><button type="button" class="w4-stage-marker w4-stage-marker-43" id="storyWorld43Marker" onclick="openStoryWorld43()">🚩<small>4-3<br>エーテル</small></button><button type="button" class="w4-stage-marker w4-stage-marker-44" id="storyWorld44Marker" onclick="openStoryWorld44()">🚩<small>4-4<br>ダークナーの襲来</small></button><button type="button" class="w4-stage-marker w4-stage-marker-45" id="storyWorld45Marker" onclick="openStoryWorld45()">🚩<small>4-5<br>元凶</small></button>
-<button type="button" class="w4-stage-marker w4-stage-marker-46" id="storyWorld46Marker" onclick="openStoryWorld46()">🚩<small>4-6<br>終わりの始まり</small></button><button type="button" class="w4-stage-marker w4-stage-marker-47" id="storyWorld47Marker" onclick="openStoryWorld47()">🚩<small>4-7<br>脱出</small></button><button type="button" id="storyWorld5Mystery" onclick="openStoryWorld5()" aria-label="ワールド5 最終章">？？？<small>最終章</small></button><div id="storyWorld5Intro" aria-hidden="true"><section class="w5-intro-card"><div class="w5-intro-scene"><div class="w5-intro-stars"></div><div class="w5-intro-rocket">🚀</div><div class="w5-intro-hero">🧑‍🚀</div><div class="w5-intro-fairy">🧚</div><div class="w5-intro-haze"></div></div><div class="w5-intro-dialog"><small id="w5-intro-speaker">ナレーション</small><p id="w5-intro-line"></p><div><button type="button" id="w5-intro-next">次へ ▶</button><button type="button" id="w5-intro-close">閉じる</button></div></div></section></div>
+<button type="button" class="w4-stage-marker w4-stage-marker-46" id="storyWorld46Marker" onclick="openStoryWorld46()">🚩<small>4-6<br>終わりの始まり</small></button><button type="button" class="w4-stage-marker w4-stage-marker-47" id="storyWorld47Marker" onclick="openStoryWorld47()">🚩<small>4-7<br>脱出</small></button><button type="button" id="storyWorld5Mystery" onclick="openStoryWorld5()" aria-label="ワールド5 最終章">？？？<small>最終章</small></button>
 <div id="storyWorld46Intro" class="w4-46-overlay" aria-hidden="true"><section class="w4-46-cinematic"><div class="w4-46-scene" id="w4-46-scene"><div class="w4-46-stars"></div><div class="w4-46-haze">🌫️</div><div class="w4-46-building">🏭</div><div class="w4-46-door">🚪</div><div class="w4-46-heroes">🧑‍🚀　🧑‍🚀</div></div><div class="w4-46-dialog"><small id="w4-46-speaker">ナレーション</small><p id="w4-46-line"></p><button type="button" id="w4-46-next">次へ ▶</button></div></section></div>
 <div id="storyWorld46Rules" class="w4-46-overlay" aria-hidden="true"><section class="w4-46-card"><h2>🧩 4-6 謎解きルール</h2><p>ブラック・ヘイズから逃げ込み、施設の中にある武器庫を開けよう！</p><ul><li>部屋の中央にある4つのドクロから鍵を探そう。</li><li>右側の紙に書かれたヒント「〇〇1」を確認しよう。</li><li>武器庫の入力画面で3桁のパスワード「741」を入力しよう。</li><li>武器庫が開いた瞬間にステージクリア！</li><li>制限時間は1分30秒。時間切れになったら最初からやり直し。</li></ul><p class="w4-46-warning">準備ができたらスタート！</p><button type="button" id="w4-46-start">謎解きスタート！</button></section></div>
 <div id="storyWorld46Overlay" class="w4-46-overlay" aria-hidden="true">
@@ -15533,37 +15533,238 @@ body #adminAbuseAbilityHUD{
 }
 </style>
 <style id="story-world5-entry-style">
-#storyWorld4Screen #storyWorld5Mystery{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;min-width:108px;min-height:76px;padding:10px 14px;border:2px solid #c4b5fd;border-radius:16px;background:radial-gradient(circle at 50% 35%,#312e81,#09090b 75%);color:#fff;font-size:24px;font-weight:1000;letter-spacing:2px;box-shadow:0 0 18px #8b5cf6,0 0 38px #6d28d966;animation:w5MysteryPulse 1.8s ease-in-out infinite}
+#storyWorld4Screen #storyWorld5Mystery{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;min-width:112px;min-height:78px;padding:10px 14px;border:2px solid #c4b5fd;border-radius:16px;background:radial-gradient(circle at 50% 35%,#312e81,#09090b 75%);color:#fff;font-size:25px;font-weight:1000;letter-spacing:2px;box-shadow:0 0 18px #8b5cf6,0 0 38px #6d28d966;animation:w5MysteryPulse 1.8s ease-in-out infinite;cursor:pointer}
 #storyWorld5Mystery small{display:block;font-size:11px;letter-spacing:1px;color:#ddd6fe}
 @keyframes w5MysteryPulse{50%{filter:brightness(1.6);box-shadow:0 0 30px #a78bfa,0 0 54px #7c3aed}}
-#storyWorld5Intro{display:none;position:fixed;inset:0;z-index:2147483608;align-items:center;justify-content:center;padding:12px;background:#020617f2;color:#f8fafc}
-#storyWorld5Intro.active{display:flex}
-.w5-intro-card{width:min(900px,97vw);padding:16px;border:2px solid #8b5cf6;border-radius:18px;background:linear-gradient(145deg,#17152e,#050711);box-shadow:0 0 45px #7c3aed66}
-.w5-intro-scene{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:16/9;min-height:210px;border-radius:12px;background:radial-gradient(ellipse at 50% 60%,#25345c,#080b1b 70%,#02030a)}
-.w5-intro-stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#c4b5fd 1px,transparent 1.5px);background-size:53px 61px,91px 103px;opacity:.8}
-.w5-intro-rocket{position:absolute;left:22%;top:46%;font-size:clamp(42px,8vw,82px);filter:drop-shadow(0 0 14px #93c5fd);animation:w5RocketFloat 3s ease-in-out infinite}
-.w5-intro-hero{position:absolute;left:48%;top:57%;font-size:clamp(30px,5vw,54px)}
-.w5-intro-fairy{position:absolute;left:58%;top:58%;font-size:clamp(30px,5vw,54px);filter:drop-shadow(0 0 12px #f0abfc)}
-.w5-intro-haze{position:absolute;right:7%;top:18%;width:25%;height:45%;border-radius:50%;background:radial-gradient(ellipse,#111 0%,#050505bb 45%,transparent 72%);filter:blur(14px);animation:w5HazePulse 2.4s ease-in-out infinite}
-@keyframes w5RocketFloat{50%{transform:translateY(-9px) rotate(-2deg)}}@keyframes w5HazePulse{50%{transform:scale(1.2);opacity:.7}}
-.w5-intro-dialog{padding:12px 4px 2px;text-align:center}.w5-intro-dialog small{color:#c4b5fd;font-weight:900}.w5-intro-dialog p{min-height:3em;font-size:clamp(15px,2.4vw,20px);line-height:1.7}.w5-intro-dialog button{margin:4px;padding:10px 18px;border:1px solid #a78bfa;border-radius:9px;background:#312e81;color:white;font-weight:900}
+#w5Game{display:none;position:fixed;inset:0;z-index:2147483609;background:#02030af7;color:#f8fafc;align-items:center;justify-content:center;padding:10px;overflow:auto}
+#w5Game.active{display:flex}
+.w5-shell{width:min(980px,98vw);max-height:96vh;overflow:auto;border:2px solid #8b5cf6;border-radius:18px;background:linear-gradient(145deg,#17152e,#050711);box-shadow:0 0 45px #7c3aed66;padding:clamp(10px,2vw,18px)}
+.w5-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:1000;color:#ddd6fe}
+.w5-head span:last-child{font-size:12px;color:#cbd5e1}
+.w5-scene{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:16/9;min-height:220px;max-height:48vh;border-radius:12px;background:radial-gradient(ellipse at 50% 60%,#25345c,#080b1b 70%,#02030a);border:1px solid #475569}
+.w5-stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#c4b5fd 1px,transparent 1.5px);background-size:53px 61px,91px 103px;animation:w5StarsDrift 18s linear infinite}
+@keyframes w5StarsDrift{to{background-position:160px 130px,-140px 190px}}
+.w5-rocket{position:absolute;left:17%;top:43%;font-size:clamp(38px,7vw,75px);filter:drop-shadow(0 0 14px #93c5fd);animation:w5RocketFloat 3s ease-in-out infinite}
+.w5-hero{position:absolute;left:43%;top:59%;font-size:clamp(28px,5vw,52px)}
+.w5-fairy{position:absolute;left:52%;top:58%;font-size:clamp(28px,5vw,52px);filter:drop-shadow(0 0 12px #f0abfc)}
+.w5-haze{position:absolute;right:6%;top:12%;width:28%;height:56%;border-radius:50%;background:radial-gradient(ellipse,#090909 0%,#050505dd 40%,#0000 73%);filter:blur(13px);animation:w5HazePulse 2.4s ease-in-out infinite}
+@keyframes w5RocketFloat{50%{transform:translateY(-9px) rotate(-2deg)}}@keyframes w5HazePulse{50%{transform:scale(1.18);opacity:.7}}
+.w5-dialog{padding:12px 4px 2px;text-align:center}
+.w5-dialog small{color:#c4b5fd;font-weight:900}
+.w5-dialog p{min-height:3em;font-size:clamp(15px,2.4vw,20px);line-height:1.7;white-space:pre-line}
+.w5-btnrow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.w5-btn{padding:10px 18px;border:1px solid #a78bfa;border-radius:9px;background:#312e81;color:white;font-weight:900;cursor:pointer}
+.w5-btn.secondary{background:#334155;border-color:#64748b}
+.w5-btn:disabled{opacity:.4;cursor:not-allowed}
+.w5-field{position:relative;width:100%;height:clamp(245px,43vh,410px);overflow:hidden;border:1px solid #64748b;border-radius:12px;background:radial-gradient(ellipse at 50% 50%,#142b46,#050916 72%);touch-action:none}
+.w5-field:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#e2e8f0 1px,transparent 1px);background-size:39px 39px;opacity:.45}
+.w5-player{position:absolute;z-index:5;left:50%;top:80%;transform:translate(-50%,-50%);font-size:32px;filter:drop-shadow(0 0 8px #7dd3fc)}
+.w5-hazard{position:absolute;z-index:3;width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:#111;background:radial-gradient(circle,#d1d5db,#475569 70%);border:2px solid #e2e8f0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);font-size:21px;box-shadow:0 0 15px #94a3b8}
+.w5-boss{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-size:clamp(45px,8vw,82px);filter:drop-shadow(0 0 16px #111)}
+.w5-boss.cracked{animation:w5BossCrack .7s ease-in-out infinite alternate}
+@keyframes w5BossCrack{to{filter:drop-shadow(0 0 28px #ef4444) brightness(1.5);transform:translateX(-50%) scale(1.1)}}
+.w5-boss-hp{height:13px;background:#334155;border-radius:99px;overflow:hidden;margin:8px 0}
+.w5-boss-hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7f1d1d,#ef4444);transition:width .2s}
+.w5-boss-shot{position:absolute;z-index:4;width:26px;height:26px;border-radius:5px;background:linear-gradient(135deg,#020202,#64748b);border:1px solid #cbd5e1;box-shadow:0 0 14px #94a3b8;transform:rotate(45deg)}
+.w5-controls{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+.w5-controls button{min-width:45px;min-height:42px;border:1px solid #64748b;border-radius:9px;background:#1e293b;color:white;font-size:19px;font-weight:900;touch-action:none}
+.w5-status{text-align:center;color:#fde68a;font-weight:800;min-height:1.5em}
+.w5-credit-scene{height:clamp(245px,50vh,430px);position:relative;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 50% 55%,#172554,#02030a 72%)}
+.w5-credit-pod{position:absolute;left:12%;top:56%;font-size:38px;animation:w5PodTravel 30s linear forwards}
+@keyframes w5PodTravel{to{left:82%;top:18%;transform:rotate(-12deg)}}
+.w5-credit-portal{position:absolute;right:8%;top:8%;font-size:54px;filter:drop-shadow(0 0 20px #67e8f9);animation:w5PortalGlow 1.2s ease-in-out infinite alternate}
+@keyframes w5PortalGlow{to{filter:drop-shadow(0 0 32px #c4b5fd) brightness(1.5)}}
+.w5-credit-text{position:absolute;inset:8% 5%;display:flex;align-items:center;justify-content:center;text-align:center;text-shadow:0 2px 8px #000;font-weight:1000;font-size:clamp(17px,3vw,27px);line-height:1.8;white-space:pre-line}
+.w5-progress{height:6px;background:#334155;border-radius:99px;overflow:hidden;margin:8px 0}
+.w5-progress i{display:block;height:100%;width:0;background:#c4b5fd}
+@media(max-width:600px){.w5-shell{padding:9px}.w5-scene{min-height:190px}.w5-field{height:290px}}
 </style>
+<div id="w5Game" aria-hidden="true">
+ <section class="w5-shell">
+  <div class="w5-head"><span id="w5-stage-title">WORLD 5　最終章</span><span id="w5-stage-count">5-1</span></div>
+  <div class="w5-scene" id="w5-cinematic-scene"><div class="w5-stars"></div><div class="w5-rocket">🚀</div><div class="w5-hero">🧑‍🚀</div><div class="w5-fairy">🧚</div><div class="w5-haze"></div></div>
+  <div class="w5-dialog"><small id="w5-speaker">ナレーション</small><p id="w5-line"></p></div>
+  <div class="w5-status" id="w5-status" aria-live="polite"></div>
+  <div class="w5-btnrow" id="w5-dialog-actions"><button class="w5-btn" id="w5-next">次へ ▶</button><button class="w5-btn secondary" id="w5-close">閉じる</button></div>
+  <div id="w5-minigame" hidden>
+   <div class="w5-field" id="w5-field" tabindex="0">
+    <div class="w5-boss" id="w5-boss" hidden>⬛</div>
+    <div class="w5-player" id="w5-player">🧑‍🚀</div>
+   </div>
+   <div class="w5-boss-hp" id="w5-boss-hp-wrap" hidden><i id="w5-boss-hp-bar"></i></div>
+   <div class="w5-controls" id="w5-move-controls">
+    <button data-w5-dir="up">▲</button><button data-w5-dir="left">◀</button><button data-w5-dir="down">▼</button><button data-w5-dir="right">▶</button>
+   </div>
+   <div class="w5-controls" id="w5-attack-controls" hidden><button class="w5-btn" id="w5-fire">エーテル銃を撃つ</button></div>
+   <div class="w5-btnrow"><button class="w5-btn secondary" id="w5-abort">ステージを終了</button></div>
+  </div>
+  <div id="w5-credits" hidden>
+   <div class="w5-credit-scene"><div class="w5-stars"></div><div class="w5-credit-portal">🌀</div><div class="w5-credit-pod">🛸</div><div class="w5-credit-text" id="w5-credit-text"></div></div>
+   <div class="w5-progress"><i id="w5-credit-progress"></i></div>
+   <div class="w5-status" id="w5-credit-timer">エンドロール 30秒</div>
+   <div class="w5-btnrow"><button class="w5-btn" id="w5-finish" hidden>END</button></div>
+  </div>
+ </section>
+</div>
 <script id="story-world5-entry-script">
-(()=>{const lines=[
-["ナレーション","これまでのあらすじ――主人公は草原での冒険から宇宙へ旅立ち、仲間と出会い、数々の危機を乗り越えてきた。"],
-["ナレーション","そして闇の世界で、ミラー・クエルとブラック・ヘイズ、エーテルをめぐる真実を知った。"],
-["ナレーション","ダイダの助けによってヘイズから逃れた主人公たちは、ワープホールを抜けて宇宙を進んでいた。"],
-["主人公","「なんとかにげれたね」"],
-["生き残りの人","「あぁ、にしてもあいつがエーテルを、、、」"],
-["主人公","「てか、ここまでついてきてよかったの？」"],
-["生き残りの人","「まぁどうせあの場所はあいつに取られたし、」"],
-["同僚","「…おい！…ｻﾞｰ…聞こ…える…か？」"],
-["主人公","「この声はもしかして！」"],
-["同僚","「良かった…やっと通信がつながった！」"],
-["生き残りの人","「この人は？」"],
-["主人公","「俺が行ってる会社の人。このロケットもその会社のものだよ」"],
-["生き残りの人","「そうなんだね」"]
-];let index=0;const root=document.getElementById("storyWorld5Intro"),speaker=document.getElementById("w5-intro-speaker"),line=document.getElementById("w5-intro-line"),next=document.getElementById("w5-intro-next"),close=document.getElementById("w5-intro-close");if(!root||!speaker||!line||!next||!close)return;function render(){speaker.textContent=lines[index][0];line.textContent=lines[index][1];next.textContent=index===lines.length-1?"続きへ ▶":"次へ ▶";}window.openStoryWorld5=function(){index=0;render();root.classList.add("active");root.setAttribute("aria-hidden","false");};function hide(){root.classList.remove("active");root.setAttribute("aria-hidden","true");}next.addEventListener("click",()=>{if(index<lines.length-1){index++;render();}else hide();});close.addEventListener("click",hide);})();
+(()=>{
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const root=$("w5Game"),speaker=$("w5-speaker"),line=$("w5-line"),next=$("w5-next"),close=$("w5-close"),scene=$("w5-cinematic-scene"),stageTitle=$("w5-stage-title"),stageCount=$("w5-stage-count"),status=$("w5-status"),dialogActions=$("w5-dialog-actions"),mini=$("w5-minigame"),field=$("w5-field"),player=$("w5-player"),boss=$("w5-boss"),hpWrap=$("w5-boss-hp-wrap"),hpBar=$("w5-boss-hp-bar"),fire=$("w5-fire"),attackControls=$("w5-attack-controls"),moveControls=$("w5-move-controls"),credits=$("w5-credits"),creditText=$("w5-credit-text"),creditProgress=$("w5-credit-progress"),creditTimer=$("w5-credit-timer"),finish=$("w5-finish");
+ if(!root||!speaker||!line||!next||!scene||!field)return;
+ const recap=[
+ ["ナレーション","ストーリーモード第１章――これまでの冒険の記録。"],
+ ["ナレーション","ワールド１。主人公は見知らぬ世界で目を覚まし、最初の冒険へと踏み出した。"],
+ ["ナレーション","ワールド２。新たな場所で仲間や敵と出会い、宇宙へつながる大きな謎に近づいた。"],
+ ["ナレーション","ワールド３。宇宙ステーションとロケットを経て、主人公は未知の闇の世界へたどり着いた。"],
+ ["ナレーション","ワールド４。闇の世界の起源、エーテル、ダークナー、そしてブラック・ヘイズの正体が明らかになった。"],
+ ["ナレーション","ダイダの助けでヘイズから逃げ出した主人公たち。物語は、その直後から続いていく。"]
+ ];
+ const opening=[
+ ["主人公","「なんとかにげれたね」"],
+ ["生き残りの人","「あぁ、にしてもあいつがエーテルを、、、」"],
+ ["主人公","「てか、ここまでついてきてよかったの？」"],
+ ["生き残りの人","「まぁどうせあの場所はあいつに取られたし、」"],
+ ["同僚","「…おい！…ｻﾞｰ…聞こ…える…か？」"],
+ ["主人公","「この声はもしかして！」"],
+ ["同僚","「良かった…やっと通信がつながった！」"],
+ ["生き残りの人","「この人は？」"],
+ ["主人公","「俺が行ってる会社の人」"],
+ ["主人公","「このロケットもその会社のものだよ」"],
+ ["生き残りの人","「そうなんだね」"],
+ ["同僚","「今こっちに帰ってきてるよな？」"],
+ ["主人公","「一応その予定！」"],
+ ["同僚","「レーダーにあやしいかげが！」"],
+ ["生き残りの人","「それってもしかして」"],
+ ["ナレーション","ロケットが後ろを振り向く。そこには、まだ追ってきているブラック・ヘイズがいた。"],
+ ["主人公","「嘘だろ、、、まだ追ってきてるのか、、、」"],
+ ["生き残りの人","「多分燃料セルに入れたエーテルに反応して来てるんだ！」"],
+ ["ブラック・ヘイズ","「、、、」"],
+ ["主人公","「あいつもう十分にあるだろ」"],
+ ["同僚","「とりあえず攻撃を避けてくれ！」"]
+ ];
+ const afterDodge=[
+ ["同僚","「さすがに地球には来させられない！」"],
+ ["同僚","「必ず助けるからここに向かってくれ！」"],
+ ["主人公","「わかった！」"],
+ ["主人公","「帰り用の燃料を残しておいてくれ！」"],
+ ["生き残りの人","「今からどうなるんだ、、、」"],
+ ["主人公","「よし！予定区域にはいる！」"],
+ ["同僚","「こちらからも今同時に物資を送った！」"],
+ ["生き残りの人","「一応こちらにもヘイズに効きそうな武器があるんですけど」"],
+ ["同僚","「よし！それならロケットにとりつけれる機材を送る！」"],
+ ["主人公","「それなら一回ワープホール空間で閉じ込めよう！」"],
+ ["生き残りの人","「でもやつはそこも破ってくるぞ！」"],
+ ["主人公","「ただの時間稼ぎさ」"],
+ ["同僚","「物資が先に到着した！あとは頑張ってくれ！」"],
+ ["主人公","「まかせとけ！」"],
+ ["ナレーション","ワープホールを抜ける。前方には同僚から届いた物資が浮かんでいた。"],
+ ["生き残りの人","「あ！あれじゃない？」"],
+ ["主人公","「ホントだ！でも、その前に、、、」"],
+ ["主人公","「ワープホール閉鎖！」"],
+ ["生き残りの人","「とりつけ急ごう！」"],
+ ["ナレーション","主人公たちは届いた機材をロケットへ取り付けた。"],
+ ["ナレーション","取り付けが終わると、背後の次元に大きな亀裂が走り始める。"],
+ ["主人公","「なんとか間に合ったみたいだな」"],
+ ["生き残りの人","「そうだね」"],
+ ["主人公","「よし！あいつをここで仕留める！」"],
+ ["ナレーション","次元の割れ目からブラック・ヘイズが姿を現した。"]
+ ];
+ const bossHalf=[
+ ["主人公","「よし！だいぶダメージをあたえたぞ！」"],
+ ["生き残りの人","「ん？なんか様子がおかしい！」"],
+ ["主人公","「衝撃耐性に切り替え、、、」"],
+ ["ナレーション","ブラック・ヘイズが攻撃を止める。体を覆う黒いクリスタルに、無数のひびが走った。"],
+ ["ナレーション","クリスタルが砕け散り、黒い煙が渦を巻く。ヘイズはさらに強力な姿へと変貌した。"],
+ ["ブラック・ヘイズ","「……」"],
+ ["ナレーション","変身したヘイズが、回避不能の強烈な一撃を放つ――！"]
+ ];
+ const wrecked=[
+ ["ナレーション","大きな衝撃がロケットを襲った。機体は大破し、制御を失って漂流する。"],
+ ["主人公","「やばい！ロケットが大破してる！」"],
+ ["同僚","「お、、、い！だい、、じょうぶ、、、ｶ、、、」"],
+ ["ロケットAI","「通信機能オーバーヒート、攻撃モーションOFF、ロケット噴射大破」"],
+ ["主人公","「やばい、やばい！」"],
+ ["生き残りの人","「、、、あれをするしか、、、」"],
+ ["主人公","「おい！なにをするきだ！」"],
+ ["生き残りの人","「あの話、まだ話してないことがあったんだ」"],
+ ["生き残りの人","「我々はエーテルのしたでずっと生きてきてエーテルの力をためていたんだ」"],
+ ["主人公","「ちょっと待ってくれ、、、なにをする気だ！」"],
+ ["生き残りの人","「この方法ならあいつを倒せる！」"],
+ ["主人公","「待ってくれ！他に方法が！」"],
+ ["生き残りの人","「これしか方法はない」"],
+ ["主人公","「まて！動け！ロケット動いてくれ！」"],
+ ["ナレーション","ダイダがブラック・ヘイズへ向かう。彼女の体から光があふれ、ヘイズの中にあるエーテルを吸い込み始めた。黒い煙も、ヘイズ自身も、その光へ引き寄せられていく。"],
+ ["ブラック・ヘイズ","「ｶﾞｱｱｱｱｱｰｰｰｰ！！」"],
+ ["主人公","「あれはなにをしてるんだ、、、」"],
+ ["生き残りの人","「ミラー、、、一緒に帰ろう、、、」"],
+ ["ブラック・ヘイズ","「、、、、ダ、、イ、、ダ、、、？」"],
+ ["ナレーション","ヘイズの声が乱れ、文字化けしたように途切れる。３秒後、その声はかつての名前を呼んだ。"],
+ ["ミラー・クエル","「ダイダ……？」"],
+ ["主人公","「ロケットAI！予備燃料を脱出ポットに！」"],
+ ["ロケットAI","「脱出ポットに予備燃料を充電中、、、」"],
+ ["主人公","「脱出！」"],
+ ["ナレーション","ダイダの体がまばゆい光に包まれる。次の瞬間、光が大きく膨らみ、爆発した。"],
+ ["主人公","「これで終わったのか、、、」"],
+ ["主人公","「ん？この光もしかしてエーテル？」"],
+ ["ナレーション","エーテルの光が広がり、故障していた機器がひとつずつ復活していく。"],
+ ["同僚","「おい！、、、おい！大丈夫か！？」"],
+ ["主人公","「あぁ、なぜか機器が回復したんだ」"],
+ ["同僚","「よかった、、、今からワープホールを出すから近くのワープポイントに向かってくれ！」"],
+ ["主人公","「わかった！これで全部終わったのか、、、」"]
+ ];
+ let list=[],idx=0,mode="dialog",moveKeys=new Set(),gameFrame=0,lastFrame=0,playerX=50,playerY=80,attackTimer=0,attackReady=true,hp=20,phase="dodge",lives=3,creditsTimer=0,creditsStart=0,creditInterval=0,shots=[],hazards=[],dodgeSeconds=30,lastDamage=0,active=false;
+ const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+ function setLine(pair){speaker.textContent=pair[0];line.textContent=pair[1];}
+ function show(){root.classList.add("active");root.setAttribute("aria-hidden","false");active=true;}
+ function hide(){stopGame();clearInterval(creditInterval);root.classList.remove("active");root.setAttribute("aria-hidden","true");active=false;}
+ function setScene(kind){scene.dataset.kind=kind;const h=scene.querySelector(".w5-haze");if(h)h.style.opacity=kind==="calm"?".18":"1";}
+ function startList(items,done){list=items;idx=0;mode="dialog";mini.hidden=true;credits.hidden=true;dialogActions.hidden=false;setScene("dialog");setLine(list[0]);next.textContent=list.length===1?"続ける ▶":"次へ ▶";next.onclick=()=>{idx++;if(idx<list.length){setLine(list[idx]);next.textContent=idx===list.length-1?"続ける ▶":"次へ ▶";}else done();};}
+ function setStatus(t){status.textContent=t;}
+ function stopGame(){if(gameFrame)cancelAnimationFrame(gameFrame);gameFrame=0;lastFrame=0;moveKeys.clear();clearTimeout(attackTimer);attackTimer=0;shots=[];hazards=[];field.querySelectorAll(".w5-hazard,.w5-boss-shot").forEach(n=>n.remove());}
+ function drawPlayer(){player.style.left=playerX+"%";player.style.top=playerY+"%";}
+ function spawnHazard(){const el=document.createElement("div");el.className="w5-hazard";el.textContent="◆";const x=8+Math.random()*84;el.style.left=x+"%";el.style.top="-8%";field.appendChild(el);hazards.push({el,x,y:-8,speed:0.13+Math.random()*.09});}
+ function collision(a,b,r){return Math.hypot(a.x-b.x,a.y-b.y)<r;}
+ function dodgeTick(now){if(!active||mode!=="dodge")return;const dt=Math.min(35,now-(lastFrame||now));lastFrame=now;let dx=0,dy=0;moveKeys.forEach(k=>{const d=dirs[k];if(d){dx+=d[0];dy+=d[1];}});const len=Math.hypot(dx,dy)||1;playerX=Math.max(4,Math.min(96,playerX+dx*.34*dt/16/len));playerY=Math.max(12,Math.min(94,playerY+dy*.34*dt/16/len));drawPlayer();hazards.forEach(h=>{h.y+=h.speed*dt;h.el.style.top=h.y+"%";if(collision({x:playerX,y:playerY},{x:h.x,y:h.y},5)&&now-lastDamage>850){lastDamage=now;lives--;h.y=110;setStatus("攻撃を受けた！ 残り耐久 "+lives);if(lives<=0){startDodge();return;}}});hazards=hazards.filter(h=>{if(h.y>108){h.el.remove();return false;}return true;});if(Math.random()<.045)spawnHazard();const elapsed=(now-dodgeStarted)/1000;setStatus("ヘイズの攻撃を回避！　残り "+Math.max(0,Math.ceil(30-elapsed))+" 秒");if(elapsed>=30){stopGame();mode="dialog";dialogActions.hidden=false;startList(afterDodge,beginBossSetup);return;}gameFrame=requestAnimationFrame(dodgeTick);}
+ let dodgeStarted=0;
+ function startDodge(){stopGame();mode="dodge";phase="dodge";lives=3;playerX=50;playerY=80;lastDamage=0;mini.hidden=false;dialogActions.hidden=true;credits.hidden=true;boss.hidden=true;hpWrap.hidden=true;attackControls.hidden=true;moveControls.hidden=false;player.textContent="🧑‍🚀";field.querySelectorAll(".w5-hazard,.w5-boss-shot").forEach(n=>n.remove());hazards=[];drawPlayer();dodgeStarted=performance.now();lastFrame=0;setStatus("30秒間、ヘイズの攻撃を避け続けよう！");gameFrame=requestAnimationFrame(dodgeTick);}
+ function beginBossSetup(){mini.hidden=true;dialogActions.hidden=false;startList([["ナレーション","機材の取り付けが完了した。次元の割れ目からブラック・ヘイズが現れる！"]],startBoss);}
+ function startBoss(){stopGame();mode="boss";phase="boss";hp=20;lives=3;playerX=50;playerY=84;boss.hidden=false;boss.textContent="⬛";boss.classList.remove("cracked");hpWrap.hidden=false;attackControls.hidden=false;moveControls.hidden=false;mini.hidden=false;dialogActions.hidden=true;field.querySelectorAll(".w5-hazard,.w5-boss-shot").forEach(n=>n.remove());shots=[];hazards=[];drawPlayer();updateBossHP();setStatus("ヘイズ HP 20。黒いクリスタルを避けながらエーテル銃で攻撃！");lastFrame=0;gameFrame=requestAnimationFrame(bossTick);}
+ function updateBossHP(){hpBar.style.width=(hp/20*100)+"%";stageTitle.textContent="BLACK HAZE";stageCount.textContent="HP "+hp+"/20";}
+ function spawnBossShot(){const el=document.createElement("div");el.className="w5-boss-shot";el.style.left=(8+Math.random()*84)+"%";el.style.top="25%";field.appendChild(el);shots.push({el,x:parseFloat(el.style.left),y:25,speed:.11+Math.random()*.06});}
+ function bossTick(now){if(!active||mode!=="boss")return;const dt=Math.min(35,now-(lastFrame||now));lastFrame=now;let dx=0,dy=0;moveKeys.forEach(k=>{const d=dirs[k];if(d){dx+=d[0];dy+=d[1];}});const len=Math.hypot(dx,dy)||1;playerX=Math.max(4,Math.min(96,playerX+dx*.32*dt/16/len));playerY=Math.max(52,Math.min(94,playerY+dy*.32*dt/16/len));drawPlayer();if(Math.random()<.035)spawnBossShot();shots.forEach(sh=>{sh.y+=sh.speed*dt;sh.el.style.top=sh.y+"%";if(collision({x:playerX,y:playerY},{x:sh.x,y:sh.y},5)&&now-lastDamage>850){lastDamage=now;lives--;sh.y=110;setStatus("黒いクリスタルが命中！ 残り耐久 "+lives);if(lives<=0){lives=3;setStatus("体勢を立て直した！ 引き続き攻撃を避けよう。");}}});shots=shots.filter(sh=>{if(sh.y>108){sh.el.remove();return false;}return true;});gameFrame=requestAnimationFrame(bossTick);}
+ function fireShot(){if(mode!=="boss"||!attackReady)return;attackReady=false;hp=Math.max(10,hp-1);updateBossHP();setStatus("エーテル銃命中！ ヘイズ HP "+hp);setTimeout(()=>{attackReady=true;if(mode==="boss")fire.disabled=false;},1500);fire.disabled=true;if(hp===10){stopGame();mode="dialog";dialogActions.hidden=false;mini.hidden=true;boss.classList.add("cracked");setScene("crack");startList(bossHalf,startWrecked);} }
+ function startWrecked(){mini.hidden=true;dialogActions.hidden=false;setScene("wrecked");startList(wrecked,startCredits);}
+ function startCredits(){mini.hidden=true;dialogActions.hidden=true;credits.hidden=false;mode="credits";stageTitle.textContent="STORY MODE　CHAPTER 1";stageCount.textContent="ENDING";setScene("credits");creditText.textContent="";finish.hidden=true;const cards=[
+ "ストーリーモード第１章",
+ "制作者\\nがちゃちゃんねる　ADMIN2",
+ "制作期間\\n39日間",
+ "登場人物\\n主人公　同僚　生き残りの人（ダイダ）\\nヘイズ（ミラー・クエル）",
+ "登場勢力\\nダークナー",
+ "ゲーム名\\nお絵かきバトル",
+ "代表者\\nがちゃちゃんねる",
+ "END"
+ ];creditsStart=performance.now();creditInterval=setInterval(()=>{const elapsed=(performance.now()-creditsStart)/1000;const index=Math.min(cards.length-1,Math.floor(elapsed/ (30/cards.length)));creditText.textContent=cards[index];creditProgress.style.width=Math.min(100,elapsed/30*100)+"%";creditTimer.textContent="エンドロール "+Math.max(0,30-Math.floor(elapsed))+"秒";if(elapsed>=30){clearInterval(creditInterval);creditText.textContent="END";finish.hidden=false;creditTimer.textContent="STORY MODE COMPLETE";try{localStorage.setItem("storyWorld51Cleared","1");}catch(e){}}},100);}
+ function beginOpening(){stageTitle.textContent="WORLD 5　最終章";stageCount.textContent="5-1";setScene("recap");startList(recap,()=>{setScene("dialog");startList(opening,startDodge);});}
+ window.openStoryWorld5=function(){if(!root.classList.contains("active")){show();stopGame();clearInterval(creditInterval);beginOpening();}};
+ next.onclick=()=>{};
+ close.onclick=hide;
+ $("w5-abort").onclick=hide;
+ $("w5-fire").onclick=fireShot;
+ finish.onclick=hide;
+ $("w5-next").onclick=()=>{};
+ document.addEventListener("keydown",e=>{if(!active)return;if(e.key==="Escape"){e.preventDefault();hide();return;}const k=e.key.toLowerCase();if(dirs[k]&&(mode==="dodge"||mode==="boss")){e.preventDefault();moveKeys.add(k);}if(e.code==="Space"&&mode==="boss"){e.preventDefault();fireShot();}},true);
+ document.addEventListener("keyup",e=>moveKeys.delete(e.key.toLowerCase()),true);
+ document.querySelectorAll("[data-w5-dir]").forEach(btn=>{const k=btn.dataset.w5Dir;btn.addEventListener("pointerdown",e=>{e.preventDefault();moveKeys.add(k);});["pointerup","pointercancel","pointerleave"].forEach(t=>btn.addEventListener(t,()=>moveKeys.delete(k)));});
+ window.addEventListener("blur",()=>moveKeys.clear());
+ // Dialog progression is centralized here so every segment has an explicit next step.
+ next.onclick=()=>{if(mode!=="dialog")return;idx++;if(idx<list.length){setLine(list[idx]);next.textContent=idx===list.length-1?"続ける ▶":"次へ ▶";return;}if(dialogDone)dialogDone();};
+ let dialogDone=()=>{};
+ function startList(items,done){list=items;idx=0;mode="dialog";dialogDone=done;mini.hidden=true;credits.hidden=true;dialogActions.hidden=false;setLine(list[0]);next.textContent=list.length===1?"続ける ▶":"次へ ▶";}
+ function beginOpening(){stageTitle.textContent="WORLD 5　最終章";stageCount.textContent="5-1";setScene("recap");startList(recap,()=>{setScene("dialog");startList(opening,startDodge);});}
+ // Rebind controls after all progression helpers are initialized.
+ window.openStoryWorld5=function(){if(!root.classList.contains("active")){show();stopGame();clearInterval(creditInterval);beginOpening();}};
+})();
 </script>
 </body>
 </html>

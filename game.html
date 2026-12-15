@@ -18260,98 +18260,78 @@ function advanceStep2Mode(){
 </style>
 <script id="world4-stage46-v3-logic">
 (function(){
- const $=id=>document.getElementById(id);
- const overlay=$("storyWorld46Overlay"),room=$("w4-46-room"),player=$("w4-46-player"),status=$("w4-46-status"),armory=$("w4-46-armory"),bomb=$("w4-46-bomb");
- if(!overlay||!room||!player||!status||!armory||!bomb)return;
- let x=50,y=72,keys=new Set(),frame=0,last=0,hasKey=false,opened=false,collected=false,sceneIndex=0;
+ const $=id=>document.getElementById(id),intro=$("storyWorld46Intro"),rules=$("storyWorld46Rules"),overlay=$("storyWorld46Overlay"),room=$("w4-46-room"),player=$("w4-46-player"),status=$("w4-46-status"),timerLabel=$("w4-46-timer"),armory=$("w4-46-armory"),bomb=$("w4-46-bomb");
+ if(!intro||!rules||!overlay||!room||!player||!status||!timerLabel||!armory||!bomb)return;
+ let x=50,y=72,keys=new Set(),frame=0,last=0,hasKey=false,opened=false,collected=false,keySkull=0,timeLeft=90,timerId=0,sceneIndex=0;
+ const skullX=[29,43,57,71],skullY=49;
  const scenes=[
-  ["ナレーション","ブラック・ヘイズが迫る！ 主人公たちは、かつてエーテルを管理していた巨大施設へ駆け込んだ。"],
-  ["同僚","「ここはエーテル制御施設の内部だ……！ まだ設備が動いている。だが、隔壁がロックされている！」"],
-  ["主人公","「施設の記録に武器庫の場所が残っているかもしれない。まずは管理区画を調べよう！」"],
-  ["ナレーション","施設の中央には4つのドクロが並び、上部には7つの棚が設置されている。ドクロのどれかに隠された鍵を見つけ、下部の武器庫を開けてエーテル爆弾の実物を回収しよう！"]
+ ["ナレーション","ブラック・ヘイズが迫る！ 主人公たちは、巨大なエーテル制御施設へ駆け込んだ。"],
+ ["同僚","「ここは施設の内部だ……！ 隔壁が閉じてしまった。武器庫もロックされている！」"],
+ ["主人公","「武器庫を開ける鍵が、この部屋のどこかにあるはずだ。手分けして探そう！」"],
+ ["ナレーション","部屋の上には7つの棚、中央には4つのドクロ、下には武器庫がある。ドクロを調べて鍵を見つけ、武器庫の中にあるエーテル爆弾の実物を回収しよう！"]
  ];
  const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
  function draw(){player.style.left=x+"%";player.style.top=y+"%";}
- function stop(){keys.clear();if(frame)cancelAnimationFrame(frame);frame=0;last=0;}
+ function stopMove(){keys.clear();if(frame)cancelAnimationFrame(frame);frame=0;last=0;}
+ function stopTimer(){if(timerId){clearInterval(timerId);timerId=0;}}
+ function stopAll(){stopMove();stopTimer();}
  function tick(now){
-  if(!overlay.classList.contains("active")){stop();return;}
+  if(!overlay.classList.contains("active")){stopMove();return;}
   let dx=0,dy=0;keys.forEach(k=>{const d=dirs[k];if(d){dx+=d[0];dy+=d[1];}});
   if(dx||dy){const dt=last?Math.min(32,now-last):16,len=Math.hypot(dx,dy)||1,step=.025*dt/len;x=Math.max(5,Math.min(95,x+dx*step));y=Math.max(8,Math.min(94,y+dy*step));draw();}
   last=now;frame=requestAnimationFrame(tick);
  }
- function start(){if(!frame)frame=requestAnimationFrame(tick);}
+ function startMove(){if(!frame)frame=requestAnimationFrame(tick);}
  function nearest(){
-  const items=[...room.querySelectorAll("[data-skull]")].map(el=>({el,kind:"skull",id:Number(el.dataset.skull),x:[29,43,57,71][Number(el.dataset.skull)],y:49}));
+  const items=[...room.querySelectorAll("[data-skull]")].map(el=>{const id=Number(el.dataset.skull);return{el,kind:"skull",id,x:skullX[id],y:skullY};});
   items.push({el:armory,kind:"armory",x:50,y:88});
   if(opened&&!collected)items.push({el:bomb,kind:"bomb",x:50,y:73});
-  let best=null,dist=Infinity;
-  for(const item of items){const d=Math.hypot((x-item.x)*.85,y-item.y);if(d<dist){best=item;dist=d;}}
+  let best=null,dist=Infinity;for(const item of items){const d=Math.hypot((x-item.x)*.85,y-item.y);if(d<dist){best=item;dist=d;}}
   return dist<13?best:null;
  }
- function clearStage(){
+ function setStatus(t){status.textContent=t;}
+ function finish(){
+  collected=true;stopAll();bomb.classList.add("collected");setStatus("💣 エーテル爆弾の実物を回収した！ 4-6クリア！");
   try{localStorage.setItem("storyWorld46Cleared","1");}catch(e){}
-  const nearby=$("storyWorld4Nearby");
-  if(nearby){nearby.textContent="✅ 4-6 クリア！ エーテル爆弾を回収した！";nearby.classList.add("active");}
+  const n=$("storyWorld4Nearby");if(n){n.textContent="✅ 4-6 クリア！ エーテル爆弾を回収した！";n.classList.add("active");}
+ }
+ function timeout(){
+  stopAll();setStatus("⌛ 時間切れ！ もう一度挑戦しよう。");overlay.classList.remove("active");overlay.setAttribute("aria-hidden","true");
+  rules.classList.add("active");rules.setAttribute("aria-hidden","false");$("w4-46-start").textContent="もう一度挑戦！";
+ }
+ function startTimer(){
+  stopTimer();timeLeft=90;timerLabel.textContent="残り 1:30";
+  timerId=setInterval(()=>{if(!overlay.classList.contains("active")){stopTimer();return;}timeLeft--;timerLabel.textContent="残り "+Math.floor(timeLeft/60)+":"+String(timeLeft%60).padStart(2,"0");if(timeLeft<=0)timeout();},1000);
  }
  function interact(){
-  const n=nearest();
-  if(!n){status.textContent="近くに調べられるものはありません。";return;}
+  const n=nearest();if(!n){setStatus("近くに調べられるものはありません。対象に近づいてスペースキー！");return;}
   if(n.kind==="skull"){
-   if(n.id===0&&!hasKey){hasKey=true;n.el.classList.add("found");status.textContent="🗝️ ドクロのそばから武器庫の鍵を見つけた！";return;}
-   status.textContent=n.id===0?"このドクロはもう調べた。":"ドクロを調べたが、鍵は見つからなかった。";return;
+   if(n.id===keySkull&&!hasKey){hasKey=true;n.el.classList.add("found");setStatus("🗝️ 鍵を見つけた！ 下にある武器庫へ向かおう！");return;}
+   if(n.el.classList.contains("found")||n.el.classList.contains("checked")){setStatus("ここはもう調べた。");return;}
+   n.el.classList.add("checked");setStatus("何も見つからなかった……ほかのドクロも調べてみよう！");return;
   }
   if(n.kind==="armory"){
-   if(!hasKey){status.textContent="武器庫はロックされている。中央の4つのドクロを調べて鍵を探そう！";return;}
-   if(!opened){opened=true;armory.classList.add("open");armory.innerHTML="🚪<small>武器庫・開</small>";bomb.classList.add("visible");status.textContent="🔓 武器庫が開いた！中にエーテル爆弾がある。近づいて回収しよう！";return;}
-   status.textContent="武器庫は開いている。中のエーテル爆弾を回収しよう！";return;
+   if(!hasKey){setStatus("武器庫はロックされている。中央の4つのドクロから鍵を探そう！");return;}
+   if(!opened){opened=true;armory.classList.add("open");armory.innerHTML="🚪<small>武器庫・開</small>";bomb.classList.add("visible");setStatus("🔓 武器庫が開いた！ 中にあるエーテル爆弾を回収しよう！");return;}
+   setStatus("武器庫は開いている。中のエーテル爆弾に近づこう！");return;
   }
-  if(n.kind==="bomb"){
-   if(!opened){status.textContent="武器庫を開けてから回収しよう。";return;}
-   if(!collected){collected=true;bomb.classList.add("collected");status.textContent="💣 エーテル爆弾の実物を回収した！ 4-6クリア！";clearStage();return;}
-   status.textContent="エーテル爆弾は回収済み！";return;
-  }
+  if(n.kind==="bomb"&&opened&&!collected)finish();
  }
- function showScene(){
-  const d=scenes[sceneIndex];
-  $("w4-46-speaker").textContent=d[0];$("w4-46-line").textContent=d[1];
-  $("w4-46-scene").dataset.scene=String(sceneIndex);
-  $("w4-46-next").textContent=sceneIndex===scenes.length-1?"ルールを見る ▶":"次へ ▶";
- }
- function open(){
-  stop();sceneIndex=0;showScene();
-  $("storyWorld46Intro").classList.add("active");$("storyWorld46Intro").setAttribute("aria-hidden","false");
-  $("storyWorld46Rules").classList.remove("active");overlay.classList.remove("active");
- }
- $("w4-46-next").addEventListener("click",()=>{
-  if(sceneIndex<scenes.length-1){sceneIndex++;showScene();return;}
-  $("storyWorld46Intro").classList.remove("active");$("storyWorld46Intro").setAttribute("aria-hidden","true");
-  $("storyWorld46Rules").classList.add("active");$("storyWorld46Rules").setAttribute("aria-hidden","false");
- });
+ function showScene(){const d=scenes[sceneIndex];$("w4-46-speaker").textContent=d[0];$("w4-46-line").textContent=d[1];$("w4-46-scene").dataset.scene=String(sceneIndex);$("w4-46-next").textContent=sceneIndex===scenes.length-1?"ルールを見る ▶":"次へ ▶";}
+ function open(){stopAll();sceneIndex=0;showScene();intro.classList.add("active");intro.setAttribute("aria-hidden","false");rules.classList.remove("active");overlay.classList.remove("active");}
+ $("w4-46-next").addEventListener("click",()=>{if(sceneIndex<scenes.length-1){sceneIndex++;showScene();return;}intro.classList.remove("active");intro.setAttribute("aria-hidden","true");rules.classList.add("active");rules.setAttribute("aria-hidden","false");});
  $("w4-46-start").addEventListener("click",()=>{
-  $("storyWorld46Rules").classList.remove("active");$("storyWorld46Rules").setAttribute("aria-hidden","true");
-  x=50;y=72;hasKey=false;opened=false;collected=false;
-  armory.classList.remove("open");armory.innerHTML="🗄️<small>武器庫</small>";
-  bomb.classList.remove("visible","collected");
-  room.querySelectorAll(".w4-46-skull").forEach(el=>el.classList.remove("found"));
-  draw();status.textContent="WASD / 方向キーで移動、スペースキーで調べる";
-  overlay.classList.add("active");overlay.setAttribute("aria-hidden","false");room.focus();start();
+  rules.classList.remove("active");rules.setAttribute("aria-hidden","true");x=50;y=72;hasKey=false;opened=false;collected=false;keySkull=Math.floor(Math.random()*4);
+  armory.classList.remove("open");armory.innerHTML="🗄️<small>武器庫</small>";bomb.classList.remove("visible","collected");
+  room.querySelectorAll(".w4-46-skull").forEach(el=>el.classList.remove("found","checked"));
+  draw();setStatus("WASD / 方向キーで移動、スペースキーで調べる");$("w4-46-start").textContent="謎解きスタート！";
+  overlay.classList.add("active");overlay.setAttribute("aria-hidden","false");room.focus();startMove();startTimer();
  });
- function close(){stop();overlay.classList.remove("active");overlay.setAttribute("aria-hidden","true");}
- window.openStoryWorld46=open;
- $("w4-46-exit").addEventListener("click",close);
- room.querySelectorAll(".w4-46-skull").forEach(el=>el.addEventListener("click",()=>{
-  const id=Number(el.dataset.skull);x=[29,43,57,71][id];y=49;draw();interact();
- }));
- armory.addEventListener("click",()=>{x=50;y=88;draw();interact();});
- bomb.addEventListener("click",()=>{x=50;y=73;draw();interact();});
- document.addEventListener("keydown",e=>{
-  if(!overlay.classList.contains("active"))return;
-  const k=e.key.toLowerCase();
-  if(dirs[k]){e.preventDefault();keys.add(k);start();return;}
-  if(e.code==="Space"){e.preventDefault();interact();}
-  if(e.key==="Escape"){e.preventDefault();close();}
- },true);
- document.addEventListener("keyup",e=>{keys.delete(e.key.toLowerCase());});
- window.addEventListener("blur",stop);
+ function close(){stopAll();overlay.classList.remove("active");overlay.setAttribute("aria-hidden","true");}
+ window.openStoryWorld46=open;$("w4-46-exit").addEventListener("click",close);
+ room.querySelectorAll(".w4-46-skull").forEach(el=>el.addEventListener("click",()=>{const id=Number(el.dataset.skull);x=skullX[id];y=skullY;draw();interact();}));
+ armory.addEventListener("click",()=>{x=50;y=88;draw();interact();});bomb.addEventListener("click",()=>{x=50;y=73;draw();interact();});
+ document.addEventListener("keydown",e=>{if(!overlay.classList.contains("active"))return;const k=e.key.toLowerCase();if(dirs[k]){e.preventDefault();keys.add(k);startMove();return;}if(e.code==="Space"){e.preventDefault();interact();}if(e.key==="Escape"){e.preventDefault();close();}},true);
+ document.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));window.addEventListener("blur",stopMove);
 })();
 </script>

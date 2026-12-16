@@ -78,6 +78,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; background: #222; }
 #drawCanvas { background: #fff; touch-action: none; cursor: crosshair; }
 #draw { position: relative; padding: 20px; }
 #gearBtn { position: absolute; right: 8px; top: 8px; font-size: 24px; padding: 6px; }
+#questLockedBtn { position:absolute; right:8px; top:58px; min-width:42px; min-height:38px; padding:5px 8px; border:1px solid #64748b; border-radius:7px; background:#374151; color:#9ca3af; filter:grayscale(1); opacity:.65; font-size:22px; cursor:not-allowed; box-shadow:none; }
 #hushBtn { position: fixed; right: 54px; top: 8px; font-size: 24px; padding: 6px; z-index: 310; }
 #achievementLockBtn { position: fixed; right: 146px; top: 8px; font-size: 24px; padding: 6px; z-index: 310; }
 #christmasRewardBtn { position: fixed; right: 192px; top: 8px; font-size: 24px; padding: 6px; z-index: 310; filter: grayscale(1); opacity: .72; }
@@ -2925,6 +2926,7 @@ body.mobile-mode #draw:not(.hidden) > br {
   body.mobile-mode #draw:not(.hidden) #gearBtn {
     display: none !important;
   }
+  body.mobile-mode #draw:not(.hidden) #questLockedBtn { display:none !important; }
 
   /* 戦闘画面：900x500マップ全体を画面内に収める */
   body.mobile-mode #gameArea {
@@ -5273,6 +5275,7 @@ body {
   </div>
   <h2>狙う武器を選択して描こう！</h2>
   <button id="gearBtn" title="キー設定">⚙️</button>
+  <button id="questLockedBtn" type="button" title="クエスト（準備中）" aria-label="クエスト（準備中）" disabled>📋</button>
   <div class="weapon-select-row">
     <div class="weapon-select-box">
       <p style="margin-bottom:8px; font-size:14px;"><b>【狙う武器を選択（ガイド付き）】</b></p>

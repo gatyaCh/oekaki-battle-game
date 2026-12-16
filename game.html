@@ -16362,18 +16362,18 @@ body #adminAbuseAbilityHUD{
   {id:"minutes",name:"合計プレイ時間",goal:120,reward:[["ticket","randomSkin",1]],rewardText:"🎁 スキンランダム解除チケット×1"}
  ];
  const $=id=>document.getElementById(id),now=()=>Date.now();
- const dayKey=()=>{const d=new Date(now()-9*3600000);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");};
- const dayStart=()=>{const d=new Date(now()-9*3600000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),9)+9*3600000;};
- const weekStart=()=>{const d=new Date(now()-9*3600000);const wd=d.getUTCDay();const diff=(wd+6)%7;return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-diff,9)+9*3600000;};
- const keyDate=t=>{const d=new Date(t-9*3600000);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");};
+ const dayKey=()=>{const d=new Date(now()+9*3600000);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");};
+ const dayStart=()=>{const d=new Date(now()+9*3600000);let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());if(d.getUTCHours()<9)t-=86400000;return t;};
+ const weekStart=()=>{const d=new Date(now()+9*3600000);let diff=(d.getUTCDay()+6)%7;let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-diff);if(d.getUTCDay()===1&&d.getUTCHours()<9)t-=7*86400000;return t;};
+ const keyDate=t=>{const d=new Date(t+9*3600000);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");};
  function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){return {};}}
  let state=load();
  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
  function pick(pool,n,seed){const a=pool.slice();let x=seed>>>0;for(let i=a.length-1;i>0;i--){x=(x*1664525+1013904223)>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,n).map(q=>q.id);}
  function ensure(){
   const dk=keyDate(dayStart());
-  if(state.dailyKey!==dk){state.dailyKey=dk;state.dailyIds=pick(dailyPool,3,Number(String(now()).slice(-9)));state.dailyProgress={};state.dailyClaimed=[];state.dailyLoginDays=[];}
-  if(now()>=WEEK_START){const wk=keyDate(weekStart());if(state.weekKey!==wk){state.weekKey=wk;state.weekIds=pick(weeklyPool,5,Number(String(now()).slice(-9))+7);state.weekProgress={};state.weekClaimed=[];state.weekLoginDays=[];}}
+  if(state.dailyKey!==dk){state.dailyKey=dk;state.dailyIds=pick(dailyPool,3,Number(String(now()).slice(-9)));state.dailyProgress={};state.dailyClaimed=[];state.dailyLoginDays=[];state.allClearClaimed=false;}
+  if(now()>=WEEK_START){const wk=keyDate(weekStart());if(state.weekKey!==wk){state.weekKey=wk;state.weekIds=pick(weeklyPool,5,Number(String(now()).slice(-9))+7);state.weekProgress={};state.weekClaimed=[];state.weekLoginDays=[];state.allClearClaimed=false;}}
   save();
  }
  function add(id,n=1){ensure();const val=Math.max(0,Number(n)||0);if(!val)return;state.dailyProgress[id]=(Number(state.dailyProgress[id])||0)+val;if(now()>=WEEK_START)state.weekProgress[id]=(Number(state.weekProgress[id])||0)+val;save();}
@@ -16395,11 +16395,11 @@ body #adminAbuseAbilityHUD{
  $("questFeatureModal").addEventListener("click",e=>{if(e.target===$("questFeatureModal"))$("questFeatureModal").classList.add("hidden");});
  $("questFeatureCard").addEventListener("click",e=>{const b=e.target.closest("[data-q-claim]");if(b)claim(b.dataset.qClaim,b.dataset.qWeek==="1");});
  $("questFeatureAllClearClaim").addEventListener("click",()=>{if(!allDone()||state.allClearClaimed)return;window.addMADiamonds?.(7);window.addCampusGold?.(1300);state.allClearClaimed=true;save();render();});
- const wrap=(name,fn)=>{const old=window[name];if(typeof old!=="function")return;window[name]=function(...args){const before=typeof window.coins!=="undefined"?Number(window.coins):0;const out=old.apply(this,args);try{fn(args,out,before);}catch(e){}return out;};};
+ const wrap=(name,fn)=>{const old=window[name];if(typeof old!=="function")return;window[name]=function(...args){const before=typeof coins!=="undefined"?Number(coins):0;const hpBefore=typeof enemy!=="undefined"?Number(enemy.hp):null;const target=args[0];const minionHpBefore=target&&typeof target.hp!=="undefined"?Number(target.hp):null;const out=old.apply(this,args);try{fn(args,out,before,{hpBefore,hpAfter:typeof enemy!=="undefined"?Number(enemy.hp):null,minionHpBefore,minionHpAfter:target&&typeof target.hp!=="undefined"?Number(target.hp):null});}catch(e){}return out;};};
  wrap("startCountdown",()=>{add("play",1);});
  wrap("showResult",args=>{if(args[0]===true)add("wins",1);});
- wrap("damageEnemy",args=>{add("damage",Math.max(0,Number(args[0])||0));});
- wrap("damageMinion",args=>{add("damage",Math.max(0,Number(args[1])||0));});
+ wrap("damageEnemy",(args,out,before,ctx)=>{if(ctx.hpBefore!==null&&ctx.hpAfter!==null)add("damage",Math.max(0,ctx.hpBefore-ctx.hpAfter));});
+ wrap("damageMinion",(args,out,before,ctx)=>{if(ctx.minionHpBefore!==null&&ctx.minionHpAfter!==null)add("damage",Math.max(0,ctx.minionHpBefore-ctx.minionHpAfter));});
  wrap("attack",()=>add("attacks",1));
  wrap("nextStage",()=>add("clears",1));
  wrap("buyUpgrade",()=>add("upgrades",1));
@@ -16409,7 +16409,7 @@ body #adminAbuseAbilityHUD{
  const skinGrid=$("skinGrid");if(skinGrid)skinGrid.addEventListener("click",e=>{if(e.target.closest(".skin-card"))add("skins",1);});
  addLogin();
  let lastCoins=0,lastTick=now();
- setInterval(()=>{ensure();const area=$("gameArea");const active=area&&!area.classList.contains("hidden")&&!window.gameOver&&!window.stageClear;if(active){const current=Number(window.coins)||0;if(current>lastCoins)add("gold",current-lastCoins);add("minutes",1/60);}lastCoins=Number(window.coins)||0;lastTick=now();if(!$("questFeatureModal").classList.contains("hidden"))render();},1000);
+ setInterval(()=>{ensure();const area=$("gameArea");const active=area&&!area.classList.contains("hidden")&&!gameOver&&!stageClear;if(active){const current=typeof coins!=="undefined"?(Number(coins)||0):0;if(current>lastCoins)add("gold",current-lastCoins);add("minutes",1/60);}lastCoins=typeof coins!=="undefined"?(Number(coins)||0):0;lastTick=now();if(!$("questFeatureModal").classList.contains("hidden"))render();},1000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){ensure();addLogin();if(!$("questFeatureModal").classList.contains("hidden"))render();}});
  ensure();render();
 })();

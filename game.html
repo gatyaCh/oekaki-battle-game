@@ -16300,6 +16300,7 @@ body #adminAbuseAbilityHUD{
 </script>
 
 <style id="quest-feature-style">
+#questLockedBtn{position:fixed!important;top:max(8px,env(safe-area-inset-top))!important;right:max(238px,calc(238px + env(safe-area-inset-right)))!important;left:auto!important;bottom:auto!important;z-index:2147483100!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;min-width:42px;min-height:38px;padding:5px 8px;border:1px solid #93c5fd;border-radius:7px;background:linear-gradient(135deg,#1d4ed8,#1e40af);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 2px 10px #1d4ed866}
 #questFeatureModal{position:fixed;inset:0;z-index:2147483200;background:#020617eF;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 #questFeatureModal.hidden{display:none!important}
 #questFeatureCard{width:min(100%,980px);max-height:92vh;overflow:auto;box-sizing:border-box;padding:18px;border:2px solid #94a3b8;border-radius:18px;background:linear-gradient(145deg,#172554,#111827 70%);color:#f8fafc;box-shadow:0 16px 55px #000b}
@@ -16320,6 +16321,7 @@ body #adminAbuseAbilityHUD{
 #questFeatureClose{display:block;margin:12px auto 0;padding:9px 24px;border:1px solid #94a3b8;border-radius:9px;background:#334155;color:white;font-weight:900}
 @media(max-width:640px){#questFeatureCard{padding:10px}#questFeatureColumns{grid-template-columns:1fr} .quest-feature-placeholder{min-height:100px;font-size:42px}}
 </style>
+<button id="questLockedBtn" type="button" title="クエスト" aria-label="クエスト" onclick="(function(){var m=document.getElementById('questFeatureModal');if(!m)return;m.classList.remove('hidden');m.style.setProperty('display','flex','important');if(typeof window.renderQuestFeature==='function')window.renderQuestFeature();})()">📋</button>
 <div id="questFeatureModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="questFeatureTitle">
  <div id="questFeatureCard">
   <h2 id="questFeatureTitle">📋 クエスト</h2>
@@ -16386,6 +16388,7 @@ body #adminAbuseAbilityHUD{
   else{weekly.className="";weekly.innerHTML=listHtml(state.weekIds||[],weeklyPool,true);}
   const btn=$("questFeatureAllClearClaim");const done=allDone();const got=!!state.allClearClaimed;btn.disabled=!done||got;btn.textContent=got?"全クリア報酬 受け取り済み":done?"🎉 💎×7 ＆ ゴールド1,300Gを受け取る":"全クエスト達成で受け取り可能";
  }
+ window.renderQuestFeature=render;
  function grant(q){for(const r of q.reward){if(r[0]==="gold")window.addCampusGold?.(r[1]);else if(r[0]==="diamond")window.addMADiamonds?.(r[1]);else if(r[0]==="ticket")window.addQuestTicket?.(r[1],r[2]);}}
  function claim(id,weekly){ensure();const pool=weekly?weeklyPool:dailyPool,ids=weekly?state.weekIds:state.dailyIds,q=pool.find(x=>x.id===id);if(!q||!ids?.includes(id)||progress(id,weekly)<q.goal)return;const prop=weekly?"weekClaimed":"dailyClaimed";state[prop]=state[prop]||[];if(state[prop].includes(id))return;grant(q);state[prop].push(id);save();render();}
  $("questFeatureClose").addEventListener("click",()=>$("questFeatureModal").classList.add("hidden"));

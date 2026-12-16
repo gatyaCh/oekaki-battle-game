@@ -16408,7 +16408,7 @@ body #adminAbuseAbilityHUD{
  const skinGrid=$("skinGrid");if(skinGrid)skinGrid.addEventListener("click",e=>{if(e.target.closest(".skin-card"))add("skins",1);});
  addLogin();
  let lastCoins=0,lastTick=now();
- setInterval(()=>{ensure();const area=$("gameArea");const active=area&&!area.classList.contains("hidden")&&!gameOver&&!stageClear;if(active){const current=typeof coins!=="undefined"?(Number(coins)||0):0;if(current>lastCoins)add("gold",current-lastCoins);add("minutes",1/60);}lastCoins=typeof coins!=="undefined"?(Number(coins)||0):0;lastTick=now();if(!$("questFeatureModal").classList.contains("hidden"))render();},1000);
+ setInterval(()=>{ensure();addLogin();const area=$("gameArea");const active=area&&!area.classList.contains("hidden")&&!gameOver&&!stageClear;if(active){const current=typeof coins!=="undefined"?(Number(coins)||0):0;if(current>lastCoins)add("gold",current-lastCoins);add("minutes",1/60);}lastCoins=typeof coins!=="undefined"?(Number(coins)||0):0;lastTick=now();if(!$("questFeatureModal").classList.contains("hidden"))render();},1000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){ensure();addLogin();if(!$("questFeatureModal").classList.contains("hidden"))render();}});
  ensure();render();
 })();

@@ -15888,11 +15888,34 @@ body #adminAbuseAbilityHUD{
  box-shadow:0 -8px 24px #38bdf844,inset 0 10px 20px #94a3b833;
 }
 #w5Game .w5-scene .w5-stars{display:none!important;}
+
+/* From the "glad you came this far" line, show the rocket flying through warp space
+   continuously until the portal-closing animation has finished. */
+#w5Game .w5-scene[data-warp-flight="true"]{
+ background:radial-gradient(ellipse at 52% 44%,#164e63 0%,#09243b 38%,#020713 78%)!important;
+}
+#w5Game .w5-scene[data-warp-flight="true"] .w5-rocket{
+ display:block!important;left:12%!important;top:43%!important;z-index:7!important;
+ opacity:1!important;filter:drop-shadow(0 0 18px #7dd3fc);
+ animation:w5RocketLeftFlight 1.8s ease-in-out infinite alternate!important;
+}
+#w5Game .w5-scene[data-warp-flight="true"] .w5-hero,
+#w5Game .w5-scene[data-warp-flight="true"] .w5-fairy{opacity:0!important;display:none!important;}
+#w5Game .w5-scene[data-warp-flight="true"] .w5-flight-portal{
+ display:block;position:absolute;z-index:6;right:8%;top:22%;width:18%;height:55%;
+ border:8px solid #22d3ee;border-radius:50%;transform:rotate(12deg);
+ box-shadow:0 0 24px #22d3ee, inset 0 0 28px #22d3ee,0 0 70px #38bdf866;
+ animation:w5PortalGrow 2.4s ease-in-out infinite alternate;
+}
+#w5Game .w5-scene[data-warp-flight="true"] .w5-flight-portal.closing{
+ animation:w5PortalShut 1.45s ease-in forwards;
+}
+#w5Game .w5-flight-portal{display:none;}
 </style>
 <div id="w5Game" aria-hidden="true">
  <section class="w5-shell">
   <div class="w5-head"><span id="w5-stage-title">WORLD 5　最終章</span><span id="w5-stage-count">5-1</span></div>
-  <div class="w5-scene" id="w5-cinematic-scene"><div class="w5-stars"></div><div class="w5-rocket">🚀</div><div class="w5-hero" aria-hidden="true"></div><div class="w5-fairy">🧚</div><div class="w5-haze"></div><div class="w5-rocket-cargo" aria-hidden="true"><span>📦</span><span>🔋</span><span>💠</span></div><div class="w5-rocket-weapon" aria-hidden="true">🔫</div><div class="w5-escape-pod" id="w5-escape-pod" aria-hidden="true">🛸<span class="w5-pod-crew">🧑‍🚀</span></div><div class="w5-boss-reveal" id="w5-boss-reveal" hidden>⬛</div><div class="w5-scene-props" id="w5-scene-props" aria-hidden="true"></div></div>
+  <div class="w5-scene" id="w5-cinematic-scene"><div class="w5-flight-portal" id="w5-flight-portal" aria-hidden="true"></div><div class="w5-stars"></div><div class="w5-rocket">🚀</div><div class="w5-hero" aria-hidden="true"></div><div class="w5-fairy">🧚</div><div class="w5-haze"></div><div class="w5-rocket-cargo" aria-hidden="true"><span>📦</span><span>🔋</span><span>💠</span></div><div class="w5-rocket-weapon" aria-hidden="true">🔫</div><div class="w5-escape-pod" id="w5-escape-pod" aria-hidden="true">🛸<span class="w5-pod-crew">🧑‍🚀</span></div><div class="w5-boss-reveal" id="w5-boss-reveal" hidden>⬛</div><div class="w5-scene-props" id="w5-scene-props" aria-hidden="true"></div></div>
   <div id="w5-comms" class="w5-comms" hidden><b>📡 同僚からの通信</b><span id="w5-comms-text"></span></div>
   <div class="w5-dialog"><small id="w5-speaker">ナレーション</small><p id="w5-line"></p></div>
   <div class="w5-status" id="w5-status" aria-live="polite"></div>
@@ -16027,11 +16050,11 @@ body #adminAbuseAbilityHUD{
  ["同僚","「よかった、、、今からワープホールを出すから近くのワープポイントに向かってくれ！」"],
  ["主人公","「わかった！これで全部終わったのか、、、」"]
  ];
- let list=[],idx=0,textGlitchTimer=0,commsTimer=0,mode="dialog",moveKeys=new Set(),gameFrame=0,lastFrame=0,playerX=50,playerY=80,attackTimer=0,attackReady=true,hp=20,phase="dodge",lives=3,creditsTimer=0,creditsStart=0,creditInterval=0,shots=[],hazards=[],dodgeSeconds=30,lastDamage=0,active=false,hazardSpawnTimer=0,hazardSpawnCount=0,hazeAbsorbed=false,survivorSacrificed=false,absorptionActive=false;
+ let list=[],idx=0,textGlitchTimer=0,commsTimer=0,mode="dialog",moveKeys=new Set(),gameFrame=0,lastFrame=0,playerX=50,playerY=80,attackTimer=0,attackReady=true,hp=20,phase="dodge",lives=3,creditsTimer=0,creditsStart=0,creditInterval=0,shots=[],hazards=[],dodgeSeconds=30,lastDamage=0,active=false,hazardSpawnTimer=0,hazardSpawnCount=0,hazeAbsorbed=false,survivorSacrificed=false,absorptionActive=false,warpFlightCloseTimer=0;
  const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
  const retryBtn=document.getElementById("w5-dodge-retry");
  const dialogBox=document.querySelector("#w5Game .w5-dialog");
- function setLine(pair){clearTimeout(textGlitchTimer);clearTimeout(commsTimer);next.disabled=false;speaker.textContent=pair[0];line.textContent=pair[1];if((pair[1]||"").includes("エーテルを吸い込み始めた")){absorptionActive=true;hazeAbsorbed=true;}let kind=pair[2]||visualKindFor(pair);if(absorptionActive)kind="sacrifice";else if(hazeAbsorbed&&(pair[0]==="ブラック・ヘイズ"||pair[0]==="ミラー・クエル"))kind="haze-defeated";if((pair[1]||"").includes("取り付けが終わった")||(pair[1]||"").includes("ロケットへ取り付けた"))scene.dataset.equipped="true";setScene(kind);choreograph(pair,kind);if((pair[1]||"").includes("ダイダの体がまばゆい光に包まれる"))survivorSacrificed=true;if(pair[0]==="同僚"){const panel=$("w5-comms"),msg=$("w5-comms-text");if(panel&&msg){msg.textContent=pair[1];panel.hidden=false;commsTimer=setTimeout(()=>{panel.hidden=true;},5200);}}if(pair[0]==="ブラック・ヘイズ"&&pair[1].includes("ダ、、イ、、ダ")){next.disabled=true;textGlitchTimer=setTimeout(()=>{if(mode==="dialog"&&list[idx]===pair){speaker.textContent="ミラー・クエル";line.textContent="「ダイダ……？」";next.disabled=false;}},3000);}}
+ function setLine(pair){clearTimeout(textGlitchTimer);clearTimeout(commsTimer);next.disabled=false;speaker.textContent=pair[0];line.textContent=pair[1];const sceneText=pair[1]||"";if(sceneText.includes("てか、ここまでついてきてよかったの？")){clearTimeout(warpFlightCloseTimer);scene.dataset.warpFlight="true";const gate=$("w5-flight-portal");if(gate)gate.classList.remove("closing");}if(sceneText.includes("ワープホール閉鎖")){const gate=$("w5-flight-portal");if(gate)gate.classList.add("closing");clearTimeout(warpFlightCloseTimer);warpFlightCloseTimer=setTimeout(()=>{scene.dataset.warpFlight="false";if(gate)gate.classList.remove("closing");},1550);}if((pair[1]||"").includes("エーテルを吸い込み始めた")){absorptionActive=true;hazeAbsorbed=true;}let kind=pair[2]||visualKindFor(pair);if(absorptionActive)kind="sacrifice";else if(hazeAbsorbed&&(pair[0]==="ブラック・ヘイズ"||pair[0]==="ミラー・クエル"))kind="haze-defeated";if((pair[1]||"").includes("取り付けが終わった")||(pair[1]||"").includes("ロケットへ取り付けた"))scene.dataset.equipped="true";setScene(kind);choreograph(pair,kind);if((pair[1]||"").includes("ダイダの体がまばゆい光に包まれる"))survivorSacrificed=true;if(pair[0]==="同僚"){const panel=$("w5-comms"),msg=$("w5-comms-text");if(panel&&msg){msg.textContent=pair[1];panel.hidden=false;commsTimer=setTimeout(()=>{panel.hidden=true;},5200);}}if(pair[0]==="ブラック・ヘイズ"&&pair[1].includes("ダ、、イ、、ダ")){next.disabled=true;textGlitchTimer=setTimeout(()=>{if(mode==="dialog"&&list[idx]===pair){speaker.textContent="ミラー・クエル";line.textContent="「ダイダ……？」";next.disabled=false;}},3000);}}
  function show(){root.classList.add("active");root.setAttribute("aria-hidden","false");active=true;scene.hidden=false;const c=$("w5-comms");if(c)c.hidden=true;}
  function hide(){clearTimeout(textGlitchTimer);clearTimeout(commsTimer);const c=$("w5-comms");if(c)c.hidden=true;stopGame();clearInterval(creditInterval);root.classList.remove("active");root.setAttribute("aria-hidden","true");active=false;}
  function visualKindFor(pair){

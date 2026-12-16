@@ -16059,7 +16059,7 @@ body #adminAbuseAbilityHUD{
  const rocket=scene.querySelector(".w5-rocket"),hero=scene.querySelector(".w5-hero"),fairy=scene.querySelector(".w5-fairy");
  if(rocket){rocket.style.opacity="1";rocket.style.transform="scaleX(-1)";rocket.style.animation=kind==="escape-pod"?"w5ShipDriftLeft 3.6s ease-in forwards":"w5RocketLeftFlight 2.2s ease-in-out infinite alternate";}
  if(hero){hero.style.opacity="1";hero.style.animation="";}
- if(fairy){fairy.style.opacity=(survivorSacrificed||["haze-defeated","escape-pod","restored"].includes(kind))?"0":"1";fairy.style.animation="";}
+ if(fairy){fairy.style.opacity=(!survivorSacrificed&&["survivor","sacrifice"].includes(kind))?"1":"0";fairy.style.animation="";}
  scene.dataset.action="idle";
  if(t.includes("通信")||n==="同僚")scene.dataset.action="radio";
  else if(t.includes("振り向く"))scene.dataset.action="turn";

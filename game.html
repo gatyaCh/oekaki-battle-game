@@ -4004,6 +4004,14 @@ html.christmas-season,body.christmas-season{
 .w5-dodge-haze.active{animation:w5DodgeHazeApproach 5s ease-in-out forwards;}
 @keyframes w5WarpFieldFlow{to{transform:rotate(360deg) scale(1.12)}}
 @keyframes w5DodgeHazeApproach{0%{right:-28%;opacity:0;transform:scale(.45)}18%{opacity:.9}65%{right:20%;opacity:1;transform:scale(1.15)}100%{right:12%;opacity:1;transform:scale(1.35)}}
+
+/* World 5 crew visibility and left-facing rocket */
+#w5Game .w5-scene .w5-rocket{transform:scaleX(-1);}
+#w5Game .w5-scene .w5-pod-crew{position:absolute;left:42%;top:18%;font-size:.48em;transform:scaleX(-1);filter:drop-shadow(0 0 8px #bae6fd);opacity:0;}
+#w5Game .w5-scene[data-kind="escape-pod"] .w5-pod-crew{opacity:1;}
+#w5Game .w5-scene[data-kind="escape-pod"] .w5-hero,#w5Game .w5-scene[data-kind="escape-pod"] .w5-fairy{opacity:0!important;}
+@keyframes w5RocketLeftFlight{from{transform:translate(10px,-2px) scaleX(-1)}to{transform:translate(-18px,-10px) scaleX(-1)}}
+@keyframes w5ShipDriftLeft{to{transform:translate(-14vw,5vh) rotate(9deg) scaleX(-1);opacity:.45}}
 </style>
 
 
@@ -15865,7 +15873,7 @@ body #adminAbuseAbilityHUD{
 <div id="w5Game" aria-hidden="true">
  <section class="w5-shell">
   <div class="w5-head"><span id="w5-stage-title">WORLD 5　最終章</span><span id="w5-stage-count">5-1</span></div>
-  <div class="w5-scene" id="w5-cinematic-scene"><div class="w5-stars"></div><div class="w5-rocket">🚀</div><div class="w5-hero" aria-hidden="true"></div><div class="w5-fairy">🧚</div><div class="w5-haze"></div><div class="w5-rocket-cargo" aria-hidden="true"><span>📦</span><span>🔋</span><span>💠</span></div><div class="w5-rocket-weapon" aria-hidden="true">🔫</div><div class="w5-escape-pod" id="w5-escape-pod" aria-hidden="true">🛸</div><div class="w5-boss-reveal" id="w5-boss-reveal" hidden>⬛</div><div class="w5-scene-props" id="w5-scene-props" aria-hidden="true"></div></div>
+  <div class="w5-scene" id="w5-cinematic-scene"><div class="w5-stars"></div><div class="w5-rocket">🚀</div><div class="w5-hero" aria-hidden="true"></div><div class="w5-fairy">🧚</div><div class="w5-haze"></div><div class="w5-rocket-cargo" aria-hidden="true"><span>📦</span><span>🔋</span><span>💠</span></div><div class="w5-rocket-weapon" aria-hidden="true">🔫</div><div class="w5-escape-pod" id="w5-escape-pod" aria-hidden="true">🛸<span class="w5-pod-crew">🧑‍🚀</span></div><div class="w5-boss-reveal" id="w5-boss-reveal" hidden>⬛</div><div class="w5-scene-props" id="w5-scene-props" aria-hidden="true"></div></div>
   <div id="w5-comms" class="w5-comms" hidden><b>📡 同僚からの通信</b><span id="w5-comms-text"></span></div>
   <div class="w5-dialog"><small id="w5-speaker">ナレーション</small><p id="w5-line"></p></div>
   <div class="w5-status" id="w5-status" aria-live="polite"></div>
@@ -15980,6 +15988,7 @@ body #adminAbuseAbilityHUD{
  ["主人公","「待ってくれ！他に方法が！」"],
  ["生き残りの人","「これしか方法はない」"],
  ["主人公","「まて！動け！ロケット動いてくれ！」"],
+ ["生き残りの人","「私がヘイズを止める。みんなは逃げて！」","survivor"],
  ["ナレーション","ダイダがブラック・ヘイズへ向かう。彼女の体から光があふれ、ヘイズの中にあるエーテルを吸い込み始めた。黒い煙も、ヘイズ自身も、その光へ引き寄せられていく。"],
  ["ブラック・ヘイズ","「ｶﾞｱｱｱｱｱｰｰｰｰ！！」"],
  ["主人公","「あれはなにをしてるんだ、、、」"],
@@ -15999,11 +16008,11 @@ body #adminAbuseAbilityHUD{
  ["同僚","「よかった、、、今からワープホールを出すから近くのワープポイントに向かってくれ！」"],
  ["主人公","「わかった！これで全部終わったのか、、、」"]
  ];
- let list=[],idx=0,textGlitchTimer=0,commsTimer=0,mode="dialog",moveKeys=new Set(),gameFrame=0,lastFrame=0,playerX=50,playerY=80,attackTimer=0,attackReady=true,hp=20,phase="dodge",lives=3,creditsTimer=0,creditsStart=0,creditInterval=0,shots=[],hazards=[],dodgeSeconds=30,lastDamage=0,active=false,hazardSpawnTimer=0,hazardSpawnCount=0,hazeAbsorbed=false,survivorSacrificed=false;
+ let list=[],idx=0,textGlitchTimer=0,commsTimer=0,mode="dialog",moveKeys=new Set(),gameFrame=0,lastFrame=0,playerX=50,playerY=80,attackTimer=0,attackReady=true,hp=20,phase="dodge",lives=3,creditsTimer=0,creditsStart=0,creditInterval=0,shots=[],hazards=[],dodgeSeconds=30,lastDamage=0,active=false,hazardSpawnTimer=0,hazardSpawnCount=0,hazeAbsorbed=false,survivorSacrificed=false,absorptionActive=false;
  const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
  const retryBtn=document.getElementById("w5-dodge-retry");
  const dialogBox=document.querySelector("#w5Game .w5-dialog");
- function setLine(pair){clearTimeout(textGlitchTimer);clearTimeout(commsTimer);next.disabled=false;speaker.textContent=pair[0];line.textContent=pair[1];let kind=pair[2]||visualKindFor(pair);if(hazeAbsorbed&&(pair[0]==="ブラック・ヘイズ"||pair[0]==="ミラー・クエル"))kind="haze-defeated";if((pair[1]||"").includes("取り付けが終わった")||(pair[1]||"").includes("ロケットへ取り付けた"))scene.dataset.equipped="true";setScene(kind);choreograph(pair,kind);if((pair[1]||"").includes("エーテルを吸い込み始めた"))hazeAbsorbed=true;if((pair[1]||"").includes("ダイダの体がまばゆい光に包まれる"))survivorSacrificed=true;if(pair[0]==="同僚"){const panel=$("w5-comms"),msg=$("w5-comms-text");if(panel&&msg){msg.textContent=pair[1];panel.hidden=false;commsTimer=setTimeout(()=>{panel.hidden=true;},5200);}}if(pair[0]==="ブラック・ヘイズ"&&pair[1].includes("ダ、、イ、、ダ")){next.disabled=true;textGlitchTimer=setTimeout(()=>{if(mode==="dialog"&&list[idx]===pair){speaker.textContent="ミラー・クエル";line.textContent="「ダイダ……？」";next.disabled=false;}},3000);}}
+ function setLine(pair){clearTimeout(textGlitchTimer);clearTimeout(commsTimer);next.disabled=false;speaker.textContent=pair[0];line.textContent=pair[1];if((pair[1]||"").includes("エーテルを吸い込み始めた")){absorptionActive=true;hazeAbsorbed=true;}let kind=pair[2]||visualKindFor(pair);if(absorptionActive)kind="sacrifice";else if(hazeAbsorbed&&(pair[0]==="ブラック・ヘイズ"||pair[0]==="ミラー・クエル"))kind="haze-defeated";if((pair[1]||"").includes("取り付けが終わった")||(pair[1]||"").includes("ロケットへ取り付けた"))scene.dataset.equipped="true";setScene(kind);choreograph(pair,kind);if((pair[1]||"").includes("ダイダの体がまばゆい光に包まれる"))survivorSacrificed=true;if(pair[0]==="同僚"){const panel=$("w5-comms"),msg=$("w5-comms-text");if(panel&&msg){msg.textContent=pair[1];panel.hidden=false;commsTimer=setTimeout(()=>{panel.hidden=true;},5200);}}if(pair[0]==="ブラック・ヘイズ"&&pair[1].includes("ダ、、イ、、ダ")){next.disabled=true;textGlitchTimer=setTimeout(()=>{if(mode==="dialog"&&list[idx]===pair){speaker.textContent="ミラー・クエル";line.textContent="「ダイダ……？」";next.disabled=false;}},3000);}}
  function show(){root.classList.add("active");root.setAttribute("aria-hidden","false");active=true;scene.hidden=false;const c=$("w5-comms");if(c)c.hidden=true;}
  function hide(){clearTimeout(textGlitchTimer);clearTimeout(commsTimer);const c=$("w5-comms");if(c)c.hidden=true;stopGame();clearInterval(creditInterval);root.classList.remove("active");root.setAttribute("aria-hidden","true");active=false;}
  function visualKindFor(pair){
@@ -16040,7 +16049,7 @@ body #adminAbuseAbilityHUD{
  if(scene.dataset.equipped==="true")scene.dataset.equipped="true";
  const haze=scene.querySelector(".w5-haze"),fairy=scene.querySelector(".w5-fairy"),pod=$("w5-escape-pod");
  if(haze){const visible=["haze-chase","haze","crack","sacrifice"].includes(kind);haze.style.opacity=visible?(kind==="sacrifice"?"1":"1"):"0";}
- if(fairy){fairy.style.opacity=(survivorSacrificed||["haze-defeated","escape-pod","restored","credits"].includes(kind))?"0":"1";}
+ if(fairy){fairy.style.opacity=(!survivorSacrificed&&["survivor","sacrifice"].includes(kind))?"1":"0";}
  if(pod){pod.style.opacity=(kind==="pod-fuel"||kind==="escape-pod")?"1":"0";pod.style.pointerEvents="none";pod.style.animation=kind==="escape-pod"?"w5PodLaunch 3.6s cubic-bezier(.2,.7,.3,1) forwards":kind==="pod-fuel"?"w5PodFuel 1s ease-in-out infinite alternate":"none";}
  const props=$("w5-scene-props");
  if(props){const art={"recap-title":"","recap-w1":"🪐　☄️　🌍","recap-w2":"🪐　🌎","recap-w3":"🛰️　🚀","recap-w4":"🌑　🌫️","recap-escape":"🌀　🚀","radar":"📡","haze-chase":"","dark-world":"🌑　💎　🌌","warp-space":"","destination":"","warp-close":"","survivor":"🧚","radio":"📡","pilot":"","ship-system":"⚙️","cockpit":"","supplies":"","install":"","crack":"💥","wrecked":"⚡","sacrifice":"✨","haze-defeated":"✨","escape-pod":"🛸","restored":"💠"};props.textContent=art[kind]||"";}
@@ -16048,7 +16057,7 @@ body #adminAbuseAbilityHUD{
   function choreograph(pair,kind){
  const t=pair[1]||"",n=pair[0]||"";
  const rocket=scene.querySelector(".w5-rocket"),hero=scene.querySelector(".w5-hero"),fairy=scene.querySelector(".w5-fairy");
- if(rocket){rocket.style.opacity="1";rocket.style.animation="w5RocketFloat 3s ease-in-out infinite";}
+ if(rocket){rocket.style.opacity="1";rocket.style.transform="scaleX(-1)";rocket.style.animation=kind==="escape-pod"?"w5ShipDriftLeft 3.6s ease-in forwards":"w5RocketLeftFlight 2.2s ease-in-out infinite alternate";}
  if(hero){hero.style.opacity="1";hero.style.animation="";}
  if(fairy){fairy.style.opacity=(survivorSacrificed||["haze-defeated","escape-pod","restored"].includes(kind))?"0":"1";fairy.style.animation="";}
  scene.dataset.action="idle";
@@ -16100,7 +16109,7 @@ body #adminAbuseAbilityHUD{
  document.querySelectorAll("[data-w5-dir]").forEach(btn=>{const k=btn.dataset.w5Dir;btn.addEventListener("pointerdown",e=>{e.preventDefault();moveKeys.add(k);});["pointerup","pointercancel","pointerleave"].forEach(t=>btn.addEventListener(t,()=>moveKeys.delete(k)));});
  window.addEventListener("blur",()=>moveKeys.clear());
  // Dialog progression is centralized here so every segment has an explicit next step.
- next.onclick=()=>{if(mode!=="dialog"||next.disabled)return;idx++;if(idx<list.length){setLine(list[idx]);next.textContent=idx===list.length-1?"続ける ▶":"次へ ▶";return;}if(dialogDone)dialogDone();};
+ next.onclick=()=>{if(mode!=="dialog"||next.disabled)return;if(absorptionActive&&list[idx]&&list[idx][0]==="ミラー・クエル")absorptionActive=false;idx++;if(idx<list.length){setLine(list[idx]);next.textContent=idx===list.length-1?"続ける ▶":"次へ ▶";return;}if(dialogDone)dialogDone();};
  let dialogDone=()=>{};
  function startList(items,done){list=items;idx=0;mode="dialog";dialogDone=done;mini.hidden=true;scene.hidden=false;credits.hidden=true;if(dialogBox)dialogBox.hidden=false;status.hidden=false;dialogActions.hidden=false;setLine(list[0]);next.textContent=list.length===1?"続ける ▶":"次へ ▶";}
  function beginOpening(){hazeAbsorbed=false;survivorSacrificed=false;scene.dataset.equipped="false";stageTitle.textContent="WORLD 5　最終章";stageCount.textContent="5-1";setScene("recap-title");startList(recap,()=>{setScene("warp-space");startList(opening,startDodge);});}

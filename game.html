@@ -78,7 +78,6 @@ button:disabled { opacity: 0.5; cursor: not-allowed; background: #222; }
 #drawCanvas { background: #fff; touch-action: none; cursor: crosshair; }
 #draw { position: relative; padding: 20px; }
 #gearBtn { position: absolute; right: 8px; top: 8px; font-size: 24px; padding: 6px; }
-#questLockedBtn { position:absolute; right:8px; top:58px; min-width:42px; min-height:38px; padding:5px 8px; border:1px solid #93c5fd; border-radius:7px; background:linear-gradient(135deg,#1d4ed8,#1e40af); color:#fff; filter:none; opacity:1; font-size:22px; cursor:pointer; box-shadow:0 2px 10px #1d4ed866; }
 #hushBtn { position: fixed; right: 54px; top: 8px; font-size: 24px; padding: 6px; z-index: 310; }
 #achievementLockBtn { position: fixed; right: 146px; top: 8px; font-size: 24px; padding: 6px; z-index: 310; }
 #christmasRewardBtn { position: fixed; right: 192px; top: 8px; font-size: 24px; padding: 6px; z-index: 310; filter: grayscale(1); opacity: .72; }
@@ -4049,16 +4048,6 @@ html.christmas-season,body.christmas-season{
 @keyframes w5RocketLeftFlight{from{transform:translate(10px,-2px) scaleX(-1)}to{transform:translate(-18px,-10px) scaleX(-1)}}
 @keyframes w5ShipDriftLeft{to{transform:translate(-14vw,5vh) rotate(9deg) scaleX(-1);opacity:.45}}
 
-/* Move the quest shortcut beside the Christmas rewards button. */
-#questLockedBtn{
-  position:fixed !important;
-  top:max(8px,env(safe-area-inset-top)) !important;
-  right:max(238px,calc(238px + env(safe-area-inset-right))) !important;
-  left:auto !important;
-  bottom:auto !important;
-  z-index:10031 !important;
-  pointer-events:auto !important;
-}
 </style>
 <style id="upgrade-shop-price-readability-fix">
 #upgradeShopModal #upgradeShopItems .shop-card .upgrade-price{
@@ -5285,7 +5274,6 @@ body {
   </div>
   <h2>狙う武器を選択して描こう！</h2>
   <button id="gearBtn" title="キー設定">⚙️</button>
-  <button id="questLockedBtn" type="button" title="クエスト" aria-label="クエスト" onclick="document.getElementById('questFeatureModal')?.classList.remove('hidden');">📋</button>
   <div class="weapon-select-row">
     <div class="weapon-select-box">
       <p style="margin-bottom:8px; font-size:14px;"><b>【狙う武器を選択（ガイド付き）】</b></p>
@@ -16400,7 +16388,6 @@ body #adminAbuseAbilityHUD{
  }
  function grant(q){for(const r of q.reward){if(r[0]==="gold")window.addCampusGold?.(r[1]);else if(r[0]==="diamond")window.addMADiamonds?.(r[1]);else if(r[0]==="ticket")window.addQuestTicket?.(r[1],r[2]);}}
  function claim(id,weekly){ensure();const pool=weekly?weeklyPool:dailyPool,ids=weekly?state.weekIds:state.dailyIds,q=pool.find(x=>x.id===id);if(!q||!ids?.includes(id)||progress(id,weekly)<q.goal)return;const prop=weekly?"weekClaimed":"dailyClaimed";state[prop]=state[prop]||[];if(state[prop].includes(id))return;grant(q);state[prop].push(id);save();render();}
- const questButton=$("questLockedBtn"),questModal=$("questFeatureModal");if(questButton&&questModal){document.body.appendChild(questButton);questButton.disabled=false;questButton.removeAttribute("disabled");questButton.title="クエスト";questButton.setAttribute("aria-label","クエスト");questButton.type="button";questButton.style.cssText+=";position:fixed!important;top:max(8px,env(safe-area-inset-top))!important;right:max(238px,calc(238px + env(safe-area-inset-right)))!important;left:auto!important;bottom:auto!important;z-index:2147483647!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;background:linear-gradient(135deg,#1d4ed8,#1e40af)!important;color:#fff!important;";window.__openQuestFeature=function(){questModal.classList.remove("hidden");questModal.style.setProperty("display","flex","important");try{render();}catch(err){console.error("Quest render error",err);}};questButton.onclick=function(e){e.preventDefault();e.stopPropagation();window.__openQuestFeature();};document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#questLockedBtn")){e.preventDefault();e.stopPropagation();window.__openQuestFeature();}},true);}
  $("questFeatureClose").addEventListener("click",()=>$("questFeatureModal").classList.add("hidden"));
  $("questFeatureModal").addEventListener("click",e=>{if(e.target===$("questFeatureModal"))$("questFeatureModal").classList.add("hidden");});
  $("questFeatureCard").addEventListener("click",e=>{const b=e.target.closest("[data-q-claim]");if(b)claim(b.dataset.qClaim,b.dataset.qWeek==="1");});

@@ -4048,6 +4048,17 @@ html.christmas-season,body.christmas-season{
 #w5Game .w5-scene[data-kind="escape-pod"] .w5-hero,#w5Game .w5-scene[data-kind="escape-pod"] .w5-fairy{opacity:0!important;}
 @keyframes w5RocketLeftFlight{from{transform:translate(10px,-2px) scaleX(-1)}to{transform:translate(-18px,-10px) scaleX(-1)}}
 @keyframes w5ShipDriftLeft{to{transform:translate(-14vw,5vh) rotate(9deg) scaleX(-1);opacity:.45}}
+
+/* Move the quest shortcut beside the Christmas rewards button. */
+#questLockedBtn{
+  position:fixed !important;
+  top:max(8px,env(safe-area-inset-top)) !important;
+  right:max(238px,calc(238px + env(safe-area-inset-right))) !important;
+  left:auto !important;
+  bottom:auto !important;
+  z-index:10031 !important;
+  pointer-events:auto !important;
+}
 </style>
 <style id="upgrade-shop-price-readability-fix">
 #upgradeShopModal #upgradeShopItems .shop-card .upgrade-price{

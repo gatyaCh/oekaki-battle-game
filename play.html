@@ -147,6 +147,9 @@
     .calendar-day[aria-pressed="true"] { outline:3px solid #38bdf8; outline-offset:1px; background:#164e63; }
     .calendar-day .crown-mark { font-size:17px; line-height:1; }
     .calendar-day.has-event { border-color:#eab308; background:linear-gradient(145deg,#422006,#292524); }
+    .calendar-day.completed-event { border-color:#22c55e; background:linear-gradient(145deg,#14532d,#166534); box-shadow:0 0 8px rgba(34,197,94,.24); }
+    .calendar-day.completed-event[aria-pressed="true"] { outline:3px solid #86efac; outline-offset:2px; background:linear-gradient(145deg,#166534,#15803d); }
+    .update-status-complete { display:inline-block; margin-top:8px; padding:4px 9px; border-radius:999px; background:#166534; color:#dcfce7; font-weight:800; font-size:13px; }
     .calendar-day.anniversary-event { border:2px solid #e9d5ff; background:linear-gradient(145deg,#6d28d9,#b45309 58%,#f5e6b8); color:#fff; box-shadow:0 0 13px rgba(216,180,254,.42),inset 0 0 10px rgba(255,255,255,.18); }
     .calendar-day.anniversary-event[aria-pressed="true"] { outline:3px solid #fef3c7; outline-offset:2px; background:linear-gradient(145deg,#7c3aed,#d97706 58%,#fff1c2); }
     .update-calendar-detail.anniversary-event { border:1px solid #d8b4fe; background:linear-gradient(135deg,rgba(76,29,149,.72),rgba(120,53,15,.72) 58%,rgba(255,251,235,.12)); box-shadow:0 0 18px rgba(196,181,253,.16); }
@@ -293,8 +296,11 @@
     if(key==="2027-10-24"){
       return {mark:"🎉👑", title:"一周年管理者イベント", description:"一周年を記念した特別管理者イベント！", special:"anniversary"};
     }
+    if(key==="2026-12-14"){
+      return {mark:"⚜️", title:"新ボックス　プライムボックス追加＆📦️削除", description:"新ボックスプライムボックスから💎やゴールドをゲット！これからは📦️の代わりとして使われる！", completed:true};
+    }
     if(key==="2026-12-16"){
-      return {mark:"🌑", title:"明日　ストーリーモードワールド４解放", description:"ついにワールド４実装！最終章一歩手前のストーリーだ！"};
+      return {mark:"🌑", title:"明日　ストーリーモードワールド４解放", description:"ついにワールド４実装！最終章一歩手前のストーリーだ！", completed:true};
     }
     if(key==="2026-12-18"){
       return {mark:"💥", title:"クリティカルヒット追加", description:"一定の確率でダメージがアップする！"};
@@ -302,11 +308,14 @@
     if(key==="2026-12-21"){
       return {mark:"🌌", title:"ストーリーモードワールド５開幕", description:"ついに最終決戦！！"};
     }
+    if(key==="2026-12-07"){
+      return {mark:"📘", title:"チュートリアル更新！", description:"チュートリアルを更新し、今ゲームにあるすべてのものを紹介！", completed:true};
+    }
     if(key==="2026-12-10"){
-      return {mark:"🎰", title:"「ルーレット追加！」", description:"２時間に１回無料で報酬がもらえる機能を実装！"};
+      return {mark:"🎰", title:"「ルーレット追加！」", description:"２時間に１回無料で報酬がもらえる機能を実装！", completed:true};
     }
     if(key==="2026-12-08"){
-      return {mark:"◼️", title:"新属性追加！", description:"新属性　オブシディアンが追加！"};
+      return {mark:"◼️", title:"新属性追加！", description:"新属性　オブシディアンが追加！", completed:true};
     }
     if(date.getFullYear()===2026 && date.getMonth()===11 && date.getDay()===6){
       return {mark:"👑", title:"ADMIN ABUSE", description:"管理者イベントです"};
@@ -345,7 +354,7 @@
       return {mark:"🌈", title:"今週の金曜日に属性ついか！", description:"ガチャを回してほしい属性をゲット！"};
     }
     if(key==="2026-12-09"){
-      return {mark:"🌌", title:"明日の水曜日　ストーリーモード ワールド３解禁", description:"闇の影について明らかに！？そして闇の空間に向かう主人公たち、、、！"};
+      return {mark:"🌌", title:"明日の水曜日　ストーリーモード ワールド３解禁", description:"闇の影について明らかに！？そして闇の空間に向かう主人公たち、、、！", completed:true};
     }
     return null;
   }
@@ -358,7 +367,7 @@
     const event=getUpdateEvent(selectedDate);
     detail.classList.toggle("anniversary-event",!!(event&&event.special==="anniversary"));
     if(event){
-      detail.innerHTML="<h3>"+y+"年"+m+"月"+d+"日（"+weekday+"） "+event.mark+" "+event.title+"</h3><p>"+event.description+"</p>";
+      detail.innerHTML="<h3>"+y+"年"+m+"月"+d+"日（"+weekday+"） "+event.mark+" "+event.title+"</h3><p>"+event.description+"</p>"+(event.completed?"<span class=\"update-status-complete\">✓ 実装完了</span>":"");
     }else{
       detail.innerHTML="<h3>"+y+"年"+m+"月"+d+"日（"+weekday+"）</h3><p>未定</p>";
     }
@@ -390,7 +399,7 @@
       const hasEvent=!!event;
       const btn=document.createElement("button");
       btn.type="button";
-      btn.className="calendar-day"+(hasEvent?" has-event":"")+(event&&event.special==="anniversary"?" anniversary-event":"");
+      btn.className="calendar-day"+(hasEvent?" has-event":"")+(event&&event.completed?" completed-event":"")+(event&&event.special==="anniversary"?" anniversary-event":"");
       btn.dataset.date=dateKey(date);
       btn.setAttribute("aria-pressed",String(selectedDate&&dateKey(selectedDate)===dateKey(date)));
       btn.setAttribute("aria-label",year+"年"+(month+1)+"月"+day+"日"+(hasEvent+""));

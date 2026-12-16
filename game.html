@@ -15869,6 +15869,25 @@ body #adminAbuseAbilityHUD{
 @keyframes w5WeaponFloat{to{transform:translateY(-12px) rotate(-12deg);filter:drop-shadow(0 0 20px #facc15)}}
 @keyframes w5InstallAttach{to{transform:translate(9px,-6px) scale(1.15);filter:drop-shadow(0 0 20px #67e8f9)}}
 @keyframes w5BattleFire{50%{filter:drop-shadow(0 0 28px #facc15) brightness(2);transform:translate(-50%,-50%) scale(1.1)}}
+
+/* World 5: keep the warp-space environment throughout the opening story dialogue.
+   Character/prop choreography still changes by scene; only the old scene backgrounds are removed. */
+#w5Game .w5-scene{
+ background:radial-gradient(ellipse at 52% 44%,#164e63 0%,#09243b 38%,#020713 78%)!important;
+ isolation:isolate;
+}
+#w5Game .w5-scene::before{
+ content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+ background:repeating-linear-gradient(105deg,transparent 0 8%,#7dd3fc18 8.2% 8.5%,transparent 8.8% 17%),radial-gradient(ellipse at 50% 45%,transparent 0 32%,#02061788 78%);
+ animation:w5WarpFlow 2.4s linear infinite;
+}
+#w5Game .w5-scene::after{
+ content:"";position:absolute;z-index:4;left:0;right:0;bottom:0;height:29%;pointer-events:none;
+ border-top:5px solid #64748b;border-radius:50% 50% 0 0/28% 28% 0 0;
+ background:linear-gradient(180deg,#334155 0%,#111827 26%,#020617 100%);
+ box-shadow:0 -8px 24px #38bdf844,inset 0 10px 20px #94a3b833;
+}
+#w5Game .w5-scene .w5-stars{display:none!important;}
 </style>
 <div id="w5Game" aria-hidden="true">
  <section class="w5-shell">

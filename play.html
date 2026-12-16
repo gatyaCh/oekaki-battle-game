@@ -149,6 +149,10 @@
     .calendar-day.has-event { border-color:#eab308; background:linear-gradient(145deg,#422006,#292524); }
     .calendar-day.completed-event { border-color:#22c55e; background:linear-gradient(145deg,#14532d,#166534); box-shadow:0 0 8px rgba(34,197,94,.24); }
     .calendar-day.completed-event[aria-pressed="true"] { outline:3px solid #86efac; outline-offset:2px; background:linear-gradient(145deg,#166534,#15803d); }
+    .calendar-day.postponed-event { border-color:#64748b; background:linear-gradient(145deg,#475569,#334155); color:#cbd5e1; box-shadow:none; }
+    .calendar-day.postponed-event:hover { border-color:#94a3b8; background:linear-gradient(145deg,#64748b,#475569); }
+    .calendar-day.postponed-event[aria-pressed="true"] { outline:3px solid #94a3b8; outline-offset:2px; background:linear-gradient(145deg,#64748b,#475569); }
+    .update-status-postponed { display:inline-block; margin-top:8px; padding:4px 9px; border-radius:999px; background:#475569; color:#e2e8f0; font-weight:800; font-size:13px; }
     .update-status-complete { display:inline-block; margin-top:8px; padding:4px 9px; border-radius:999px; background:#166534; color:#dcfce7; font-weight:800; font-size:13px; }
     .calendar-day.anniversary-event { border:2px solid #e9d5ff; background:linear-gradient(145deg,#6d28d9,#b45309 58%,#f5e6b8); color:#fff; box-shadow:0 0 13px rgba(216,180,254,.42),inset 0 0 10px rgba(255,255,255,.18); }
     .calendar-day.anniversary-event[aria-pressed="true"] { outline:3px solid #fef3c7; outline-offset:2px; background:linear-gradient(145deg,#7c3aed,#d97706 58%,#fff1c2); }
@@ -306,7 +310,7 @@
       return {mark:"📋", title:"クエスト機能の追加！", description:"クエストをクリアして報酬をゲットしよう！"};
     }
     if(key==="2026-12-22"){
-      return {mark:"🎉", title:"ミニADMIN ABUSE", description:"小さいADMIN ABUSEが開催！毎日決まった時間に発動するぞ！"};
+      return {mark:"🎉", title:"ミニADMIN ABUSE（延期）", description:"ミニADMIN ABUSEは延期になりました。開催日は改めてお知らせします！", postponed:true};
     }
     if(key==="2026-12-18"){
       return {mark:"💥", title:"クリティカルヒット追加", description:"一定の確率でダメージがアップする！"};
@@ -373,7 +377,7 @@
     const event=getUpdateEvent(selectedDate);
     detail.classList.toggle("anniversary-event",!!(event&&event.special==="anniversary"));
     if(event){
-      detail.innerHTML="<h3>"+y+"年"+m+"月"+d+"日（"+weekday+"） "+event.mark+" "+event.title+"</h3><p>"+event.description+"</p>"+(event.completed?"<span class=\"update-status-complete\">✓ 実装完了</span>":"");
+      detail.innerHTML="<h3>"+y+"年"+m+"月"+d+"日（"+weekday+"） "+event.mark+" "+event.title+"</h3><p>"+event.description+"</p>"+(event.completed?"<span class=\"update-status-complete\">✓ 実装完了</span>":(event.postponed?"<span class=\"update-status-postponed\">延期</span>":""));
     }else{
       detail.innerHTML="<h3>"+y+"年"+m+"月"+d+"日（"+weekday+"）</h3><p>未定</p>";
     }
@@ -405,7 +409,7 @@
       const hasEvent=!!event;
       const btn=document.createElement("button");
       btn.type="button";
-      btn.className="calendar-day"+(hasEvent?" has-event":"")+(event&&event.completed?" completed-event":"")+(event&&event.special==="anniversary"?" anniversary-event":"");
+      btn.className="calendar-day"+(hasEvent?" has-event":"")+(event&&event.completed?" completed-event":"")+(event&&event.postponed?" postponed-event":"")+(event&&event.special==="anniversary"?" anniversary-event":"");
       btn.dataset.date=dateKey(date);
       btn.setAttribute("aria-pressed",String(selectedDate&&dateKey(selectedDate)===dateKey(date)));
       btn.setAttribute("aria-label",year+"年"+(month+1)+"月"+day+"日"+(hasEvent+""));

@@ -4048,6 +4048,20 @@ html.christmas-season,body.christmas-season{
 @keyframes w5RocketLeftFlight{from{transform:translate(10px,-2px) scaleX(-1)}to{transform:translate(-18px,-10px) scaleX(-1)}}
 @keyframes w5ShipDriftLeft{to{transform:translate(-14vw,5vh) rotate(9deg) scaleX(-1);opacity:.45}}
 </style>
+<style id="upgrade-shop-price-readability-fix">
+#upgradeShopModal #upgradeShopItems .shop-card .upgrade-price{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:92px!important;min-height:34px!important;box-sizing:border-box!important;
+  margin:8px 0 10px!important;padding:5px 14px!important;
+  border:2px solid #facc15!important;border-radius:9px!important;
+  background:#fff7cc!important;color:#713f12!important;
+  font-size:clamp(17px,2vw,21px)!important;font-weight:1000!important;
+  line-height:1.2!important;letter-spacing:.3px!important;
+  text-shadow:none!important;box-shadow:0 2px 7px #0005!important;
+}
+#upgradeShopModal #upgradeShopItems .shop-card .upgrade-price:empty{display:none!important}
+</style>
+
 
 
 
@@ -8643,7 +8657,7 @@ function renderUpgradeShop() {
     const lv=upgradeLevels[k], price=getUpgradePrice(k,lv), capped=lv>=max;
     const diamondCosts={atk:22,speed:22,defense:21,points:25,heal:23,special:23,hp:24};const diamondCost=diamondCosts[k];
     const diamondButton=diamondCost?'<button style="background:#0891b2;border:1px solid #67e8f9;color:#fff;" '+(capped||maDiamonds<diamondCost?'disabled':'')+' onclick="buyUpgradeWithDiamond(\''+k+'\')">💎 ×'+diamondCost+'</button>':'';
-    return '<div class="shop-card"><h3>'+label+'</h3><p style="font-size:12px;margin:4px 0;">'+desc+'</p><p style="color:#c4b5fd;">Lv '+lv+' / '+max+'</p><p style="color:#ffd700;font-weight:bold;">'+(capped?'MAX':price+' G')+'</p><div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;"><button '+(capped||coins<price?'disabled':'')+' onclick="buyUpgrade(\''+k+'\')">'+(capped?'MAX':'🪙 強化')+'</button>'+diamondButton+'</div></div>';
+    return '<div class="shop-card"><h3>'+label+'</h3><p style="font-size:12px;margin:4px 0;">'+desc+'</p><p style="color:#c4b5fd;">Lv '+lv+' / '+max+'</p><p class="upgrade-price">'+(capped?'MAX':price+' G')+'</p><div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;"><button '+(capped||coins<price?'disabled':'')+' onclick="buyUpgrade(\''+k+'\')">'+(capped?'MAX':'🪙 強化')+'</button>'+diamondButton+'</div></div>';
   }).join("");
   const rb=document.getElementById("upgradeRouletteEntry");
   if(rb){rb.classList.toggle("hidden",rouletteWon);rb.disabled=coins<30;}

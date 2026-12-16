@@ -12085,7 +12085,7 @@ return origUpdate.apply(this,arguments)};
  <div class="fusion-entry-card"><h2>🔒️ ？？？ 🔒️</h2><p>コードを入力してください</p><input id="fusionCodeInput" type="password" autocomplete="off" placeholder="コード"><p id="fusionCodeMessage" aria-live="polite"></p><div class="fusion-entry-actions"><button id="fusionCodeCancel">キャンセル</button><button id="fusionCodeSubmit">決定</button></div></div>
 </div>
 <div id="fusionMainScreen" class="hidden" role="dialog" aria-modal="true" aria-label="ヒューズマシン">
- <button id="fusionCloseBtn" type="button">✕ 戻る</button><h1>⚗️ ヒューズマシン</h1><section id="fusionTicketSection" style="margin:10px 0 14px;padding:12px;border:1px solid #64748b;border-radius:12px;background:#0f172a;color:#f8fafc;text-align:left"><h3 style="margin:0 0 9px;text-align:center;color:#fde68a">🎟️ ヒューズ専用チケット</h3><div id="fusionTicketInventory" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px"></div></section>
+ <button id="fusionCloseBtn" type="button">✕ 戻る</button><h1>⚗️ ヒューズマシン</h1>
  <div class="fusion-layout"><div><div class="fusion-slots" id="fusionSlots"></div><button id="fusionStartBtn" class="fusion-start" disabled>ヒューズ開始</button><p id="fusionStatus" aria-live="polite"></p></div>
  <aside class="fusion-odds"><h3>📊 排出確率</h3><p id="fusionPointTotal">合計ポイント：0 / 200</p><div id="fusionOddsList">素材スキンを3つ選択してください。</div><div id="fusionCooldown" role="status" aria-live="polite" style="margin-top:14px;padding:12px;border:2px solid #7c3aed;border-radius:12px;background:#f5f3ff;color:#312e81;font-weight:800;text-align:center;">⏳ ヒューズ開始後、10分間お待ちください</div><button id="fusionRestoreSkinsBtn" type="button" style="width:100%;margin-top:8px;padding:11px;border:0;border-radius:10px;background:#0f766e;color:white;font-weight:800;">🔁 スキンを戻す</button><div id="fusionRestorePanel" class="hidden" style="margin-top:8px;padding:10px;border:1px solid #0f766e;border-radius:10px;background:#ecfdf5;color:#064e3b;text-align:left;"><b>戻したいスキンを選択</b><p style="font-size:12px;margin:5px 0;">選んだスキンは次回以降の抽選枠に1体ずつ15%で追加されます。通常の抽選確率は残りの確率に合わせて縮小されます（最大6体）。</p><div id="fusionRestoreList"></div><button id="fusionRestoreSaveBtn" type="button" style="width:100%;background:#0f766e;color:white;">確率に反映</button></div><button id="fusionOpenResultBtn" type="button" disabled style="width:100%;margin-top:8px;padding:11px;border:0;border-radius:10px;background:#64748b;color:white;font-weight:800;">🔒 結果を開ける</button><div id="fusionRewardResult" role="status" aria-live="polite" style="margin-top:8px;font-weight:800;text-align:center;"></div><button id="fusionClaimRewardBtn" type="button" hidden style="width:100%;margin-top:8px;padding:11px;border:0;border-radius:10px;background:#16a34a;color:white;font-weight:800;">🎁 受け取る</button></aside></div>
 </div>
@@ -14617,12 +14617,9 @@ body.step2-admin-enabled #adminPanel{
  function saveTickets(v){try{localStorage.setItem(TICKET_KEY,JSON.stringify(v));}catch(e){}}
  function addTicket(type,amount=1){const v=readTickets();v[type]=Math.max(0,Number(v[type])||0)+Math.max(1,Math.floor(Number(amount)||1));saveTickets(v);renderTicketInventory();}
  function renderTicketInventory(){
+  const root=document.getElementById("carryTicketInventory");if(!root)return;
   const v=readTickets();
-  const card=t=>'<div style="padding:8px;border:1px solid #475569;border-radius:8px;background:#1e293b;color:#f8fafc;font-size:12px"><b>'+t.icon+' '+t.name+'</b><div style="margin-top:3px;color:#fde68a;font-size:16px;font-weight:900">'+(Math.max(0,Number(v[t.id])||0))+'枚</div></div>';
-  const carry=document.getElementById("carryTicketInventory");
-  if(carry)carry.innerHTML=TICKET_TYPES.filter(t=>t.id!=="fusionSkip"&&t.id!=="fusionLuck").map(card).join("");
-  const fusion=document.getElementById("fusionTicketInventory");
-  if(fusion)fusion.innerHTML=TICKET_TYPES.filter(t=>t.id==="fusionSkip"||t.id==="fusionLuck").map(card).join("");
+  root.innerHTML=TICKET_TYPES.map(t=>'<div style="padding:8px;border:1px solid #475569;border-radius:8px;background:#1e293b;font-size:12px"><b>'+t.icon+' '+t.name+'</b><div style="margin-top:3px;color:#fde68a;font-size:16px;font-weight:900">'+(Math.max(0,Number(v[t.id])||0))+'枚</div></div>').join("");
  }
  window.getLoginRewardTickets=readTickets;
  window.renderLoginRewardTickets=renderTicketInventory;

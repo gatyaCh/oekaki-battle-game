@@ -2926,7 +2926,6 @@ body.mobile-mode #draw:not(.hidden) > br {
   body.mobile-mode #draw:not(.hidden) #gearBtn {
     display: none !important;
   }
-  body.mobile-mode #draw:not(.hidden) #questLockedBtn { display:none !important; }
 
   /* 戦闘画面：900x500マップ全体を画面内に収める */
   body.mobile-mode #gameArea {
@@ -14609,7 +14608,7 @@ body.step2-admin-enabled #adminPanel{
  const FUSION_CREDIT_KEY="adminAbuseFusionSkipCreditsV1";
  const specialDays=[3,7,11,15];
  const TICKET_KEY="oekakiBattleTicketInventoryV1";
- const TICKET_TYPES=[{id:"fusionSkip",icon:"⚗️",name:"ヒューズスキップ"},{id:"attack",icon:"⚔️",name:"攻撃力アップ"},{id:"speed",icon:"💨",name:"スピードアップ"},{id:"randomSkin",icon:"🎁",name:"ランダムスキン"},{id:"fusionLuck",icon:"🍀",name:"ヒューズ運アップ"},{id:"goldRush",icon:"💰",name:"ゴールドラッシュ"}];
+ const TICKET_TYPES=[{id:"fusionSkip",icon:"⚗️",name:"ヒューズスキップ"},{id:"attack",icon:"⚔️",name:"攻撃力アップ"},{id:"speed",icon:"💨",name:"スピードアップ"},{id:"randomSkin",icon:"🎁",name:"ランダムスキン"},{id:"fusionLuck",icon:"🍀",name:"ヒューズマシンラックブースト"},{id:"goldRush",icon:"💰",name:"ゴールドラッシュ"}];
  function readTickets(){try{const v=JSON.parse(localStorage.getItem(TICKET_KEY)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{};}catch(e){return {};}}
  function saveTickets(v){try{localStorage.setItem(TICKET_KEY,JSON.stringify(v));}catch(e){}}
  function renderTicketInventory(){const v=readTickets();const card=t=>'<div style="padding:8px;border:1px solid #475569;border-radius:8px;background:#1e293b;color:#f8fafc;font-size:12px"><b>'+t.icon+' '+t.name+'</b><div style="margin-top:3px;color:#fde68a;font-size:16px;font-weight:900">'+Math.max(0,Number(v[t.id])||0)+'枚</div></div>';const carry=document.getElementById("carryTicketInventory");if(carry)carry.innerHTML=TICKET_TYPES.filter(t=>t.id!=="fusionSkip"&&t.id!=="fusionLuck"&&t.id!=="randomSkin").map(card).join("");const randomBadge=document.getElementById("randomSkinTicketBadge");if(randomBadge)randomBadge.innerHTML="🎟️ ランダムスキン<br>"+Math.max(0,Number(v.randomSkin)||0)+"枚";const fusion=document.getElementById("fusionTicketInventory");if(fusion)fusion.innerHTML=TICKET_TYPES.filter(t=>t.id==="fusionSkip"||t.id==="fusionLuck").map(card).join("");}

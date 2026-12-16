@@ -14651,6 +14651,10 @@ body.step2-admin-enabled #adminPanel{
  if(!Array.isArray(state.daily))state.daily=[];
  if(!Array.isArray(state.special))state.special=[];
  let issued=read(CODE_KEY,{});
+ // 旧ログイン報酬コードが未使用で残っている場合は、同じ効果のチケットへ一度だけ移行する。
+ const legacyTicketEffects={fusionSkip:"fusionSkip",attack:"attack",speed:"speed",randomSkin:"randomSkin"};
+ let migratedLegacyTickets=false;
+ Object.keys(issued).forEach(code=>{const entry=issued[code];if(!entry||entry.used||entry.convertedToTicket)return;const ticket=legacyTicketEffects[entry.effect];if(ticket){addTicket(ticket,1);entry.used=true;entry.convertedToTicket=true;migratedLegacyTickets=true;}});
  function save(){try{localStorage.setItem(STATE_KEY,JSON.stringify(state));localStorage.setItem(CODE_KEY,JSON.stringify(issued));}catch(e){}}
  function unlockedDays(now=Date.now()){
   let progress={count:0,streak:0,lastCycle:-1};

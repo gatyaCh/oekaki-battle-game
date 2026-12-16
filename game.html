@@ -153,6 +153,41 @@ button:disabled { opacity: 0.5; cursor: not-allowed; background: #222; }
 }
 .keyRow { margin: 12px; }
 input[type="text"] { font-size: 18px; padding: 6px; border-radius: 4px; border: 1px solid #ccc; }
+.weapon-select-row {
+  display:flex;
+  align-items:stretch;
+  justify-content:center;
+  gap:10px;
+  width:min(94%, 930px);
+  margin:10px auto;
+}
+.weapon-select-row .weapon-select-box,
+.weapon-select-row .guideline-placeholder {
+  flex:1 1 0;
+  width:0;
+  max-width:450px;
+  min-width:0;
+  box-sizing:border-box;
+  margin:0;
+}
+.guideline-placeholder {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:12px;
+  border:2px solid #fff;
+  border-radius:8px;
+  background:rgba(255,255,255,.06);
+  color:#fff;
+  font-size:24px;
+  font-weight:800;
+}
+@media (max-width:600px) {
+  .weapon-select-row { width:96%; gap:6px; }
+  .weapon-select-row .weapon-select-box,
+  .weapon-select-row .guideline-placeholder { padding:8px 4px; }
+  .guideline-placeholder { font-size:18px; }
+}
 .weapon-select-box {
   margin: 10px auto;
   padding: 12px;
@@ -5224,11 +5259,14 @@ body {
   </div>
   <h2>狙う武器を選択して描こう！</h2>
   <button id="gearBtn" title="キー設定">⚙️</button>
-  <div class="weapon-select-box">
-    <p style="margin-bottom:8px; font-size:14px;"><b>【狙う武器を選択（ガイド付き）】</b></p>
-    <button id="btnWand" onclick="selectTargetWeapon('🪄')">🪄 魔法の杖</button>
-    <button id="btnSword" onclick="selectTargetWeapon('⚔️')">⚔️ 剣</button>
-    <button id="btnFree" class="active" onclick="selectTargetWeapon('FREE')">🎨 自由描画</button>
+  <div class="weapon-select-row">
+    <div class="weapon-select-box">
+      <p style="margin-bottom:8px; font-size:14px;"><b>【狙う武器を選択（ガイド付き）】</b></p>
+      <button id="btnWand" onclick="selectTargetWeapon('🪄')">🪄 魔法の杖</button>
+      <button id="btnSword" onclick="selectTargetWeapon('⚔️')">⚔️ 剣</button>
+      <button id="btnFree" class="active" onclick="selectTargetWeapon('FREE')">🎨 自由描画</button>
+    </div>
+    <div class="guideline-placeholder" aria-label="？？？">？？？</div>
   </div>
   <p id="guideInstruction" style="color:#ffcc00; font-size:14px; margin-bottom:8px;">★マークを丁寧になぞろう！ずれると他の武器になっちゃうぞ！</p>
   <canvas id="drawCanvas" width="400" height="400"></canvas>

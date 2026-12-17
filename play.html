@@ -149,6 +149,9 @@
     .calendar-day.has-event { border-color:#eab308; background:linear-gradient(145deg,#422006,#292524); }
     .calendar-day.completed-event { border-color:#22c55e; background:linear-gradient(145deg,#14532d,#166534); box-shadow:0 0 8px rgba(34,197,94,.24); }
     .calendar-day.completed-event[aria-pressed="true"] { outline:3px solid #86efac; outline-offset:2px; background:linear-gradient(145deg,#166534,#15803d); }
+    .calendar-day.green-tea-event { border-color:#b7c58a; background:linear-gradient(145deg,#667c45,#514b32); color:#fff; box-shadow:0 0 9px rgba(183,197,138,.24); }
+    .calendar-day.green-tea-event[aria-pressed="true"] { outline:3px solid #d4dfaa; outline-offset:2px; background:linear-gradient(145deg,#788e50,#62583a); }
+    .update-calendar-detail.green-tea-event { border:1px solid #b7c58a; background:linear-gradient(135deg,rgba(102,124,69,.42),rgba(81,75,50,.58)); box-shadow:0 0 12px rgba(183,197,138,.14); }
     .calendar-day.postponed-event { border-color:#64748b; background:linear-gradient(145deg,#475569,#334155); color:#cbd5e1; box-shadow:none; }
     .calendar-day.postponed-event:hover { border-color:#94a3b8; background:linear-gradient(145deg,#64748b,#475569); }
     .calendar-day.postponed-event[aria-pressed="true"] { outline:3px solid #94a3b8; outline-offset:2px; background:linear-gradient(145deg,#64748b,#475569); }
@@ -312,6 +315,9 @@
     if(key==="2026-12-22"){
       return {mark:"🎉", title:"ミニADMIN ABUSE（延期）", description:"ミニADMIN ABUSEは延期になりました。開催日は改めてお知らせします！", postponed:true};
     }
+    if(key==="2026-12-19"){
+      return {mark:"👑", title:"今週のADMIN ABUSE", description:"ゆっくり緑茶CHさんが開催！", special:"green-tea"};
+    }
     if(key==="2026-12-18"){
       return {mark:"💥", title:"クリティカルヒット追加", description:"一定の確率でダメージがアップする！"};
     }
@@ -376,6 +382,7 @@
     const weekday=["日","月","火","水","木","金","土"][selectedDate.getDay()];
     const event=getUpdateEvent(selectedDate);
     detail.classList.toggle("anniversary-event",!!(event&&event.special==="anniversary"));
+    detail.classList.toggle("green-tea-event",!!(event&&event.special==="green-tea"));
     if(event){
       detail.innerHTML="<h3>"+y+"年"+m+"月"+d+"日（"+weekday+"） "+event.mark+" "+event.title+"</h3><p>"+event.description+"</p>"+(event.completed?"<span class=\"update-status-complete\">✓ 実装完了</span>":(event.postponed?"<span class=\"update-status-postponed\">延期</span>":""));
     }else{
@@ -409,7 +416,7 @@
       const hasEvent=!!event;
       const btn=document.createElement("button");
       btn.type="button";
-      btn.className="calendar-day"+(hasEvent?" has-event":"")+(event&&event.completed?" completed-event":"")+(event&&event.postponed?" postponed-event":"")+(event&&event.special==="anniversary"?" anniversary-event":"");
+      btn.className="calendar-day"+(hasEvent?" has-event":"")+(event&&event.completed?" completed-event":"")+(event&&event.postponed?" postponed-event":"")+(event&&event.special==="anniversary"?" anniversary-event":"")+(event&&event.special==="green-tea"?" green-tea-event":"");
       btn.dataset.date=dateKey(date);
       btn.setAttribute("aria-pressed",String(selectedDate&&dateKey(selectedDate)===dateKey(date)));
       btn.setAttribute("aria-label",year+"年"+(month+1)+"月"+day+"日"+(hasEvent+""));

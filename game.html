@@ -16301,6 +16301,22 @@ body #adminAbuseAbilityHUD{
 
 <style id="quest-feature-style">
 #questLockedBtn{position:static!important;top:auto!important;right:auto!important;left:auto!important;bottom:auto!important;z-index:auto!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#questFeatureModal{position:fixed!important;inset:0!important;z-index:2147483646!important;display:flex;align-items:center;justify-content:center;overflow:auto;padding:16px;box-sizing:border-box;background:rgba(2,6,23,.88);color:#fff}
+#questFeatureModal.hidden{display:none!important}
+#questFeatureCard{width:min(900px,96vw);max-height:90vh;overflow:auto;box-sizing:border-box;padding:20px;border:2px solid #60a5fa;border-radius:18px;background:#111827;color:#fff;box-shadow:0 20px 70px #000c}
+#questFeatureTitle{text-align:center;margin:0 0 16px;font-size:26px}
+#questFeatureColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.quest-feature-column{min-width:0;padding:12px;border:1px solid #475569;border-radius:12px;background:#1e293b}
+.quest-feature-column h3,#questFeatureAllClear h3{text-align:center;margin:0 0 10px;color:#bfdbfe}
+.quest-feature-item{margin:8px 0;padding:12px;border:1px solid #64748b;border-radius:10px;background:#0f172a;color:#fff}
+.quest-feature-item .q-title{font-weight:900;font-size:16px}
+.quest-feature-item .q-meta,.quest-feature-item .q-progress{margin-top:5px;font-size:13px;line-height:1.5}
+.quest-feature-item button,#questFeatureClose,#questFeatureAllClearClaim{width:100%;margin-top:8px;padding:10px;border:1px solid #93c5fd;border-radius:8px;background:#1d4ed8;color:#fff;font-weight:900;cursor:pointer}
+.quest-feature-item button:disabled,#questFeatureAllClearClaim:disabled{opacity:.55;cursor:not-allowed}
+.quest-feature-placeholder{display:grid;place-items:center;min-height:120px;font-size:42px;color:#cbd5e1}
+#questFeatureAllClear{margin-top:14px;padding:14px;border:1px solid #fbbf24;border-radius:12px;background:#422006;text-align:center}
+#questFeatureClose{background:#475569;border-color:#94a3b8}
+@media(max-width:650px){#questFeatureColumns{grid-template-columns:1fr}#questFeatureCard{padding:12px;max-height:94vh}#questFeatureTitle{font-size:22px}}
 </style>
 
 <div id="questFeatureModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="questFeatureTitle">

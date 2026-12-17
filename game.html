@@ -10301,23 +10301,19 @@ loop();
       codeMsg.textContent = "";
       codeBox.classList.add("hidden");
       document.body.classList.remove("special-code-open");
-      if (window.gameSavePaused && currentScreen === "game" && window.returnToBattlePauseMenu) {
-        window.returnToBattlePauseMenu();
-      }
-      const questModal = document.getElementById("questFeatureModal");
-      if (questModal) {
-        if (typeof window.openQuestFeature === "function") {
-          window.openQuestFeature();
-        } else {
-          questModal.classList.remove("hidden");
-          questModal.removeAttribute("hidden");
-          questModal.setAttribute("aria-hidden", "false");
-          questModal.style.setProperty("display", "flex", "important");
-          try { window.renderQuestFeature && window.renderQuestFeature(); } catch (e) { console.error(e); }
+      try {
+        if (typeof window.openQuestFeature === "function") window.openQuestFeature();
+        else {
+          const modal=document.getElementById("questFeatureModal");
+          if(!modal)throw new Error("quest modal missing");
+          document.body.appendChild(modal);modal.classList.remove("hidden");
+          modal.style.cssText+=";position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;";
+          if(typeof window.renderQuestFeature==="function")window.renderQuestFeature();
         }
-        msg.textContent = "📋 KEST：クエスト画面を開きました！";
-      } else {
-        codeMsg.textContent = "⚠️ クエスト画面が見つかりません。";
+        codeMsg.textContent = "📋 KEST：クエスト画面を開きました！";
+      } catch (questError) {
+        console.error("KEST quest open failed",questError);
+        codeMsg.textContent = "⚠️ クエスト画面を開けませんでした。";
       }
       return;
     }
@@ -16363,23 +16359,18 @@ body #adminAbuseAbilityHUD{
 (function(){
   function openQuest(){
     var modal=document.getElementById("questFeatureModal");
-    if(!modal){console.error("questFeatureModal not found");return false;}
-    modal.classList.remove("hidden");
-    modal.removeAttribute("hidden");
-    modal.setAttribute("aria-hidden","false");
-    modal.style.setProperty("display","flex","important");
-    modal.style.setProperty("visibility","visible","important");
-    modal.style.setProperty("opacity","1","important");
+    if(!modal)return false;
+    if(modal.parentElement!==document.body)document.body.appendChild(modal);
+    modal.classList.remove("hidden");modal.removeAttribute("hidden");modal.setAttribute("aria-hidden","false");
+    modal.style.cssText+=";position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;";
     try{if(typeof window.renderQuestFeature==="function")window.renderQuestFeature();}catch(err){console.error("Quest render error",err);}
     return true;
   }
   window.openQuestFeature=openQuest;
-  document.addEventListener("click",function(e){
-    var button=e.target&&e.target.closest?e.target.closest("#questLockedBtn"):null;
-    if(!button)return;
-    e.preventDefault();
-    openQuest();
-  },true);
+  function bindButton(){var b=document.getElementById("questLockedBtn");if(b&&!b.dataset.questOpenBound){b.dataset.questOpenBound="1";b.addEventListener("click",function(e){e.preventDefault();openQuest();});}}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindButton,{once:true});else bindButton();
+  document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("#questLockedBtn"):null;if(b){e.preventDefault();openQuest();}},true);
+  document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#questFeatureClose")){var m=document.getElementById("questFeatureModal");if(m){m.classList.add("hidden");m.setAttribute("aria-hidden","true");}}});
 })();
 </script>
 <script id="quest-feature-system">

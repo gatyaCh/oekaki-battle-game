@@ -10296,6 +10296,23 @@ loop();
   document.getElementById("specialCodeCheck").onclick = () => {
     const code = String(codeInput.value || "").normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g, "").toLowerCase();
 
+    if (code === "kest") {
+      codeInput.value = "";
+      codeMsg.textContent = "";
+      codeBox.classList.add("hidden");
+      document.body.classList.remove("special-code-open");
+      if (window.gameSavePaused && currentScreen === "game" && window.returnToBattlePauseMenu) {
+        window.returnToBattlePauseMenu();
+      }
+      if (typeof window.openQuestFeature === "function") {
+        window.openQuestFeature();
+        msg.textContent = "📋 KEST：クエスト画面を開きました！";
+      } else {
+        codeMsg.textContent = "⚠️ クエスト画面を開けませんでした。";
+      }
+      return;
+    }
+
     if (code === "daia") {
       const rewardKey = "oekakiPrivateSpecialCodeUsed_daia_v1";
       const countKey = "oekakiPrivateSpecialCodeCount_daia_v2";

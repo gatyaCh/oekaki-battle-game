@@ -5285,7 +5285,7 @@ body {
   </div>
   <p id="guideInstruction" style="color:#ffcc00; font-size:14px; margin-bottom:8px;">★マークを丁寧になぞろう！ずれると他の武器になっちゃうぞ！</p>
   <canvas id="drawCanvas" width="400" height="400"></canvas>
-  <div id="skinControls"><div id="skinControlButtons" style="display:flex;gap:6px;width:100%;"><button id="skinToggleBtn" type="button" style="flex:1;min-width:0;">🎨 スキンショップ</button><div id="randomSkinTicketBadge" style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:7px 5px;border:1px solid #fbbf24;border-radius:8px;background:#422006;color:#fde68a;font-size:12px;font-weight:900;text-align:center;line-height:1.35;">🎟️ ランダムスキン<br>0枚</div><button id="skinResetDefaultBtn" type="button" title="スキンを😂に戻す" style="flex:1;min-width:0;background:#7c3aed;color:#fff;border:1px solid #c4b5fd;">😂 に戻す</button></div><button id="questLockedBtn" type="button" title="クエスト" aria-label="クエスト" style="display:block;width:100%;margin-top:6px;padding:10px 8px;background:linear-gradient(135deg,#1d4ed8,#1e40af);border:1px solid #93c5fd;border-radius:8px;color:#fff;font-weight:900;font-size:15px;cursor:pointer;touch-action:manipulation;" onclick="var q=document.getElementById('questFeatureModal');if(q){q.classList.remove('hidden');q.style.setProperty('display','flex','important');if(window.renderQuestFeature){try{window.renderQuestFeature()}catch(e){console.error(e)}}}">📋 クエスト</button><button id="fusionCodeBtn" type="button" style="width:100%;margin-top:6px;background:#334155;border:1px solid #94a3b8;color:#f8fafc;">⚗️ ヒューズスキンマシン</button><div id="skinPanel" class="hidden" role="dialog" aria-label="スキン選択"><h3>🎨 スキン選択</h3><div id="skinGrid"></div><p id="skinMessage" aria-live="polite"></p><button id="skinCloseBtn" type="button">閉じる</button></div></div>
+  <div id="skinControls"><div id="skinControlButtons" style="display:flex;gap:6px;width:100%;"><button id="skinToggleBtn" type="button" style="flex:1;min-width:0;">🎨 スキンショップ</button><div id="randomSkinTicketBadge" style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:7px 5px;border:1px solid #fbbf24;border-radius:8px;background:#422006;color:#fde68a;font-size:12px;font-weight:900;text-align:center;line-height:1.35;">🎟️ ランダムスキン<br>0枚</div><button id="skinResetDefaultBtn" type="button" title="スキンを😂に戻す" style="flex:1;min-width:0;background:#7c3aed;color:#fff;border:1px solid #c4b5fd;">😂 に戻す</button></div><button id="questLockedBtn" type="button" title="クエスト" aria-label="クエスト" style="display:block;width:100%;margin-top:6px;padding:10px 8px;background:linear-gradient(135deg,#1d4ed8,#1e40af);border:1px solid #93c5fd;border-radius:8px;color:#fff;font-weight:900;font-size:15px;cursor:pointer;touch-action:manipulation;" onclick="if(window.openQuestFeature)window.openQuestFeature();">📋 クエスト</button><button id="fusionCodeBtn" type="button" style="width:100%;margin-top:6px;background:#334155;border:1px solid #94a3b8;color:#f8fafc;">⚗️ ヒューズスキンマシン</button><div id="skinPanel" class="hidden" role="dialog" aria-label="スキン選択"><h3>🎨 スキン選択</h3><div id="skinGrid"></div><p id="skinMessage" aria-live="polite"></p><button id="skinCloseBtn" type="button">閉じる</button></div></div>
   <button id="expandDrawBtn" type="button">🔍 大きくする</button>
   <button id="closeDrawExpandBtn" type="button">✕ 閉じる</button><br>
   <button id="judgeBtn">武器決定（やり直し不可！）</button>
@@ -10304,11 +10304,20 @@ loop();
       if (window.gameSavePaused && currentScreen === "game" && window.returnToBattlePauseMenu) {
         window.returnToBattlePauseMenu();
       }
-      if (typeof window.openQuestFeature === "function") {
-        window.openQuestFeature();
+      const questModal = document.getElementById("questFeatureModal");
+      if (questModal) {
+        if (typeof window.openQuestFeature === "function") {
+          window.openQuestFeature();
+        } else {
+          questModal.classList.remove("hidden");
+          questModal.removeAttribute("hidden");
+          questModal.setAttribute("aria-hidden", "false");
+          questModal.style.setProperty("display", "flex", "important");
+          try { window.renderQuestFeature && window.renderQuestFeature(); } catch (e) { console.error(e); }
+        }
         msg.textContent = "📋 KEST：クエスト画面を開きました！";
       } else {
-        codeMsg.textContent = "⚠️ クエスト画面を開けませんでした。";
+        codeMsg.textContent = "⚠️ クエスト画面が見つかりません。";
       }
       return;
     }
@@ -16351,7 +16360,27 @@ body #adminAbuseAbilityHUD{
  </div>
 </div>
 <script id="quest-button-bridge">
-(()=>{const bind=()=>{const b=document.getElementById("questLockedBtn"),m=document.getElementById("questFeatureModal");if(!b||!m)return;b.disabled=false;b.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();m.classList.remove("hidden");m.style.setProperty("display","flex","important");try{window.renderQuestFeature?.()}catch(err){console.error("Quest display error",err)}},{capture:true});};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});else bind();})();
+(function(){
+  function openQuest(){
+    var modal=document.getElementById("questFeatureModal");
+    if(!modal){console.error("questFeatureModal not found");return false;}
+    modal.classList.remove("hidden");
+    modal.removeAttribute("hidden");
+    modal.setAttribute("aria-hidden","false");
+    modal.style.setProperty("display","flex","important");
+    modal.style.setProperty("visibility","visible","important");
+    modal.style.setProperty("opacity","1","important");
+    try{if(typeof window.renderQuestFeature==="function")window.renderQuestFeature();}catch(err){console.error("Quest render error",err);}
+    return true;
+  }
+  window.openQuestFeature=openQuest;
+  document.addEventListener("click",function(e){
+    var button=e.target&&e.target.closest?e.target.closest("#questLockedBtn"):null;
+    if(!button)return;
+    e.preventDefault();
+    openQuest();
+  },true);
+})();
 </script>
 <script id="quest-feature-system">
 (()=>{

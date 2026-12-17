@@ -16363,10 +16363,32 @@ body #adminAbuseAbilityHUD{
     if(modal.parentElement!==document.body)document.body.appendChild(modal);
     modal.classList.remove("hidden");modal.removeAttribute("hidden");modal.setAttribute("aria-hidden","false");
     modal.style.cssText+=";position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;";
+    var card=document.getElementById("questFeatureCard");
+    if(card){card.style.setProperty("position","relative","important");card.style.setProperty("z-index","1","important");card.style.setProperty("pointer-events","auto","important");}
+    bindCloseButton();
     try{if(typeof window.renderQuestFeature==="function")window.renderQuestFeature();}catch(err){console.error("Quest render error",err);}
     return true;
   }
   window.openQuestFeature=openQuest;
+  function bindCloseButton(){
+    var close=document.getElementById("questFeatureClose");
+    if(!close||close.dataset.questCloseBound==="1")return;
+    close.dataset.questCloseBound="1";
+    function closeQuest(e){
+      if(e){e.preventDefault();e.stopPropagation();}
+      var modal=document.getElementById("questFeatureModal");
+      if(!modal)return;
+      modal.classList.add("hidden");
+      modal.setAttribute("aria-hidden","true");
+      modal.style.setProperty("display","none","important");
+    }
+    close.addEventListener("click",closeQuest,true);
+    close.addEventListener("pointerup",closeQuest,true);
+    close.onclick=closeQuest;
+    close.style.setProperty("position","relative","important");
+    close.style.setProperty("z-index","2","important");
+    close.style.setProperty("pointer-events","auto","important");
+  }
   function bindButton(){var b=document.getElementById("questLockedBtn");if(b&&!b.dataset.questOpenBound){b.dataset.questOpenBound="1";b.addEventListener("click",function(e){e.preventDefault();openQuest();});}}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindButton,{once:true});else bindButton();
   document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("#questLockedBtn"):null;if(b){e.preventDefault();openQuest();}},true);

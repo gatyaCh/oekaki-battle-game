@@ -7901,6 +7901,20 @@ function getDamage() {
   const weaponSpecialBuffMul = Date.now() < weaponSpecialBuffUntil ? 1.5 : 1;
   return (10 + charge / 8) * atkBuff * (1 + drawAttackBonus) * 1.03 * kizuku2AtkMul * sougoAtkMul * adminRankMul * halloweenCandyMul * halloweenZombieMul * weaponSpecialBuffMul * (1 + upgradeLevels.atk * 0.04) * getEquippedSkinAttributeMultiplier("silver", 1.05);
 }
+// クリティカルヒット：命中1回ごとに独立抽選（連続攻撃・弾幕も1発ずつ判定）
+function rollCriticalHit(amount) {
+  const w=String(weapon||"").replace(/\\uFE0F/g,"");
+  const rules=[
+    {key:"🪄",chance:0.10,multiplier:1.8},
+    {key:"⚔",chance:0.20,multiplier:1.5},
+    {key:"🪃",chance:0.10,multiplier:2.2},
+    {key:"🚨",chance:0.10,multiplier:1.4},
+    {key:"⚡",chance:0.14,multiplier:1.3}
+  ];
+  const rule=rules.find(r=>w.includes(r.key));
+  if(!rule||Math.random()>=rule.chance)return {amount,isCritical:false};
+  return {amount:amount*rule.multiplier,isCritical:true};
+}
 function damageEnemy(amount) {
   if(tutorialActive){enemy.hp=enemy.maxHp=999999999;dmgText.push({x:enemy.x,y:enemy.y,t:"∞",life:24});return;}
   if (window.adminAbuseActive) amount *= Math.max(1, Number(window.adminAbuseAttackMultiplier) || 1);
@@ -7914,6 +7928,8 @@ function damageEnemy(amount) {
     msg.textContent = "🛡️ ボスは残存子分により守られている！";
     return;
   }
+  const critical=rollCriticalHit(amount);
+  amount=critical.amount;
   // STEP 1 Stage 1：大ダメージでHPしきい値を一気に飛び越えて必殺技が省略されないよう、
   // 50%・35%の発動ラインでいったんHPを止め、必殺技終了後に続けて攻撃できるようにする。
   if (stage === 1 && !bossSpecialState && !gameOver && !stageClear && enemy.maxHp > 0) {
@@ -7929,7 +7945,7 @@ function damageEnemy(amount) {
   const actual = Math.max(0, Math.min(enemy.hp, amount));
   enemy.hp = Math.max(0, enemy.hp - amount);
   if (actual > 0) {
-    dmgText.push({ x: enemy.x, y: enemy.y, t: "-" + Math.floor(actual), life: 45 });
+    dmgText.push({ x: enemy.x, y: enemy.y, t: "-" + Math.floor(actual), life: 45, color: critical.isCritical ? "#ff3030" : "#ffeb00" });
 
     // ボスへの実ダメージをゲージに加算（上限130）。
     const gaugeMaxDamage = getSpecialGaugeMaxDamage();
@@ -7953,8 +7969,10 @@ function damageEnemy(amount) {
 function damageMinion(m, amount) {
   if(tutorialActive){m.hp=m.maxHp=999999999;dmgText.push({x:m.x,y:m.y,t:"∞",life:24});return;}
   if (window.adminAbuseActive) amount *= Math.max(1, Number(window.adminAbuseAttackMultiplier) || 1);
+  const critical=rollCriticalHit(amount);
+  amount=critical.amount;
   m.hp -= amount;
-  dmgText.push({ x: m.x, y: m.y, t: "-" + Math.floor(amount), life: 45 });
+  dmgText.push({ x: m.x, y: m.y, t: "-" + Math.floor(amount), life: 45, color: critical.isCritical ? "#ff3030" : "#ffeb00" });
   if (m.hp <= 0) {
     minionsDefeated++;
     const adminPointMul = window.adminAbuseActive ? Math.max(1, Number(window.adminAbuseRankPointMultiplier) || 1) : 1;
@@ -9916,7 +9934,7 @@ function draw() {
   }
   dmgText.forEach(t => {
     ctx.save(); ctx.font = "bold 20px sans-serif"; ctx.lineWidth = 5;
-    ctx.strokeStyle = "#000"; ctx.strokeText(t.t, t.x, t.y); ctx.fillStyle = "#ffeb00"; ctx.fillText(t.t, t.x, t.y); ctx.restore();
+    ctx.strokeStyle = "#000"; ctx.strokeText(t.t, t.x, t.y); ctx.fillStyle = t.color || "#ffeb00"; ctx.fillText(t.t, t.x, t.y); ctx.restore();
   });
   const sougoMaxCharging=charging&&window.specialCodes?.sougo&&charge>=150;
   if (sougoMaxCharging) drawSougoHammerZones(ctx,p.x,p.y,180+370*Math.min(1,charge/150),0.18);

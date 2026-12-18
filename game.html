@@ -4913,6 +4913,35 @@ body {
  .result-navigation-buttons .resultMainBtn{font-size:14px;padding:10px 12px;}
 }
 </style>
+<style id="upgrade-shop-text-contrast-fix">
+/* 自己強化ショップ：薄い文字を読みやすい高コントラストに */
+#upgradeShopModal .shop-container > h2{
+  color:#6d28d9!important;
+  font-weight:900!important;
+  text-shadow:0 1px 0 #fff,0 2px 5px #64748b55!important;
+}
+#upgradeShopModal .shop-container > p:not(#upgradeShopMessage){
+  color:#1e293b!important;
+  font-weight:800!important;
+  text-shadow:none!important;
+}
+#upgradeShopModal #upgradeShopCoin{color:#92400e!important;font-weight:1000!important}
+#upgradeShopModal #upgradeShopDiamondCount{color:#075985!important;font-weight:1000!important}
+#upgradeShopModal #upgradeShopItems .shop-card{
+  color:#fff!important;
+}
+#upgradeShopModal #upgradeShopItems .shop-card h3,
+#upgradeShopModal #upgradeShopItems .shop-card p:not(.upgrade-price){
+  color:#f8fafc!important;
+  opacity:1!important;
+  text-shadow:0 1px 2px #000!important;
+}
+#upgradeShopModal #upgradeShopItems .shop-card .upgrade-price{
+  color:#713f12!important;
+  opacity:1!important;
+}
+#upgradeShopModal #upgradeShopMessage{color:#854d0e!important;font-weight:900!important}
+</style>
 </head>
 <body>
 

@@ -17357,7 +17357,7 @@ function begin(){
  later(728,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("gold",6,1000));
  later(742,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("diamond",5,1));
  later(806,()=>{window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("diamond",10,1);window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("gold",20,200)});
- later(848,()=>{const missionScreen=document.getElementById("christmasMissionScreen");if(missionScreen&&!missionScreen.classList.contains("hidden")){const canvasMission=window.__christmasAdminMissionRef;if(canvasMission){canvasMission.adminGachaX=980;canvasMission.adminGachaActive=true;}else{const canvas=document.getElementById("christmasMissionCanvas");if(canvas){const msg=document.getElementById("christmasMissionMessage");if(msg)msg.textContent="👑 がちゃが右側から登場！";}}}});
+ later(848,()=>{if(typeof window.startChristmasAdminGachaPassThrough==="function")window.startChristmasAdminGachaPassThrough();});
  later(890,()=>{invincible(300);setBoost({luck:1,attack:1,speed:1.5,soul:1,points:1})});
  later(960,()=>{invincible(Math.max(0,duration-eventElapsed()));setBoost({luck:1,attack:1,speed:3,soul:1,points:1})});
  later(1093,()=>{if(typeof window.spawnChristmasAdminCodeCrates==="function")window.spawnChristmasAdminCodeCrates();else window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("admin",2)});
@@ -18798,6 +18798,7 @@ function advanceStep2Mode(){
     cancelAnimationFrame(missionRaf);missionRaf=requestAnimationFrame(updateChristmasMission);
   };
   window.spawnAdminAbuseChristmasDrops=function(type,count,amount){if(!mission||mission.ended)return false;mission.adminDrops=mission.adminDrops||[];const icons={gold:"💰",diamond:"💎",admin:"👑",halloween:"🎃",gift:"🎁",satellite:"🛰️",zombie:"🧟"};for(let i=0;i<count;i++){mission.adminDrops.push({x:940+i*72,y:110+Math.random()*275,type,amount:amount||0,icon:icons[type]||"🎁",r:24});}return true;};
+  window.startChristmasAdminGachaPassThrough=function(){if(!mission||mission.ended)return false;mission.adminGachaX=980;mission.adminGachaActive=true;const m=document.getElementById("christmasMissionMessage");if(m)m.textContent="👑 がちゃが右側から登場！プレイヤーをすり抜けていく！";return true;};
   window.spawnChristmasAdminCodeCrates=function(){
     if(!mission||mission.ended)return false;
     mission.adminCodeCrates=[{x:690,y:145,code:"pawa",claimed:false},{x:820,y:330,code:"rakku",claimed:false}];

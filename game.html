@@ -7528,11 +7528,12 @@ function startCountdown() {
 
   // setIntervalに依存せず、時刻ベースのRAFカウントダウンで進行させる。
   // 描画負荷でフレームが遅れても、経過時間に合わせて必ず次の状態へ進む。
-  if(window.__battleCountdownFrame)cancelAnimationFrame(window.__battleCountdownFrame);
+  if(window.__battleCountdownFrame)clearTimeout(window.__battleCountdownFrame);
+  if(window.__battleCountdownWatchdog)clearTimeout(window.__battleCountdownWatchdog);
   const countdownStartedAt=performance.now();
   let countdownFinished=false;
   const finishCountdown=()=>{
-    if(countdownFinished)return;countdownFinished=true;window.__battleCountdownFrame=0;
+    if(countdownFinished)return;countdownFinished=true;window.__battleCountdownFrame=0;if(window.__battleCountdownWatchdog){clearTimeout(window.__battleCountdownWatchdog);window.__battleCountdownWatchdog=0;}
     try{
       currentScreen = "game";
       if (window.dayTwoInvinciblePending) {window.dayTwoInvinciblePending=false;window.adminAbuseEventInvincibleUntil=Date.now()+7000;msg.textContent="🛡️ 7秒間無敵！";}
@@ -7544,17 +7545,21 @@ function startCountdown() {
       if(tutorialActive)renderTutorialStep();
     }catch(error){console.error("Countdown transition failed:",error);currentScreen="game";countScreen.classList.add("hidden");drawScreen.classList.add("hidden");gameScreen.classList.remove("hidden");}
   };
-  const tickCountdown=(now)=>{
+  const tickCountdown=()=>{
     if(countdownFinished)return;
-    const elapsed=(now-countdownStartedAt)/1000;
+    const elapsed=(Date.now()-countdownStartedAtWall)/1000;
     if(elapsed<1){countText.textContent="3";}
     else if(elapsed<2){countText.textContent="2";}
     else if(elapsed<3){countText.textContent="1";}
     else if(elapsed<4){countText.textContent="GO!";}
     else{finishCountdown();return;}
-    window.__battleCountdownFrame=requestAnimationFrame(tickCountdown);
+    window.__battleCountdownFrame=setTimeout(tickCountdown,100);
   };
-  window.__battleCountdownFrame=requestAnimationFrame(tickCountdown);
+  // RAFが別の描画処理に妨げられても進行できるよう、タイマー方式で進める。
+  const countdownStartedAtWall=Date.now();
+  window.__battleCountdownFrame=setTimeout(tickCountdown,100);
+  // 最終保険：カウント表示が更新されなくても4.5秒後に戦闘画面へ移す。
+  window.__battleCountdownWatchdog=setTimeout(()=>{if(!countdownFinished)finishCountdown();},4500);
 }
 // Game Logic Variables
 const c = document.getElementById("game");

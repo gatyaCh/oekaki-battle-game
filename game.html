@@ -16637,6 +16637,37 @@ body #adminAbuseAbilityHUD{
 })();
 </script>
 
+
+<!-- carry-gold-confirm-failsafe-v2 -->
+<script id="carry-gold-confirm-failsafe-v2">
+(function(){
+  const button=document.getElementById("carryGoldConfirmBtn");
+  if(!button)return;
+  function launch(event){
+    if(event){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();}
+    if(button.dataset.launching==="1")return;
+    button.dataset.launching="1";
+    try{
+      if(typeof window.confirmCarryGold!=="function")throw new Error("confirmCarryGold is unavailable");
+      window.confirmCarryGold();
+      if(!document.getElementById("carryGoldOverlay")?.classList.contains("hidden")){
+        button.dataset.launching="0";
+      }
+    }catch(error){
+      button.dataset.launching="0";
+      console.error("Carry-gold confirmation failed:",error);
+      button.textContent="開始できませんでした（もう一度押してね）";
+    }
+  }
+  document.addEventListener("click",function(event){
+    const target=event.target;
+    if(target&&target.closest&&target.closest("#carryGoldConfirmBtn"))launch(event);
+  },true);
+  button.addEventListener("keydown",function(event){
+    if(event.key==="Enter"||event.key===" "){event.preventDefault();launch(event);}
+  });
+})();
+</script>
 </body>
 </html>
 

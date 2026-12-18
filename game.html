@@ -16409,7 +16409,7 @@ body #adminAbuseAbilityHUD{
 #questFeatureModal{position:fixed!important;inset:0!important;z-index:2147483646!important;display:flex;align-items:center;justify-content:center;overflow:auto;padding:16px;box-sizing:border-box;background:rgba(2,6,23,.88);color:#fff}
 #questFeatureModal.hidden{display:none!important}
 #questFeatureCard{width:min(900px,96vw);max-height:90vh;overflow:auto;box-sizing:border-box;padding:20px;border:2px solid #60a5fa;border-radius:18px;background:#111827;color:#fff;box-shadow:0 20px 70px #000c}
-#questFeatureTitle{text-align:center;margin:0 0 16px;font-size:26px}
+#questFeatureHeader{position:relative;min-height:34px;margin-bottom:16px}#questFeatureTitle{text-align:center;margin:0;font-size:26px}#questFeatureTimer{position:absolute;right:0;top:0;padding:6px 9px;border:1px solid #64748b;border-radius:8px;background:#0f172a;color:#cbd5e1;font-size:11px;line-height:1.6;text-align:right}#questFeatureTimer strong{color:#fde68a;font-variant-numeric:tabular-nums;font-size:12px}
 #questFeatureColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .quest-feature-column{min-width:0;padding:12px;border:1px solid #475569;border-radius:12px;background:#1e293b}
 .quest-feature-column h3,#questFeatureAllClear h3{text-align:center;margin:0 0 10px;color:#bfdbfe}
@@ -16421,12 +16421,12 @@ body #adminAbuseAbilityHUD{
 .quest-feature-placeholder{display:grid;place-items:center;min-height:120px;font-size:42px;color:#cbd5e1}
 #questFeatureAllClear{margin-top:14px;padding:14px;border:1px solid #fbbf24;border-radius:12px;background:#422006;text-align:center}
 #questFeatureClose{background:#475569;border-color:#94a3b8}
-@media(max-width:650px){#questFeatureColumns{grid-template-columns:1fr}#questFeatureCard{padding:12px;max-height:94vh}#questFeatureTitle{font-size:22px}}
+@media(max-width:650px){#questFeatureColumns{grid-template-columns:1fr}#questFeatureCard{padding:12px;max-height:94vh}#questFeatureHeader{padding-top:58px}#questFeatureTitle{font-size:22px}#questFeatureTimer{left:0;right:0;top:0;display:flex;justify-content:space-between;gap:6px;text-align:center;font-size:10px}#questFeatureTimer strong{font-size:11px}}
 </style>
 
 <div id="questFeatureModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="questFeatureTitle">
  <div id="questFeatureCard">
-  <h2 id="questFeatureTitle">📋 クエスト</h2>
+  <div id="questFeatureHeader"><h2 id="questFeatureTitle">📋 クエスト</h2><div id="questFeatureTimer" aria-live="off"><div>📅 デイリー更新まで <strong id="questDailyCountdown">--:--:--</strong></div><div>🗓️ ウィークリー更新まで <strong id="questWeeklyCountdown">--:--:--</strong></div></div></div>
   <div id="questFeatureColumns">
    <section class="quest-feature-column"><h3>📅 デイリークエスト</h3><div id="questDailyList"></div></section>
    <section class="quest-feature-column"><h3>🗓️ ウィークリークエスト</h3><div id="questWeeklyList" class="quest-feature-placeholder">？</div></section>
@@ -16523,8 +16523,12 @@ body #adminAbuseAbilityHUD{
  function progress(id,weekly){const p=weekly?state.weekProgress:state.dailyProgress;if(id==="login"&&weekly)return (state.weekLoginDays||[]).length;return Math.max(0,Number(p?.[id])||0);}
  function listHtml(ids,pool,weekly){return ids.map(id=>{const q=pool.find(x=>x.id===id);if(!q)return "";const v=Math.min(q.goal,progress(id,weekly)),displayV=id==="minutes"?v.toFixed(1):v,done=v>=q.goal,claimed=(weekly?state.weekClaimed:state.dailyClaimed)||[];const got=claimed.includes(id);return '<div class="quest-feature-item"><div class="q-title">'+q.name+'</div><div class="q-meta">目標：'+q.goal+(id==="gold"?"G":id==="minutes"?"分":id==="damage"?"ダメージ":id==="attacks"?"回":"")+'<br>報酬：'+q.rewardText+'</div><div class="q-progress">進捗：'+displayV+' / '+q.goal+(id==="gold"?"G":id==="minutes"?"分":"")+'</div><button type="button" data-q-claim="'+id+'" data-q-week="'+(weekly?"1":"0")+'" '+(!done||got?"disabled":"")+'>'+(got?"受け取り済み":done?"🎁 報酬を受け取る":"未達成")+'</button></div>';}).join("");}
  function allDone(){ensure();if(now()<WEEK_START||!state.weekIds?.length)return false;return state.dailyIds.every(id=>progress(id,false)>=(dailyPool.find(q=>q.id===id)?.goal||1))&&state.weekIds.every(id=>progress(id,true)>=(weeklyPool.find(q=>q.id===id)?.goal||1));}
+ function nextDailyReset(){const d=new Date(now()+9*3600000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),9)-9*3600000+(d.getUTCHours()>=9?86400000:0);}
+ function nextWeeklyReset(){const d=new Date(now()+9*3600000);let days=(8-d.getUTCDay())%7;if(days===0&&d.getUTCHours()>=9)days=7;return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+days,9)-9*3600000;}
+ function countdownText(ms){let sec=Math.max(0,Math.ceil(ms/1000));const days=Math.floor(sec/86400);sec%=86400;const h=String(Math.floor(sec/3600)).padStart(2,"0"),m=String(Math.floor(sec%3600/60)).padStart(2,"0"),s=String(sec%60).padStart(2,"0");return days>0?days+"日 "+h+":"+m+":"+s:h+":"+m+":"+s;}
+ function updateQuestTimer(){const d=$("questDailyCountdown"),w=$("questWeeklyCountdown");if(d)d.textContent=countdownText(nextDailyReset()-now());if(w)w.textContent=countdownText(nextWeeklyReset()-now());}
  function render(){
-  ensure();$("questDailyList").innerHTML=listHtml(state.dailyIds,dailyPool,false);
+  ensure();updateQuestTimer();$("questDailyList").innerHTML=listHtml(state.dailyIds,dailyPool,false);
   const weekly=$("questWeeklyList");
   if(now()<WEEK_START){weekly.className="quest-feature-placeholder";weekly.textContent="？";}
   else{weekly.className="";weekly.innerHTML=listHtml(state.weekIds||[],weeklyPool,true);}
@@ -16553,7 +16557,7 @@ body #adminAbuseAbilityHUD{
  const skinGrid=$("skinGrid");if(skinGrid)skinGrid.addEventListener("click",e=>{if(e.target.closest(".skin-card"))add("skins",1);});
  addLogin();
  let lastCoins=0,lastTick=now();
- setInterval(()=>{ensure();addLogin();const area=$("gameArea");const active=area&&!area.classList.contains("hidden")&&!gameOver&&!stageClear;if(active){const current=typeof coins!=="undefined"?(Number(coins)||0):0;if(current>lastCoins)add("gold",current-lastCoins);add("minutes",1/60);}lastCoins=typeof coins!=="undefined"?(Number(coins)||0):0;lastTick=now();if(!$("questFeatureModal").classList.contains("hidden"))render();},1000);
+ setInterval(()=>{ensure();updateQuestTimer();addLogin();const area=$("gameArea");const active=area&&!area.classList.contains("hidden")&&!gameOver&&!stageClear;if(active){const current=typeof coins!=="undefined"?(Number(coins)||0):0;if(current>lastCoins)add("gold",current-lastCoins);add("minutes",1/60);}lastCoins=typeof coins!=="undefined"?(Number(coins)||0):0;lastTick=now();if(!$("questFeatureModal").classList.contains("hidden"))render();},1000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){ensure();addLogin();if(!$("questFeatureModal").classList.contains("hidden"))render();}});
  ensure();render();
 })();

@@ -18676,7 +18676,7 @@ function advanceStep2Mode(){
     if(mission.paused||window.adminAbuseRoulettePause){missionLast=now;missionRaf=requestAnimationFrame(updateChristmasMission);return;}
     if(window.adminAbuseActive&&window.adminAbusePaused){missionLast=now;missionRaf=requestAnimationFrame(updateChristmasMission);return;}
     const dt=Math.min(.04,(now-missionLast)/1000||0);missionLast=now;
-    const adminVerticalMultiplier=window.adminAbuseActive&&typeof window.adminAbuseGetVerticalSpeedMultiplier==="function"?window.adminAbuseGetVerticalSpeedMultiplier():1;
+    const adminVerticalMultiplier=window.adminAbuseActive?((typeof window.adminAbuseGetVerticalSpeedMultiplier==="function"?window.adminAbuseGetVerticalSpeedMultiplier():1)*Math.max(1,Number(window.adminAbuseSpeedMultiplier)||1)):1;
     if(mission.keys.up||mission.keys.w||mission.keys.arrowup)mission.y-=mission.speed*adminVerticalMultiplier*dt;
     if(mission.keys.down||mission.keys.s||mission.keys.arrowdown)mission.y+=mission.speed*adminVerticalMultiplier*dt;
     mission.y=Math.max(92,Math.min(390,mission.y));

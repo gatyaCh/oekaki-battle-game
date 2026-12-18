@@ -9572,8 +9572,7 @@ function update() {
     moveAwayFromPlayer(enemy, currentEnemyBaseSpeed * 1.8 * kakeruEnemySpeedMul);
   } else if (!bossSpecialState && wandSpecialTimer <= 0 && !admin.enemyStopped && stun <= 0 && !(enemy.specialStunFrames > 0) && rushDownTimer <= 0 && lightningTimer <= 0 && !isBlackholeActive && canBossMove) {
     moveSmartAI(enemy, currentEnemyBaseSpeed * kakeruEnemySpeedMul, 0.5);
-    if(weapon==="🪄")keepPlayerOutsideEnemyAttackRanges(p.x,p.y);
-    if (Math.hypot(p.x - enemy.x, p.y - enemy.y) < 45 && weapon!=="🪄") damagePlayer(normalEnemyDps() * dt * 60);
+    if (Math.hypot(p.x - enemy.x, p.y - enemy.y) < 45) damagePlayer(normalEnemyDps() * dt * 60);
   }
   // Minion AI & Actions
   for (let i = minions.length - 1; i >= 0; i--) {
@@ -9584,8 +9583,7 @@ function update() {
       let mSpeed = m.type === "magma" ? 3.0 : 1.8;
       if (stage >= 5) mSpeed *= 0.9;
       moveSmartAI(m, mSpeed * (m.kakeruSlowTimer > 0 ? 0.6 : 1), 0.4);
-      if(weapon==="🪄")keepPlayerOutsideEnemyAttackRanges(p.x,p.y);
-      if (Math.hypot(p.x - m.x, p.y - m.y) < 38 && weapon!=="🪄") damagePlayer(normalEnemyDps() * dt * 30);
+      if (Math.hypot(p.x - m.x, p.y - m.y) < 38) damagePlayer(normalEnemyDps() * dt * 30);
       if (m.type === "wind" || m.type === "shield_minion" || m.type === "normal") {
         m.shootTimer--;
         if (m.shootTimer <= 0) {
@@ -17803,51 +17801,29 @@ function step2Move(obj,dx,dy,r){
 }
 function keepPlayerOutsideEnemyAttackRanges(oldX,oldY){
   const inStep2=typeof step2Mode!=="undefined"&&step2Mode.active;
+  // 魔法の杖を装備中は、敵の攻撃が届く距離より内側へプレイヤーが進めない。
+  // STEP 2では従来どおりステージごとの専用範囲を使用する。
   if(!inStep2&&weapon!=="🪄")return true;
   const cfg=inStep2?step2Mode.stages[step2Mode.index-1]:null;
-  const units=[];
+  let units=[];
   if(enemy&&enemy.hp>0){
     let range=inStep2?55:90;
     if(cfg){if(cfg.kind==="moon")range=62;else if(cfg.kind==="mercury"||cfg.kind==="jupiter")range=68;else if(cfg.kind==="mars")range=0;}
-    if(range>0)units.push({unit:enemy,range:range+(enemy.r||25)+p.r});
+    units.push({unit:enemy,range:range});
   }
   minions.forEach(m=>{
     if(m.hp<=0)return;
     const range=inStep2?(cfg?(m.type==="step2_turret"?0:48):48):72;
-    if(range>0)units.push({unit:m,range:range+(m.r||20)+p.r});
+    units.push({unit:m,range:range});
   });
-  if(!units.length)return true;
-  const safe=(x,y)=>units.every(v=>Math.hypot(x-v.unit.x,y-v.unit.y)>=v.range-0.5);
-  if(safe(p.x,p.y))return true;
-  const origin={x:p.x,y:p.y};
-  // 敵が移動して安全圏へ入ってきた場合も、プレイヤーを範囲外へ押し戻す。
-  for(let pass=0;pass<units.length+2;pass++){
-    let changed=false;
-    for(const v of units){
-      const dx=p.x-v.unit.x,dy=p.y-v.unit.y,d=Math.hypot(dx,dy);
-      if(d>=v.range)continue;
-      const a=d>0.001?Math.atan2(dy,dx):Math.atan2((oldY??p.y)-v.unit.y,(oldX??p.x)-v.unit.x);
-      const candidates=[];
-      for(let j=0;j<48;j++){
-        const angle=a+j*Math.PI*2/48;
-        for(const extra of [0,12,24,40]){
-          const x=Math.max(p.r,Math.min(CANVAS_WIDTH-p.r,v.unit.x+Math.cos(angle)*(v.range+extra)));
-          const y=Math.max(p.r,Math.min(CANVAS_HEIGHT-p.r,v.unit.y+Math.sin(angle)*(v.range+extra)));
-          if(!positionBlocked(x,y,p.r)&&safe(x,y))candidates.push({x,y,score:Math.hypot(x-origin.x,y-origin.y)});
-        }
-      }
-      if(candidates.length){
-        candidates.sort((a,b)=>a.score-b.score);p.x=candidates[0].x;p.y=candidates[0].y;changed=true;
-      }else{
-        // 周囲が障害物で塞がれている場合も、まず対象の敵から離れる方向を優先。
-        const x=Math.max(p.r,Math.min(CANVAS_WIDTH-p.r,v.unit.x+Math.cos(a)*(v.range+2)));
-        const y=Math.max(p.r,Math.min(CANVAS_HEIGHT-p.r,v.unit.y+Math.sin(a)*(v.range+2)));
-        if(!positionBlocked(x,y,p.r)){p.x=x;p.y=y;changed=true;}
-      }
-    }
-    if(safe(p.x,p.y)||!changed)break;
+  for(const item of units){
+    if(item.range<=0)continue;
+    const safeDistance=item.range+(item.unit.r||25)+p.r;
+    const before=Math.hypot(oldX-item.unit.x,oldY-item.unit.y);
+    const after=Math.hypot(p.x-item.unit.x,p.y-item.unit.y);
+    if(before>=safeDistance&&after<safeDistance){p.x=oldX;p.y=oldY;return false;}
   }
-  return safe(p.x,p.y);
+  return true;
 }
 function step2DamagePlayer(amount){
   // STEP2はチュートリアル状態に左右されず、敵の攻撃を専用処理で受ける。

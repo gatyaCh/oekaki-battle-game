@@ -7204,7 +7204,7 @@ document.getElementById("gearBtn").onclick = openKeySettings;
 function updateCarryGoldLabel(value){carryGoldSelection=Math.max(0,Math.min(campusGold,Math.floor(Number(value)||0)));const out=document.getElementById("carryGoldChosen");if(out)out.textContent=String(carryGoldSelection);}
 function openCarryGoldPicker(){if(tutorialActive){if(typeof window.adminAbuseStartOnCountdown==="function")window.adminAbuseStartOnCountdown();startCountdown();return;}const overlay=document.getElementById("carryGoldOverlay");const range=document.getElementById("carryGoldRange");const available=document.getElementById("carryGoldAvailable");if(!overlay||!range){startCountdown();return;}range.max=String(campusGold);range.value=String(campusGold);carryGoldSelection=campusGold;if(available)available.textContent=String(campusGold);updateCarryGoldLabel(campusGold);if(typeof window.renderLoginRewardTickets==="function")window.renderLoginRewardTickets();overlay.classList.remove("hidden");}
 function closeCarryGoldPicker(){document.getElementById("carryGoldOverlay")?.classList.add("hidden");}
-function confirmCarryGold(){const amount=Math.max(0,Math.min(campusGold,Math.floor(carryGoldSelection)));if(typeof window.spendCampusGold!=="function")throw new Error("所持ゴールド処理を読み込めません");if(window.spendCampusGold(amount)===false)throw new Error("ゴールドの更新に失敗しました");coins=amount;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);campusGoldPaidThisMatch=false;closeCarryGoldPicker();try{if(typeof window.adminAbuseStartOnCountdown==="function")window.adminAbuseStartOnCountdown();}catch(error){console.error("ADMIN ABUSE countdown hook failed:",error);}try{startCountdown();}catch(error){console.error("Battle countdown failed:",error);window.__battleCountdownLastError=String(error&& (error.stack||error.message)||error);const draw=document.getElementById("draw"),count=document.getElementById("count"),game=document.getElementById("gameArea"),notice=document.getElementById("msg");if(count)count.classList.add("hidden");if(game)game.classList.add("hidden");if(draw)draw.classList.remove("hidden");currentScreen="draw";window.currentScreen="draw";if(typeof syncScreenVisibility==="function"){try{syncScreenVisibility();}catch(syncError){console.error("Screen sync failed:",syncError);}}if(notice)notice.textContent="戦闘開始処理でエラーが発生しました。もう一度武器を決定してください。";}}
+function confirmCarryGold(){const amount=Math.max(0,Math.min(campusGold,Math.floor(carryGoldSelection)));if(!window.spendCampusGold(amount))return;coins=amount;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);campusGoldPaidThisMatch=false;closeCarryGoldPicker();if(typeof window.adminAbuseStartOnCountdown==="function")window.adminAbuseStartOnCountdown();startCountdown();}
 window.confirmCarryGold=confirmCarryGold;
 const carryGoldConfirmButton=document.getElementById("carryGoldConfirmBtn");
 if(carryGoldConfirmButton){carryGoldConfirmButton.addEventListener("click",function(event){event.preventDefault();event.stopPropagation();confirmCarryGold();},{capture:true});}
@@ -7447,98 +7447,123 @@ function judge() {
   document.getElementById("battleBtn").classList.remove("hidden");
 }
 function startCountdown() {
-  rankDiamondRewardPaidThisMatch = false;
-  const byId = id => document.getElementById(id);
-  const titleScreen=byId("title"), drawScreen=byId("draw"), countScreen=byId("count"), gameScreen=byId("gameArea"), mobileControls=byId("mobileControls"), countText=byId("countText");
-  try { if(tutorialActive) byId("tutorialPanel")?.classList.add("hidden"); } catch(e){console.error("Countdown tutorial cleanup:",e);}
-  try {
-    const specialCodeBox=byId("specialCodeBox");
-    if(specialCodeBox){
-      if(typeof window.closeSpecialCodeBox==="function") window.closeSpecialCodeBox();
-      else {specialCodeBox.classList.add("hidden");document.body.classList.remove("special-code-open");}
+  rankDiamondRewardPaidThisMatch=false;
+  if (tutorialActive) document.getElementById("tutorialPanel").classList.add("hidden");
+  const specialCodeBox = document.getElementById("specialCodeBox");
+  if (specialCodeBox) {
+    if (typeof window.closeSpecialCodeBox === "function") window.closeSpecialCodeBox();
+    else { specialCodeBox.classList.add("hidden"); document.body.classList.remove("special-code-open"); }
+  }
+
+  // 画面切り替えはCSSのgridやhidden指定に左右されないよう、
+  // ここでは各画面を明示的にON/OFFする。
+  const titleScreen = document.getElementById("title");
+  const drawScreen = document.getElementById("draw");
+  const countScreen = document.getElementById("count");
+  const gameScreen = document.getElementById("gameArea");
+  const mobileControls = document.getElementById("mobileControls");
+
+  // リトライ時も「PC版 / スマホ版を選択」のタイトル画面を完全に隠す。
+  // カウントダウンからはステージ1のゲームだけを表示する。
+  if (titleScreen) titleScreen.classList.add("hidden");
+
+  currentScreen = "countdown";
+  syncScreenVisibility();
+  const hushDuringCount = document.getElementById("hushBtn");
+  if (hushDuringCount) {
+    hushDuringCount.style.display = "none";
+    hushDuringCount.style.visibility = "hidden";
+    hushDuringCount.style.pointerEvents = "none";
+    hushDuringCount.disabled = true;
+  }
+  drawScreen.classList.add("hidden");
+  gameScreen.classList.add("hidden");
+  // チュートリアルでは「ゲーム開始 3・2・1」を省略して待ち時間を重ねない。
+  if (tutorialActive) {
+    countScreen.classList.add("hidden");
+    currentScreen = "game";
+    if (window.dayTwoInvinciblePending) {
+      window.dayTwoInvinciblePending = false;
+      window.adminAbuseEventInvincibleUntil = Date.now() + 7000;
+      msg.textContent = "🛡️ 7秒間無敵！";
     }
-  } catch(e){console.error("Countdown special-code cleanup:",e);}
-
-  // 以前のカウントダウンが残っていても、必ず今回の1本だけにする。
-  if(window.__battleCountdownTimer) clearInterval(window.__battleCountdownTimer);
-  if(window.__battleCountdownWatchdog) clearTimeout(window.__battleCountdownWatchdog);
-  window.__battleCountdownTimer=0;
-  window.__battleCountdownWatchdog=0;
-  const token=(Number(window.__battleCountdownToken)||0)+1;
-  window.__battleCountdownToken=token;
-
-  currentScreen="countdown";
-  window.currentScreen="countdown";
-  try { if(titleScreen) titleScreen.classList.add("hidden"); } catch(e){}
-  try { if(typeof syncScreenVisibility==="function") syncScreenVisibility(); } catch(e){console.error("Countdown screen sync:",e);}
-  try { if(drawScreen) drawScreen.classList.add("hidden"); if(gameScreen) gameScreen.classList.add("hidden"); if(countScreen) countScreen.classList.remove("hidden"); } catch(e){console.error("Countdown visibility:",e);}
-  try {
-    const hush=byId("hushBtn");
-    if(hush){hush.style.display="none";hush.style.visibility="hidden";hush.style.pointerEvents="none";hush.disabled=true;}
-    if(mobileControls){mobileControls.style.display="none";mobileControls.style.pointerEvents="none";}
-  } catch(e){}
-
-  if(tutorialActive){
-    try{
-      if(countScreen)countScreen.classList.add("hidden");
-      currentScreen="game";window.currentScreen="game";
-      if(typeof syncScreenVisibility==="function")syncScreenVisibility();
-      if(gameScreen)gameScreen.classList.remove("hidden");
-      if(drawScreen)drawScreen.classList.add("hidden");
-      if(mobileControls){mobileControls.style.display=deviceMode==="mobile"?"block":"none";mobileControls.style.pointerEvents="auto";}
-      renderTutorialStep();
-    }catch(e){console.error("Tutorial countdown transition:",e);}
+    syncScreenVisibility();
+    gameScreen.classList.remove("hidden");
+    drawScreen.classList.add("hidden");
+    if (mobileControls) {
+      mobileControls.style.display = deviceMode === "mobile" ? "block" : "none";
+      mobileControls.style.pointerEvents = "auto";
+    }
+    renderTutorialStep();
     return;
   }
-
-  if(!countText){
-    console.error("Countdown: #countText missing");
-    if(countScreen)countScreen.classList.add("hidden");
-    if(gameScreen)gameScreen.classList.remove("hidden");
-    currentScreen="game";window.currentScreen="game";
-    return;
+  countScreen.classList.remove("hidden");
+  if (mobileControls) {
+    mobileControls.style.display = "none";
+    mobileControls.style.pointerEvents = "none";
   }
-  countText.textContent="3";
-  try { if(p&&typeof p.x==="number"){mouse.x=p.x;mouse.y=p.y;} } catch(e){}
-  try {
-    const chargeContainer=byId("chargeContainer"), guideText=byId("guideText");
-    if(chargeContainer)chargeContainer.classList.toggle("hidden",weapon==="🪄");
-    if(guideText)guideText.innerHTML=weapon==="🪄"?"設定キーで移動 / <b>攻撃キー単押しで追尾弾7発同時発射 (クールタイム2.5秒)</b> / <b>[Q] キーで必殺技</b>":"設定キーで移動 / 攻撃キー長押し→離して攻撃 (右クリックでチャージキャンセル) / <b>[Q] キーで必殺技</b>";
-  } catch(e){console.error("Countdown guide setup:",e);}
 
-  const startedAt=Date.now();
-  let finished=false;
-  const finish=()=>{
-    if(finished||window.__battleCountdownToken!==token)return;
-    finished=true;
-    if(window.__battleCountdownTimer)clearInterval(window.__battleCountdownTimer);
-    if(window.__battleCountdownWatchdog)clearTimeout(window.__battleCountdownWatchdog);
-    window.__battleCountdownTimer=0;window.__battleCountdownWatchdog=0;
-    currentScreen="game";window.currentScreen="game";
-    try{
-      if(window.dayTwoInvinciblePending){window.dayTwoInvinciblePending=false;window.adminAbuseEventInvincibleUntil=Date.now()+7000;if(msg)msg.textContent="🛡️ 7秒間無敵！";}
-      if(typeof syncScreenVisibility==="function")syncScreenVisibility();
-    }catch(e){console.error("Countdown final screen sync:",e);}
-    try{if(countScreen)countScreen.classList.add("hidden");if(drawScreen)drawScreen.classList.add("hidden");if(gameScreen)gameScreen.classList.remove("hidden");}catch(e){}
-    try{
-      const hush=byId("hushBtn");
-      if(hush){hush.style.display="none";hush.style.visibility="hidden";hush.style.pointerEvents="none";hush.disabled=true;}
-      if(mobileControls){mobileControls.style.display=deviceMode==="mobile"?"block":"none";mobileControls.style.pointerEvents="none";}
-      if(tutorialActive&&typeof renderTutorialStep==="function")renderTutorialStep();
-    }catch(e){console.error("Countdown post-transition:",e);}
-  };
-  const tick=()=>{
-    if(finished||window.__battleCountdownToken!==token)return;
-    const elapsed=Date.now()-startedAt;
-    if(elapsed<1000)countText.textContent="3";
-    else if(elapsed<2000)countText.textContent="2";
-    else if(elapsed<3000)countText.textContent="1";
-    else if(elapsed<4000)countText.textContent="GO!";
-    else {finish();return;}
-  };
-  tick();
-  window.__battleCountdownTimer=setInterval(tick,100);
-  window.__battleCountdownWatchdog=setTimeout(finish,5000);
+  let n = 3;
+  const countText = document.getElementById("countText");
+  countText.textContent = "3";
+  mouse.x = p.x;
+  mouse.y = p.y;
+
+  if (deviceMode === 'mobile') {
+    document.getElementById("chargeContainer").classList.toggle("hidden", weapon === "🪄");
+    document.getElementById("guideText").innerHTML =
+      weapon === "🪄"
+        ? "左スティックで移動 / 攻撃で追尾弾 / 必殺ボタンで必殺技"
+        : "左スティックで移動 / 攻撃を長押し→離して攻撃 / 必殺ボタンで必殺技";
+  } else if (weapon === "🪄") {
+    document.getElementById("chargeContainer").classList.add("hidden");
+    document.getElementById("guideText").innerHTML =
+      "設定キーで移動 / <b>攻撃キー単押しで追尾弾7発同時発射 (クールタイム2.5秒)</b> / <b>[Q] キーで必殺技</b>";
+  } else {
+    document.getElementById("chargeContainer").classList.remove("hidden");
+    document.getElementById("guideText").innerHTML =
+      "設定キーで移動 / 攻撃キー長押し→離して攻撃 (右クリックでチャージキャンセル) / <b>[Q] キーで必殺技</b>";
+  }
+
+  const t = setInterval(() => {
+    n--;
+    if (n > 0) {
+      countText.textContent = String(n);
+      return;
+    }
+
+    if (n === 0) {
+      countText.textContent = "GO!";
+      return;
+    }
+
+    clearInterval(t);
+
+    // カウントダウン終了 → 必ず戦闘画面へ
+    currentScreen = "game";
+    if (window.dayTwoInvinciblePending) {
+      window.dayTwoInvinciblePending = false;
+      window.adminAbuseEventInvincibleUntil = Date.now() + 7000;
+      msg.textContent = "🛡️ 7秒間無敵！";
+    }
+    syncScreenVisibility();
+    const hushDuringGame = document.getElementById("hushBtn");
+    if (hushDuringGame) {
+      hushDuringGame.style.display = "none";
+      hushDuringGame.style.visibility = "hidden";
+      hushDuringGame.style.pointerEvents = "none";
+      hushDuringGame.disabled = true;
+    }
+    countScreen.classList.add("hidden");
+    drawScreen.classList.add("hidden");
+    gameScreen.classList.remove("hidden");
+
+    if (mobileControls) {
+      mobileControls.style.display = deviceMode === "mobile" ? "block" : "none";
+      mobileControls.style.pointerEvents = "none";
+    }
+    if (tutorialActive) renderTutorialStep();
+  }, 1000);
 }
 // Game Logic Variables
 const c = document.getElementById("game");
@@ -19225,7 +19250,6 @@ function advanceStep2Mode(){
 </style>
 <div id="primeBoxWelcome" class="hidden" role="dialog" aria-modal="true"><section class="prime-onboard-card"><h2>⚜️ 新ボックス登場！</h2><p>プライムボックスのチュートリアルを受けますか？<br>音ゲー形式のSTOPチャレンジを練習できます。</p><button id="primeBoxTutorialAccept" type="button">チュートリアルを受ける</button><button id="primeBoxTutorialSkip" class="secondary" type="button">受けずに戦闘開始</button></section></div>
 <div id="primeBoxTutorialNext" class="hidden" role="dialog" aria-modal="true"><section class="prime-onboard-card"><h2>⚜️ チュートリアル完了！</h2><p>プライムボックスに触れると音ゲーが始まります。緑の範囲でSTOPすると成功し、最大5回まで挑戦できます。<br><b>チュートリアル中の報酬はありません。</b></p><button id="primeBoxTutorialBattle" type="button">⚔️ 戦闘開始</button><button id="primeBoxTutorialReplay" class="secondary" type="button">📘 チュートリアルをもう一度</button></section></div>
-<style id="battle-start-click-reliability-v1">#draw #battleBtn:not(.hidden){position:relative!important;z-index:2147483000!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}#primeBoxWelcome,#primeBoxTutorialNext{z-index:2147483001!important}</style>
 <script id="prime-box-onboarding-v1">
 (function(){
  const KEY="oekakiPrimeBoxTutorialPromptedV1",welcome=document.getElementById("primeBoxWelcome"),next=document.getElementById("primeBoxTutorialNext"),battle=document.getElementById("battleBtn");
@@ -19233,10 +19257,7 @@ function advanceStep2Mode(){
  const originalBattleClick=battle.onclick;
  function startTutorial(){next.classList.add("hidden");window.primeBoxTutorialMode=true;window.gameSavePaused=true;currentScreen="game";if(typeof window.startPrimeBoxTimingGame==="function")window.startPrimeBoxTimingGame();}
  window.finishPrimeBoxTutorial=function(){currentScreen="draw";if(typeof syncScreenVisibility==="function")syncScreenVisibility();next.classList.remove("hidden");};
- function handleBattleStart(e){let prompted=false;try{prompted=localStorage.getItem(KEY)==="1";}catch(_){}e.preventDefault();e.stopPropagation();if(!prompted){try{localStorage.setItem(KEY,"1");}catch(_){}welcome.classList.remove("hidden");return;}if(typeof originalBattleClick==="function")originalBattleClick.call(battle,e);}
- battle.onclick=handleBattleStart;
- // capture段階でも拾い、他のUIスクリプトによるonclick上書きや伝播停止で無反応になるのを防ぐ。
- battle.addEventListener("click",function(e){e.stopImmediatePropagation();handleBattleStart(e);},{capture:true});
+ battle.onclick=function(e){let prompted=false;try{prompted=localStorage.getItem(KEY)==="1";}catch(_){}if(!prompted){e.preventDefault();e.stopPropagation();try{localStorage.setItem(KEY,"1");}catch(_){}welcome.classList.remove("hidden");return;}return originalBattleClick?.call(this,e);};
  document.getElementById("primeBoxTutorialAccept").onclick=()=>{welcome.classList.add("hidden");startTutorial();};
  document.getElementById("primeBoxTutorialSkip").onclick=e=>{welcome.classList.add("hidden");originalBattleClick?.call(battle,e);};
  document.getElementById("primeBoxTutorialBattle").onclick=e=>{next.classList.add("hidden");originalBattleClick?.call(battle,e);};
@@ -19707,54 +19728,5 @@ function advanceStep2Mode(){
  });
  window.addEventListener("blur",stopFrame);
  updateHearts();draw();
-})();
-</script>
-
-
-<!-- Battle start delegated recovery: run before element-level handlers -->
-<script id="battle-start-delegated-recovery-v1">
-(function(){
-  "use strict";
-  if(window.__battleStartDelegatedRecoveryInstalled)return;
-  window.__battleStartDelegatedRecoveryInstalled=true;
-  const PROMPT_KEY="oekakiPrimeBoxTutorialPromptedV1";
-  let starting=false;
-  document.addEventListener("click",function(event){
-    const button=event.target&&event.target.closest?event.target.closest("#battleBtn"):null;
-    if(!button)return;
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-    if(starting)return;
-    starting=true;
-    try{
-      const welcome=document.getElementById("primeBoxWelcome");
-      let prompted=false;
-      try{prompted=localStorage.getItem(PROMPT_KEY)==="1";}catch(_){}
-      if(!prompted&&welcome){
-        try{localStorage.setItem(PROMPT_KEY,"1");}catch(_){}
-        welcome.classList.remove("hidden");
-        return;
-      }
-      if(typeof drawBonusPending!=="undefined"&&drawBonusPending&&!tutorialActive&&!window.halloweenWaveActive){
-        p.max=Math.round(p.max*(1+(Number(drawHpBonus)||0)));
-        p.hp=p.max;
-        drawBonusPending=false;
-      }
-      if(typeof openCarryGoldPicker==="function"){
-        openCarryGoldPicker();
-      }else if(typeof startCountdown==="function"){
-        startCountdown();
-      }else{
-        throw new Error("戦闘開始処理を読み込めません");
-      }
-    }catch(error){
-      console.error("Battle start delegated recovery failed:",error);
-      const notice=document.getElementById("msg")||document.getElementById("result");
-      if(notice)notice.textContent="戦闘開始に失敗しました。ページを再読み込みしてください。";
-    }finally{
-      setTimeout(()=>{starting=false;},300);
-    }
-  },true);
 })();
 </script>

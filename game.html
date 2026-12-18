@@ -17357,6 +17357,7 @@ function begin(){
  later(728,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("gold",6,1000));
  later(742,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("diamond",5,1));
  later(806,()=>{window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("diamond",10,1);window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("gold",20,200)});
+ later(848,()=>{const missionScreen=document.getElementById("christmasMissionScreen");if(missionScreen&&!missionScreen.classList.contains("hidden")){const canvasMission=window.__christmasAdminMissionRef;if(canvasMission){canvasMission.adminGachaX=980;canvasMission.adminGachaActive=true;}else{const canvas=document.getElementById("christmasMissionCanvas");if(canvas){const msg=document.getElementById("christmasMissionMessage");if(msg)msg.textContent="👑 がちゃが右側から登場！";}}}});
  later(890,()=>{invincible(300);setBoost({luck:1,attack:1,speed:1.5,soul:1,points:1})});
  later(960,()=>{invincible(Math.max(0,duration-eventElapsed()));setBoost({luck:1,attack:1,speed:3,soul:1,points:1})});
  later(1093,()=>{if(typeof window.spawnChristmasAdminCodeCrates==="function")window.spawnChristmasAdminCodeCrates();else window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("admin",2)});
@@ -18626,6 +18627,7 @@ function advanceStep2Mode(){
     mission.hazards.forEach(o=>{g.save();g.translate(o.x,o.y);if(o.type==="gift"){g.font="38px serif";g.textAlign="center";g.textBaseline="middle";g.fillText("🎁",0,0);}else if(o.type==="counterSnowball"){g.fillStyle=o.reflected?"#fde047":"#fff";g.strokeStyle=o.reflected?"#f97316":"#38a6d4";g.lineWidth=5;g.beginPath();g.arc(0,0,o.r,0,Math.PI*2);g.fill();g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(-o.r*.28,-o.r*.32,o.r*.25,0,Math.PI*2);g.fill();}else if(o.type==="snowball"){g.fillStyle="#fff";g.strokeStyle="#79b7d2";g.lineWidth=4;g.beginPath();g.arc(0,0,o.r,0,Math.PI*2);g.fill();g.stroke();g.fillStyle="#c8e9f7";g.beginPath();g.arc(-o.r*.3,-o.r*.35,o.r*.28,0,Math.PI*2);g.fill();}else{g.fillStyle="#80b9d0";g.strokeStyle="#477f9a";g.lineWidth=3;g.beginPath();g.moveTo(-o.r,o.r);g.lineTo(-o.r*.7,-o.r*.55);g.lineTo(0,-o.r);g.lineTo(o.r*.75,-o.r*.4);g.lineTo(o.r,o.r);g.closePath();g.fill();g.stroke();}g.restore();});
     (mission.adminDrops||[]).forEach(drop=>{g.save();g.translate(drop.x,drop.y);g.shadowColor="#facc15";g.shadowBlur=12;g.font="36px serif";g.textAlign="center";g.textBaseline="middle";g.fillText(drop.icon,0,0);g.restore();});
     (mission.adminCodeCrates||[]).forEach(crate=>{g.save();g.translate(crate.x,crate.y);g.shadowColor="#facc15";g.shadowBlur=18;g.fillStyle="#6b3f16";g.strokeStyle="#facc15";g.lineWidth=4;g.fillRect(-22,-22,44,44);g.strokeRect(-22,-22,44,44);g.shadowBlur=0;g.font="27px serif";g.textAlign="center";g.textBaseline="middle";g.fillText("⚜️",0,1);g.restore();});
+    if(mission.adminGachaActive){g.save();g.shadowColor="#facc15";g.shadowBlur=18;g.font="bold 48px serif";g.textAlign="center";g.textBaseline="middle";g.fillText("👑",mission.adminGachaX,mission.y-28);g.shadowBlur=0;g.font="bold 17px sans-serif";g.fillStyle="#173047";g.fillText("がちゃ",mission.adminGachaX,mission.y+12);g.restore();}
     // CPUは右から流れてくる。プレイヤーと高さを合わせて配達
     mission.targets.forEach(t=>{g.font="34px serif";g.textAlign="center";g.textBaseline="middle";g.fillText(t.delivered?"🎁":"🧑",t.x,t.y);g.font="14px sans-serif";g.fillStyle="#173047";g.fillText(t.delivered?"配達済み":"CPU",t.x,t.y+27);});
     // ソリと装備中スキン（プレイヤーは左側に固定）
@@ -18678,6 +18680,7 @@ function advanceStep2Mode(){
     if(mission.keys.down||mission.keys.s||mission.keys.arrowdown)mission.y+=mission.speed*adminVerticalMultiplier*dt;
     mission.y=Math.max(92,Math.min(390,mission.y));
     mission.elapsed+=dt;
+    if(mission.adminGachaActive){mission.adminGachaX-=430*dt;if(mission.adminGachaX<-70)mission.adminGachaActive=false;}
     mission.invincibleTimer=Math.max(0,(mission.invincibleTimer||0)-dt);
     const progressHud=document.getElementById("christmasMissionProgress");if(progressHud){const base=mission.stage===8?"☃️ ボスHP "+mission.bossHp+" / "+mission.bossMaxHp:"配達 "+mission.deliveredCount+" / "+mission.goal;progressHud.textContent=base+(mission.invincibleTimer>0?"　⭐無敵 "+Math.ceil(mission.invincibleTimer)+"秒":"");}
     mission.spawnHazard-=dt;if(mission.stage!==8)mission.spawnTarget-=dt;

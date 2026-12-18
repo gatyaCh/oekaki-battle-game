@@ -7945,7 +7945,7 @@ function damageEnemy(amount) {
   const actual = Math.max(0, Math.min(enemy.hp, amount));
   enemy.hp = Math.max(0, enemy.hp - amount);
   if (actual > 0) {
-    dmgText.push({ x: enemy.x, y: enemy.y, t: "-" + Math.floor(actual), life: 45, color: critical.isCritical ? "#ff3030" : "#ffeb00" });
+    dmgText.push({ x: enemy.x, y: enemy.y, t: "-" + Math.floor(actual), life: 45, color: critical.isCritical ? "#ff3030" : "#ffeb00", size: critical.isCritical ? 30 : 20 });
 
     // ボスへの実ダメージをゲージに加算（上限130）。
     const gaugeMaxDamage = getSpecialGaugeMaxDamage();
@@ -9933,7 +9933,7 @@ function draw() {
     ctx.font="14px sans-serif";ctx.fillText("HP 1000",bossSpecialMinion.x,bossSpecialMinion.y-30);
   }
   dmgText.forEach(t => {
-    ctx.save(); ctx.font = "bold 20px sans-serif"; ctx.lineWidth = 5;
+    ctx.save(); ctx.font = "bold " + (t.size || 20) + "px sans-serif"; ctx.lineWidth = 5;
     ctx.strokeStyle = "#000"; ctx.strokeText(t.t, t.x, t.y); ctx.fillStyle = t.color || "#ffeb00"; ctx.fillText(t.t, t.x, t.y); ctx.restore();
   });
   const sougoMaxCharging=charging&&window.specialCodes?.sougo&&charge>=150;

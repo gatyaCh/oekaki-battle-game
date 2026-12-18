@@ -19250,6 +19250,7 @@ function advanceStep2Mode(){
 </style>
 <div id="primeBoxWelcome" class="hidden" role="dialog" aria-modal="true"><section class="prime-onboard-card"><h2>⚜️ 新ボックス登場！</h2><p>プライムボックスのチュートリアルを受けますか？<br>音ゲー形式のSTOPチャレンジを練習できます。</p><button id="primeBoxTutorialAccept" type="button">チュートリアルを受ける</button><button id="primeBoxTutorialSkip" class="secondary" type="button">受けずに戦闘開始</button></section></div>
 <div id="primeBoxTutorialNext" class="hidden" role="dialog" aria-modal="true"><section class="prime-onboard-card"><h2>⚜️ チュートリアル完了！</h2><p>プライムボックスに触れると音ゲーが始まります。緑の範囲でSTOPすると成功し、最大5回まで挑戦できます。<br><b>チュートリアル中の報酬はありません。</b></p><button id="primeBoxTutorialBattle" type="button">⚔️ 戦闘開始</button><button id="primeBoxTutorialReplay" class="secondary" type="button">📘 チュートリアルをもう一度</button></section></div>
+<style id="battle-start-click-reliability-v1">#draw #battleBtn:not(.hidden){position:relative!important;z-index:2147483000!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}#primeBoxWelcome,#primeBoxTutorialNext{z-index:2147483001!important}</style>
 <script id="prime-box-onboarding-v1">
 (function(){
  const KEY="oekakiPrimeBoxTutorialPromptedV1",welcome=document.getElementById("primeBoxWelcome"),next=document.getElementById("primeBoxTutorialNext"),battle=document.getElementById("battleBtn");
@@ -19257,7 +19258,10 @@ function advanceStep2Mode(){
  const originalBattleClick=battle.onclick;
  function startTutorial(){next.classList.add("hidden");window.primeBoxTutorialMode=true;window.gameSavePaused=true;currentScreen="game";if(typeof window.startPrimeBoxTimingGame==="function")window.startPrimeBoxTimingGame();}
  window.finishPrimeBoxTutorial=function(){currentScreen="draw";if(typeof syncScreenVisibility==="function")syncScreenVisibility();next.classList.remove("hidden");};
- battle.onclick=function(e){let prompted=false;try{prompted=localStorage.getItem(KEY)==="1";}catch(_){}if(!prompted){e.preventDefault();e.stopPropagation();try{localStorage.setItem(KEY,"1");}catch(_){}welcome.classList.remove("hidden");return;}return originalBattleClick?.call(this,e);};
+ function handleBattleStart(e){let prompted=false;try{prompted=localStorage.getItem(KEY)==="1";}catch(_){}e.preventDefault();e.stopPropagation();if(!prompted){try{localStorage.setItem(KEY,"1");}catch(_){}welcome.classList.remove("hidden");return;}if(typeof originalBattleClick==="function")originalBattleClick.call(battle,e);}
+ battle.onclick=handleBattleStart;
+ // capture段階でも拾い、他のUIスクリプトによるonclick上書きや伝播停止で無反応になるのを防ぐ。
+ battle.addEventListener("click",function(e){e.stopImmediatePropagation();handleBattleStart(e);},{capture:true});
  document.getElementById("primeBoxTutorialAccept").onclick=()=>{welcome.classList.add("hidden");startTutorial();};
  document.getElementById("primeBoxTutorialSkip").onclick=e=>{welcome.classList.add("hidden");originalBattleClick?.call(battle,e);};
  document.getElementById("primeBoxTutorialBattle").onclick=e=>{next.classList.add("hidden");originalBattleClick?.call(battle,e);};

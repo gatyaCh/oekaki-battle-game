@@ -7447,119 +7447,98 @@ function judge() {
   document.getElementById("battleBtn").classList.remove("hidden");
 }
 function startCountdown() {
-  rankDiamondRewardPaidThisMatch=false;
-  if (tutorialActive) document.getElementById("tutorialPanel").classList.add("hidden");
-  const specialCodeBox = document.getElementById("specialCodeBox");
-  if (specialCodeBox) {
-    if (typeof window.closeSpecialCodeBox === "function") window.closeSpecialCodeBox();
-    else { specialCodeBox.classList.add("hidden"); document.body.classList.remove("special-code-open"); }
-  }
-
-  // 画面切り替えはCSSのgridやhidden指定に左右されないよう、
-  // ここでは各画面を明示的にON/OFFする。
-  const titleScreen = document.getElementById("title");
-  const drawScreen = document.getElementById("draw");
-  const countScreen = document.getElementById("count");
-  const gameScreen = document.getElementById("gameArea");
-  const mobileControls = document.getElementById("mobileControls");
-
-  // リトライ時も「PC版 / スマホ版を選択」のタイトル画面を完全に隠す。
-  // カウントダウンからはステージ1のゲームだけを表示する。
-  if (titleScreen) titleScreen.classList.add("hidden");
-
-  currentScreen = "countdown";
-  syncScreenVisibility();
-  const hushDuringCount = document.getElementById("hushBtn");
-  if (hushDuringCount) {
-    hushDuringCount.style.display = "none";
-    hushDuringCount.style.visibility = "hidden";
-    hushDuringCount.style.pointerEvents = "none";
-    hushDuringCount.disabled = true;
-  }
-  drawScreen.classList.add("hidden");
-  gameScreen.classList.add("hidden");
-  // チュートリアルでは「ゲーム開始 3・2・1」を省略して待ち時間を重ねない。
-  if (tutorialActive) {
-    countScreen.classList.add("hidden");
-    currentScreen = "game";
-    if (window.dayTwoInvinciblePending) {
-      window.dayTwoInvinciblePending = false;
-      window.adminAbuseEventInvincibleUntil = Date.now() + 7000;
-      msg.textContent = "🛡️ 7秒間無敵！";
+  rankDiamondRewardPaidThisMatch = false;
+  const byId = id => document.getElementById(id);
+  const titleScreen=byId("title"), drawScreen=byId("draw"), countScreen=byId("count"), gameScreen=byId("gameArea"), mobileControls=byId("mobileControls"), countText=byId("countText");
+  try { if(tutorialActive) byId("tutorialPanel")?.classList.add("hidden"); } catch(e){console.error("Countdown tutorial cleanup:",e);}
+  try {
+    const specialCodeBox=byId("specialCodeBox");
+    if(specialCodeBox){
+      if(typeof window.closeSpecialCodeBox==="function") window.closeSpecialCodeBox();
+      else {specialCodeBox.classList.add("hidden");document.body.classList.remove("special-code-open");}
     }
-    syncScreenVisibility();
-    gameScreen.classList.remove("hidden");
-    drawScreen.classList.add("hidden");
-    if (mobileControls) {
-      mobileControls.style.display = deviceMode === "mobile" ? "block" : "none";
-      mobileControls.style.pointerEvents = "auto";
-    }
-    renderTutorialStep();
+  } catch(e){console.error("Countdown special-code cleanup:",e);}
+
+  // 以前のカウントダウンが残っていても、必ず今回の1本だけにする。
+  if(window.__battleCountdownTimer) clearInterval(window.__battleCountdownTimer);
+  if(window.__battleCountdownWatchdog) clearTimeout(window.__battleCountdownWatchdog);
+  window.__battleCountdownTimer=0;
+  window.__battleCountdownWatchdog=0;
+  const token=(Number(window.__battleCountdownToken)||0)+1;
+  window.__battleCountdownToken=token;
+
+  currentScreen="countdown";
+  window.currentScreen="countdown";
+  try { if(titleScreen) titleScreen.classList.add("hidden"); } catch(e){}
+  try { if(typeof syncScreenVisibility==="function") syncScreenVisibility(); } catch(e){console.error("Countdown screen sync:",e);}
+  try { if(drawScreen) drawScreen.classList.add("hidden"); if(gameScreen) gameScreen.classList.add("hidden"); if(countScreen) countScreen.classList.remove("hidden"); } catch(e){console.error("Countdown visibility:",e);}
+  try {
+    const hush=byId("hushBtn");
+    if(hush){hush.style.display="none";hush.style.visibility="hidden";hush.style.pointerEvents="none";hush.disabled=true;}
+    if(mobileControls){mobileControls.style.display="none";mobileControls.style.pointerEvents="none";}
+  } catch(e){}
+
+  if(tutorialActive){
+    try{
+      if(countScreen)countScreen.classList.add("hidden");
+      currentScreen="game";window.currentScreen="game";
+      if(typeof syncScreenVisibility==="function")syncScreenVisibility();
+      if(gameScreen)gameScreen.classList.remove("hidden");
+      if(drawScreen)drawScreen.classList.add("hidden");
+      if(mobileControls){mobileControls.style.display=deviceMode==="mobile"?"block":"none";mobileControls.style.pointerEvents="auto";}
+      renderTutorialStep();
+    }catch(e){console.error("Tutorial countdown transition:",e);}
     return;
   }
-  countScreen.classList.remove("hidden");
-  if (mobileControls) {
-    mobileControls.style.display = "none";
-    mobileControls.style.pointerEvents = "none";
+
+  if(!countText){
+    console.error("Countdown: #countText missing");
+    if(countScreen)countScreen.classList.add("hidden");
+    if(gameScreen)gameScreen.classList.remove("hidden");
+    currentScreen="game";window.currentScreen="game";
+    return;
   }
+  countText.textContent="3";
+  try { if(p&&typeof p.x==="number"){mouse.x=p.x;mouse.y=p.y;} } catch(e){}
+  try {
+    const chargeContainer=byId("chargeContainer"), guideText=byId("guideText");
+    if(chargeContainer)chargeContainer.classList.toggle("hidden",weapon==="🪄");
+    if(guideText)guideText.innerHTML=weapon==="🪄"?"設定キーで移動 / <b>攻撃キー単押しで追尾弾7発同時発射 (クールタイム2.5秒)</b> / <b>[Q] キーで必殺技</b>":"設定キーで移動 / 攻撃キー長押し→離して攻撃 (右クリックでチャージキャンセル) / <b>[Q] キーで必殺技</b>";
+  } catch(e){console.error("Countdown guide setup:",e);}
 
-  let n = 3;
-  const countText = document.getElementById("countText");
-  if(!countText){console.error("Countdown: countText element missing");return;}
-  countText.textContent = "3";
-  mouse.x = p.x;
-  mouse.y = p.y;
-
-  if (deviceMode === 'mobile') {
-    document.getElementById("chargeContainer").classList.toggle("hidden", weapon === "🪄");
-    document.getElementById("guideText").innerHTML =
-      weapon === "🪄"
-        ? "左スティックで移動 / 攻撃で追尾弾 / 必殺ボタンで必殺技"
-        : "左スティックで移動 / 攻撃を長押し→離して攻撃 / 必殺ボタンで必殺技";
-  } else if (weapon === "🪄") {
-    document.getElementById("chargeContainer").classList.add("hidden");
-    document.getElementById("guideText").innerHTML =
-      "設定キーで移動 / <b>攻撃キー単押しで追尾弾7発同時発射 (クールタイム2.5秒)</b> / <b>[Q] キーで必殺技</b>";
-  } else {
-    document.getElementById("chargeContainer").classList.remove("hidden");
-    document.getElementById("guideText").innerHTML =
-      "設定キーで移動 / 攻撃キー長押し→離して攻撃 (右クリックでチャージキャンセル) / <b>[Q] キーで必殺技</b>";
-  }
-
-  // setIntervalに依存せず、時刻ベースのRAFカウントダウンで進行させる。
-  // 描画負荷でフレームが遅れても、経過時間に合わせて必ず次の状態へ進む。
-  if(window.__battleCountdownFrame)clearTimeout(window.__battleCountdownFrame);
-  if(window.__battleCountdownWatchdog)clearTimeout(window.__battleCountdownWatchdog);
-  const countdownStartedAt=performance.now();
-  let countdownFinished=false;
-  const finishCountdown=()=>{
-    if(countdownFinished)return;countdownFinished=true;window.__battleCountdownFrame=0;if(window.__battleCountdownWatchdog){clearTimeout(window.__battleCountdownWatchdog);window.__battleCountdownWatchdog=0;}
+  const startedAt=Date.now();
+  let finished=false;
+  const finish=()=>{
+    if(finished||window.__battleCountdownToken!==token)return;
+    finished=true;
+    if(window.__battleCountdownTimer)clearInterval(window.__battleCountdownTimer);
+    if(window.__battleCountdownWatchdog)clearTimeout(window.__battleCountdownWatchdog);
+    window.__battleCountdownTimer=0;window.__battleCountdownWatchdog=0;
+    currentScreen="game";window.currentScreen="game";
     try{
-      currentScreen = "game";
-      if (window.dayTwoInvinciblePending) {window.dayTwoInvinciblePending=false;window.adminAbuseEventInvincibleUntil=Date.now()+7000;msg.textContent="🛡️ 7秒間無敵！";}
-      syncScreenVisibility();
-      const hushDuringGame=document.getElementById("hushBtn");
-      if(hushDuringGame){hushDuringGame.style.display="none";hushDuringGame.style.visibility="hidden";hushDuringGame.style.pointerEvents="none";hushDuringGame.disabled=true;}
-      countScreen.classList.add("hidden");drawScreen.classList.add("hidden");gameScreen.classList.remove("hidden");
+      if(window.dayTwoInvinciblePending){window.dayTwoInvinciblePending=false;window.adminAbuseEventInvincibleUntil=Date.now()+7000;if(msg)msg.textContent="🛡️ 7秒間無敵！";}
+      if(typeof syncScreenVisibility==="function")syncScreenVisibility();
+    }catch(e){console.error("Countdown final screen sync:",e);}
+    try{if(countScreen)countScreen.classList.add("hidden");if(drawScreen)drawScreen.classList.add("hidden");if(gameScreen)gameScreen.classList.remove("hidden");}catch(e){}
+    try{
+      const hush=byId("hushBtn");
+      if(hush){hush.style.display="none";hush.style.visibility="hidden";hush.style.pointerEvents="none";hush.disabled=true;}
       if(mobileControls){mobileControls.style.display=deviceMode==="mobile"?"block":"none";mobileControls.style.pointerEvents="none";}
-      if(tutorialActive)renderTutorialStep();
-    }catch(error){console.error("Countdown transition failed:",error);currentScreen="game";countScreen.classList.add("hidden");drawScreen.classList.add("hidden");gameScreen.classList.remove("hidden");}
+      if(tutorialActive&&typeof renderTutorialStep==="function")renderTutorialStep();
+    }catch(e){console.error("Countdown post-transition:",e);}
   };
-  const tickCountdown=()=>{
-    if(countdownFinished)return;
-    const elapsed=(Date.now()-countdownStartedAtWall)/1000;
-    if(elapsed<1){countText.textContent="3";}
-    else if(elapsed<2){countText.textContent="2";}
-    else if(elapsed<3){countText.textContent="1";}
-    else if(elapsed<4){countText.textContent="GO!";}
-    else{finishCountdown();return;}
-    window.__battleCountdownFrame=setTimeout(tickCountdown,100);
+  const tick=()=>{
+    if(finished||window.__battleCountdownToken!==token)return;
+    const elapsed=Date.now()-startedAt;
+    if(elapsed<1000)countText.textContent="3";
+    else if(elapsed<2000)countText.textContent="2";
+    else if(elapsed<3000)countText.textContent="1";
+    else if(elapsed<4000)countText.textContent="GO!";
+    else {finish();return;}
   };
-  // RAFが別の描画処理に妨げられても進行できるよう、タイマー方式で進める。
-  const countdownStartedAtWall=Date.now();
-  window.__battleCountdownFrame=setTimeout(tickCountdown,100);
-  // 最終保険：カウント表示が更新されなくても4.5秒後に戦闘画面へ移す。
-  window.__battleCountdownWatchdog=setTimeout(()=>{if(!countdownFinished)finishCountdown();},4500);
+  tick();
+  window.__battleCountdownTimer=setInterval(tick,100);
+  window.__battleCountdownWatchdog=setTimeout(finish,5000);
 }
 // Game Logic Variables
 const c = document.getElementById("game");

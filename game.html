@@ -4327,6 +4327,12 @@ html body #draw:not(.hidden) #gearBtn {
 .map-confirm-card{width:min(360px,100%);padding:24px;text-align:center;color:#fff;background:#172033;border:1px solid #64748b;border-radius:16px}
 .map-confirm-card button{margin:8px;padding:10px 24px}
 @media(max-width:600px){.map-options{grid-template-columns:1fr}#mapSelect{padding:12px}.map-select-card{padding:16px}}
+#miningCodeGate{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:16px;background:#000b}
+#miningCodeGate.hidden{display:none!important}
+.mining-code-card{width:min(430px,100%);padding:24px;border:1px solid #64748b;border-radius:16px;background:#0f172a;color:#fff;text-align:center;box-shadow:0 16px 48px #0008}
+.mining-code-card input{box-sizing:border-box;width:100%;margin:12px 0;padding:13px;border-radius:9px;border:1px solid #64748b;background:#1e293b;color:#fff;font-size:18px}
+.mining-code-card button{margin:6px;padding:10px 22px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-weight:800;cursor:pointer}
+#miningCodeMessage{min-height:26px;color:#fca5a5}
 #christmasCodeGate{position:fixed;inset:0;z-index:2000005;display:flex;align-items:center;justify-content:center;padding:16px;background:#000b}
 #christmasCodeGate.hidden{display:none!important}
 #christmasSetupScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:linear-gradient(150deg,#dff5ff,#f8fbff 48%,#d9f2e3);color:#163047}
@@ -4996,8 +5002,19 @@ body {
       </div>
       <div class="map-option map-story-option" id="storyModeOption"><h2>📖 ストーリーモード</h2><p>謎解き・戦闘・探索の新しい冒険</p><span class="map-lock-label">🌌 第5ワールド制作中</span><button type="button" id="storyModeOpen" onclick="openStoryExplore()">ストーリーモードを開く</button></div>
       <div class="map-option" id="christmasMapOption"><h2>🎄 クリスマスマップ</h2><p>サンタになって冬のミッションに挑戦！</p><span class="map-lock-label" style="color:#16a34a">🎉 公開中！だれでも遊べるよ</span><button type="button" onclick="openChristmasMapSetup()">🎅 クリスマスマップで遊ぶ</button></div>
+      <div class="map-option" id="miningMapOption"><h2>？？？</h2><p>新しいマップが登場予定…！</p><span class="map-lock-label">⛏️ 制作中</span><button type="button" onclick="openMiningCodeGate()">？？？に入る</button></div>
     </div>
     <div class="map-select-navigation"><button id="mapSelectBackToTitleBtn" type="button" class="screen-back-button">← タイトル画面に戻る</button></div>
+  </div>
+</div>
+<div id="miningCodeGate" class="hidden" role="dialog" aria-modal="true" aria-label="鉱山マップ確認コード">
+  <div class="mining-code-card">
+    <h2>⛏️ 鉱山マップ 認証</h2>
+    <p>確認コードを入力してください。</p>
+    <input id="miningCodeInput" type="password" autocomplete="off" spellcheck="false" placeholder="確認コード">
+    <p id="miningCodeMessage" role="status" aria-live="polite"></p>
+    <button type="button" onclick="submitMiningCode()">決定</button>
+    <button type="button" onclick="closeMiningCodeGate()">戻る</button>
   </div>
 </div>
 <div id="christmasSetupScreen" class="hidden" aria-label="クリスマスマップ準備画面"><div class="christmas-setup-card"><h2>🎅 クリスマスミッション</h2><p>好きな色のソリを選んでね！</p><div id="christmasSledCanvas" aria-label="選択中のソリ">
@@ -6125,6 +6142,10 @@ window.addEventListener('orientationchange', () => {
 
 let pendingMapTutorial = null;
 function setRankPointTableForMap(){const overlay=document.getElementById("rankPointOverlay");let button=document.getElementById("rankPointBtn");if(!button){button=document.createElement("button");button.id="rankPointBtn";button.type="button";button.style.position="fixed";button.style.right="100px";button.style.top="8px";button.style.fontSize="24px";button.style.padding="6px";button.style.zIndex="310";const overlayEl=document.getElementById("rankPointOverlay");if(overlayEl)document.body.insertBefore(button,overlayEl);else document.body.appendChild(button);}button.textContent="🔰";button.title="ランク・ポイント表";button.onclick=()=>window.openRankPointTable&&window.openRankPointTable();if(overlay)overlay.classList.add("hidden");}
+function openMiningCodeGate(){const gate=document.getElementById("miningCodeGate"),input=document.getElementById("miningCodeInput"),message=document.getElementById("miningCodeMessage");if(!gate||!input||!message)return;input.value="";message.textContent="";gate.classList.remove("hidden");input.focus();}
+function closeMiningCodeGate(){const gate=document.getElementById("miningCodeGate"),input=document.getElementById("miningCodeInput");if(gate)gate.classList.add("hidden");if(input)input.value="";}
+function submitMiningCode(){const input=document.getElementById("miningCodeInput"),message=document.getElementById("miningCodeMessage");if(!input||!message)return;const code=String(input.value||"").normalize("NFKC").replace(/[\\s\\u200B-\\u200D\\uFEFF]/g,"").toLowerCase();if(code!=="kouzan"){message.textContent="❌ コードが違います。もう一度確認してください。";input.select();return;}input.value="";message.style.color="#86efac";message.textContent="✅ 認証成功！鉱山マップは現在制作中です。";const submit=document.querySelector("#miningCodeGate button[onclick='submitMiningCode()']");if(submit){submit.textContent="確認";submit.onclick=()=>{closeMiningCodeGate();};}}
+document.addEventListener("DOMContentLoaded",()=>{const input=document.getElementById("miningCodeInput");if(input)input.addEventListener("keydown",e=>{if(e.key==="Enter")submitMiningCode();});});
 function selectNormalMap(){window.halloweenWaveActive=false;window.halloweenWaveTestRequested=false;setRankPointTableForMap();setScreen("draw");redrawCanvas();}
 function askMapTutorial(map){pendingMapTutorial=map;document.getElementById("mapTutorialConfirm").classList.remove("hidden");}
 function confirmMapTutorial(yes){

@@ -7951,22 +7951,38 @@ function spawnBox() {
   boxes = [];
   const ryokutyaActive = !!(window.specialCodes && window.specialCodes.ryokutya);
   const count = ryokutyaActive ? 4 : Math.max(1, Math.min(10, Math.floor(Number(window.adminBoxCount) || 2)));
-  // 通常マップの自動スポーンでは🎃を抽選しない。通常アイテムだけを出現させる。
-  for (let i = 0; i < count; i++) {
-    boxes.push({
-      x: 100 + Math.random() * 700,
-      y: 80 + Math.random() * 340,
-      item: weightedItem(),
-    });
-  }
-  // 正式実装：通常マップの各ステージにプライムボックスを必ず1個だけ追加。
-  boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:"⚜️",primeBoxStageSpawn:true});
-  // KABOCHAコード解放後は、各ステージ開始時のボックスに🎃を3個追加する。
-  if (window.dayTwoPumpkinBoxesEnabled) {
-    for (let i = 0; i < 3; i++) {
-      boxes.push({ x: 100 + Math.random() * 700, y: 80 + Math.random() * 340, item: "🎃" });
+  // 障害物・敵・プレイヤー・既存ボックスと重ならない座標を探す。
+  function findSafeBoxPosition(){
+    const radius=27;
+    for(let attempt=0;attempt<220;attempt++){
+      const x=80+Math.random()*740,y=65+Math.random()*370;
+      if(typeof positionBlocked==="function"&&positionBlocked(x,y,radius))continue;
+      if(p&&Math.hypot(x-p.x,y-p.y)<radius+p.r+24)continue;
+      if(enemy&&enemy.hp>0&&Math.hypot(x-enemy.x,y-enemy.y)<radius+(enemy.r||25)+16)continue;
+      if(minions.some(m=>m.hp>0&&Math.hypot(x-m.x,y-m.y)<radius+(m.r||20)+14))continue;
+      if(boxes.some(b=>Math.hypot(x-b.x,y-b.y)<radius+(b.r||22)+12))continue;
+      return {x,y};
     }
+    // ランダム試行が難しいステージでは、一定間隔の候補点を順番に調べる。
+    for(let y=70;y<=430;y+=36)for(let x=80;x<=820;x+=42){
+      if(typeof positionBlocked==="function"&&positionBlocked(x,y,radius))continue;
+      if(p&&Math.hypot(x-p.x,y-p.y)<radius+p.r+24)continue;
+      if(enemy&&enemy.hp>0&&Math.hypot(x-enemy.x,y-enemy.y)<radius+(enemy.r||25)+16)continue;
+      if(minions.some(m=>m.hp>0&&Math.hypot(x-m.x,y-m.y)<radius+(m.r||20)+14))continue;
+      if(boxes.some(b=>Math.hypot(x-b.x,y-b.y)<radius+(b.r||22)+12))continue;
+      return {x,y};
+    }
+    return null;
   }
+  function addBox(item,extra={}){
+    const pos=findSafeBoxPosition();
+    if(pos)boxes.push({...pos,item,...extra});
+  }
+  // 通常アイテムの中に🎁が抽選されても、プライムボックスと同じ安全配置を使う。
+  for(let i=0;i<count;i++)addBox(weightedItem());
+  // 各ステージのプライムボックスも必ず障害物を避けて配置。
+  addBox("⚜️",{primeBoxStageSpawn:true});
+  if(window.dayTwoPumpkinBoxesEnabled)for(let i=0;i<3;i++)addBox("🎃");
 }
 function getEquippedSkinAttributeMultiplier(attribute, multiplier) {
   const skinId = typeof window.getSelectedSkinId === "function" ? window.getSelectedSkinId() : null;
@@ -9528,7 +9544,8 @@ function update() {
     moveAwayFromPlayer(enemy, currentEnemyBaseSpeed * 1.8 * kakeruEnemySpeedMul);
   } else if (!bossSpecialState && wandSpecialTimer <= 0 && !admin.enemyStopped && stun <= 0 && !(enemy.specialStunFrames > 0) && rushDownTimer <= 0 && lightningTimer <= 0 && !isBlackholeActive && canBossMove) {
     moveSmartAI(enemy, currentEnemyBaseSpeed * kakeruEnemySpeedMul, 0.5);
-    if (Math.hypot(p.x - enemy.x, p.y - enemy.y) < 45) damagePlayer(normalEnemyDps() * dt * 60);
+    if(weapon==="🪄")keepPlayerOutsideEnemyAttackRanges(p.x,p.y);
+    if (Math.hypot(p.x - enemy.x, p.y - enemy.y) < 45 && weapon!=="🪄") damagePlayer(normalEnemyDps() * dt * 60);
   }
   // Minion AI & Actions
   for (let i = minions.length - 1; i >= 0; i--) {
@@ -9539,7 +9556,8 @@ function update() {
       let mSpeed = m.type === "magma" ? 3.0 : 1.8;
       if (stage >= 5) mSpeed *= 0.9;
       moveSmartAI(m, mSpeed * (m.kakeruSlowTimer > 0 ? 0.6 : 1), 0.4);
-      if (Math.hypot(p.x - m.x, p.y - m.y) < 38) damagePlayer(normalEnemyDps() * dt * 30);
+      if(weapon==="🪄")keepPlayerOutsideEnemyAttackRanges(p.x,p.y);
+      if (Math.hypot(p.x - m.x, p.y - m.y) < 38 && weapon!=="🪄") damagePlayer(normalEnemyDps() * dt * 30);
       if (m.type === "wind" || m.type === "shield_minion" || m.type === "normal") {
         m.shootTimer--;
         if (m.shootTimer <= 0) {
@@ -17726,29 +17744,51 @@ function step2Move(obj,dx,dy,r){
 }
 function keepPlayerOutsideEnemyAttackRanges(oldX,oldY){
   const inStep2=typeof step2Mode!=="undefined"&&step2Mode.active;
-  // 魔法の杖を装備中は、敵の攻撃が届く距離より内側へプレイヤーが進めない。
-  // STEP 2では従来どおりステージごとの専用範囲を使用する。
   if(!inStep2&&weapon!=="🪄")return true;
   const cfg=inStep2?step2Mode.stages[step2Mode.index-1]:null;
-  let units=[];
+  const units=[];
   if(enemy&&enemy.hp>0){
     let range=inStep2?55:90;
     if(cfg){if(cfg.kind==="moon")range=62;else if(cfg.kind==="mercury"||cfg.kind==="jupiter")range=68;else if(cfg.kind==="mars")range=0;}
-    units.push({unit:enemy,range:range});
+    if(range>0)units.push({unit:enemy,range:range+(enemy.r||25)+p.r+10});
   }
   minions.forEach(m=>{
     if(m.hp<=0)return;
     const range=inStep2?(cfg?(m.type==="step2_turret"?0:48):48):72;
-    units.push({unit:m,range:range});
+    if(range>0)units.push({unit:m,range:range+(m.r||20)+p.r+10});
   });
-  for(const item of units){
-    if(item.range<=0)continue;
-    const safeDistance=item.range+(item.unit.r||25)+p.r;
-    const before=Math.hypot(oldX-item.unit.x,oldY-item.unit.y);
-    const after=Math.hypot(p.x-item.unit.x,p.y-item.unit.y);
-    if(before>=safeDistance&&after<safeDistance){p.x=oldX;p.y=oldY;return false;}
+  if(!units.length)return true;
+  const safe=(x,y)=>units.every(v=>Math.hypot(x-v.unit.x,y-v.unit.y)>=v.range-0.5);
+  if(safe(p.x,p.y))return true;
+  const origin={x:p.x,y:p.y};
+  // 敵が移動して安全圏へ入ってきた場合も、プレイヤーを範囲外へ押し戻す。
+  for(let pass=0;pass<units.length+2;pass++){
+    let changed=false;
+    for(const v of units){
+      const dx=p.x-v.unit.x,dy=p.y-v.unit.y,d=Math.hypot(dx,dy);
+      if(d>=v.range)continue;
+      const a=d>0.001?Math.atan2(dy,dx):Math.atan2((oldY??p.y)-v.unit.y,(oldX??p.x)-v.unit.x);
+      const candidates=[];
+      for(let j=0;j<48;j++){
+        const angle=a+j*Math.PI*2/48;
+        for(const extra of [0,12,24,40]){
+          const x=Math.max(p.r,Math.min(CANVAS_WIDTH-p.r,v.unit.x+Math.cos(angle)*(v.range+extra)));
+          const y=Math.max(p.r,Math.min(CANVAS_HEIGHT-p.r,v.unit.y+Math.sin(angle)*(v.range+extra)));
+          if(!positionBlocked(x,y,p.r)&&safe(x,y))candidates.push({x,y,score:Math.hypot(x-origin.x,y-origin.y)});
+        }
+      }
+      if(candidates.length){
+        candidates.sort((a,b)=>a.score-b.score);p.x=candidates[0].x;p.y=candidates[0].y;changed=true;
+      }else{
+        // 周囲が障害物で塞がれている場合も、まず対象の敵から離れる方向を優先。
+        const x=Math.max(p.r,Math.min(CANVAS_WIDTH-p.r,v.unit.x+Math.cos(a)*(v.range+2)));
+        const y=Math.max(p.r,Math.min(CANVAS_HEIGHT-p.r,v.unit.y+Math.sin(a)*(v.range+2)));
+        if(!positionBlocked(x,y,p.r)){p.x=x;p.y=y;changed=true;}
+      }
+    }
+    if(safe(p.x,p.y)||!changed)break;
   }
-  return true;
+  return safe(p.x,p.y);
 }
 function step2DamagePlayer(amount){
   // STEP2はチュートリアル状態に左右されず、敵の攻撃を専用処理で受ける。

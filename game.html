@@ -17750,12 +17750,12 @@ function keepPlayerOutsideEnemyAttackRanges(oldX,oldY){
   if(enemy&&enemy.hp>0){
     let range=inStep2?55:90;
     if(cfg){if(cfg.kind==="moon")range=62;else if(cfg.kind==="mercury"||cfg.kind==="jupiter")range=68;else if(cfg.kind==="mars")range=0;}
-    if(range>0)units.push({unit:enemy,range:range+(enemy.r||25)+p.r+10});
+    if(range>0)units.push({unit:enemy,range:range+(enemy.r||25)+p.r});
   }
   minions.forEach(m=>{
     if(m.hp<=0)return;
     const range=inStep2?(cfg?(m.type==="step2_turret"?0:48):48):72;
-    if(range>0)units.push({unit:m,range:range+(m.r||20)+p.r+10});
+    if(range>0)units.push({unit:m,range:range+(m.r||20)+p.r});
   });
   if(!units.length)return true;
   const safe=(x,y)=>units.every(v=>Math.hypot(x-v.unit.x,y-v.unit.y)>=v.range-0.5);

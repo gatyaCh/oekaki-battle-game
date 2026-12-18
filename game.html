@@ -5629,15 +5629,12 @@ body {
 <script id="admin-abuse-public-code-panel">
 (function(){
  const content=document.getElementById("adminAbuseLimitedCodesContent");if(!content)return;
- const expiry=Date.parse("2026-12-14T09:00:00+09:00");
  function released(code){try{return localStorage.getItem("adminAbuseCodeReleased_20261212_"+code)==="true"}catch(e){return false}}
  function used(code){try{return localStorage.getItem("adminAbuseCodeUsed_20261212_"+code)==="true"}catch(e){return false}}
  function refresh(){
-  const now=Date.now();
-  if(now>=expiry){content.textContent="⌛ 12月14日 9:00に公開期間終了";return}
   const parts=[];
-  if(released("sikp"))parts.push("ヒューズマシンスキップ　<strong>sikp</strong>"+(used("sikp")?"（使用済み）":""));
-  if(released("rue"))parts.push("ルーレット1回短縮　<strong>rue</strong>"+(used("rue")?"（使用済み）":""));
+  if(released("pawa"))parts.push("⚔️ 攻撃力アップチケット　<strong>pawa</strong>"+(used("pawa")?"（使用済み）":""));
+  if(released("rakku"))parts.push("🍀 マシンラックブーストチケット　<strong>rakku</strong>"+(used("rakku")?"（使用済み）":""));
   content.innerHTML=parts.length?parts.join("<br>"):"🔒 ADMIN ABUSEで公開予定";
  }
  refresh();setInterval(refresh,1000);window.addEventListener("storage",refresh);
@@ -10295,6 +10292,41 @@ loop();
   document.getElementById("specialCodeBack").onclick = () => {codeBox.classList.add("hidden");if(window.gameSavePaused&&currentScreen==="game"&&window.returnToBattlePauseMenu)window.returnToBattlePauseMenu();};
   document.getElementById("specialCodeCheck").onclick = () => {
     const code = String(codeInput.value || "").normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g, "").toLowerCase();
+
+    if (code === "pawa" || code === "rakku") {
+      const ticketType = code === "pawa" ? "attack" : "fusionLuck";
+      const releasedKey = "adminAbuseCodeReleased_20261212_" + code;
+      const usedKey = "adminAbuseCodeUsed_20261212_" + code;
+      let isReleased = false, alreadyUsed = false;
+      try {
+        isReleased = localStorage.getItem(releasedKey) === "true";
+        alreadyUsed = localStorage.getItem(usedKey) === "true";
+      } catch(e) {}
+      if (!isReleased) {
+        codeMsg.textContent = "🔒 このコードはADMIN ABUSEでボックスを拾うと公開されます。";
+        return;
+      }
+      if (alreadyUsed) {
+        codeMsg.textContent = "⚠️ このコードはすでに使用済みです。";
+        return;
+      }
+      if (typeof window.addQuestTicket !== "function") {
+        codeMsg.textContent = "⚠️ チケット機能を読み込めませんでした。";
+        return;
+      }
+      window.addQuestTicket(ticketType, 1);
+      try { localStorage.setItem(usedKey, "true"); } catch(e) {}
+      if (typeof window.renderLoginRewardTickets === "function") window.renderLoginRewardTickets();
+      codeInput.value = "";
+      codeMsg.textContent = code === "pawa" ? "⚔️ 攻撃チケットを1枚獲得！" : "🍀 マシンラックブーストチケットを1枚獲得！";
+      const panel = document.getElementById("adminAbuseLimitedCodesContent");
+      if (panel) window.dispatchEvent(new Event("storage"));
+      codeBox.classList.add("hidden");
+      document.body.classList.remove("special-code-open");
+      if(window.gameSavePaused&&currentScreen==="game"&&window.returnToBattlePauseMenu)window.returnToBattlePauseMenu();
+      msg.textContent = codeMsg.textContent;
+      return;
+    }
 
     if (code === "kest") {
       codeInput.value = "";
@@ -17311,8 +17343,9 @@ function begin(){
  if($("adminAbuseTimer")){$("adminAbuseTimer").textContent="👑 ADMIN ABUSE　20:00";$("adminAbuseTimer").classList.add("active");}
  interval=setInterval(tick,250);tick();
  lines.forEach(([t,line],i)=>later(t,()=>{say(line,t);const my=token,next=lines[i+1],d=next?Math.max(2,next[0]-t):8;scheduled.push(setTimeout(()=>{if(active&&token===my&&$("adminAbuseDialogue"))$("adminAbuseDialogue").classList.remove("active")},d*1000))}));
- // 開始時は全強化を5分間。無敵は付けない。
- setBoost({luck:5,attack:5,speed:5,soul:5,points:5});
+ // 開始時の強化：移動速度2倍＋セカンドチャンス（5分間）。
+ setBoost({luck:1,attack:1,speed:2,soul:1,points:1});
+ activateSecondChance();
  later(300,()=>setBoost({luck:1,attack:1,speed:1,soul:1,points:1}));
  later(399,()=>invincible(180));
  later(434,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("diamond",10,2));
@@ -18592,7 +18625,7 @@ function advanceStep2Mode(){
     // 飛来する雪玉・氷のかたまり
     mission.hazards.forEach(o=>{g.save();g.translate(o.x,o.y);if(o.type==="gift"){g.font="38px serif";g.textAlign="center";g.textBaseline="middle";g.fillText("🎁",0,0);}else if(o.type==="counterSnowball"){g.fillStyle=o.reflected?"#fde047":"#fff";g.strokeStyle=o.reflected?"#f97316":"#38a6d4";g.lineWidth=5;g.beginPath();g.arc(0,0,o.r,0,Math.PI*2);g.fill();g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(-o.r*.28,-o.r*.32,o.r*.25,0,Math.PI*2);g.fill();}else if(o.type==="snowball"){g.fillStyle="#fff";g.strokeStyle="#79b7d2";g.lineWidth=4;g.beginPath();g.arc(0,0,o.r,0,Math.PI*2);g.fill();g.stroke();g.fillStyle="#c8e9f7";g.beginPath();g.arc(-o.r*.3,-o.r*.35,o.r*.28,0,Math.PI*2);g.fill();}else{g.fillStyle="#80b9d0";g.strokeStyle="#477f9a";g.lineWidth=3;g.beginPath();g.moveTo(-o.r,o.r);g.lineTo(-o.r*.7,-o.r*.55);g.lineTo(0,-o.r);g.lineTo(o.r*.75,-o.r*.4);g.lineTo(o.r,o.r);g.closePath();g.fill();g.stroke();}g.restore();});
     (mission.adminDrops||[]).forEach(drop=>{g.save();g.translate(drop.x,drop.y);g.shadowColor="#facc15";g.shadowBlur=12;g.font="36px serif";g.textAlign="center";g.textBaseline="middle";g.fillText(drop.icon,0,0);g.restore();});
-    (mission.adminCodeCrates||[]).forEach(crate=>{g.save();g.translate(crate.x,crate.y);g.shadowColor="#facc15";g.shadowBlur=18;g.fillStyle="#6b3f16";g.strokeStyle="#facc15";g.lineWidth=4;g.fillRect(-22,-22,44,44);g.strokeRect(-22,-22,44,44);g.shadowBlur=0;g.font="29px serif";g.textAlign="center";g.textBaseline="middle";g.restore();});
+    (mission.adminCodeCrates||[]).forEach(crate=>{g.save();g.translate(crate.x,crate.y);g.shadowColor="#facc15";g.shadowBlur=18;g.fillStyle="#6b3f16";g.strokeStyle="#facc15";g.lineWidth=4;g.fillRect(-22,-22,44,44);g.strokeRect(-22,-22,44,44);g.shadowBlur=0;g.font="27px serif";g.textAlign="center";g.textBaseline="middle";g.fillText("⚜️",0,1);g.restore();});
     // CPUは右から流れてくる。プレイヤーと高さを合わせて配達
     mission.targets.forEach(t=>{g.font="34px serif";g.textAlign="center";g.textBaseline="middle";g.fillText(t.delivered?"🎁":"🧑",t.x,t.y);g.font="14px sans-serif";g.fillStyle="#173047";g.fillText(t.delivered?"配達済み":"CPU",t.x,t.y+27);});
     // ソリと装備中スキン（プレイヤーは左側に固定）
@@ -18685,7 +18718,7 @@ function advanceStep2Mode(){
     mission.hazards=mission.hazards.filter(o=>o.x>-60&&!o.remove);
     (mission.adminDrops||[]).forEach(drop=>{drop.x-=150*dt;if(!drop.claimed&&Math.hypot(drop.x-mission.playerX,drop.y-mission.y)<drop.r+25){drop.claimed=true;const message=document.getElementById("christmasMissionMessage");if(drop.type==="gold"){const n=Math.max(0,Math.floor(drop.amount||100));coins+=n;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);if(message)message.textContent="💰 ゴールド"+n+"G GET！";}else if(drop.type==="diamond"){const n=Math.max(1,Math.floor(drop.amount||1));if(typeof window.addMADiamonds==="function")window.addMADiamonds(n);if(message)message.textContent="💎 ダイヤ"+n+"個 GET！";}else if(drop.type==="gift"){const roll=Math.random()*100;if(roll<66.9){coins+=500;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);if(message)message.textContent="🎁 ゴールド500G GET！";}else if(roll<81.9){const before=christmasLives;christmasLives=Math.min(5,christmasLives+1);updateChristmasHeartDisplays();if(message)message.textContent=before<3?"🎁 ストック回復！":"🎁 ストック回復！（最大5個）";}else if(roll<92.9){mission.invincibleTimer=10;if(message)message.textContent="🎁 10秒間無敵！";}else if(roll<96.9){if(typeof window.addMADiamonds==="function")window.addMADiamonds(2);if(message)message.textContent="🎁 💎ダイヤ2個 GET！";}else if(roll<99.9){mission.doubleReward=true;if(message)message.textContent="🎁 今回の報酬は3択から2つ選べる！";}else{coins+=500;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);const before=christmasLives;christmasLives=Math.min(5,christmasLives+1);updateChristmasHeartDisplays();mission.invincibleTimer=10;if(typeof window.addMADiamonds==="function")window.addMADiamonds(2);mission.doubleReward=true;if(message)message.textContent="🌟 超大当たり！全報酬を獲得！";}}else if(drop.type==="admin"){if(typeof window.startAdminBoxRoulette==="function")window.startAdminBoxRoulette();if(message)message.textContent="👑 ADMINボックスを回収！";}else if(drop.type==="halloween"){if(typeof window.startHalloweenRoulette==="function")window.startHalloweenRoulette();if(message)message.textContent="🎃 ハロウィンボックスを回収！";}else if(drop.type==="satellite"){const pool=[["酸素ボンベ",50],["ロケット",30],["無重力",10],["UFO",6],["ブラックホール",3],["銀河",1]];let roll=Math.random()*100,got=pool[0][0];for(const [name,rate] of pool){roll-=rate;if(roll<0){got=name;break;}}if(typeof window.addInventoryItem==="function")window.addInventoryItem("🛰️:"+got);if(message)message.textContent="🛰️ "+got+" GET！";}else if(drop.type==="zombie"){if(typeof window.addInventoryItem==="function")window.addInventoryItem("🎃:zombie");if(message)message.textContent="🧟 ゾンビアイテム GET！";}}});
     mission.adminDrops=(mission.adminDrops||[]).filter(drop=>drop.x>-60&&!drop.claimed);
-    (mission.adminCodeCrates||[]).forEach(crate=>{crate.x-=150*dt;if(!crate.claimed&&Math.hypot(crate.x-mission.playerX,crate.y-mission.y)<48){crate.claimed=true;window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased[crate.code]=true;try{localStorage.setItem("adminAbuseCodeReleased_20261212_"+crate.code,"true")}catch(e){}const m=document.getElementById("christmasMissionMessage");if(m)m.textContent=crate.code==="sikp"?"ADMIN ABUSE限定コード sikp を獲得！スペシャルコード画面で確認できるよ。":"ADMIN ABUSE限定コード rue を獲得！スペシャルコード画面で確認できるよ。";}});
+    (mission.adminCodeCrates||[]).forEach(crate=>{crate.x-=150*dt;if(!crate.claimed&&Math.hypot(crate.x-mission.playerX,crate.y-mission.y)<48){crate.claimed=true;window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased[crate.code]=true;try{localStorage.setItem("adminAbuseCodeReleased_20261212_"+crate.code,"true")}catch(e){}const m=document.getElementById("christmasMissionMessage");if(m)m.textContent=crate.code==="pawa"?"⚜️ プライムボックスGET！攻撃チケットのコード pawa がADMIN ABUSE公開欄に公開されたよ！":"⚜️ プライムボックスGET！マシンラックブーストのコード rakku がADMIN ABUSE公開欄に公開されたよ！";}});
     mission.adminCodeCrates=(mission.adminCodeCrates||[]).filter(crate=>crate.x>-60&&!crate.claimed);
     mission.targets.forEach(t=>t.x-=(205+(mission.stage-1)*20)*dt);
     mission.targets=mission.targets.filter(t=>t.x>-60&&!t.delivered);
@@ -18764,8 +18797,8 @@ function advanceStep2Mode(){
   window.spawnAdminAbuseChristmasDrops=function(type,count,amount){if(!mission||mission.ended)return false;mission.adminDrops=mission.adminDrops||[];const icons={gold:"💰",diamond:"💎",admin:"👑",halloween:"🎃",gift:"🎁",satellite:"🛰️",zombie:"🧟"};for(let i=0;i<count;i++){mission.adminDrops.push({x:940+i*72,y:110+Math.random()*275,type,amount:amount||0,icon:icons[type]||"🎁",r:24});}return true;};
   window.spawnChristmasAdminCodeCrates=function(){
     if(!mission||mission.ended)return false;
-    mission.adminCodeCrates=[{x:690,y:145,code:"sikp",claimed:false},{x:820,y:330,code:"rue",claimed:false}];
-    const m=document.getElementById("christmasMissionMessage");if(m)m.textContent="特別な箱が2個出現！触れて回収しよう！";
+    mission.adminCodeCrates=[{x:690,y:145,code:"pawa",claimed:false},{x:820,y:330,code:"rakku",claimed:false}];
+    const m=document.getElementById("christmasMissionMessage");if(m)m.textContent="⚜️ プライムボックスが2個出現！拾うとスペシャルコードが公開されるよ！";
     return true;
   };
   const CHRISTMAS_REWARD_TABLE=[

@@ -19709,3 +19709,52 @@ function advanceStep2Mode(){
  updateHearts();draw();
 })();
 </script>
+
+
+<!-- Battle start delegated recovery: run before element-level handlers -->
+<script id="battle-start-delegated-recovery-v1">
+(function(){
+  "use strict";
+  if(window.__battleStartDelegatedRecoveryInstalled)return;
+  window.__battleStartDelegatedRecoveryInstalled=true;
+  const PROMPT_KEY="oekakiPrimeBoxTutorialPromptedV1";
+  let starting=false;
+  document.addEventListener("click",function(event){
+    const button=event.target&&event.target.closest?event.target.closest("#battleBtn"):null;
+    if(!button)return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    if(starting)return;
+    starting=true;
+    try{
+      const welcome=document.getElementById("primeBoxWelcome");
+      let prompted=false;
+      try{prompted=localStorage.getItem(PROMPT_KEY)==="1";}catch(_){}
+      if(!prompted&&welcome){
+        try{localStorage.setItem(PROMPT_KEY,"1");}catch(_){}
+        welcome.classList.remove("hidden");
+        return;
+      }
+      if(typeof drawBonusPending!=="undefined"&&drawBonusPending&&!tutorialActive&&!window.halloweenWaveActive){
+        p.max=Math.round(p.max*(1+(Number(drawHpBonus)||0)));
+        p.hp=p.max;
+        drawBonusPending=false;
+      }
+      if(typeof openCarryGoldPicker==="function"){
+        openCarryGoldPicker();
+      }else if(typeof startCountdown==="function"){
+        startCountdown();
+      }else{
+        throw new Error("戦闘開始処理を読み込めません");
+      }
+    }catch(error){
+      console.error("Battle start delegated recovery failed:",error);
+      const notice=document.getElementById("msg")||document.getElementById("result");
+      if(notice)notice.textContent="戦闘開始に失敗しました。ページを再読み込みしてください。";
+    }finally{
+      setTimeout(()=>{starting=false;},300);
+    }
+  },true);
+})();
+</script>

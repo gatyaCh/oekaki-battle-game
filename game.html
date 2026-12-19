@@ -5664,6 +5664,7 @@ body {
   const parts=[];
   if(released("pawa"))parts.push("⚔️ 攻撃力アップチケット　<strong>pawa</strong>"+(used("pawa")?"（使用済み）":""));
   if(released("rakku"))parts.push("🍀 マシンラックブーストチケット　<strong>rakku</strong>"+(used("rakku")?"（使用済み）":""));
+  if(released("1212"))parts.push("🎁 未受取ログイン報酬ランダム解放　<strong>1212</strong>"+(used("1212")?"（使用済み）":""));
   content.innerHTML=parts.length?parts.join("<br>"):"🔒 ADMIN ABUSEで公開予定";
  }
  window.refreshAdminAbusePublicCodes=refresh;
@@ -14896,6 +14897,16 @@ body.step2-admin-enabled #adminPanel{
    if(status)status.textContent=state.special.includes(day)?"受取済み":(day<=streak?"連続ログイン達成":"連続ログイン"+day+"日で解放");
   });
  }
+ window.claimRandomUnclaimedLoginReward=function(){
+  const candidates=[];
+  dailyRewards.forEach((reward,index)=>{const day=index+1;if(!state.daily.includes(day))candidates.push({kind:"daily",day,reward});});
+  Object.keys(specialRewards).forEach(key=>{const day=Number(key);if(!state.special.includes(day))candidates.push({kind:"special",day,reward:specialRewards[day]});});
+  if(!candidates.length)return {ok:false,message:"未受取のログイン報酬はありません。"};
+  const picked=candidates[Math.floor(Math.random()*candidates.length)];
+  const message=grant(picked.reward);
+  state[picked.kind].push(picked.day);save();refresh();showRewardMessage("🎉 ランダム解放！ "+picked.day+"日目の"+(picked.kind==="special"?"特別":"")+"ログイン報酬： "+message);
+  return {ok:true,day:picked.day,kind:picked.kind,message};
+ };
  // Wait for the reveal script to create its status labels, then attach claim controls.
  refresh();setInterval(refresh,1000);
 })();
@@ -17387,7 +17398,7 @@ let temporarySkinId=null;
 function setTemporaryGreenTea(){setTemporarySkin("streamer_drawing_battle")}
 function restoreTemporarySkin(){if(temporarySkinActive&&typeof window.adminRestoreTemporaryGameSkin==="function")window.adminRestoreTemporaryGameSkin(temporarySkinPrevious,temporarySkinId);temporarySkinPrevious=null;temporarySkinActive=false;temporarySkinId=null}
 function releaseFinalBoost(){setBoost({luck:5,attack:5,speed:5,soul:5,points:5})}
-const lines=[[0,"全員：どうもーー！！ゆっくり緑茶CHです！"],[7,"主：来てしまったよとうとう"],[14,"カナ：そうだね！"],[21,"修大：このゲームはなに？"],[28,"カスミ：たしかに、このゲームって誰が作ったの？"],[35,"？？？：それはね〜"],[42,"主：お！来たか"],[49,"がちゃ：この俺だーー！！"],[56,"カスミ：え？！がちゃちゃんねるさん！？"],[63,"主：今日はがちゃさんの依頼でこのゲームの、、、"],[70,"主：管理者を任されましたーー！！"],[77,"全員：えええーーーー！！！"],[84,"がちゃ：今日はよろしくねー"],[91,"カナ：なんか軽すぎない！？"],[98,"主：まぁまぁそんなあせらずに"],[105,"カナ：お兄ちゃんの反応がおかしいだけだよ"],[112,"がちゃ：まぁとりあえず今日はよろしくね！"],[119,"カスミ：楽しそうだしいいんじゃない？"],[126,"修大：まぁ、カスミがいいって言うなら俺もやるか、、、"],[133,"カナ：お兄ちゃんがいるし大丈夫か！"],[140,"がちゃ：じゃああとはよろしく〜"],[147,"修大：適当すぎないか？"],[154,"主：とりあえずやっていくか、、、"],[161,"カナ：まず何やっていくの？"],[168,"修大：なんかここにおき手紙があるぞ？"],[175,"主：なになに、、、最初はアプデ情報の詳細を話す、、、"],[182,"主：よし！アプデ情報の内容を話していこう！"],[190,"主：まずはプライムボックス！"],[197,"主：今までの📦️に代わって登場した新しいボックスだ！"],[204,"主：通常マップに各ステージ１個だけ必ず出現するぞ！"],[211,"主：中にはいろんなアイテムが入っている！"],[218,"カスミ：見つけたらぜひ開けてみてね！"],[225,"修大：どんな報酬が出るかはお楽しみだ！"],[239,"主：次のアップデート情報にいこう！"],[246,"修大：ストーリーモードワールド４が追加されたぞ！"],[253,"カスミ：特別なマップで、ストーリーを進めながら冒険できるよ！"],[260,"修大：気になる人はぜひ遊んでみてくれ！"],[267,"カナ：次はクエスト機能！"],[274,"主：毎日挑戦できるデイリークエストと、週ごとのウィークリークエストだ！"],[281,"カナ：クリアすると報酬がもらえるよ！"],[288,"主：いやー、アップデートが多いな！"],[295,"カスミ：次はクリティカルヒット！"],[302,"修大：攻撃が当たったとき、一定確率でいつもより大きなダメージになるぞ！"],[309,"主：武器ごとに確率と倍率が違うんだ！"],[316,"カナ：なんで私たちがこんなに説明してるんだろう？"],[323,"主：まぁまぁ、楽しいからいいじゃないか！"],[330,"カスミ：それじゃあ、そろそろ遊んでみよう！"],[378,"主：よし、これを押してみるか！"],[399,"主：無敵を３分間！"],[406,"カナ：ええっ！？いきなり無敵！？"],[420,"修大：俺も召喚してみるか！"],[434,"修大：💎を10個召喚！ 取ると１個につき２個もらえるぞ！"],[448,"カスミ：すごい！ダイヤがいっぱい！"],[455,"主：ガチャに使えるからな！"],[462,"カナ：じゃあ私はゴールドを1000追加しちゃおう！"],[469,"カナ：あれ、直接所持金に入れちゃったけど大丈夫かな？"],[476,"主：多分大丈夫じゃないかな、、、"],[490,"主：ガチャなら許してくれるだろ！"],[497,"カスミ：そういえば、ガチャさんはこの間なにをしてるの？"],[504,"修大：アップデートの話が終わったら、あまりやることがないんじゃないか？"],[518,"主：おーい！ガチャー！"],[532,"がちゃ：なにー？"],[539,"主：この時間って何をしてればいいの？"],[546,"がちゃ：コメントを見たり、アイテムを召喚したりかな！"],[553,"修大：いや、そんなことできるのか、、、？"],[567,"カスミ：じゃあ私も💎を20個召喚！ １個につき２個だよ！"],[574,"カスミ：それから無敵を３分間！"],[602,"カスミ：ゴールドを５個召喚！ １個につき2000G！"],[609,"カスミ：さらに移動速度を３倍にして３分間！"],[616,"カスミ：これで終わり！"],[623,"修大：いやいや、やりすぎじゃないか！？"],[637,"がちゃ：まぁまぁ、楽しんでいってね！"],[651,"がちゃ：僕はコメントを見ておくよ！"],[665,"主：何かあったら呼ぶからな！"],[679,"主：ここで「ゆっくり緑茶」チャンネルの紹介だ！"],[686,"主：ゲームの茶番動画などを投稿しているぞ！"],[693,"主：登録者はもうすぐ600人！"],[700,"主：ぜひチャンネル登録よろしくお願いします！"],[707,"カナ：急に宣伝が始まった！？"],[714,"修大：こうやってチャンネルは大きくなっていくんだな、、、"],[721,"カスミ：私も何かやってみようかな！"],[728,"カスミ：ゴールドを６個召喚！ １個につき1000G！"],[742,"修大：じゃあ俺は💎を５個召喚！ １個につき１個だ！"],[756,"カスミ：いいね！"],[785,"カナ：私たちもやってみようよ！"],[792,"主：よし、みんなでやってみるか！"],[799,"修大：ちょっと待て！やりすぎるなよ！"],[806,"全員：💎を10個、ゴールドを20個召喚！"],[813,"全員：、、、あっ"],[820,"主：これ、もしかしてまずかったか？"],[827,"カナ：えっ、どうしよう、、、"],[834,"修大：これはさすがにやりすぎたな、、、"],[841,"カスミ：ガチャさんに怒られちゃうかも、、、"],[848,"がちゃ：ん？みんな何かやった？"],[855,"主：あ、オワタ＼(^o^)／"],[869,"がちゃ：ここからは僕が管理者を引き継ぐよ！"],[876,"カナ：私たちは退散しよう！"],[883,"修大：あとは頼んだぞ、、、！"],[890,"がちゃ：無敵＆移動速度1.5倍を５分間！"],[897,"がちゃ：さて、来週の話をしようかな！"],[904,"がちゃ：来週は動画投稿を中心にしていく予定です！"],[911,"がちゃ：アップデートは少し減るかもしれません！"],[918,"がちゃ：でも、細かい修正は続けていくよ！"],[925,"がちゃ：ログイン報酬も忘れずに受け取ってね！"],[932,"がちゃ：連続ログインの報酬は、受け取り忘れると最後まで届かないから注意！"],[946,"がちゃ：それじゃあ今後のアップデートについて話していくよ！"],[960,"がちゃ：移動速度３倍＆無敵をイベント終了まで！"],[967,"がちゃ：ストーリーモードワールド５は最終章！"],[974,"がちゃ：いつもより少し長めだから、時間を取って挑戦してね！"],[981,"がちゃ：ミニADMIN ABUSEも追加予定！"],[988,"がちゃ：特別な演出や報酬があるぞ！"],[995,"がちゃ：決まった時間だけ参加できて、１日に６回くらい開催する予定！"],[1009,"がちゃ：ストーリーモードの次の展開はまだ未定です！"],[1016,"がちゃ：ワールド５の後は、しばらく新しいストーリーを出さないかもしれません！"],[1023,"がちゃ：全部のステージを完成させてから公開したいと思っています！"],[1051,"がちゃ：次のマップのテーマは砂漠か、ヒーローものもいいかな！"],[1058,"がちゃ：最終章は脱出や演出が中心になる予定です！"],[1065,"がちゃ：ステージの見つけやすさや、途中から始めた人にも遊びやすいように改善していくよ！"],[1093,"がちゃ：最後にボックスを２個召喚！"],[1100,"がちゃ：中にはチケットを受け取れるコードが入っているぞ！"],[1107,"がちゃ：スペシャルコードを確認してみてね！"],[1114,"がちゃ：💎を５個召喚！ １個につき３個もらえるぞ！"],[1121,"がちゃ：ゴールドの使い道も今後増やしていく予定だ！"],[1128,"がちゃ：今のうちにゴールドを貯めておいてね！"],[1177,"がちゃ：それじゃあみんな！"],[1184,"がちゃ：次のADMIN ABUSEで！"],[1192,"がちゃ：またねーーーーー!"]];
+const lines=[[0,"全員：どうもーー！！ゆっくり緑茶CHです！"],[7,"主：来てしまったよとうとう"],[14,"カナ：そうだね！"],[21,"修大：このゲームはなに？"],[28,"カスミ：たしかに、このゲームって誰が作ったの？"],[35,"？？？：それはね〜"],[42,"主：お！来たか"],[49,"がちゃ：この俺だーー！！"],[56,"カスミ：え？！がちゃちゃんねるさん！？"],[63,"主：今日はがちゃさんの依頼でこのゲームの、、、"],[70,"主：管理者を任されましたーー！！"],[77,"全員：えええーーーー！！！"],[84,"がちゃ：今日はよろしくねー"],[91,"カナ：なんか軽すぎない！？"],[98,"主：まぁまぁそんなあせらずに"],[105,"カナ：お兄ちゃんの反応がおかしいだけだよ"],[112,"がちゃ：まぁとりあえず今日はよろしくね！"],[119,"カスミ：楽しそうだしいいんじゃない？"],[126,"修大：まぁ、カスミがいいって言うなら俺もやるか、、、"],[133,"カナ：お兄ちゃんがいるし大丈夫か！"],[140,"がちゃ：じゃああとはよろしく〜"],[147,"修大：適当すぎないか？"],[154,"主：とりあえずやっていくか、、、"],[161,"カナ：まず何やっていくの？"],[168,"修大：なんかここにおき手紙があるぞ？"],[175,"主：なになに、、、最初はアプデ情報の詳細を話す、、、"],[182,"主：よし！アプデ情報の内容を話していこう！"],[190,"主：まずはプライムボックス！"],[197,"主：今までの📦️に代わって登場した新しいボックスだ！"],[204,"主：通常マップに各ステージ１個だけ必ず出現するぞ！"],[211,"主：中にはいろんなアイテムが入っている！"],[218,"カスミ：見つけたらぜひ開けてみてね！"],[225,"修大：どんな報酬が出るかはお楽しみだ！"],[239,"主：次のアップデート情報にいこう！"],[246,"修大：ストーリーモードワールド４が追加されたぞ！"],[253,"カスミ：特別なマップで、ストーリーを進めながら冒険できるよ！"],[260,"修大：気になる人はぜひ遊んでみてくれ！"],[267,"カナ：次はクエスト機能！"],[274,"主：毎日挑戦できるデイリークエストと、週ごとのウィークリークエストだ！"],[281,"カナ：クリアすると報酬がもらえるよ！"],[288,"主：いやー、アップデートが多いな！"],[295,"カスミ：次はクリティカルヒット！"],[302,"修大：攻撃が当たったとき、一定確率でいつもより大きなダメージになるぞ！"],[309,"主：武器ごとに確率と倍率が違うんだ！"],[316,"カナ：なんで私たちがこんなに説明してるんだろう？"],[323,"主：まぁまぁ、楽しいからいいじゃないか！"],[330,"カスミ：それじゃあ、そろそろ遊んでみよう！"],[378,"主：よし、これを押してみるか！"],[399,"主：無敵を３分間！"],[406,"カナ：ええっ！？いきなり無敵！？"],[420,"修大：俺も召喚してみるか！"],[434,"修大：💎を10個召喚！ 取ると１個につき２個もらえるぞ！"],[448,"カスミ：すごい！ダイヤがいっぱい！"],[455,"主：ガチャに使えるからな！"],[462,"カナ：じゃあ私はゴールドを1000追加しちゃおう！"],[469,"カナ：あれ、直接所持金に入れちゃったけど大丈夫かな？"],[476,"主：多分大丈夫じゃないかな、、、"],[490,"主：ガチャなら許してくれるだろ！"],[497,"カスミ：そういえば、ガチャさんはこの間なにをしてるの？"],[504,"修大：アップデートの話が終わったら、あまりやることがないんじゃないか？"],[518,"主：おーい！ガチャー！"],[532,"がちゃ：なにー？"],[539,"主：この時間って何をしてればいいの？"],[546,"がちゃ：コメントを見たり、アイテムを召喚したりかな！"],[553,"修大：いや、そんなことできるのか、、、？"],[567,"カスミ：じゃあ私も💎を20個召喚！ １個につき２個だよ！"],[574,"カスミ：それから無敵を３分間！"],[602,"カスミ：ゴールドを５個召喚！ １個につき2000G！"],[609,"カスミ：さらに移動速度を３倍にして３分間！"],[616,"カスミ：これで終わり！"],[623,"修大：いやいや、やりすぎじゃないか！？"],[637,"がちゃ：まぁまぁ、楽しんでいってね！"],[651,"がちゃ：僕はコメントを見ておくよ！"],[665,"主：何かあったら呼ぶからな！"],[679,"主：ここで「ゆっくり緑茶」チャンネルの紹介だ！"],[686,"主：ゲームの茶番動画などを投稿しているぞ！"],[693,"主：登録者はもうすぐ600人！"],[700,"主：ぜひチャンネル登録よろしくお願いします！"],[707,"カナ：急に宣伝が始まった！？"],[714,"修大：こうやってチャンネルは大きくなっていくんだな、、、"],[721,"カスミ：私も何かやってみようかな！"],[728,"カスミ：ゴールドを６個召喚！ １個につき1000G！"],[742,"修大：じゃあ俺は💎を５個召喚！ １個につき１個だ！"],[756,"カスミ：いいね！"],[785,"カナ：私たちもやってみようよ！"],[792,"主：よし、みんなでやってみるか！"],[799,"修大：ちょっと待て！やりすぎるなよ！"],[806,"全員：💎を10個、ゴールドを20個召喚！"],[813,"全員：、、、あっ"],[820,"主：これ、もしかしてまずかったか？"],[827,"カナ：えっ、どうしよう、、、"],[834,"修大：これはさすがにやりすぎたな、、、"],[841,"カスミ：ガチャさんに怒られちゃうかも、、、"],[848,"がちゃ：ん？みんな何かやった？"],[855,"主：あ、オワタ＼(^o^)／"],[869,"がちゃ：ここからは僕が管理者を引き継ぐよ！"],[876,"カナ：私たちは退散しよう！"],[883,"修大：あとは頼んだぞ、、、！"],[890,"がちゃ：無敵＆移動速度1.5倍を５分間！"],[897,"がちゃ：さて、来週の話をしようかな！"],[904,"がちゃ：来週は動画投稿を中心にしていく予定です！"],[911,"がちゃ：アップデートは少し減るかもしれません！"],[918,"がちゃ：でも、細かい修正は続けていくよ！"],[925,"がちゃ：ログイン報酬も忘れずに受け取ってね！"],[932,"がちゃ：連続ログインの報酬は、受け取り忘れると最後まで届かないから注意！"],[946,"がちゃ：それじゃあ今後のアップデートについて話していくよ！"],[960,"がちゃ：移動速度３倍＆無敵をイベント終了まで！"],[967,"がちゃ：ストーリーモードワールド５は最終章！"],[974,"がちゃ：いつもより少し長めだから、時間を取って挑戦してね！"],[981,"がちゃ：ミニADMIN ABUSEも追加予定！"],[988,"がちゃ：特別な演出や報酬があるぞ！"],[995,"がちゃ：決まった時間だけ参加できて、１日に６回くらい開催する予定！"],[1009,"がちゃ：ストーリーモードの次の展開はまだ未定です！"],[1016,"がちゃ：ワールド５の後は、しばらく新しいストーリーを出さないかもしれません！"],[1023,"がちゃ：全部のステージを完成させてから公開したいと思っています！"],[1051,"がちゃ：次のマップのテーマは砂漠か、ヒーローものもいいかな！"],[1058,"がちゃ：最終章は脱出や演出が中心になる予定です！"],[1065,"がちゃ：ステージの見つけやすさや、途中から始めた人にも遊びやすいように改善していくよ！"],[1093,"がちゃ：最後にコードを３個配布！"],[1100,"がちゃ：中にはチケットを受け取れるコードが入っているぞ！"],[1107,"がちゃ：スペシャルコードを確認してみてね！"],[1114,"がちゃ：💎を５個召喚！ １個につき３個もらえるぞ！"],[1121,"がちゃ：ゴールドの使い道も今後増やしていく予定だ！"],[1128,"がちゃ：今のうちにゴールドを貯めておいてね！"],[1177,"がちゃ：それじゃあみんな！"],[1184,"がちゃ：次のADMIN ABUSEで！"],[1192,"がちゃ：またねーーーーー!"]];
 function begin(){
  if(active||(!testMode&&!window.adminAbuseJoined&&(Date.now()<scheduleStart||Date.now()>=scheduleEnd())))return;
  officialRun=!testMode;
@@ -18774,7 +18785,7 @@ function advanceStep2Mode(){
     mission.hazards=mission.hazards.filter(o=>o.x>-60&&!o.remove);
     (mission.adminDrops||[]).forEach(drop=>{drop.x-=150*dt;if(!drop.claimed&&Math.hypot(drop.x-mission.playerX,drop.y-mission.y)<drop.r+25){drop.claimed=true;const message=document.getElementById("christmasMissionMessage");if(drop.type==="gold"){const n=Math.max(0,Math.floor(drop.amount||100));if(typeof window.addCampusGold==="function")window.addCampusGold(n);else if(typeof window.setCampusGold==="function"&&typeof window.getCampusGold==="function")window.setCampusGold(window.getCampusGold()+n);if(message)message.textContent="💰 ゴールド"+n+"G GET！キャンパス所持ゴールドに追加！";}else if(drop.type==="diamond"){const n=Math.max(1,Math.floor(drop.amount||1));if(typeof window.addMADiamonds==="function")window.addMADiamonds(n);if(message)message.textContent="💎 ダイヤ"+n+"個 GET！";}else if(drop.type==="gift"){const roll=Math.random()*100;if(roll<66.9){coins+=500;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);if(message)message.textContent="🎁 ゴールド500G GET！";}else if(roll<81.9){const before=christmasLives;christmasLives=Math.min(5,christmasLives+1);updateChristmasHeartDisplays();if(message)message.textContent=before<3?"🎁 ストック回復！":"🎁 ストック回復！（最大5個）";}else if(roll<92.9){mission.invincibleTimer=10;if(message)message.textContent="🎁 10秒間無敵！";}else if(roll<96.9){if(typeof window.addMADiamonds==="function")window.addMADiamonds(2);if(message)message.textContent="🎁 💎ダイヤ2個 GET！";}else if(roll<99.9){mission.doubleReward=true;if(message)message.textContent="🎁 今回の報酬は3択から2つ選べる！";}else{coins+=500;const h=document.getElementById("coinText");if(h)h.textContent=String(coins);const before=christmasLives;christmasLives=Math.min(5,christmasLives+1);updateChristmasHeartDisplays();mission.invincibleTimer=10;if(typeof window.addMADiamonds==="function")window.addMADiamonds(2);mission.doubleReward=true;if(message)message.textContent="🌟 超大当たり！全報酬を獲得！";}}else if(drop.type==="admin"){if(typeof window.startAdminBoxRoulette==="function")window.startAdminBoxRoulette();if(message)message.textContent="👑 ADMINボックスを回収！";}else if(drop.type==="halloween"){if(typeof window.startHalloweenRoulette==="function")window.startHalloweenRoulette();if(message)message.textContent="🎃 ハロウィンボックスを回収！";}else if(drop.type==="satellite"){const pool=[["酸素ボンベ",50],["ロケット",30],["無重力",10],["UFO",6],["ブラックホール",3],["銀河",1]];let roll=Math.random()*100,got=pool[0][0];for(const [name,rate] of pool){roll-=rate;if(roll<0){got=name;break;}}if(typeof window.addInventoryItem==="function")window.addInventoryItem("🛰️:"+got);if(message)message.textContent="🛰️ "+got+" GET！";}else if(drop.type==="zombie"){if(typeof window.addInventoryItem==="function")window.addInventoryItem("🎃:zombie");if(message)message.textContent="🧟 ゾンビアイテム GET！";}}});
     mission.adminDrops=(mission.adminDrops||[]).filter(drop=>drop.x>-60&&!drop.claimed);
-    (mission.adminCodeCrates||[]).forEach(crate=>{crate.x-=150*dt;if(!crate.claimed&&Math.hypot(crate.x-mission.playerX,crate.y-mission.y)<48){crate.claimed=true;window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased[crate.code]=true;try{localStorage.setItem("adminAbuseCodeReleased_20261212_"+crate.code,"true")}catch(e){}if(typeof window.refreshAdminAbusePublicCodes==="function")window.refreshAdminAbusePublicCodes();const m=document.getElementById("christmasMissionMessage");if(m)m.textContent=crate.code==="pawa"?"⚜️ プライムボックスGET！攻撃チケットのコード pawa がADMIN ABUSE公開欄に公開されたよ！":"⚜️ プライムボックスGET！マシンラックブーストのコード rakku がADMIN ABUSE公開欄に公開されたよ！";}});
+    (mission.adminCodeCrates||[]).forEach(crate=>{crate.x-=150*dt;if(!crate.claimed&&Math.hypot(crate.x-mission.playerX,crate.y-mission.y)<48){crate.claimed=true;window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};window.adminAbuseCodesReleased[crate.code]=true;try{localStorage.setItem("adminAbuseCodeReleased_20261212_"+crate.code,"true")}catch(e){}if(typeof window.refreshAdminAbusePublicCodes==="function")window.refreshAdminAbusePublicCodes();const m=document.getElementById("christmasMissionMessage");if(m)m.textContent=crate.code==="pawa"?"⚜️ プライムボックスGET！攻撃チケットのコード pawa がADMIN ABUSE公開欄に公開されたよ！":crate.code==="rakku"?"⚜️ プライムボックスGET！マシンラックブーストのコード rakku がADMIN ABUSE公開欄に公開されたよ！":"⚜️ コード入りボックスGET！ログイン報酬をランダム解放するコード 1212 がADMIN ABUSE公開欄に公開されたよ！";}});
     mission.adminCodeCrates=(mission.adminCodeCrates||[]).filter(crate=>crate.x>-60&&!crate.claimed);
     mission.targets.forEach(t=>t.x-=(205+(mission.stage-1)*20)*dt);
     mission.targets=mission.targets.filter(t=>t.x>-60&&!t.delivered);
@@ -18854,8 +18865,8 @@ function advanceStep2Mode(){
   window.startChristmasAdminGachaPassThrough=function(){if(!mission||mission.ended)return false;mission.adminGachaX=980;mission.adminGachaActive=true;const m=document.getElementById("christmasMissionMessage");if(m)m.textContent="👑 がちゃが右側から登場！プレイヤーをすり抜けていく！";return true;};
   window.spawnChristmasAdminCodeCrates=function(){
     if(!mission||mission.ended)return false;
-    mission.adminCodeCrates=[{x:690,y:145,code:"pawa",claimed:false},{x:820,y:330,code:"rakku",claimed:false}];
-    const m=document.getElementById("christmasMissionMessage");if(m)m.textContent="⚜️ プライムボックスが2個出現！拾うとスペシャルコードが公開されるよ！";
+    mission.adminCodeCrates=[{x:690,y:145,code:"pawa",claimed:false},{x:820,y:330,code:"rakku",claimed:false},{x:950,y:235,code:"1212",claimed:false}];
+    const m=document.getElementById("christmasMissionMessage");if(m)m.textContent="🔑 コード入りボックスが3個出現！拾うとスペシャルコードが公開されるよ！";
     return true;
   };
   const CHRISTMAS_REWARD_TABLE=[
@@ -19106,6 +19117,30 @@ function advanceStep2Mode(){
   return true;
  };
  handler.__adminAbuseDec12=true;window.useSpecialCode=handler;
+})();
+</script>
+
+<script id="admin-abuse-login-reward-code-1212">
+(function(){
+ const old=window.useSpecialCode;if(typeof old!=="function"||old.__adminAbuseLogin1212)return;
+ const handler=function(code){
+  const c=String(code||"").trim().toLowerCase();
+  if(c!=="1212")return old.apply(this,arguments);
+  const msg=document.getElementById("specialCodeMsg")||document.getElementById("msg");
+  const say=t=>{if(msg)msg.textContent=t;};
+  let released=false,used=false;
+  try{released=localStorage.getItem("adminAbuseCodeReleased_20261212_1212")==="true";used=localStorage.getItem("adminAbuseCodeUsed_20261212_1212")==="true";}catch(e){}
+  if(!released){say("🔒 このコードはADMIN ABUSEでボックスを拾うと公開されます。");return false;}
+  if(used){say("⚠️ このコードはすでに使用済みです。");return false;}
+  if(typeof window.claimRandomUnclaimedLoginReward!=="function"){say("⚠️ ログイン報酬機能を読み込めませんでした。");return false;}
+  const result=window.claimRandomUnclaimedLoginReward();
+  if(!result||!result.ok){say(result&&result.message||"未受取のログイン報酬はありません。");return false;}
+  try{localStorage.setItem("adminAbuseCodeUsed_20261212_1212","true");}catch(e){}
+  say("🎁 "+result.day+"日目のログイン報酬をランダムで1個解放しました！");
+  if(typeof window.refreshAdminAbusePublicCodes==="function")window.refreshAdminAbusePublicCodes();
+  return true;
+ };
+ handler.__adminAbuseLogin1212=true;window.useSpecialCode=handler;
 })();
 </script>
 

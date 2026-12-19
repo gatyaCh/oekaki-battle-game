@@ -4048,11 +4048,6 @@ html.christmas-season,body.christmas-season{
 @keyframes w5RocketLeftFlight{from{transform:translate(10px,-2px) scaleX(-1)}to{transform:translate(-18px,-10px) scaleX(-1)}}
 @keyframes w5ShipDriftLeft{to{transform:translate(-14vw,5vh) rotate(9deg) scaleX(-1);opacity:.45}}
 
-
-/* Mining exploration */
-#miningExploreScreen{position:fixed;inset:0;z-index:99990;background:#101820;color:#f8fafc;display:flex;flex-direction:column;padding:10px;gap:8px}#miningExploreScreen.hidden{display:none}#miningTop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}#miningCanvas{display:block;width:100%;max-width:1100px;height:min(68vh,680px);margin:0 auto;background:#101827;border:3px solid #64748b;border-radius:10px;image-rendering:pixelated;touch-action:none}#miningHud{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-weight:900}#miningControls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}#miningExploreScreen button{padding:9px 14px;border:1px solid #94a3b8;border-radius:9px;background:#334155;color:white;font-weight:900}#miningTargetInfo{min-height:26px;text-align:center;color:#fde68a;font-weight:900}#miningExploreScreen .mining-help{font-size:12px;color:#cbd5e1;text-align:center}
-</style><style id="mining-backpack-v1">
-#miningBackpack{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#020617dd;padding:14px;box-sizing:border-box}#miningBackpack.hidden{display:none}#miningBackpack .mining-bag-panel{width:min(620px,96vw);padding:14px;border:2px solid #94a3b8;border-radius:14px;background:#111c2d;color:#fff;box-shadow:0 12px 40px #000b}#miningBackpack .mining-bag-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}#miningBackpack .mining-bag-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}#miningBackpack .mining-bag-cell{aspect-ratio:1;min-width:0;border:1px solid #64748b;border-radius:5px;background:#263449;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(8px,1.5vw,12px);overflow:hidden}#miningBackpack .mining-bag-cell b{color:#fde68a;font-size:10px}#miningBackpack p{font-size:12px;color:#cbd5e1;margin:10px 0 0}#miningHotbar .torch-art{font-size:22px;line-height:25px}
 </style>
 <style id="upgrade-shop-price-readability-fix">
 #upgradeShopModal #upgradeShopItems .shop-card .upgrade-price{
@@ -4332,12 +4327,6 @@ html body #draw:not(.hidden) #gearBtn {
 .map-confirm-card{width:min(360px,100%);padding:24px;text-align:center;color:#fff;background:#172033;border:1px solid #64748b;border-radius:16px}
 .map-confirm-card button{margin:8px;padding:10px 24px}
 @media(max-width:600px){.map-options{grid-template-columns:1fr}#mapSelect{padding:12px}.map-select-card{padding:16px}}
-#miningCodeGate{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:16px;background:#000b}
-#miningCodeGate.hidden{display:none!important}
-.mining-code-card{width:min(430px,100%);padding:24px;border:1px solid #64748b;border-radius:16px;background:#0f172a;color:#fff;text-align:center;box-shadow:0 16px 48px #0008}
-.mining-code-card input{box-sizing:border-box;width:100%;margin:12px 0;padding:13px;border-radius:9px;border:1px solid #64748b;background:#1e293b;color:#fff;font-size:18px}
-.mining-code-card button{margin:6px;padding:10px 22px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-weight:800;cursor:pointer}
-#miningCodeMessage{min-height:26px;color:#fca5a5}
 #christmasCodeGate{position:fixed;inset:0;z-index:2000005;display:flex;align-items:center;justify-content:center;padding:16px;background:#000b}
 #christmasCodeGate.hidden{display:none!important}
 #christmasSetupScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:linear-gradient(150deg,#dff5ff,#f8fbff 48%,#d9f2e3);color:#163047}
@@ -4953,24 +4942,6 @@ body {
 }
 #upgradeShopModal #upgradeShopMessage{color:#854d0e!important;font-weight:900!important}
 </style>
-<style id="mining-hotbar-lighting-v1">
-#miningExploreScreen{position:relative}
-#miningHotbar{position:absolute;right:18px;bottom:78px;z-index:4;display:flex;gap:5px;align-items:end;padding:6px;border-radius:12px;background:#0b1220d9;border:1px solid #94a3b866;box-shadow:0 5px 20px #0008}
-#miningHotbar .mining-slot{width:65px;height:68px;box-sizing:border-box;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1px;border:2px solid #64748b;border-radius:7px;background:linear-gradient(145deg,#334155,#111827);color:#fff;font:700 10px sans-serif;cursor:default}
-#miningHotbar button.mining-slot{cursor:pointer}
-#miningHotbar .mining-slot.selected{border:3px solid #facc15;box-shadow:0 0 10px #facc1580}
-#miningHotbar .mining-slot>b{position:absolute;align-self:flex-start;margin:-1px 0 0 3px;font-size:10px;color:#facc15}
-#miningHotbar .mining-slot small{font-size:9px;white-space:nowrap;color:#e2e8f0}
-#miningHotbar .mining-slot i{font-style:normal}
-.mining-slot-art{display:block;width:25px;height:25px;margin-top:6px;position:relative}
-.pickaxe-art:before{content:"";position:absolute;width:5px;height:26px;background:#c49a6c;left:11px;top:1px;transform:rotate(35deg);border-radius:3px}
-.pickaxe-art:after{content:"";position:absolute;width:27px;height:6px;background:#cbd5e1;left:0;top:3px;transform:rotate(-18deg);border-radius:5px}
-.diamond-art{background:#67e8f9;clip-path:polygon(25% 0,75% 0,100% 35%,50% 100%,0 35%);filter:drop-shadow(0 0 5px #67e8f9)}
-.gold-art{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2a6,#eab308 58%,#854d0e);box-shadow:0 0 8px #facc15}
-.paint-art{background:linear-gradient(135deg,#f472b6 0 33%,#a78bfa 33% 66%,#38bdf8 66%);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 0 4px #f0abfc)}
-.coal-art{background:linear-gradient(135deg,#64748b,#111827 60%,#020617);clip-path:polygon(20% 0,85% 12%,100% 65%,65% 100%,0 75%,5% 25%)}
-@media(max-width:650px){#miningHotbar{right:8px;bottom:75px;gap:3px;padding:4px}#miningHotbar .mining-slot{width:52px;height:60px}#miningHotbar .mining-slot small{font-size:8px}#miningCanvas{height:min(62vh,580px)}}
-</style>
 </head>
 <body>
 
@@ -5025,23 +4996,10 @@ body {
       </div>
       <div class="map-option map-story-option" id="storyModeOption"><h2>📖 ストーリーモード</h2><p>謎解き・戦闘・探索の新しい冒険</p><span class="map-lock-label">🌌 第5ワールド制作中</span><button type="button" id="storyModeOpen" onclick="openStoryExplore()">ストーリーモードを開く</button></div>
       <div class="map-option" id="christmasMapOption"><h2>🎄 クリスマスマップ</h2><p>サンタになって冬のミッションに挑戦！</p><span class="map-lock-label" style="color:#16a34a">🎉 公開中！だれでも遊べるよ</span><button type="button" onclick="openChristmasMapSetup()">🎅 クリスマスマップで遊ぶ</button></div>
-      <div class="map-option" id="miningMapOption"><h2>？？？</h2><p>新しいマップが登場予定…！</p><span class="map-lock-label">⛏️ 制作中</span><button type="button" onclick="openMiningCodeGate()">？？？に入る</button></div>
     </div>
     <div class="map-select-navigation"><button id="mapSelectBackToTitleBtn" type="button" class="screen-back-button">← タイトル画面に戻る</button></div>
   </div>
 </div>
-<div id="miningCodeGate" class="hidden" role="dialog" aria-modal="true" aria-label="鉱山マップ確認コード">
-  <div class="mining-code-card">
-    <h2>⛏️ 鉱山マップ 認証</h2>
-    <p>確認コードを入力してください。</p>
-    <input id="miningCodeInput" type="password" autocomplete="off" spellcheck="false" placeholder="確認コード">
-    <p id="miningCodeMessage" role="status" aria-live="polite"></p>
-    <button type="button" onclick="submitMiningCode()">決定</button>
-    <button type="button" onclick="closeMiningCodeGate()">戻る</button>
-  </div>
-</div>
-
-<div id="miningExploreScreen" class="hidden" aria-label="鉱山探索マップ"><div id="miningTop"><button type="button" onclick="closeMiningExplore()">← マップ選択へ</button><strong>⛏️ 鉱山探索</strong><span id="miningLayerLabel">地上エリア</span></div><div id="miningHud"><span>獲得鉱石 <b id="miningOreCount">0</b>個</span><span>ツルハシ：木</span></div><canvas id="miningCanvas" width="960" height="600" aria-label="ブロックを掘る鉱山"></canvas><div id="miningHotbar" aria-label="持ち物"><button type="button" class="mining-slot" data-slot="1" onclick="selectMiningSlot(1)"><span class="mining-slot-art torch-art">🔥</span><b>1</b><small>松明 <i id="miningSlotCount-torch">0</i></small></button><button type="button" class="mining-slot selected" id="miningPickaxeSlot" data-slot="2" onclick="selectMiningSlot(2)"><span class="mining-slot-art pickaxe-art"></span><b>2</b><small>つるはし</small></button><button type="button" class="mining-slot" data-slot="3" onclick="selectMiningSlot(3)"><span class="mining-slot-art diamond-art"></span><b>3</b><small>💎 <i id="miningSlotCount-diamond">0</i></small></button><button type="button" class="mining-slot" data-slot="4" onclick="selectMiningSlot(4)"><span class="mining-slot-art gold-art"></span><b>4</b><small>金鉱石 <i id="miningSlotCount-gold">0</i></small></button><button type="button" class="mining-slot" data-slot="5" onclick="selectMiningSlot(5)"><span class="mining-slot-art paint-art"></span><b>5</b><small>ペイント <i id="miningSlotCount-paint">0</i></small></button><button type="button" class="mining-slot" data-slot="6" onclick="selectMiningSlot(6)"><span class="mining-slot-art coal-art"></span><b>6</b><small>石炭 <i id="miningSlotCount-coal">0</i></small></button><button type="button" class="mining-slot" data-slot="7" onclick="toggleMiningBackpack()"><span class="mining-slot-art">🎒</span><b>M</b><small>バック</small></button></div><div id="miningTargetInfo">移動：WASD / 矢印キー　掘る：スペースキー</div><div id="miningControls"><button type="button" onclick="miningMove(0,-1)">▲</button><button type="button" onclick="miningMove(-1,0)">◀</button><button type="button" onclick="miningDig()">⛏️ 掘る</button><button type="button" onclick="miningMove(1,0)">▶</button><button type="button" onclick="miningMove(0,1)">▼</button></div><p class="mining-help">ブロックを掘って下へ進もう！深い場所ほど珍しい鉱石が見つかるよ。マップは30分ごとに再生成されます。</p></div>
 <div id="christmasSetupScreen" class="hidden" aria-label="クリスマスマップ準備画面"><div class="christmas-setup-card"><h2>🎅 クリスマスミッション</h2><p>好きな色のソリを選んでね！</p><div id="christmasSledCanvas" aria-label="選択中のソリ">
 <svg id="christmasSledSvg" viewBox="0 0 320 190" role="img" aria-label="色を変更できるソリ" style="width:min(340px,92%);height:auto;overflow:visible">
   <ellipse cx="157" cy="158" rx="125" ry="12" fill="#23465b" opacity=".13"/>
@@ -5365,7 +5323,7 @@ body {
   <button id="tutorialReplayBtn type="button" onclick="startTutorialFromDraw()">📘 チュートリアル</button>
   <button id="battleBtn" class="hidden" style="font-size: 18px; background: #28a745;">戦闘開始</button>
 </div>
-<div id="carryGoldOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="carryGoldTitle" style="position:fixed;inset:0;z-index:2147483000;background:#020617dd;display:flex;align-items:center;justify-content:center;padding:18px"><div style="width:min(92vw,520px);max-height:88vh;overflow-y:auto;padding:22px;border:2px solid #fbbf24;border-radius:18px;background:linear-gradient(145deg,#1e293b,#0f172a);color:#f8fafc;text-align:center;box-shadow:0 12px 40px #0009"><h2 id="carryGoldTitle">💰 持ち込むゴールド</h2><p style="margin:10px 0">現在の所持ゴールド：<b id="carryGoldAvailable">0</b> G</p><p>試合に持っていく金額を決めよう！</p><input id="carryGoldRange" type="range" min="0" max="0" step="1" value="0" style="width:100%;margin:18px 0;accent-color:#fbbf24" oninput="updateCarryGoldLabel(this.value)"><div style="font-size:25px;font-weight:900;color:#fcd34d;margin-bottom:16px"><span id="carryGoldChosen">0</span> G</div><p style="font-size:13px;color:#cbd5e1;margin-bottom:14px">試合終了時に残っているゴールドの40%（小数点切り捨て）を持ち帰れます。</p><section id="carryTicketSection" style="margin:14px 0;padding:12px;border:1px solid #64748b;border-radius:12px;background:#0b1220;text-align:left"><h3 style="margin:0 0 9px;text-align:center;color:#fde68a">🎟️ チケット所持数</h3><div id="carryTicketInventory" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px"></div></section><button id="carryGoldConfirmBtn" type="button" style="padding:10px 18px;background:#16a34a;color:white;font-weight:900;cursor:pointer;touch-action:manipulation">この金額で戦闘開始</button> <button type="button" onclick="closeCarryGoldPicker()" style="padding:10px 18px">戻る</button></div></div>
+<div id="carryGoldOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="carryGoldTitle" style="position:fixed;inset:0;z-index:2147483000;background:#020617dd;display:flex;align-items:center;justify-content:center;padding:18px"><div style="width:min(92vw,520px);max-height:88vh;overflow-y:auto;padding:22px;border:2px solid #fbbf24;border-radius:18px;background:linear-gradient(145deg,#1e293b,#0f172a);color:#f8fafc;text-align:center;box-shadow:0 12px 40px #0009"><h2 id="carryGoldTitle">💰 持ち込むゴールド</h2><p style="margin:10px 0">現在の所持ゴールド：<b id="carryGoldAvailable">0</b> G</p><p>試合に持っていく金額を決めよう！</p><input id="carryGoldRange" type="range" min="0" max="0" step="1" value="0" style="width:100%;margin:18px 0;accent-color:#fbbf24" oninput="updateCarryGoldLabel(this.value)"><div style="font-size:25px;font-weight:900;color:#fcd34d;margin-bottom:16px"><span id="carryGoldChosen">0</span> G</div><p style="font-size:13px;color:#cbd5e1;margin-bottom:14px">試合終了時に残っているゴールドの40%（小数点切り捨て）を持ち帰れます。</p><section id="carryTicketSection" style="margin:14px 0;padding:12px;border:1px solid #64748b;border-radius:12px;background:#0b1220;text-align:left"><h3 style="margin:0 0 9px;text-align:center;color:#fde68a">🎟️ チケット所持数</h3><div id="carryTicketInventory" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px"></div></section><button type="button" onclick="confirmCarryGold()" style="padding:10px 18px;background:#16a34a;color:white;font-weight:900">この金額で戦闘開始</button> <button type="button" onclick="closeCarryGoldPicker()" style="padding:10px 18px">戻る</button></div></div>
 <button id="hushBtn" title="スペシャルコード">🤫</button>
 
 <button id="christmasRewardBtn" type="button" title="毎日ログイン報酬" aria-label="毎日ログイン報酬" style="display:block;visibility:visible;pointer-events:auto">🎄</button>
@@ -5832,8 +5790,7 @@ function syncScreenVisibility() {
     christmasSetup: document.getElementById("christmasSetupScreen"),
     christmasMission: document.getElementById("christmasMissionScreen"),
     christmasReward: document.getElementById("christmasRewardChoiceScreen"),
-    christmasResult: document.getElementById("christmasMissionResultScreen"),
-    miningExplore: document.getElementById("miningExploreScreen")
+    christmasResult: document.getElementById("christmasMissionResultScreen")
   };
   Object.entries(screens).forEach(([name, el]) => {
     if (!el) return;
@@ -6168,48 +6125,6 @@ window.addEventListener('orientationchange', () => {
 
 let pendingMapTutorial = null;
 function setRankPointTableForMap(){const overlay=document.getElementById("rankPointOverlay");let button=document.getElementById("rankPointBtn");if(!button){button=document.createElement("button");button.id="rankPointBtn";button.type="button";button.style.position="fixed";button.style.right="100px";button.style.top="8px";button.style.fontSize="24px";button.style.padding="6px";button.style.zIndex="310";const overlayEl=document.getElementById("rankPointOverlay");if(overlayEl)document.body.insertBefore(button,overlayEl);else document.body.appendChild(button);}button.textContent="🔰";button.title="ランク・ポイント表";button.onclick=()=>window.openRankPointTable&&window.openRankPointTable();if(overlay)overlay.classList.add("hidden");}
-function openMiningCodeGate(){const gate=document.getElementById("miningCodeGate"),input=document.getElementById("miningCodeInput"),message=document.getElementById("miningCodeMessage");if(!gate||!input||!message)return;input.value="";message.textContent="";gate.classList.remove("hidden");input.focus();}
-function closeMiningCodeGate(){const gate=document.getElementById("miningCodeGate"),input=document.getElementById("miningCodeInput");if(gate)gate.classList.add("hidden");if(input)input.value="";}
-function submitMiningCode(){const input=document.getElementById("miningCodeInput"),message=document.getElementById("miningCodeMessage");if(!input||!message)return;const code=String(input.value||"").normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g,"").toLowerCase();if(code!=="kouzan"){message.textContent="❌ コードが違います。もう一度確認してください。";input.select();return;}if(typeof window.openMiningExplore!=="function"){message.style.color="#fca5a5";message.textContent="鉱山マップの読み込みに失敗しました。ページを再読み込みしてください。";return;}input.value="";message.style.color="#86efac";message.textContent="✅ 認証成功！鉱山マップへ移動します。";setTimeout(()=>{try{window.openMiningExplore();closeMiningCodeGate();}catch(error){console.error("Mining map open failed:",error);message.style.color="#fca5a5";message.textContent="鉱山マップを開けませんでした。ページを再読み込みしてください。";}},200);}
-document.addEventListener("DOMContentLoaded",()=>{const input=document.getElementById("miningCodeInput");if(input)input.addEventListener("keydown",e=>{if(e.key==="Enter")submitMiningCode();});});
-
-/* Mining map: generated 60x150 connected grid, persistent player inventory */
-(function(){
- const W=60,H=150,CELL=32,KEY="oekakiMiningSaveV1",MAPKEY="oekakiMiningMapV1";
- let map=[],player={x:30,y:3,face:{x:1,y:0}},hits={},camera={x:0,y:0},lastReset=0,gold=0,diamonds=0,ores={},oreCount=0,selectedSlot=2,inventory={torch:0,diamond:0,goldOre:0,paint:0,coal:0},bag=Array(80).fill(null);
- const $=id=>document.getElementById(id);const canvas=()=>$("miningCanvas");let ctx=null;
- const colors={stone:"#777b83",copper:"#b87345",paint:"#d96acb",gold:"#e9b824",coal:"#343a40",iron:"#aab2bd",diamond:"#46d9f2",ruby:"#dc365b",alco:"#b36ee8",emerald:"#27a86a",amethyst:"#9765d5",reddia:"#fa334f"};
- function load(){try{let v=JSON.parse(localStorage.getItem(KEY)||"{}");gold=Number(v.gold)||0;diamonds=Number(v.diamonds)||0;ores=v.ores||{};oreCount=Number(v.oreCount)||0;inventory={...inventory,...(v.inventory||{})};bag=Array.isArray(v.bag)&&v.bag.length===80?v.bag:Array(80).fill(null);}catch(e){}}
- function save(){try{localStorage.setItem(KEY,JSON.stringify({gold,diamonds,ores,oreCount,inventory,bag}));}catch(e){}updateHud();renderBag();}
- function zone(y){return y<30?"surface":y<80?"middle":"deep";}
- function gen(){map=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>{if(y<3)return null;let z=zone(y),r=Math.random();if(z==="surface"){if(r<.012)return {t:"copper",n:5,ore:"銅鉱石"};if(r<.017)return {t:"paint",n:8,ore:"ペイント鉱石"};if(r<.021)return {t:"gold",n:7,ore:"金鉱石"};if(r<.05)return {t:"coal",n:4,ore:"石炭"};return {t:"stone",n:10};}if(z==="middle"){if(r<.018)return {t:"iron",n:14,ore:"鉄鉱石"};if(r<.026)return {t:"diamond",n:20,ore:"💎"};if(r<.034)return {t:"ruby",n:18,ore:"ルビー"};if(r<.04)return {t:"alco",n:24,ore:"アルコバレン"};return {t:"stone",n:40};}if(r<.009)return {t:"emerald",n:32,ore:"エメラルド"};if(r<.017)return {t:"amethyst",n:35,ore:"アメジスト"};if(r<.02)return {t:"reddia",n:45,ore:"レッドダイヤ"};return {t:"stone",n:999};}));
- for(let i=0;i<14;i++){let z=i<2?0:i<8?1:2,cx=4+Math.random()*52|0,cy=z===0?5+Math.random()*22|0:z===1?34+Math.random()*42|0:84+Math.random()*60|0,rx=2+Math.random()*4|0,ry=2+Math.random()*3|0;for(let y=Math.max(3,cy-ry);y<Math.min(H,cy+ry);y++)for(let x=Math.max(1,cx-rx);x<Math.min(W-1,cx+rx);x++)if(((x-cx)/rx)**2+((y-cy)/ry)**2<1)map[y][x]=null;}
- for(let y=3;y<H;y++){let x=Math.max(2,Math.min(W-3,30+Math.round(Math.sin(y/8)*5)));map[y][x]=null;map[y][x+1]=null;}
- player={x:30,y:3,face:1};hits={};lastReset=Date.now();try{localStorage.setItem(MAPKEY,JSON.stringify({map,lastReset}));}catch(e){}draw();}
- function loadMap(){try{let v=JSON.parse(localStorage.getItem(MAPKEY)||"null");if(v&&Date.now()-v.lastReset<1800000&&Array.isArray(v.map)&&v.map.length===H){map=v.map;lastReset=v.lastReset;return true;}}catch(e){}return false;}
- function updateHud(){const goldEl=$("miningGold"),diamondEl=$("miningDiamonds"),oreEl=$("miningOreCount"),layerEl=$("miningLayerLabel");if(goldEl)goldEl.textContent=String(gold);if(diamondEl)diamondEl.textContent=String(diamonds);if(oreEl)oreEl.textContent=String(oreCount);if(layerEl)layerEl.textContent=player.y<30?"地上エリア":player.y<80?"中層エリア":"深層エリア";const counts={diamond:inventory.diamond||0,gold:inventory.goldOre||0,paint:inventory.paint||0,coal:inventory.coal||0,torch:inventory.torch||0};for(const [slot,value] of Object.entries(counts)){const el=$("miningSlotCount-"+slot);if(el)el.textContent=String(value);}}
- function draw(){let c=canvas();if(!c)return;ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);let cols=Math.ceil(c.width/CELL),rows=Math.ceil(c.height/CELL);camera.x=Math.max(0,Math.min(W-cols,player.x-Math.floor(cols/2)));camera.y=Math.max(0,Math.min(H-rows,player.y-Math.floor(rows/2)));
- for(let sy=0;sy<rows;sy++)for(let sx=0;sx<cols;sx++){let x=camera.x+sx,y=camera.y+sy,b=map[y]?.[x],px=sx*CELL,py=sy*CELL;if(!b){ctx.fillStyle="#182535";ctx.fillRect(px,py,CELL,CELL);continue;}let z=zone(y);let stoneColor=z==="surface"?"#777b83":z==="middle"?"#4a505b":"#292e38";ctx.fillStyle=b.t==="stone"?stoneColor:(colors[b.t]||"#777");ctx.fillRect(px+1,py+1,CELL-2,CELL-2);ctx.strokeStyle=z==="surface"?"#202b38":z==="middle"?"#151b25":"#090d14";ctx.lineWidth=1.5;ctx.strokeRect(px+1,py+1,CELL-2,CELL-2);
- if(b.ore){const oreColors={copper:"#f0a36b",paint:"#ff68d5",gold:"#ffe16a",coal:"#10151d",iron:"#dbe5f0",diamond:"#7ff5ff",ruby:"#ff426e",alco:"#cda0ff",emerald:"#69f0a5",amethyst:"#c6a0ff",reddia:"#ff5267"};const oc=oreColors[b.t]||"#fff";ctx.save();ctx.translate(px+16,py+16);ctx.shadowColor=oc;ctx.shadowBlur=9;ctx.fillStyle=oc;ctx.strokeStyle="#f8fafc";ctx.lineWidth=1.2;ctx.beginPath();if(b.t==="coal"){ctx.moveTo(-9,-4);ctx.lineTo(-4,-10);ctx.lineTo(7,-8);ctx.lineTo(10,3);ctx.lineTo(3,9);ctx.lineTo(-8,6);}else if(b.t==="paint"){ctx.moveTo(-9,-7);ctx.lineTo(8,-7);ctx.lineTo(5,5);ctx.lineTo(-7,5);ctx.closePath();}else{ctx.moveTo(0,-11);ctx.lineTo(8,-2);ctx.lineTo(5,8);ctx.lineTo(-5,8);ctx.lineTo(-9,-2);}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
- let k=x+","+y,remaining=hits[k]||b.n;if(remaining<b.n){ctx.fillStyle="#111827";ctx.fillRect(px+3,py+3,CELL-6,6);ctx.fillStyle="#facc15";ctx.fillRect(px+3,py+3,(CELL-6)*remaining/b.n,6);ctx.fillStyle="white";ctx.font="bold 10px sans-serif";ctx.textAlign="center";ctx.fillText(remaining+"/"+b.n,px+16,py+29);}}
- const px=(player.x-camera.x)*CELL+16,py=(player.y-camera.y)*CELL+16;
- // 地上は明るく、地下は松明なしなら周囲3×3マスだけ見える。
- const isSurface=player.y<30;const hasTorch=(Number(inventory.torch)||0)>0;
- if(!isSurface){ctx.save();ctx.fillStyle="rgba(0,0,0,.97)";ctx.fillRect(0,0,c.width,c.height);ctx.globalCompositeOperation="destination-out";if(hasTorch){const radius=8*CELL;const light=ctx.createRadialGradient(px,py,CELL,px,py,radius);light.addColorStop(0,"rgba(0,0,0,1)");light.addColorStop(.8,"rgba(0,0,0,.96)");light.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=light;ctx.beginPath();ctx.arc(px,py,radius,0,Math.PI*2);ctx.fill();}else{const left=Math.max(0,px-1.5*CELL),top=Math.max(0,py-1.5*CELL),right=Math.min(c.width,px+1.5*CELL),bottom=Math.min(c.height,py+1.5*CELL);ctx.fillRect(left,top,right-left,bottom-top);}ctx.restore();}
- ctx.textAlign="center";ctx.font="27px sans-serif";let skin=window.getSelectedSkinEmoji?window.getSelectedSkinEmoji():"😂";ctx.fillText(skin,px,py+7);ctx.font="19px sans-serif";ctx.fillText("🪖",px,py-13);ctx.fillText("⛏️",px+player.face.x*17,py+player.face.y*17+14);ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.strokeRect(px-15,py-19,30,38);updateHud();}
- function selectSlot(n){selectedSlot=n;document.querySelectorAll("#miningHotbar .mining-slot").forEach(el=>el.classList.toggle("selected",Number(el.dataset.slot)===n));const names={1:"松明",2:"つるはし",3:"ダイヤモンド",4:"金鉱石",5:"ペイント鉱石",6:"石炭"};const info=$("miningTargetInfo");if(info)info.textContent=names[n]+" を選択中";}window.selectMiningSlot=selectSlot;
- function addItem(key,label){const hot=key==="松明"?"torch":key==="💎"?"diamond":key==="金鉱石"?"goldOre":key==="ペイント鉱石"?"paint":key==="石炭"?"coal":null;if(hot&&(inventory[hot]||0)<40){inventory[hot]=(inventory[hot]||0)+1;return;}let left=1;for(let i=0;i<bag.length;i++){if(bag[i]&&bag[i].key===key&&bag[i].count<40){const n=Math.min(40-bag[i].count,left);bag[i].count+=n;left-=n;if(!left)break;}}for(let i=0;i<bag.length&&left>0;i++){if(!bag[i]){bag[i]={key,label,count:Math.min(40,left)};left-=bag[i].count;}}if(left>0)ores[key]=(ores[key]||0)+left;}
- function ensureBag(){let el=$("miningBackpack");if(el)return el;el=document.createElement("div");el.id="miningBackpack";el.className="hidden";el.innerHTML='<div class="mining-bag-panel"><div class="mining-bag-head"><strong>🎒 バックパック（縦10 × 横8）</strong><button type="button" id="miningBagClose">閉じる ✕</button></div><div id="miningBagGrid" class="mining-bag-grid"></div><p>1マス最大40個。ホットバーが40個を超えた分はここに入ります。</p></div>'; $("miningExploreScreen").appendChild(el);el.querySelector("#miningBagClose").onclick=()=>el.classList.add("hidden");return el;}
- function renderBag(){const root=ensureBag(),grid=root.querySelector("#miningBagGrid");if(!grid)return;grid.innerHTML="";for(let i=0;i<80;i++){const item=bag[i],cell=document.createElement("div");cell.className="mining-bag-cell";const name=document.createElement("span"),count=document.createElement("b");if(item){name.textContent=item.label;count.textContent=item.count+"/40";}cell.append(name,count);grid.appendChild(cell);}}
- function toggleBag(){const root=ensureBag();renderBag();root.classList.toggle("hidden");}window.toggleMiningBackpack=toggleBag;
- document.addEventListener("keydown",e=>{if($("miningExploreScreen")?.classList.contains("hidden"))return;if(e.key.toLowerCase()==="m"){e.preventDefault();toggleBag();return;}if($("miningBackpack")&&!$("miningBackpack").classList.contains("hidden"))return;const n=Number(e.key);if(n>=1&&n<=6){e.preventDefault();selectSlot(n);}});
- function move(dx,dy){let nx=player.x+dx,ny=player.y+dy;if(nx<0||nx>=W||ny<0||ny>=H)return;if(dx||dy)player.face={x:dx,y:dy};if(map[ny][nx]){draw();return;}player.x=nx;player.y=ny;draw();}
- function dig(){let x=player.x+player.face.x,y=player.y+player.face.y,b=map[y]?.[x];if(!b){$("miningTargetInfo").textContent="そこにはブロックがないよ！";return;}if(zone(y)==="deep"&&b.t==="stone"){$("miningTargetInfo").textContent="深層の岩盤は今のツルハシでは掘れない！";return;}let k=x+","+y;hits[k]=(hits[k]||b.n)-1;let left=hits[k];$("miningTargetInfo").textContent="⛏️ "+(left>0?left+"/"+b.n+" 回で破壊！":"ブロックを破壊した！");if(left<=0){map[y][x]=null;if(b.ore){ores[b.ore]=(ores[b.ore]||0)+1;oreCount++;addItem(b.ore,b.ore);if(b.t==="gold")gold+=50;if(b.t==="diamond")diamonds++;}if(b.t==="stone"&&zone(y)==="surface")ores["石材"]=(ores["石材"]||0)+1;delete hits[k];save();}draw();}
- function open(){load();if(!loadMap())gen();if(typeof setScreen==="function")setScreen("miningExplore");else $("miningExploreScreen").classList.remove("hidden");draw();}function close(){try{localStorage.setItem(MAPKEY,JSON.stringify({map,lastReset}));}catch(e){}if(typeof setScreen==="function")setScreen("mapSelect");else $("miningExploreScreen").classList.add("hidden");}
- window.miningMove=move;window.miningDig=dig;window.closeMiningExplore=close;window.openMiningExplore=open;
- document.addEventListener("keydown",e=>{if($("miningExploreScreen")?.classList.contains("hidden"))return;if($("miningBackpack")&&!$("miningBackpack").classList.contains("hidden"))return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();if(e.key==="ArrowUp"||e.key==="w"||e.key==="W")move(0,-1);else if(e.key==="ArrowDown"||e.key==="s"||e.key==="S")move(0,1);else if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")move(-1,0);else if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")move(1,0);else if(e.key===" ")dig();});
-})();
-
 function selectNormalMap(){window.halloweenWaveActive=false;window.halloweenWaveTestRequested=false;setRankPointTableForMap();setScreen("draw");redrawCanvas();}
 function askMapTutorial(map){pendingMapTutorial=map;document.getElementById("mapTutorialConfirm").classList.remove("hidden");}
 function confirmMapTutorial(yes){
@@ -7205,9 +7120,6 @@ function updateCarryGoldLabel(value){carryGoldSelection=Math.max(0,Math.min(camp
 function openCarryGoldPicker(){if(tutorialActive){if(typeof window.adminAbuseStartOnCountdown==="function")window.adminAbuseStartOnCountdown();startCountdown();return;}const overlay=document.getElementById("carryGoldOverlay");const range=document.getElementById("carryGoldRange");const available=document.getElementById("carryGoldAvailable");if(!overlay||!range){startCountdown();return;}range.max=String(campusGold);range.value=String(campusGold);carryGoldSelection=campusGold;if(available)available.textContent=String(campusGold);updateCarryGoldLabel(campusGold);if(typeof window.renderLoginRewardTickets==="function")window.renderLoginRewardTickets();overlay.classList.remove("hidden");}
 function closeCarryGoldPicker(){document.getElementById("carryGoldOverlay")?.classList.add("hidden");}
 function confirmCarryGold(){const amount=Math.max(0,Math.min(campusGold,Math.floor(carryGoldSelection)));if(!window.spendCampusGold(amount))return;coins=amount;const hud=document.getElementById("coinText");if(hud)hud.textContent=String(coins);campusGoldPaidThisMatch=false;closeCarryGoldPicker();if(typeof window.adminAbuseStartOnCountdown==="function")window.adminAbuseStartOnCountdown();startCountdown();}
-window.confirmCarryGold=confirmCarryGold;
-const carryGoldConfirmButton=document.getElementById("carryGoldConfirmBtn");
-if(carryGoldConfirmButton){carryGoldConfirmButton.addEventListener("click",function(event){event.preventDefault();event.stopPropagation();confirmCarryGold();},{capture:true});}
 const battleStartButton = document.getElementById("battleBtn");
 if (battleStartButton) {
   battleStartButton.onclick = (e) => {
@@ -7987,38 +7899,22 @@ function spawnBox() {
   boxes = [];
   const ryokutyaActive = !!(window.specialCodes && window.specialCodes.ryokutya);
   const count = ryokutyaActive ? 4 : Math.max(1, Math.min(10, Math.floor(Number(window.adminBoxCount) || 2)));
-  // 障害物・敵・プレイヤー・既存ボックスと重ならない座標を探す。
-  function findSafeBoxPosition(){
-    const radius=27;
-    for(let attempt=0;attempt<220;attempt++){
-      const x=80+Math.random()*740,y=65+Math.random()*370;
-      if(typeof positionBlocked==="function"&&positionBlocked(x,y,radius))continue;
-      if(p&&Math.hypot(x-p.x,y-p.y)<radius+p.r+24)continue;
-      if(enemy&&enemy.hp>0&&Math.hypot(x-enemy.x,y-enemy.y)<radius+(enemy.r||25)+16)continue;
-      if(minions.some(m=>m.hp>0&&Math.hypot(x-m.x,y-m.y)<radius+(m.r||20)+14))continue;
-      if(boxes.some(b=>Math.hypot(x-b.x,y-b.y)<radius+(b.r||22)+12))continue;
-      return {x,y};
-    }
-    // ランダム試行が難しいステージでは、一定間隔の候補点を順番に調べる。
-    for(let y=70;y<=430;y+=36)for(let x=80;x<=820;x+=42){
-      if(typeof positionBlocked==="function"&&positionBlocked(x,y,radius))continue;
-      if(p&&Math.hypot(x-p.x,y-p.y)<radius+p.r+24)continue;
-      if(enemy&&enemy.hp>0&&Math.hypot(x-enemy.x,y-enemy.y)<radius+(enemy.r||25)+16)continue;
-      if(minions.some(m=>m.hp>0&&Math.hypot(x-m.x,y-m.y)<radius+(m.r||20)+14))continue;
-      if(boxes.some(b=>Math.hypot(x-b.x,y-b.y)<radius+(b.r||22)+12))continue;
-      return {x,y};
-    }
-    return null;
+  // 通常マップの自動スポーンでは🎃を抽選しない。通常アイテムだけを出現させる。
+  for (let i = 0; i < count; i++) {
+    boxes.push({
+      x: 100 + Math.random() * 700,
+      y: 80 + Math.random() * 340,
+      item: weightedItem(),
+    });
   }
-  function addBox(item,extra={}){
-    const pos=findSafeBoxPosition();
-    if(pos)boxes.push({...pos,item,...extra});
+  // 正式実装：通常マップの各ステージにプライムボックスを必ず1個だけ追加。
+  boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:"⚜️",primeBoxStageSpawn:true});
+  // KABOCHAコード解放後は、各ステージ開始時のボックスに🎃を3個追加する。
+  if (window.dayTwoPumpkinBoxesEnabled) {
+    for (let i = 0; i < 3; i++) {
+      boxes.push({ x: 100 + Math.random() * 700, y: 80 + Math.random() * 340, item: "🎃" });
+    }
   }
-  // 通常アイテムの中に🎁が抽選されても、プライムボックスと同じ安全配置を使う。
-  for(let i=0;i<count;i++)addBox(weightedItem());
-  // 各ステージのプライムボックスも必ず障害物を避けて配置。
-  addBox("⚜️",{primeBoxStageSpawn:true});
-  if(window.dayTwoPumpkinBoxesEnabled)for(let i=0;i<3;i++)addBox("🎃");
 }
 function getEquippedSkinAttributeMultiplier(attribute, multiplier) {
   const skinId = typeof window.getSelectedSkinId === "function" ? window.getSelectedSkinId() : null;
@@ -16668,37 +16564,6 @@ body #adminAbuseAbilityHUD{
 })();
 </script>
 
-
-<!-- carry-gold-confirm-failsafe-v2 -->
-<script id="carry-gold-confirm-failsafe-v2">
-(function(){
-  const button=document.getElementById("carryGoldConfirmBtn");
-  if(!button)return;
-  function launch(event){
-    if(event){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();}
-    if(button.dataset.launching==="1")return;
-    button.dataset.launching="1";
-    try{
-      if(typeof window.confirmCarryGold!=="function")throw new Error("confirmCarryGold is unavailable");
-      window.confirmCarryGold();
-      if(!document.getElementById("carryGoldOverlay")?.classList.contains("hidden")){
-        button.dataset.launching="0";
-      }
-    }catch(error){
-      button.dataset.launching="0";
-      console.error("Carry-gold confirmation failed:",error);
-      button.textContent="開始できませんでした（もう一度押してね）";
-    }
-  }
-  document.addEventListener("click",function(event){
-    const target=event.target;
-    if(target&&target.closest&&target.closest("#carryGoldConfirmBtn"))launch(event);
-  },true);
-  button.addEventListener("keydown",function(event){
-    if(event.key==="Enter"||event.key===" "){event.preventDefault();launch(event);}
-  });
-})();
-</script>
 </body>
 </html>
 

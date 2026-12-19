@@ -14899,12 +14899,15 @@ body.step2-admin-enabled #adminPanel{
  }
  window.claimRandomUnclaimedLoginReward=function(){
   const candidates=[];
-  dailyRewards.forEach((reward,index)=>{const day=index+1;if(!state.daily.includes(day))candidates.push({kind:"daily",day,reward});});
-  Object.keys(specialRewards).forEach(key=>{const day=Number(key);if(!state.special.includes(day))candidates.push({kind:"special",day,reward:specialRewards[day]});});
-  if(!candidates.length)return {ok:false,message:"未受取のログイン報酬はありません。"};
+  // すでに受取可能日を過ぎたのに、まだ受け取っていない報酬だけを抽選対象にする。
+  const availableDailyDays=unlockedDays();
+  const availableSpecialDays=consecutiveDays();
+  dailyRewards.forEach((reward,index)=>{const day=index+1;if(day<=availableDailyDays&&!state.daily.includes(day))candidates.push({kind:"daily",day,reward});});
+  Object.keys(specialRewards).forEach(key=>{const day=Number(key);if(day<=availableSpecialDays&&!state.special.includes(day))candidates.push({kind:"special",day,reward:specialRewards[day]});});
+  if(!candidates.length)return {ok:false,message:"過去に受け取り忘れたログイン報酬はありません。"};
   const picked=candidates[Math.floor(Math.random()*candidates.length)];
   const message=grant(picked.reward);
-  state[picked.kind].push(picked.day);save();refresh();showRewardMessage("🎉 ランダム解放！ "+picked.day+"日目の"+(picked.kind==="special"?"特別":"")+"ログイン報酬： "+message);
+  state[picked.kind].push(picked.day);save();refresh();showRewardMessage("🎉 受け取り忘れ報酬をランダム解放！ "+picked.day+"日目の"+(picked.kind==="special"?"特別":"")+"ログイン報酬： "+message);
   return {ok:true,day:picked.day,kind:picked.kind,message};
  };
  // Wait for the reveal script to create its status labels, then attach claim controls.

@@ -4347,10 +4347,18 @@ html body #draw:not(.hidden) #gearBtn {
 .mining-hotbar small{display:block;font-size:10px;color:#cbd5e1}
 .mining-legend{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;color:#cbd5e1;font-size:11px;margin:7px}
 .mining-legend span{padding:4px 7px;background:#263241;border-radius:6px}
-#miningInventoryPanel{display:none;margin:10px auto;padding:12px;max-width:620px;background:#1e293b;border:1px solid #64748b;border-radius:10px;text-align:left}
+#miningInventoryPanel{display:none;margin:10px auto;padding:14px;max-width:680px;background:#111c2d;border:2px solid #64748b;border-radius:12px;text-align:left;box-shadow:0 10px 30px #0006}
 #miningInventoryPanel.open{display:block}
-.mining-inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
-.mining-inventory-grid span{padding:7px;background:#0f172a;border-radius:6px}
+.mining-bag-header{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#f8fafc;font-size:17px}
+.mining-bag-header button{padding:6px 10px;background:#334155;color:#fff;border:1px solid #94a3b8;border-radius:7px}
+.mining-bag-help{margin:8px 0 12px;color:#cbd5e1;font-size:12px}
+.mining-bag-section{margin-top:10px;padding:10px;background:#1e293b;border:1px solid #475569;border-radius:9px}
+.mining-bag-section>strong{display:block;margin-bottom:8px;color:#e2e8f0}
+.mining-inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px}
+.mining-bag-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;background:#0f172a;border:1px solid #334155;border-radius:7px;color:#f8fafc}
+.mining-bag-item b{white-space:nowrap;color:#fde68a}
+.mining-bag-empty{grid-column:1/-1;margin:4px;color:#94a3b8;font-size:13px}
+.mining-bag-section .mining-inventory-grid{min-height:12px}
 @media(max-width:600px){#miningMapScreen{padding:5px}#miningMapScreen .mining-map-card{padding:3px}.mining-controls{gap:5px}.mining-controls button{min-width:42px;padding:8px 9px}.mining-tile{font-size:clamp(7px,2.3vw,12px)}}
 #christmasCodeGate{position:fixed;inset:0;z-index:2000005;display:flex;align-items:center;justify-content:center;padding:16px;background:#000b}
 #christmasCodeGate.hidden{display:none!important}
@@ -5043,8 +5051,12 @@ body {
    <button type="button" data-slot="5" onclick="miningSelectSlot(5)">5 🪨<small id="miningSlot5">0</small></button>
    <button type="button" data-slot="6" onclick="miningSelectSlot(6)">6 🎒<small>道具</small></button>
   </div>
-  <button type="button" class="mining-action" onclick="toggleMiningInventory()">🎒 バックパック（M）</button>
-  <div id="miningInventoryPanel"><strong>🎒 バックパック</strong><div id="miningInventoryItems" class="mining-inventory-grid"></div></div>
+  <button type="button" class="mining-action" id="miningBackpackButton" onclick="toggleMiningInventory()">🎒 バックパックを開く（M）</button>
+  <div id="miningInventoryPanel" aria-label="バックパック" aria-hidden="true">
+   <div class="mining-bag-header"><strong>🎒 アイテムバックパック</strong><button type="button" onclick="toggleMiningInventory(false)" aria-label="バックパックを閉じる">✕ 閉じる</button></div>
+   <p class="mining-bag-help">各アイテムは通常所持枠に40個まで入り、超えた分はバックパックに自動で保管されます。</p>
+   <div id="miningInventoryItems"></div>
+  </div>
  </div>
 </div>
 <div id="miningCodeGate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="miningCodeTitle" style="position:fixed;inset:0;z-index:2000010;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px"><div style="width:min(360px,100%);padding:24px;border:2px solid #64748b;border-radius:16px;background:#172033;color:#fff;text-align:center"><h2 id="miningCodeTitle">⛏️ 鉱山マップ</h2><p style="margin:12px 0">確認コードを入力してください。</p><input id="miningCodeInput" type="text" autocomplete="off" placeholder="コード入力" style="width:100%;padding:10px;border-radius:8px"><p id="miningCodeMessage" role="status" style="min-height:24px;margin-top:8px"></p><button type="button" onclick="submitMiningCode()">決定</button><button type="button" onclick="closeMiningCodeGate()">戻る</button></div></div><div id="christmasSetupScreen" class="hidden" aria-label="クリスマスマップ準備画面"><div class="christmas-setup-card"><h2>🎅 クリスマスミッション</h2><p>好きな色のソリを選んでね！</p><div id="christmasSledCanvas" aria-label="選択中のソリ">
@@ -6217,7 +6229,24 @@ function miningInventoryTotal(){return Object.values(miningBag).reduce((a,b)=>a+
 function miningRenderInventory(){
  const el=document.getElementById("miningInventoryItems");if(!el)return;el.textContent="";
  const rows=[["gold","🪙 ゴールド"],["diamond","💎 ダイヤモンド"],...Object.keys(miningOreDefs).filter(k=>!["gold","diamond"].includes(k)).map(k=>[k,miningOreDefs[k].icon+" "+miningOreDefs[k].name]),["upperStone","🪨 上層石"]];
- rows.forEach(([key,label])=>{const span=document.createElement("span");span.textContent=label+"："+miningCount(key)+"（所持枠 "+(miningBag[key]||0)+"/40）";el.appendChild(span);});
+ const makeSection=(heading,backpack)=>{
+  const section=document.createElement("section");section.className="mining-bag-section";
+  const title=document.createElement("strong");title.textContent=heading;section.appendChild(title);
+  const grid=document.createElement("div");grid.className="mining-inventory-grid";
+  let shown=0;
+  rows.forEach(([key,label])=>{
+   const count=Number(miningBag[backpack?"backpack_"+key:key])||0;
+   if(count<=0&&!backpack)return;
+   if(count>0)shown++;
+   const item=document.createElement("div");item.className="mining-bag-item";
+   const name=document.createElement("span");name.textContent=label;const amount=document.createElement("b");amount.textContent=String(count)+"個";
+   item.append(name,amount);grid.appendChild(item);
+  });
+  if(backpack&&shown===0){const empty=document.createElement("p");empty.className="mining-bag-empty";empty.textContent="バックパックは空です。所持枠が40個を超えると、ここに自動で入ります。";grid.appendChild(empty);}
+  section.appendChild(grid);el.appendChild(section);
+ };
+ makeSection("🎒 通常所持枠（各種類40個まで）",false);
+ makeSection("📦 バックパック（40個を超えた分）",true);
 }
 function miningUpdateHud(){
  const z=miningZone(miningState.player.y),region=document.getElementById("miningRegionLabel");if(region)region.textContent=miningZoneName(z);
@@ -6259,7 +6288,7 @@ function miningDig(){
  miningState.cells[y*MINING_W+x]={t:"air"};miningSave();miningRender();
 }
 function miningSelectSlot(slot){miningSlot=slot;document.querySelectorAll("#miningHotbar button").forEach(b=>b.classList.toggle("active",Number(b.dataset.slot)===slot));if(slot===6)toggleMiningInventory(true);}
-function toggleMiningInventory(force){const panel=document.getElementById("miningInventoryPanel");if(!panel)return;miningBagOpen=typeof force==="boolean"?force:!miningBagOpen;panel.classList.toggle("open",miningBagOpen);miningRenderInventory();}
+function toggleMiningInventory(force){const panel=document.getElementById("miningInventoryPanel"),button=document.getElementById("miningBackpackButton");if(!panel)return;miningBagOpen=typeof force==="boolean"?force:!miningBagOpen;panel.classList.toggle("open",miningBagOpen);panel.setAttribute("aria-hidden",String(!miningBagOpen));if(button)button.textContent=miningBagOpen?"🎒 バックパックを閉じる（M）":"🎒 バックパックを開く（M）";miningRenderInventory();}
 function miningUpdateTimer(){
  if(!miningState)return;const remain=MINING_EPOCH-(Date.now()%MINING_EPOCH),m=Math.floor(remain/60000),sec=Math.floor(remain%60000/1000),el=document.getElementById("miningResetTimer");if(el)el.textContent=String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0");
  if(miningState.epoch!==miningEpoch()){miningLoad();miningRender();const st=document.getElementById("miningMapStatus");if(st)st.textContent="🔄 新しい鉱山が生成されたよ！所持品は引き継がれます。";}

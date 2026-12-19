@@ -4995,11 +4995,13 @@ body {
         <button class="map-tutorial-button" onclick="askMapTutorial('normal')">📘 チュートリアル</button>
       </div>
       <div class="map-option map-story-option" id="storyModeOption"><h2>📖 ストーリーモード</h2><p>謎解き・戦闘・探索の新しい冒険</p><span class="map-lock-label">🌌 第5ワールド制作中</span><button type="button" id="storyModeOpen" onclick="openStoryExplore()">ストーリーモードを開く</button></div>
+      <div class="map-option map-locked" id="miningMapOption"><h2>⛏️ ？？？</h2><p>未知の鉱山が見つかった……</p><span class="map-lock-label">🔒 制作中・コードが必要</span><button type="button" onclick="openMiningCodeGate()">鉱山マップを調べる</button></div>
       <div class="map-option" id="christmasMapOption"><h2>🎄 クリスマスマップ</h2><p>サンタになって冬のミッションに挑戦！</p><span class="map-lock-label" style="color:#16a34a">🎉 公開中！だれでも遊べるよ</span><button type="button" onclick="openChristmasMapSetup()">🎅 クリスマスマップで遊ぶ</button></div>
     </div>
     <div class="map-select-navigation"><button id="mapSelectBackToTitleBtn" type="button" class="screen-back-button">← タイトル画面に戻る</button></div>
   </div>
 </div>
+<div id="miningCodeGate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="miningCodeTitle" style="position:fixed;inset:0;z-index:2000010;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px"><div style="width:min(360px,100%);padding:24px;border:2px solid #64748b;border-radius:16px;background:#172033;color:#fff;text-align:center"><h2 id="miningCodeTitle">⛏️ 鉱山マップ</h2><p style="margin:12px 0">確認コードを入力してください。</p><input id="miningCodeInput" type="text" autocomplete="off" placeholder="コード入力" style="width:100%;padding:10px;border-radius:8px"><p id="miningCodeMessage" role="status" style="min-height:24px;margin-top:8px"></p><button type="button" onclick="submitMiningCode()">決定</button><button type="button" onclick="closeMiningCodeGate()">戻る</button></div></div>
 <div id="christmasSetupScreen" class="hidden" aria-label="クリスマスマップ準備画面"><div class="christmas-setup-card"><h2>🎅 クリスマスミッション</h2><p>好きな色のソリを選んでね！</p><div id="christmasSledCanvas" aria-label="選択中のソリ">
 <svg id="christmasSledSvg" viewBox="0 0 320 190" role="img" aria-label="色を変更できるソリ" style="width:min(340px,92%);height:auto;overflow:visible">
   <ellipse cx="157" cy="158" rx="125" ry="12" fill="#23465b" opacity=".13"/>
@@ -6126,6 +6128,10 @@ window.addEventListener('orientationchange', () => {
 let pendingMapTutorial = null;
 function setRankPointTableForMap(){const overlay=document.getElementById("rankPointOverlay");let button=document.getElementById("rankPointBtn");if(!button){button=document.createElement("button");button.id="rankPointBtn";button.type="button";button.style.position="fixed";button.style.right="100px";button.style.top="8px";button.style.fontSize="24px";button.style.padding="6px";button.style.zIndex="310";const overlayEl=document.getElementById("rankPointOverlay");if(overlayEl)document.body.insertBefore(button,overlayEl);else document.body.appendChild(button);}button.textContent="🔰";button.title="ランク・ポイント表";button.onclick=()=>window.openRankPointTable&&window.openRankPointTable();if(overlay)overlay.classList.add("hidden");}
 function selectNormalMap(){window.halloweenWaveActive=false;window.halloweenWaveTestRequested=false;setRankPointTableForMap();setScreen("draw");redrawCanvas();}
+function openMiningCodeGate(){const gate=document.getElementById("miningCodeGate");const input=document.getElementById("miningCodeInput");const message=document.getElementById("miningCodeMessage");if(!gate||!input)return;input.value="";if(message)message.textContent="";gate.classList.remove("hidden");input.focus();}
+function closeMiningCodeGate(){document.getElementById("miningCodeGate")?.classList.add("hidden");}
+function submitMiningCode(){const input=document.getElementById("miningCodeInput");const message=document.getElementById("miningCodeMessage");if(!input)return;if(input.value.trim().toLowerCase()!=="kouzan"){if(message)message.textContent="❌ コードが違います。";input.select();return;}closeMiningCodeGate();alert("🔓 コード確認OK！ 鉱山マップは現在制作中です。");}
+window.openMiningCodeGate=openMiningCodeGate;window.closeMiningCodeGate=closeMiningCodeGate;window.submitMiningCode=submitMiningCode;
 function askMapTutorial(map){pendingMapTutorial=map;document.getElementById("mapTutorialConfirm").classList.remove("hidden");}
 function confirmMapTutorial(yes){
   document.getElementById("mapTutorialConfirm").classList.add("hidden");

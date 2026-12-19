@@ -4327,16 +4327,31 @@ html body #draw:not(.hidden) #gearBtn {
 .map-confirm-card{width:min(360px,100%);padding:24px;text-align:center;color:#fff;background:#172033;border:1px solid #64748b;border-radius:16px}
 .map-confirm-card button{margin:8px;padding:10px 24px}
 @media(max-width:600px){.map-options{grid-template-columns:1fr}#mapSelect{padding:12px}.map-select-card{padding:16px}}
-#miningMapScreen{min-height:100vh;padding:18px 10px 28px;background:linear-gradient(180deg,#17202c,#090d14);color:#f8fafc;text-align:center}
-#miningMapScreen .mining-map-card{width:min(760px,100%);margin:0 auto;padding:16px;border:2px solid #64748b;border-radius:16px;background:#111827;box-shadow:0 12px 32px #0008}
-#miningMapGrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;width:min(620px,100%);margin:18px auto;padding:6px;border:3px solid #64748b;border-radius:8px;background:#05080d}
-.mining-tile{aspect-ratio:1;display:flex;align-items:center;justify-content:center;min-width:0;border:1px solid #0008;border-radius:3px;font-size:clamp(12px,2.4vw,23px);line-height:1;user-select:none}
+#miningMapScreen{min-height:100vh;padding:10px;background:#101820;color:#f8fafc;text-align:center;box-sizing:border-box}
+#miningMapScreen .mining-map-card{width:min(1120px,100%);margin:0 auto;padding:8px;border:0;border-radius:12px;background:transparent;box-shadow:none}
+.mining-topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.mining-topbar button,.mining-controls button,.mining-hotbar button,.mining-action{border:1px solid #64748b;border-radius:9px;background:#263548;color:#fff;padding:9px 13px;font-weight:800}
+.mining-topbar h2{font-size:18px;margin:0}.mining-stats{font-weight:800;color:#e2e8f0;margin:5px}
+.mining-world-viewport{width:100%;overflow:hidden;border:2px solid #64748b;border-radius:12px;background:#172536;position:relative}
+#miningMapGrid{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;width:100%;padding:2px;background:#0b1420;box-sizing:border-box}
+.mining-tile{aspect-ratio:1;min-width:0;display:flex;align-items:center;justify-content:center;border:1px solid #101820;font-size:clamp(9px,1.5vw,17px);line-height:1;overflow:hidden;user-select:none}
 .mining-tile.surface{background:#777b83}.mining-tile.mid{background:#4a505b}.mining-tile.deep{background:#292e38}
-.mining-tile.empty{background:#0b1118;border-color:#263241}.mining-tile.ore{box-shadow:inset 0 0 0 2px #fbbf24}
-.mining-tile.player{background:#2563eb;border:2px solid #bfdbfe}
-.mining-map-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px auto;color:#e2e8f0;font-size:12px}
-.mining-map-legend span{padding:5px 8px;border-radius:6px;background:#263241}
-@media(max-width:480px){#miningMapScreen .mining-map-card{padding:10px}#miningMapGrid{gap:2px;padding:3px}.mining-tile{font-size:clamp(10px,3.2vw,17px)}}
+.mining-tile.air{background:#172536;border-color:#172536}.mining-tile.ore{box-shadow:inset 0 0 0 2px #fbbf24}
+.mining-tile.player{background:#2563eb;border:2px solid #bfdbfe;z-index:2}
+.mining-tile.damaged{background-image:repeating-linear-gradient(135deg,transparent 0 7px,#ffffff20 8px 9px)}
+.mining-controls{display:flex;justify-content:center;align-items:center;gap:8px;margin:10px auto;flex-wrap:wrap}
+.mining-controls button{min-width:48px;min-height:42px;font-size:16px}.mining-controls .dig{background:#475569;min-width:82px}
+.mining-hotbar{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:10px auto}
+.mining-hotbar button{min-width:65px;padding:7px 5px;background:#1e293b;border:2px solid #475569}
+.mining-hotbar button.active{border-color:#facc15;box-shadow:0 0 0 1px #facc15}
+.mining-hotbar small{display:block;font-size:10px;color:#cbd5e1}
+.mining-legend{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;color:#cbd5e1;font-size:11px;margin:7px}
+.mining-legend span{padding:4px 7px;background:#263241;border-radius:6px}
+#miningInventoryPanel{display:none;margin:10px auto;padding:12px;max-width:620px;background:#1e293b;border:1px solid #64748b;border-radius:10px;text-align:left}
+#miningInventoryPanel.open{display:block}
+.mining-inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
+.mining-inventory-grid span{padding:7px;background:#0f172a;border-radius:6px}
+@media(max-width:600px){#miningMapScreen{padding:5px}#miningMapScreen .mining-map-card{padding:3px}.mining-controls{gap:5px}.mining-controls button{min-width:42px;padding:8px 9px}.mining-tile{font-size:clamp(7px,2.3vw,12px)}}
 #christmasCodeGate{position:fixed;inset:0;z-index:2000005;display:flex;align-items:center;justify-content:center;padding:16px;background:#000b}
 #christmasCodeGate.hidden{display:none!important}
 #christmasSetupScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:linear-gradient(150deg,#dff5ff,#f8fbff 48%,#d9f2e3);color:#163047}
@@ -5013,12 +5028,23 @@ body {
 </div>
 <div id="miningMapScreen" class="hidden" aria-label="鉱山マップ">
  <div class="mining-map-card">
-  <h1>⛏️ 鉱山マップ</h1>
-  <p>地下に広がる鉱山を探索しよう！</p>
-  <div id="miningMapGrid" role="img" aria-label="10列8行の鉱山マップ"></div>
-  <div class="mining-map-legend"><span>🪨 岩</span><span>🟫 地面</span><span>💎 鉱石</span><span>⬛ 空間</span><span>🧑 プレイヤー</span></div>
-  <p id="miningMapStatus" style="min-height:24px;color:#cbd5e1">マップの土台を生成しました。次は移動・採掘を追加します。</p>
-  <button type="button" onclick="returnFromMiningMap()">← マップ選択に戻る</button>
+  <div class="mining-topbar"><button type="button" onclick="returnFromMiningMap()">← マップ選択へ</button><h2>⛏️ 鉱山探索</h2><span id="miningRegionLabel">地上エリア</span></div>
+  <div class="mining-stats">獲得鉱石 <span id="miningOreCount">0</span>個　ゴールド <span id="miningGoldCount">0</span>　💎 <span id="miningDiamondCount">0</span></div>
+  <div class="mining-stats">次のマップ再生成まで <span id="miningResetTimer">30:00</span></div>
+  <div class="mining-world-viewport"><div id="miningMapGrid" role="img" aria-label="60列150行の鉱山マップ"></div></div>
+  <div class="mining-legend"><span>🪨 上層石</span><span>⬛ 空間</span><span>🟤 鉱石</span><span>🧑 プレイヤー</span></div>
+  <p id="miningMapStatus" style="min-height:22px;color:#cbd5e1;margin:6px">地上から採掘を始めよう！</p>
+  <div class="mining-controls"><button type="button" onclick="miningMove(0,-1)">▲</button><button type="button" onclick="miningMove(-1,0)">◀</button><button type="button" class="dig" onclick="miningDig()">⛏️ 掘る</button><button type="button" onclick="miningMove(1,0)">▶</button><button type="button" onclick="miningMove(0,1)">▼</button></div>
+  <div class="mining-hotbar" id="miningHotbar">
+   <button type="button" class="active" data-slot="1" onclick="miningSelectSlot(1)">1 🪓<small>つるはし</small></button>
+   <button type="button" data-slot="2" onclick="miningSelectSlot(2)">2 💎<small id="miningSlot2">0</small></button>
+   <button type="button" data-slot="3" onclick="miningSelectSlot(3)">3 🪙<small id="miningSlot3">0</small></button>
+   <button type="button" data-slot="4" onclick="miningSelectSlot(4)">4 🟣<small id="miningSlot4">0</small></button>
+   <button type="button" data-slot="5" onclick="miningSelectSlot(5)">5 🪨<small id="miningSlot5">0</small></button>
+   <button type="button" data-slot="6" onclick="miningSelectSlot(6)">6 🎒<small>道具</small></button>
+  </div>
+  <button type="button" class="mining-action" onclick="toggleMiningInventory()">🎒 バックパック（M）</button>
+  <div id="miningInventoryPanel"><strong>🎒 バックパック</strong><div id="miningInventoryItems" class="mining-inventory-grid"></div></div>
  </div>
 </div>
 <div id="miningCodeGate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="miningCodeTitle" style="position:fixed;inset:0;z-index:2000010;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px"><div style="width:min(360px,100%);padding:24px;border:2px solid #64748b;border-radius:16px;background:#172033;color:#fff;text-align:center"><h2 id="miningCodeTitle">⛏️ 鉱山マップ</h2><p style="margin:12px 0">確認コードを入力してください。</p><input id="miningCodeInput" type="text" autocomplete="off" placeholder="コード入力" style="width:100%;padding:10px;border-radius:8px"><p id="miningCodeMessage" role="status" style="min-height:24px;margin-top:8px"></p><button type="button" onclick="submitMiningCode()">決定</button><button type="button" onclick="closeMiningCodeGate()">戻る</button></div></div><div id="christmasSetupScreen" class="hidden" aria-label="クリスマスマップ準備画面"><div class="christmas-setup-card"><h2>🎅 クリスマスミッション</h2><p>好きな色のソリを選んでね！</p><div id="christmasSledCanvas" aria-label="選択中のソリ">
@@ -6150,34 +6176,100 @@ function setRankPointTableForMap(){const overlay=document.getElementById("rankPo
 function selectNormalMap(){window.halloweenWaveActive=false;window.halloweenWaveTestRequested=false;setRankPointTableForMap();setScreen("draw");redrawCanvas();}
 function openMiningCodeGate(){const gate=document.getElementById("miningCodeGate");const input=document.getElementById("miningCodeInput");const message=document.getElementById("miningCodeMessage");if(!gate||!input)return;input.value="";if(message)message.textContent="";gate.classList.remove("hidden");input.focus();}
 function closeMiningCodeGate(){document.getElementById("miningCodeGate")?.classList.add("hidden");}
-function renderMiningMap(){
- const grid=document.getElementById("miningMapGrid");if(!grid)return;
- grid.textContent="";
- const cells=[];
- for(let row=0;row<8;row++){
-  for(let col=0;col<10;col++){
-   const roll=Math.random();
-   let type=roll<0.19?"empty":roll<0.29?"ore":"rock";
-   if(row===7&&col===4){type="player";}
-   else if(row===7&&col===5){type="empty";}
-   cells.push({row,col,type});
-  }
+const MINING_W=60,MINING_H=150,MINING_EPOCH=30*60*1000,MINING_SAVE_KEY="oekakiMiningWorldV2",MINING_BAG_KEY="oekakiMiningInventoryV2";
+const miningOreDefs={
+ copper:{name:"銅鉱石",icon:"🟠",zone:0},paint:{name:"ペイント鉱石",icon:"🎨",zone:0},gold:{name:"ゴールド",icon:"🪙",zone:0},coal:{name:"石炭",icon:"⚫",zone:0},
+ iron:{name:"鉄鉱石",icon:"⚙️",zone:1},diamond:{name:"ダイヤモンド",icon:"💎",zone:1},ruby:{name:"ルビー",icon:"❤️",zone:1},arcobalen:{name:"アルコバレン",icon:"🌈",zone:1},
+ emerald:{name:"エメラルド",icon:"💚",zone:2},amethyst:{name:"アメジスト",icon:"💜",zone:2},redDiamond:{name:"レッドダイヤモンド",icon:"🔴",zone:2}
+};
+let miningState=null,miningBag={},miningFacing={x:1,y:0},miningSlot=1,miningTimerHandle=null,miningBagOpen=false;
+function miningEpoch(){return Math.floor(Date.now()/MINING_EPOCH)*MINING_EPOCH;}
+function miningZone(y){return y<30?0:y<80?1:2;}
+function miningZoneName(z){return ["上層エリア","中層エリア","深層エリア"][z]||"地上エリア";}
+function miningGroundY(x){return Math.min(138,8+Math.floor(x*2.15));}
+function miningRand(seed){let t=seed+=0x6D2B79F5;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;}
+function miningGenerateWorld(epoch){
+ const seed=(epoch/1000)|0,rand=(()=>{let n=seed;return()=>{n=(n+0x6D2B79F5)|0;let t=n;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};})();
+ const cells=Array.from({length:MINING_W*MINING_H},(_,i)=>{const x=i%MINING_W,y=Math.floor(i/MINING_W),zone=miningZone(y);return y<miningGroundY(x)?{t:"air"}:{t:"stone",zone,hp:zone===0?10:zone===1?40:999999};});
+ // 不規則な鉱石空間を複数生成。地形は30分ごとに全員共通の時間境界で更新される。
+ for(let room=0;room<12;room++){const zone=room%3,cx=5+Math.floor(rand()*50),cy=zone===0?12+Math.floor(rand()*18):zone===1?34+Math.floor(rand()*42):84+Math.floor(rand()*58),rx=2+Math.floor(rand()*5),ry=2+Math.floor(rand()*5);
+  for(let y=Math.max(0,cy-ry);y<=Math.min(MINING_H-1,cy+ry);y++)for(let x=Math.max(0,cx-rx);x<=Math.min(MINING_W-1,cx+rx);x++){if(((x-cx)*(x-cx))/(rx*rx)+((y-cy)*(y-cy))/(ry*ry)<1.05&&y>=miningGroundY(x))cells[y*MINING_W+x]={t:"air"};}
  }
- cells.forEach(cell=>{
-  const tile=document.createElement("div");
-  const depth=cell.row<2?"surface":cell.row<6?"mid":"deep";
-  tile.className="mining-tile "+(cell.type==="empty"?"empty":cell.type==="player"?"player":depth);
-  if(cell.type==="ore"){tile.classList.add("ore");tile.textContent="💎";}
-  else if(cell.type==="rock"){tile.textContent=cell.row<2?"🪨":"▪️";}
-  else if(cell.type==="player"){tile.textContent="🧑";}
-  tile.setAttribute("aria-hidden","true");
-  grid.appendChild(tile);
- });
+ const oresByZone=[["copper","paint","gold","coal"],["iron","diamond","ruby","arcobalen"],["emerald","amethyst","redDiamond"]];
+ const chances=[0.105,0.085,0.065];
+ for(let y=0;y<MINING_H;y++)for(let x=0;x<MINING_W;x++){const i=y*MINING_W+x,c=cells[i],z=miningZone(y);if(c.t==="stone"&&rand()<chances[z]){const list=oresByZone[z],ore=list[Math.floor(rand()*list.length)];cells[i]={t:"ore",ore,zone:z,hp:z===0?10:z===1?40:999999};}}
+ return {epoch,cells,player:{x:1,y:Math.max(1,miningGroundY(1)-1)},damage:{},facing:{x:1,y:0}};
 }
-function returnFromMiningMap(){setScreen("mapSelect");}
+function miningLoad(){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(MINING_SAVE_KEY)||"null");}catch(e){}
+ const epoch=miningEpoch();
+ if(!saved||saved.epoch!==epoch||!Array.isArray(saved.cells)||saved.cells.length!==MINING_W*MINING_H){miningState=miningGenerateWorld(epoch);miningSave();}
+ else miningState=saved;
+ try{miningBag=JSON.parse(localStorage.getItem(MINING_BAG_KEY)||"{}")||{};}catch(e){miningBag={};}
+ miningState.player=miningState.player||{x:1,y:7};miningState.facing=miningState.facing||{x:1,y:0};
+}
+function miningSave(){try{localStorage.setItem(MINING_SAVE_KEY,JSON.stringify(miningState));localStorage.setItem(MINING_BAG_KEY,JSON.stringify(miningBag));}catch(e){const st=document.getElementById("miningMapStatus");if(st)st.textContent="保存容量が足りないため、一部の採掘状態を保存できません。";}}
+function miningCell(x,y){if(x<0||x>=MINING_W||y<0||y>=MINING_H)return null;return miningState.cells[y*MINING_W+x];}
+function miningAddItem(key,n=1){miningBag[key]=(Number(miningBag[key])||0)+n;}
+function miningInventoryTotal(){return Object.values(miningBag).reduce((a,b)=>a+(Number(b)||0),0);}
+function miningRenderInventory(){
+ const el=document.getElementById("miningInventoryItems");if(!el)return;el.textContent="";
+ const rows=[["gold","🪙 ゴールド"],["diamond","💎 ダイヤモンド"],...Object.keys(miningOreDefs).filter(k=>!["gold","diamond"].includes(k)).map(k=>[k,miningOreDefs[k].icon+" "+miningOreDefs[k].name]),["upperStone","🪨 上層石"]];
+ rows.forEach(([key,label])=>{const span=document.createElement("span");span.textContent=label+"："+(miningBag[key]||0);el.appendChild(span);});
+}
+function miningUpdateHud(){
+ const z=miningZone(miningState.player.y),region=document.getElementById("miningRegionLabel");if(region)region.textContent=miningZoneName(z);
+ const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+ set("miningOreCount",miningInventoryTotal());set("miningGoldCount",miningBag.gold||0);set("miningDiamondCount",miningBag.diamond||0);
+ set("miningSlot2",miningBag.diamond||0);set("miningSlot3",miningBag.gold||0);set("miningSlot4",(miningBag.ruby||0)+(miningBag.amethyst||0));set("miningSlot5",miningBag.upperStone||0);
+ miningRenderInventory();
+}
+function miningRender(){
+ const grid=document.getElementById("miningMapGrid");if(!grid||!miningState)return;grid.textContent="";
+ const px=miningState.player.x,py=miningState.player.y,startX=Math.max(0,Math.min(MINING_W-30,px-14)),startY=Math.max(0,Math.min(MINING_H-16,py-7));
+ grid.style.gridTemplateColumns="repeat(30,minmax(0,1fr))";
+ for(let yy=startY;yy<startY+16;yy++)for(let xx=startX;xx<startX+30;xx++){
+  const tile=document.createElement("div"),cell=miningCell(xx,yy),zone=miningZone(yy);
+  tile.className="mining-tile "+(!cell||cell.t==="air"?"air":zone===0?"surface":zone===1?"mid":"deep");
+  if(cell&&cell.t==="ore"){tile.classList.add("ore");tile.textContent=miningOreDefs[cell.ore]?.icon||"💠";}
+  else if(cell&&cell.t==="stone")tile.textContent=zone===0?"▪️":zone===1?"◾":"⬛";
+  if(xx===px&&yy===py){tile.className="mining-tile player";tile.textContent="🧑";}
+  if(cell&&cell.t!=="air"&&cell.hp<(zone===0?10:zone===1?40:999999))tile.classList.add("damaged");
+  grid.appendChild(tile);
+ }
+ miningUpdateHud();
+}
+function miningMove(dx,dy){
+ if(!miningState)return;const nx=miningState.player.x+dx,ny=miningState.player.y+dy,target=miningCell(nx,ny);
+ miningFacing={x:dx,y:dy};miningState.facing=miningFacing;
+ if(!target||target.t!=="air"){const st=document.getElementById("miningMapStatus");if(st)st.textContent="そこにはブロックがあるよ。⛏️で掘ってみよう！";miningSave();miningRender();return;}
+ miningState.player={x:nx,y:ny};miningSave();miningRender();
+}
+function miningDig(){
+ if(!miningState)return;const p=miningState.player,fx=miningState.facing||{x:1,y:0},x=p.x+fx.x,y=p.y+fx.y,cell=miningCell(x,y),st=document.getElementById("miningMapStatus");
+ if(!cell||cell.t==="air"){if(st)st.textContent="目の前に掘れるブロックがないよ。";return;}
+ if(cell.zone===2){if(st)st.textContent="深層石は初期つるはしでは掘れない！";return;}
+ cell.hp=Math.max(0,(cell.hp||10)-1);
+ if(cell.hp>0){if(st)st.textContent="ブロックを叩いた！ 残り"+cell.hp+"回";miningSave();miningRender();return;}
+ if(cell.t==="ore"&&cell.zone===0){const key=cell.ore;if(key==="gold"||key==="diamond")miningAddItem(key,1);else miningAddItem(key,1);if(st)st.textContent="🎉 "+miningOreDefs[key].name+"を獲得！";}
+ else if(cell.t==="stone"&&cell.zone===0){miningAddItem("upperStone",1);if(st)st.textContent="上層石を獲得！";}
+ else if(st)st.textContent="ブロックを破壊した！（中層の鉱石・石は獲得できない）";
+ miningState.cells[y*MINING_W+x]={t:"air"};miningSave();miningRender();
+}
+function miningSelectSlot(slot){miningSlot=slot;document.querySelectorAll("#miningHotbar button").forEach(b=>b.classList.toggle("active",Number(b.dataset.slot)===slot));if(slot===6)toggleMiningInventory(true);}
+function toggleMiningInventory(force){const panel=document.getElementById("miningInventoryPanel");if(!panel)return;miningBagOpen=typeof force==="boolean"?force:!miningBagOpen;panel.classList.toggle("open",miningBagOpen);miningRenderInventory();}
+function miningUpdateTimer(){
+ if(!miningState)return;const remain=MINING_EPOCH-(Date.now()%MINING_EPOCH),m=Math.floor(remain/60000),sec=Math.floor(remain%60000/1000),el=document.getElementById("miningResetTimer");if(el)el.textContent=String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0");
+ if(miningState.epoch!==miningEpoch()){miningLoad();miningRender();const st=document.getElementById("miningMapStatus");if(st)st.textContent="🔄 新しい鉱山が生成されたよ！所持品は引き継がれます。";}
+}
+function renderMiningMap(){miningLoad();miningRender();if(miningTimerHandle)clearInterval(miningTimerHandle);miningTimerHandle=setInterval(miningUpdateTimer,1000);miningUpdateTimer();}
+function returnFromMiningMap(){if(miningTimerHandle){clearInterval(miningTimerHandle);miningTimerHandle=null;}setScreen("mapSelect");}
+function miningKeyHandler(e){if(currentScreen!=="miningMap")return;if(e.key.toLowerCase()==="m"){e.preventDefault();toggleMiningInventory();return;}if(miningBagOpen)return;const k=e.key.toLowerCase();if(k==="arrowup"||k==="w"){e.preventDefault();miningMove(0,-1);}else if(k==="arrowdown"||k==="s"){e.preventDefault();miningMove(0,1);}else if(k==="arrowleft"||k==="a"){e.preventDefault();miningMove(-1,0);}else if(k==="arrowright"||k==="d"){e.preventDefault();miningMove(1,0);}else if(k===" "){e.preventDefault();miningDig();}}
+document.addEventListener("keydown",miningKeyHandler);
 function submitMiningCode(){const input=document.getElementById("miningCodeInput");const message=document.getElementById("miningCodeMessage");if(!input)return;if(input.value.trim().toLowerCase()!=="kouzan"){if(message)message.textContent="❌ コードが違います。";input.select();return;}closeMiningCodeGate();renderMiningMap();setScreen("miningMap");}
 window.renderMiningMap=renderMiningMap;window.returnFromMiningMap=returnFromMiningMap;
 window.openMiningCodeGate=openMiningCodeGate;window.closeMiningCodeGate=closeMiningCodeGate;window.submitMiningCode=submitMiningCode;
+window.miningMove=miningMove;window.miningDig=miningDig;window.miningSelectSlot=miningSelectSlot;window.toggleMiningInventory=toggleMiningInventory;
 function askMapTutorial(map){pendingMapTutorial=map;document.getElementById("mapTutorialConfirm").classList.remove("hidden");}
 function confirmMapTutorial(yes){
   document.getElementById("mapTutorialConfirm").classList.add("hidden");

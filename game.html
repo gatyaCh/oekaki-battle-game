@@ -6210,18 +6210,19 @@ function miningLoad(){
 }
 function miningSave(){try{localStorage.setItem(MINING_SAVE_KEY,JSON.stringify(miningState));localStorage.setItem(MINING_BAG_KEY,JSON.stringify(miningBag));}catch(e){const st=document.getElementById("miningMapStatus");if(st)st.textContent="保存容量が足りないため、一部の採掘状態を保存できません。";}}
 function miningCell(x,y){if(x<0||x>=MINING_W||y<0||y>=MINING_H)return null;return miningState.cells[y*MINING_W+x];}
-function miningAddItem(key,n=1){miningBag[key]=(Number(miningBag[key])||0)+n;}
+function miningCount(key){return (Number(miningBag[key])||0)+(Number(miningBag["backpack_"+key])||0);}
+function miningAddItem(key,n=1){const current=Number(miningBag[key])||0,room=Math.max(0,40-current),put=Math.min(room,n);miningBag[key]=current+put;if(n>put)miningBag["backpack_"+key]=(Number(miningBag["backpack_"+key])||0)+(n-put);}
 function miningInventoryTotal(){return Object.values(miningBag).reduce((a,b)=>a+(Number(b)||0),0);}
 function miningRenderInventory(){
  const el=document.getElementById("miningInventoryItems");if(!el)return;el.textContent="";
  const rows=[["gold","🪙 ゴールド"],["diamond","💎 ダイヤモンド"],...Object.keys(miningOreDefs).filter(k=>!["gold","diamond"].includes(k)).map(k=>[k,miningOreDefs[k].icon+" "+miningOreDefs[k].name]),["upperStone","🪨 上層石"]];
- rows.forEach(([key,label])=>{const span=document.createElement("span");span.textContent=label+"："+(miningBag[key]||0);el.appendChild(span);});
+ rows.forEach(([key,label])=>{const span=document.createElement("span");span.textContent=label+"："+miningCount(key)+"（所持枠 "+(miningBag[key]||0)+"/40）";el.appendChild(span);});
 }
 function miningUpdateHud(){
  const z=miningZone(miningState.player.y),region=document.getElementById("miningRegionLabel");if(region)region.textContent=miningZoneName(z);
  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
- set("miningOreCount",miningInventoryTotal());set("miningGoldCount",miningBag.gold||0);set("miningDiamondCount",miningBag.diamond||0);
- set("miningSlot2",miningBag.diamond||0);set("miningSlot3",miningBag.gold||0);set("miningSlot4",(miningBag.ruby||0)+(miningBag.amethyst||0));set("miningSlot5",miningBag.upperStone||0);
+ set("miningOreCount",miningInventoryTotal());set("miningGoldCount",miningCount("gold"));set("miningDiamondCount",miningCount("diamond"));
+ set("miningSlot2",miningCount("diamond"));set("miningSlot3",miningCount("gold"));set("miningSlot4",miningCount("ruby")+miningCount("amethyst"));set("miningSlot5",miningCount("upperStone"));
  miningRenderInventory();
 }
 function miningRender(){

@@ -4327,6 +4327,16 @@ html body #draw:not(.hidden) #gearBtn {
 .map-confirm-card{width:min(360px,100%);padding:24px;text-align:center;color:#fff;background:#172033;border:1px solid #64748b;border-radius:16px}
 .map-confirm-card button{margin:8px;padding:10px 24px}
 @media(max-width:600px){.map-options{grid-template-columns:1fr}#mapSelect{padding:12px}.map-select-card{padding:16px}}
+#miningMapScreen{min-height:100vh;padding:18px 10px 28px;background:linear-gradient(180deg,#17202c,#090d14);color:#f8fafc;text-align:center}
+#miningMapScreen .mining-map-card{width:min(760px,100%);margin:0 auto;padding:16px;border:2px solid #64748b;border-radius:16px;background:#111827;box-shadow:0 12px 32px #0008}
+#miningMapGrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;width:min(620px,100%);margin:18px auto;padding:6px;border:3px solid #64748b;border-radius:8px;background:#05080d}
+.mining-tile{aspect-ratio:1;display:flex;align-items:center;justify-content:center;min-width:0;border:1px solid #0008;border-radius:3px;font-size:clamp(12px,2.4vw,23px);line-height:1;user-select:none}
+.mining-tile.surface{background:#777b83}.mining-tile.mid{background:#4a505b}.mining-tile.deep{background:#292e38}
+.mining-tile.empty{background:#0b1118;border-color:#263241}.mining-tile.ore{box-shadow:inset 0 0 0 2px #fbbf24}
+.mining-tile.player{background:#2563eb;border:2px solid #bfdbfe}
+.mining-map-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px auto;color:#e2e8f0;font-size:12px}
+.mining-map-legend span{padding:5px 8px;border-radius:6px;background:#263241}
+@media(max-width:480px){#miningMapScreen .mining-map-card{padding:10px}#miningMapGrid{gap:2px;padding:3px}.mining-tile{font-size:clamp(10px,3.2vw,17px)}}
 #christmasCodeGate{position:fixed;inset:0;z-index:2000005;display:flex;align-items:center;justify-content:center;padding:16px;background:#000b}
 #christmasCodeGate.hidden{display:none!important}
 #christmasSetupScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:linear-gradient(150deg,#dff5ff,#f8fbff 48%,#d9f2e3);color:#163047}
@@ -5000,6 +5010,16 @@ body {
     </div>
     <div class="map-select-navigation"><button id="mapSelectBackToTitleBtn" type="button" class="screen-back-button">← タイトル画面に戻る</button></div>
   </div>
+</div>
+<div id="miningMapScreen" class="hidden" aria-label="鉱山マップ">
+ <div class="mining-map-card">
+  <h1>⛏️ 鉱山マップ</h1>
+  <p>地下に広がる鉱山を探索しよう！</p>
+  <div id="miningMapGrid" role="img" aria-label="10列8行の鉱山マップ"></div>
+  <div class="mining-map-legend"><span>🪨 岩</span><span>🟫 地面</span><span>💎 鉱石</span><span>⬛ 空間</span><span>🧑 プレイヤー</span></div>
+  <p id="miningMapStatus" style="min-height:24px;color:#cbd5e1">マップの土台を生成しました。次は移動・採掘を追加します。</p>
+  <button type="button" onclick="returnFromMiningMap()">← マップ選択に戻る</button>
+ </div>
 </div>
 <div id="miningCodeGate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="miningCodeTitle" style="position:fixed;inset:0;z-index:2000010;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px"><div style="width:min(360px,100%);padding:24px;border:2px solid #64748b;border-radius:16px;background:#172033;color:#fff;text-align:center"><h2 id="miningCodeTitle">⛏️ 鉱山マップ</h2><p style="margin:12px 0">確認コードを入力してください。</p><input id="miningCodeInput" type="text" autocomplete="off" placeholder="コード入力" style="width:100%;padding:10px;border-radius:8px"><p id="miningCodeMessage" role="status" style="min-height:24px;margin-top:8px"></p><button type="button" onclick="submitMiningCode()">決定</button><button type="button" onclick="closeMiningCodeGate()">戻る</button></div></div>
 <div id="christmasSetupScreen" class="hidden" aria-label="クリスマスマップ準備画面"><div class="christmas-setup-card"><h2>🎅 クリスマスミッション</h2><p>好きな色のソリを選んでね！</p><div id="christmasSledCanvas" aria-label="選択中のソリ">
@@ -5789,6 +5809,7 @@ function syncScreenVisibility() {
     result: document.getElementById("resultScreen"),
     tutorialChoice: document.getElementById("tutorialChoice"),
     mapSelect: document.getElementById("mapSelect"),
+    miningMap: document.getElementById("miningMapScreen"),
     christmasSetup: document.getElementById("christmasSetupScreen"),
     christmasMission: document.getElementById("christmasMissionScreen"),
     christmasReward: document.getElementById("christmasRewardChoiceScreen"),
@@ -6130,7 +6151,33 @@ function setRankPointTableForMap(){const overlay=document.getElementById("rankPo
 function selectNormalMap(){window.halloweenWaveActive=false;window.halloweenWaveTestRequested=false;setRankPointTableForMap();setScreen("draw");redrawCanvas();}
 function openMiningCodeGate(){const gate=document.getElementById("miningCodeGate");const input=document.getElementById("miningCodeInput");const message=document.getElementById("miningCodeMessage");if(!gate||!input)return;input.value="";if(message)message.textContent="";gate.classList.remove("hidden");input.focus();}
 function closeMiningCodeGate(){document.getElementById("miningCodeGate")?.classList.add("hidden");}
-function submitMiningCode(){const input=document.getElementById("miningCodeInput");const message=document.getElementById("miningCodeMessage");if(!input)return;if(input.value.trim().toLowerCase()!=="kouzan"){if(message)message.textContent="❌ コードが違います。";input.select();return;}closeMiningCodeGate();alert("🔓 コード確認OK！ 鉱山マップは現在制作中です。");}
+function renderMiningMap(){
+ const grid=document.getElementById("miningMapGrid");if(!grid)return;
+ grid.textContent="";
+ const cells=[];
+ for(let row=0;row<8;row++){
+  for(let col=0;col<10;col++){
+   const roll=Math.random();
+   let type=roll<0.19?"empty":roll<0.29?"ore":"rock";
+   if(row===7&&col===4){type="player";}
+   else if(row===7&&col===5){type="empty";}
+   cells.push({row,col,type});
+  }
+ }
+ cells.forEach(cell=>{
+  const tile=document.createElement("div");
+  const depth=cell.row<2?"surface":cell.row<6?"mid":"deep";
+  tile.className="mining-tile "+(cell.type==="empty"?"empty":cell.type==="player"?"player":depth);
+  if(cell.type==="ore"){tile.classList.add("ore");tile.textContent="💎";}
+  else if(cell.type==="rock"){tile.textContent=cell.row<2?"🪨":"▪️";}
+  else if(cell.type==="player"){tile.textContent="🧑";}
+  tile.setAttribute("aria-hidden","true");
+  grid.appendChild(tile);
+ });
+}
+function returnFromMiningMap(){setScreen("mapSelect");}
+function submitMiningCode(){const input=document.getElementById("miningCodeInput");const message=document.getElementById("miningCodeMessage");if(!input)return;if(input.value.trim().toLowerCase()!=="kouzan"){if(message)message.textContent="❌ コードが違います。";input.select();return;}closeMiningCodeGate();renderMiningMap();setScreen("miningMap");}
+window.renderMiningMap=renderMiningMap;window.returnFromMiningMap=returnFromMiningMap;
 window.openMiningCodeGate=openMiningCodeGate;window.closeMiningCodeGate=closeMiningCodeGate;window.submitMiningCode=submitMiningCode;
 function askMapTutorial(map){pendingMapTutorial=map;document.getElementById("mapTutorialConfirm").classList.remove("hidden");}
 function confirmMapTutorial(yes){

@@ -18624,8 +18624,8 @@ function advanceStep2Mode(){
   function updateChristmasHeartDisplays(){const text=christmasHeartText();const hud=document.getElementById("christmasLifeHud");if(hud)hud.textContent="ストック "+text;const confirm=document.getElementById("christmasLifeConfirmHearts");if(confirm)confirm.textContent=text;}
   function resetChristmasRunStats(){christmasRunStats={delivered:0,hits:0,bossHits:0,elapsed:0};christmasStageRecords=[];christmasLives=3;updateChristmasHeartDisplays();}
   function renderChristmasRunRecord(prefix){
-    const rows=christmasStageRecords.map(r=>`<div style="padding:6px 10px;margin:5px 0;background:#eaf6fb;border-radius:8px"><b>第${r.stage}ステージ</b>　🎁 ${r.delivered}人　💥 ${r.hits}回　☃️ ${r.bossHits}回　⏱️ ${Math.floor(r.elapsed)}秒</div>`).join("");
-    return `${prefix}<h3 style="margin:10px 0">ステージ別戦績（${christmasStageRecords.length}ステージ）</h3>${rows}<hr style="border:0;border-top:1px solid #aac5d2;margin:12px 0"><b>合計</b><br>🎁 配達成功：${christmasRunStats.delivered}人<br>☃️ ボスへの雪玉命中：${christmasRunStats.bossHits}回<br>💥 障害物との接触：${christmasRunStats.hits}回<br>⏱️ 合計プレイ時間：${Math.floor(christmasRunStats.elapsed)}秒<br>🛷 使用ソリ：${COLORS[selected].name}`;
+    const rows=christmasStageRecords.map(r=>`<div class="christmas-stage-record-card"><b>第${r.stage}ステージ</b><span>🎁 ${r.delivered}人</span><span>💥 ${r.hits}回</span><span>☃️ ${r.bossHits}回</span><span>⏱️ ${Math.floor(r.elapsed)}秒</span></div>`).join("");
+    return `${prefix}<h3 style="margin:10px 0">ステージ別戦績（${christmasStageRecords.length}ステージ）</h3><div class="christmas-stage-record-grid">${rows}</div><div class="christmas-run-total"><b>📊 合計戦績</b><br>🎁 配達成功：${christmasRunStats.delivered}人　☃️ ボスへの雪玉命中：${christmasRunStats.bossHits}回<br>💥 障害物との接触：${christmasRunStats.hits}回　⏱️ 合計プレイ時間：${Math.floor(christmasRunStats.elapsed)}秒<br>🛷 使用ソリ：${COLORS[selected].name}</div>`;
   }
   const cpuSpots=[{x:150,y:120},{x:430,y:100},{x:740,y:135},{x:230,y:385},{x:650,y:390}];
   function ensureChristmasMissionScreens(){
@@ -18642,7 +18642,15 @@ function advanceStep2Mode(){
       #christmasPauseOverlay button.secondary{background:#64748b}
       @media(max-width:600px){#christmasPauseButton{top:6px;right:7px;padding:8px 11px;font-size:20px}}
       .christmas-play-card{width:min(980px,100%);background:#ffffffed;border:2px solid #83b9cc;border-radius:18px;padding:14px;box-shadow:0 12px 34px #1235;box-sizing:border-box;text-align:center}
+      #christmasMissionResultScreen .christmas-play-card{width:min(1120px,100%);max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;padding:clamp(12px,2vw,22px)}
       .christmas-play-card h2{margin:4px 0 8px}.christmas-play-card p{margin:5px}
+      .christmas-stage-record-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px auto;max-width:1060px}
+      .christmas-stage-record-card{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 8px;background:#eaf6fb;border:1px solid #b7d5e2;border-radius:10px;font-size:15px;line-height:1.45;min-width:0}
+      .christmas-stage-record-card b{color:#155e75;font-size:16px}
+      .christmas-run-total{margin:12px auto;padding:12px;background:#f0f7fa;border:1px solid #b7d5e2;border-radius:10px;line-height:1.8}
+      #christmasMissionResultScreen #christmasMissionNextButton{display:block;position:sticky;bottom:0;margin:14px auto 2px;min-width:190px;padding:12px 24px;z-index:2}
+      @media(max-width:760px){.christmas-stage-record-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      @media(max-width:380px){.christmas-stage-record-grid{grid-template-columns:1fr}.christmas-stage-record-card{flex-direction:row;flex-wrap:wrap;justify-content:center}}
       #christmasMissionCanvas{width:100%;max-height:62vh;aspect-ratio:900/500;display:block;border:2px solid #6b9db1;border-radius:12px;background:#e7f6ff;touch-action:none}
       .christmas-mission-hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:900;margin:6px 2px}#christmasLifeHud{color:#b91c1c;font-size:19px;font-weight:1000;text-shadow:0 1px 0 #fff;white-space:nowrap}.christmas-life-confirm{position:fixed;inset:0;z-index:2000200;display:none;align-items:center;justify-content:center;padding:16px;background:#071525d9}.christmas-life-confirm-card{width:min(460px,96vw);padding:24px 18px;border:3px solid #8ec9df;border-radius:18px;background:linear-gradient(145deg,#fff,#e8f7ff);color:#173047;text-align:center;box-shadow:0 12px 40px #0008}.christmas-life-confirm-hearts{font-size:42px;letter-spacing:5px;margin:18px 0;animation:christmasHeartPulse .7s ease-in-out}.christmas-life-confirm-card button{margin:7px;padding:11px 20px;border:0;border-radius:10px;background:#176b9b;color:#fff;font-weight:900;font-size:16px}.christmas-life-confirm-card button.secondary{background:#64748b}@keyframes christmasHeartPulse{0%{transform:scale(.8);opacity:.5}65%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
       .christmas-mission-controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}

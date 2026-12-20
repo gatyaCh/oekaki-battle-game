@@ -4996,8 +4996,19 @@ body {
       </div>
       <div class="map-option map-story-option" id="storyModeOption"><h2>📖 ストーリーモード</h2><p>謎解き・戦闘・探索の新しい冒険</p><span class="map-lock-label">🌌 第5ワールド制作中</span><button type="button" id="storyModeOpen" onclick="openStoryExplore()">ストーリーモードを開く</button></div>
       <div class="map-option" id="christmasMapOption"><h2>🎄 クリスマスマップ</h2><p>サンタになって冬のミッションに挑戦！</p><span class="map-lock-label" style="color:#16a34a">🎉 公開中！だれでも遊べるよ</span><button type="button" onclick="openChristmasMapSetup()">🎅 クリスマスマップで遊ぶ</button></div>
+      <div class="map-option" id="miniGameWorldOption"><h2>🎮 ミニゲームワールド</h2><p>4つのミニゲームに挑戦しよう！</p><span class="map-lock-label">🔒 ？？？・制作中</span><button type="button" id="miniGameWorldOpenBtn">？？？</button></div>
     </div>
     <div class="map-select-navigation"><button id="mapSelectBackToTitleBtn" type="button" class="screen-back-button">← タイトル画面に戻る</button></div>
+  </div>
+</div>
+<div id="miniGameWorldCodeGate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="miniGameWorldCodeTitle" style="position:fixed;inset:0;z-index:2000010;display:flex;align-items:center;justify-content:center;padding:16px;background:#000d;color:#fff">
+  <div class="admin-abuse-card" style="border-color:#38bdf8">
+    <h2 id="miniGameWorldCodeTitle" style="color:#7dd3fc">🎮 ミニゲームワールド</h2>
+    <p>入場コードを入力してください。</p>
+    <input id="miniGameWorldCodeInput" type="password" autocomplete="off" placeholder="コードを入力" aria-label="ミニゲームワールド入場コード">
+    <p id="miniGameWorldCodeMessage" role="status" aria-live="polite" style="min-height:1.5em;color:#fca5a5;font-weight:900"></p>
+    <button type="button" id="miniGameWorldCodeSubmit">確認する</button>
+    <button type="button" id="miniGameWorldCodeCancel">キャンセル</button>
   </div>
 </div>
 <div id="christmasSetupScreen" class="hidden" aria-label="クリスマスマップ準備画面"><div class="christmas-setup-card"><h2>🎅 クリスマスミッション</h2><p>好きな色のソリを選んでね！</p><div id="christmasSledCanvas" aria-label="選択中のソリ">
@@ -16604,6 +16615,36 @@ body #adminAbuseAbilityHUD{
 })();
 </script>
 
+<script id="mini-game-world-entry-gate">
+(function(){
+  const openBtn=document.getElementById("miniGameWorldOpenBtn");
+  const gate=document.getElementById("miniGameWorldCodeGate");
+  const input=document.getElementById("miniGameWorldCodeInput");
+  const message=document.getElementById("miniGameWorldCodeMessage");
+  const submit=document.getElementById("miniGameWorldCodeSubmit");
+  const cancel=document.getElementById("miniGameWorldCodeCancel");
+  if(!openBtn||!gate||!input||!message||!submit||!cancel)return;
+  function openGate(){
+    input.value="";message.textContent="";
+    gate.classList.remove("hidden");input.focus();
+  }
+  function closeGate(){gate.classList.add("hidden");input.value="";message.textContent="";}
+  function verify(){
+    if(input.value.trim().toLowerCase()==="mini"){
+      message.style.color="#86efac";
+      message.textContent="✅ コード確認成功！ ミニゲームワールドは現在制作中です。";
+    }else{
+      message.style.color="#fca5a5";
+      message.textContent="❌ コードが違います。もう一度確認してください。";
+      input.select();
+    }
+  }
+  openBtn.addEventListener("click",openGate);
+  submit.addEventListener("click",verify);
+  cancel.addEventListener("click",closeGate);
+  input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();verify();}if(e.key==="Escape"){e.preventDefault();closeGate();}});
+})();
+</script>
 </body>
 </html>
 

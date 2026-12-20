@@ -5083,7 +5083,7 @@ body {
     <div class="mgw-flower mgw-flower-a"></div><div class="mgw-flower mgw-flower-b"></div><div class="mgw-flower mgw-flower-c"></div><div class="mgw-flower mgw-flower-d"></div><div class="mgw-flower mgw-flower-e"></div><div class="mgw-flower mgw-flower-f"></div>
     <div class="mgw-particle mgw-particle-a"></div><div class="mgw-particle mgw-particle-b"></div><div class="mgw-particle mgw-particle-c"></div><div class="mgw-particle mgw-particle-d"></div><div class="mgw-particle mgw-particle-e"></div>
     <div class="mgw-gates" aria-label="ミニゲームの門">
-      <div class="mgw-gate mgw-gate-open" data-mgw-gate="1"><b>障害物レース</b><small>MINI GAME 01</small><em>✨ 解放中</em></div>
+      <div class="mgw-gate mgw-gate-open" data-mgw-gate="1" id="mgwStage1Gate" role="button" tabindex="0" aria-label="障害物レースを開始"><b>障害物レース</b><small>MINI GAME 01</small><em>✨ 解放中・クリックして挑戦</em></div>
       <div class="mgw-gate mgw-gate-locked" data-mgw-gate="2" aria-label="スキン名前あて・未解放"><b>スキン名前あて</b><small>MINI GAME 02</small><em>未解放</em></div>
       <div class="mgw-gate mgw-gate-locked" data-mgw-gate="3" aria-label="乱闘バトル・未解放"><b>乱闘バトル</b><small>MINI GAME 03</small><em>未解放</em></div>
       <div class="mgw-gate mgw-gate-locked" data-mgw-gate="4" aria-label="チキンレース・未解放"><b>チキンレース</b><small>MINI GAME 04</small><em>未解放</em></div>
@@ -16815,7 +16815,7 @@ body #adminAbuseAbilityHUD{
  let px=50,py=84,near=false,raf=0,last=0,runners=[],obstacles=[],tutorialIndex=0,keys=new Set(),difficultyName="normal",playing=false,finished=false;
  const cpuColors=["#ef4444","#facc15","#22c55e"];
  function profileSkin(){try{return typeof window.getSelectedSkinEmoji==="function"?window.getSelectedSkinEmoji():"😂";}catch(e){return "😂";}}
- function updateAvatar(){avatar.textContent=profileSkin();}
+ function updateAvatar(){let c=avatar.querySelector("canvas");if(!c){avatar.textContent="";c=document.createElement("canvas");c.width=88;c.height=88;c.style.cssText="position:absolute;inset:-25px;width:88px;height:88px;pointer-events:none";avatar.appendChild(c);}const ctx=c.getContext("2d");if(ctx){ctx.clearRect(0,0,88,88);let ok=false;try{ok=!!(window.drawSelectedSkin&&window.drawSelectedSkin(ctx,44,44,36));}catch(e){}if(!ok){ctx.font="54px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(profileSkin(),44,44);}}}
  function nearGate(){return px<24&&py<34;}
  function showPrompt(){const n=nearGate();if(n!==near){near=n;prompt.classList.toggle("is-visible",n);}}
  function showLayer(el){[difficulty,tutorial,result].forEach(x=>x.classList.remove("is-visible"));el.classList.add("is-visible");}
@@ -16835,7 +16835,7 @@ body #adminAbuseAbilityHUD{
  if(runners.every(r=>r.dist>=200)){endRace();return;}raf=requestAnimationFrame(loop);
  }
  function stop(){playing=false;if(raf)cancelAnimationFrame(raf);raf=0;keys.clear();}
- enter.addEventListener("click",openStage);
+ enter.addEventListener("click",openStage);const firstGate=$("mgwStage1Gate");if(firstGate){firstGate.addEventListener("click",openStage);firstGate.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openStage();}});}
  $("mgw1Exit").addEventListener("click",()=>{if(playing&&!confirm("レースを終了して広場に戻りますか？"))return;exitStage();});
  $("mgw1ToPlaza").addEventListener("click",exitStage);
  $("mgw1Again").addEventListener("click",()=>{stop();showLayer(difficulty);});

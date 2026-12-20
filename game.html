@@ -5023,6 +5023,14 @@ body {
 #miniGameWorldPlaza .mgw-player:after{content:"";position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);width:48px;height:12px;border-radius:50%;background:#123b2e66;filter:blur(3px)}
 #miniGameWorldPlaza .mgw-move-hint{position:absolute;z-index:7;left:50%;bottom:2%;transform:translateX(-50%);padding:7px 13px;border-radius:9px;background:#153b2bd9;border:1px solid #ffffff88;color:white;font-size:12px;font-weight:800;white-space:nowrap;text-shadow:0 1px 3px #000;pointer-events:none}
 @media(max-width:600px){#miniGameWorldPlaza .mgw-gates{top:13%;width:94%;gap:5px}#miniGameWorldPlaza .mgw-gate{height:clamp(85px,16vh,130px);border-width:3px}#miniGameWorldPlaza .mgw-gate small{font-size:8px}}
+
+#miniGameWorldPlaza .mgw-gate{transition:filter .25s,transform .25s,box-shadow .25s}
+#miniGameWorldPlaza .mgw-gate-open{border-color:#fef3a5;background:linear-gradient(180deg,#164e63,#0e7490 55%,#123c4d);box-shadow:0 0 0 5px #eab30888,0 0 24px 8px #fde047aa,0 12px 20px #173a2c99,inset 0 0 26px #a5f3fc99}
+#miniGameWorldPlaza .mgw-gate-open:before{border-color:#fde68a;box-shadow:0 0 24px #67e8f9, inset 0 0 18px #67e8f955}
+#miniGameWorldPlaza .mgw-gate-open em{color:#bbf7d0;font-weight:1000;text-shadow:0 0 9px #22c55e}
+#miniGameWorldPlaza .mgw-gate-locked{filter:saturate(.35) brightness(.68)}
+#miniGameWorldPlaza .mgw-gate-locked:after{content:"🔒";position:absolute;right:8px;top:8px;font-size:clamp(16px,2vw,24px);filter:drop-shadow(0 2px 4px #000)}
+#miniGameWorldPlaza .mgw-gate-locked em{color:#cbd5e1;font-weight:900}
 </style>
 <style id="mini-game-world-plaza-style">
 #miniGameWorldPlaza{position:fixed;inset:0;z-index:2000008;overflow:hidden;background:linear-gradient(#78c8f5 0%,#c9edff 43%,#9bdc75 44%,#4caa50 100%);color:#fff;font-family:inherit}
@@ -5075,10 +5083,10 @@ body {
     <div class="mgw-flower mgw-flower-a"></div><div class="mgw-flower mgw-flower-b"></div><div class="mgw-flower mgw-flower-c"></div><div class="mgw-flower mgw-flower-d"></div><div class="mgw-flower mgw-flower-e"></div><div class="mgw-flower mgw-flower-f"></div>
     <div class="mgw-particle mgw-particle-a"></div><div class="mgw-particle mgw-particle-b"></div><div class="mgw-particle mgw-particle-c"></div><div class="mgw-particle mgw-particle-d"></div><div class="mgw-particle mgw-particle-e"></div>
     <div class="mgw-gates" aria-label="ミニゲームの門">
-      <div class="mgw-gate"><b>障害物レース</b><small>MINI GAME 01</small><em>準備中</em></div>
-      <div class="mgw-gate"><b>スキン名前あて</b><small>MINI GAME 02</small><em>準備中</em></div>
-      <div class="mgw-gate"><b>乱闘バトル</b><small>MINI GAME 03</small><em>準備中</em></div>
-      <div class="mgw-gate"><b>チキンレース</b><small>MINI GAME 04</small><em>準備中</em></div>
+      <div class="mgw-gate mgw-gate-open" data-mgw-gate="1"><b>障害物レース</b><small>MINI GAME 01</small><em>✨ 解放中</em></div>
+      <div class="mgw-gate mgw-gate-locked" data-mgw-gate="2" aria-label="スキン名前あて・未解放"><b>スキン名前あて</b><small>MINI GAME 02</small><em>未解放</em></div>
+      <div class="mgw-gate mgw-gate-locked" data-mgw-gate="3" aria-label="乱闘バトル・未解放"><b>乱闘バトル</b><small>MINI GAME 03</small><em>未解放</em></div>
+      <div class="mgw-gate mgw-gate-locked" data-mgw-gate="4" aria-label="チキンレース・未解放"><b>チキンレース</b><small>MINI GAME 04</small><em>未解放</em></div>
     </div>
     <div class="mgw-walk-surface"><div id="mgwPlayer" class="mgw-player" aria-label="プレイヤー"></div></div>
     <div class="mgw-move-hint">WASD / ↑ ↓ ← → で移動　・　広場の外には出られません</div>

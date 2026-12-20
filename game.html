@@ -19047,7 +19047,7 @@ function advanceStep2Mode(){
  const originalAddDiamonds=window.addMADiamonds;
  if(typeof originalAddDiamonds==="function"&&!originalAddDiamonds.__primeBoxWrapped){const wrapped=function(amount){const n=Math.max(0,Math.floor(Number(amount)||0));return originalAddDiamonds.call(this,n*(window.primeBoxDiamondRushActive&&currentScreen==="game"?2:1));};wrapped.__primeBoxWrapped=true;window.addMADiamonds=wrapped;}
  const originalPrimeResult=window.showResult;
- if(typeof originalPrimeResult==="function"&&!originalPrimeResult.__primeBoxWrapped){const wrappedResult=function(){const result=originalPrimeResult.apply(this,arguments);window.primeBoxDiamondRushActive=false;window.primeBoxGoldRushUntil=0;return result;};wrappedResult.__primeBoxWrapped=true;window.showResult=wrappedResult;}
+ if(typeof originalPrimeResult==="function"&&!originalPrimeResult.__primeBoxWrapped){const wrappedResult=function(){const result=originalPrimeResult.apply(this,arguments);window.primeBoxDiamondRushActive=false;window.primeBoxGoldRushUntil=0;window.battleTicketAttackActive=false;window.battleTicketSpeedActive=false;window.battleTicketGoldRushUntil=0;window.battleTicketGoldPending=false;return result;};wrappedResult.__primeBoxWrapped=true;window.showResult=wrappedResult;}
  function ratesFor(challenge){
   if(challenge>=5){const boosted=BASE.slice(1).map(p=>p.rate*1.23);return [100-boosted.reduce((a,b)=>a+b,0),...boosted];}
   const forced=new Set(["ticket",ROUND_MAX[challenge-1]]),free=BASE.filter(p=>!forced.has(p.key)),freeBase=free.reduce((a,p)=>a+p.rate,0),remaining=100-forced.size*.5;

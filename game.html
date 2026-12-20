@@ -16850,6 +16850,47 @@ body #adminAbuseAbilityHUD{
  updateAvatar();requestAnimationFrame(proximityLoop);
 })();
 </script>
+
+<style id="mgw-stage1-visibility-and-skin-hotfix">
+#miniGameWorldPlaza #mgwPlayer{width:88px!important;height:88px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:translate(-50%,-50%)!important;overflow:visible!important;pointer-events:none!important}
+#miniGameWorldPlaza #mgwPlayer:after{display:none!important}
+#miniGameWorldPlaza #mgwPlayer canvas{position:absolute!important;left:0!important;top:0!important;width:88px!important;height:88px!important;inset:0!important;pointer-events:none!important}
+#mgwStage1Rebuild{position:fixed!important;inset:0!important;z-index:2147483000!important}
+#mgwStage1Rebuild.is-visible{display:flex!important;visibility:visible!important;opacity:1!important}
+</style>
+<script id="mgw-stage1-gate-capture-hotfix">
+(function(){
+ function launch(){
+  const plaza=document.getElementById("miniGameWorldPlaza");
+  const stage=document.getElementById("mgwStage1Rebuild");
+  const difficulty=document.getElementById("mgw1Difficulty");
+  const prompt=document.getElementById("mgwStage1Prompt");
+  if(!plaza||!stage||!difficulty)return;
+  if(prompt)prompt.classList.remove("is-visible");
+  plaza.classList.add("hidden");
+  stage.classList.add("is-visible");
+  stage.style.setProperty("display","flex","important");
+  stage.style.setProperty("visibility","visible","important");
+  stage.style.setProperty("opacity","1","important");
+  stage.style.setProperty("z-index","2147483000","important");
+  stage.querySelectorAll(".mgw1-layer").forEach(x=>x.classList.remove("is-visible"));
+  difficulty.classList.add("is-visible");
+  difficulty.style.setProperty("display","flex","important");
+ }
+ document.addEventListener("click",function(e){
+  const gate=e.target&&e.target.closest?e.target.closest("#mgwStage1Gate"):null;
+  if(!gate)return;
+  e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+  launch();
+ },true);
+ document.addEventListener("keydown",function(e){
+  if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.closest&&e.target.closest("#mgwStage1Gate")){
+   e.preventDefault();launch();
+  }
+ },true);
+})();
+</script>
+
 </body>
 </html>
 

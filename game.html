@@ -5011,6 +5011,59 @@ body {
     <button type="button" id="miniGameWorldCodeCancel">キャンセル</button>
   </div>
 </div>
+<style id="mini-game-world-plaza-style">
+#miniGameWorldPlaza{position:fixed;inset:0;z-index:2000008;overflow:hidden;background:linear-gradient(#78c8f5 0%,#c9edff 43%,#9bdc75 44%,#4caa50 100%);color:#fff;font-family:inherit}
+#miniGameWorldPlaza.hidden{display:none!important}
+.mgw-sky-glow{position:absolute;inset:0 0 48% 0;background:radial-gradient(ellipse at 50% 5%,#fff9c9 0,#fff4 20%,transparent 58%);pointer-events:none}
+.mgw-plaza-topbar{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:linear-gradient(#102d3bc9,transparent)}
+.mgw-world-title{font-size:clamp(16px,2.5vw,25px);font-weight:1000;letter-spacing:.16em;text-shadow:0 2px 8px #123}
+.mgw-plaza-topbar button{border:1px solid #fff9;border-radius:10px;padding:9px 14px;background:#17384bd9;color:#fff;font-weight:800;cursor:pointer}
+.mgw-plaza-scene{position:absolute;inset:0;overflow:hidden}
+.mgw-sunlight{position:absolute;width:42vw;height:42vw;max-width:520px;max-height:520px;top:-24vw;left:50%;transform:translateX(-50%);border-radius:50%;background:#fff5b8;filter:blur(32px);opacity:.65}
+.mgw-cloud{position:absolute;top:15%;width:140px;height:34px;border-radius:40px;background:#fff9;filter:blur(1px);box-shadow:28px -14px 0 -4px #fff9,-28px -7px 0 -8px #fff9}
+.mgw-cloud-a{left:12%;animation:mgw-cloud-drift 24s ease-in-out infinite alternate}.mgw-cloud-b{right:13%;top:24%;transform:scale(.72);animation:mgw-cloud-drift 29s ease-in-out infinite alternate-reverse}
+@keyframes mgw-cloud-drift{to{translate:32px 0}}
+.mgw-hill{position:absolute;bottom:45%;width:70vw;height:25vh;border-radius:50% 50% 0 0}
+.mgw-hill-back{left:-15%;background:linear-gradient(160deg,#7bc66e,#3c9858);transform:rotate(-5deg)}
+.mgw-hill-front{right:-20%;background:linear-gradient(190deg,#66b95d,#31844d);transform:rotate(5deg)}
+.mgw-grass-field{position:absolute;inset:42% 0 0;background:radial-gradient(ellipse at 50% 38%,#a6df6d 0,#72c45a 46%,#39934d 100%)}
+.mgw-plaza-path{position:absolute;left:50%;top:39%;width:min(76vw,850px);height:70%;transform:translateX(-50%);background:linear-gradient(90deg,#b9b7a0,#e5dfc5 48%,#b9b7a0);clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);opacity:.9;filter:drop-shadow(0 0 12px #fff8)}
+.mgw-plaza-ring{position:absolute;left:50%;top:61%;width:min(58vw,620px);aspect-ratio:1.7/1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,#d9d7bf 0 48%,#9caa8b 49% 52%,#d6d0ae 53% 58%,#718e60 59% 62%,#0000 63%);box-shadow:0 12px 25px #174b2d55}
+.mgw-ring-inner{position:absolute;inset:13%;border:2px solid #fff8;border-radius:50%;box-shadow:0 0 18px #fff8,inset 0 0 18px #fff6}
+.mgw-ring-light{position:absolute;inset:4%;border-radius:50%;border:2px solid #eaffb5aa;animation:mgw-ring-pulse 3s ease-in-out infinite}
+@keyframes mgw-ring-pulse{50%{opacity:.35;transform:scale(1.025);box-shadow:0 0 22px #eaffb5}}
+.mgw-center-platform{position:absolute;left:50%;top:61%;width:min(24vw,230px);aspect-ratio:1.55/1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#fff5c7,#c9d8a0 55%,#879b72 57%,#6d835d 68%);border:5px solid #e9e4c5;box-shadow:0 8px 0 #637b54,0 15px 28px #204d3155,inset 0 0 22px #fff9}
+.mgw-platform-shine{position:absolute;inset:12%;border-radius:50%;border:2px solid #fff9;box-shadow:0 0 18px #fff8;animation:mgw-ring-pulse 2.5s infinite}
+.mgw-tree{position:absolute;z-index:2;width:72px;height:120px;bottom:36%;filter:drop-shadow(0 9px 5px #174b3155)}
+.mgw-tree i{position:absolute;bottom:0;left:31px;width:12px;height:52px;background:linear-gradient(90deg,#714b2b,#b77b43,#684326);border-radius:5px}
+.mgw-tree b{position:absolute;left:0;top:0;width:72px;height:78px;border-radius:48% 52% 45% 55%;background:radial-gradient(circle at 35% 28%,#b6ed78 0 8%,transparent 9%),radial-gradient(circle at 65% 40%,#78cb57,#23834b 70%);box-shadow:inset -8px -8px 0 #176b4144,0 0 18px #b7f77b44}
+.mgw-tree-a{left:7%;bottom:39%;transform:scale(1.12)}.mgw-tree-b{left:23%;bottom:34%;transform:scale(.72)}.mgw-tree-c{right:8%;bottom:38%;transform:scale(1.08)}.mgw-tree-d{right:25%;bottom:34%;transform:scale(.7)}
+.mgw-flower{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff4ad;box-shadow:0 -6px 0 -1px #fff4ad,0 6px 0 -1px #fff4ad,6px 0 0 -1px #fff4ad,-6px 0 0 -1px #fff4ad,0 0 0 3px #e9a6a6;filter:drop-shadow(0 2px 2px #315b2d)}
+.mgw-flower-a{left:14%;top:70%}.mgw-flower-b{left:31%;top:83%;transform:scale(.8)}.mgw-flower-c{right:16%;top:72%}.mgw-flower-d{right:32%;top:86%;transform:scale(.75)}.mgw-flower-e{left:8%;top:88%;transform:scale(.65)}.mgw-flower-f{right:9%;top:88%;transform:scale(.7)}
+.mgw-particle{position:absolute;width:5px;height:5px;border-radius:50%;background:#fffbd0;box-shadow:0 0 12px 4px #fff8;animation:mgw-float 5s ease-in-out infinite}
+.mgw-particle-a{left:35%;top:52%}.mgw-particle-b{left:63%;top:45%;animation-delay:-2s}.mgw-particle-c{left:48%;top:80%;animation-delay:-3s}.mgw-particle-d{left:76%;top:64%;animation-delay:-1s}.mgw-particle-e{left:22%;top:58%;animation-delay:-4s}
+@keyframes mgw-float{50%{transform:translateY(-18px);opacity:.35}}
+.mgw-plaza-caption{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:max-content;max-width:90%;padding:12px 22px;border:1px solid #ffffff99;border-radius:14px;background:#153b2bd9;box-shadow:0 5px 20px #163d2c55;text-align:center;text-shadow:0 2px 4px #000}
+.mgw-plaza-caption strong{font-size:clamp(20px,3vw,30px);letter-spacing:.08em}.mgw-plaza-caption span{font-size:clamp(11px,1.7vw,15px);color:#e4f6d9}
+@media(max-width:600px){.mgw-plaza-topbar{padding:10px}.mgw-tree{transform:scale(.65)}.mgw-tree-a{left:2%;bottom:40%}.mgw-tree-c{right:2%;bottom:40%}.mgw-plaza-ring{width:88vw;top:59%}.mgw-center-platform{width:34vw;top:59%}.mgw-plaza-path{width:100vw}.mgw-plaza-caption{bottom:4%;padding:10px 14px}}
+</style>
+<div id="miniGameWorldPlaza" class="hidden" aria-label="ミニゲームワールド中央広場">
+  <div class="mgw-sky-glow"></div>
+  <div class="mgw-plaza-topbar"><div class="mgw-world-title">MINI GAME WORLD</div><button type="button" id="mgwPlazaBack">マップ選択へ戻る</button></div>
+  <div class="mgw-plaza-scene" role="img" aria-label="青空の下に広がる自然豊かな芝生の中央広場">
+    <div class="mgw-sunlight"></div>
+    <div class="mgw-cloud mgw-cloud-a"></div><div class="mgw-cloud mgw-cloud-b"></div>
+    <div class="mgw-hill mgw-hill-back"></div><div class="mgw-hill mgw-hill-front"></div>
+    <div class="mgw-tree mgw-tree-a"><i></i><b></b></div><div class="mgw-tree mgw-tree-b"><i></i><b></b></div><div class="mgw-tree mgw-tree-c"><i></i><b></b></div><div class="mgw-tree mgw-tree-d"><i></i><b></b></div>
+    <div class="mgw-grass-field"></div>
+    <div class="mgw-plaza-path"></div>
+    <div class="mgw-plaza-ring"><div class="mgw-ring-inner"></div><div class="mgw-ring-light"></div></div>
+    <div class="mgw-center-platform"><div class="mgw-platform-shine"></div></div>
+    <div class="mgw-flower mgw-flower-a"></div><div class="mgw-flower mgw-flower-b"></div><div class="mgw-flower mgw-flower-c"></div><div class="mgw-flower mgw-flower-d"></div><div class="mgw-flower mgw-flower-e"></div><div class="mgw-flower mgw-flower-f"></div>
+    <div class="mgw-particle mgw-particle-a"></div><div class="mgw-particle mgw-particle-b"></div><div class="mgw-particle mgw-particle-c"></div><div class="mgw-particle mgw-particle-d"></div><div class="mgw-particle mgw-particle-e"></div>
+    <div class="mgw-plaza-caption"><strong>中央広場</strong><span>ここからミニゲームワールドが始まる</span></div>
+  </div>
+</div>
 <div id="christmasSetupScreen" class="hidden" aria-label="クリスマスマップ準備画面"><div class="christmas-setup-card"><h2>🎅 クリスマスミッション</h2><p>好きな色のソリを選んでね！</p><div id="christmasSledCanvas" aria-label="選択中のソリ">
 <svg id="christmasSledSvg" viewBox="0 0 320 190" role="img" aria-label="色を変更できるソリ" style="width:min(340px,92%);height:auto;overflow:visible">
   <ellipse cx="157" cy="158" rx="125" ry="12" fill="#23465b" opacity=".13"/>
@@ -16632,7 +16685,14 @@ body #adminAbuseAbilityHUD{
   function verify(){
     if(input.value.trim().toLowerCase()==="mini"){
       message.style.color="#86efac";
-      message.textContent="✅ コード確認成功！ ミニゲームワールドは現在制作中です。";
+      message.textContent="コード確認成功！ 広場へ移動します。";
+      window.setTimeout(()=>{
+        gate.classList.add("hidden");
+        const map=document.getElementById("mapSelect");
+        if(map)map.classList.add("hidden");
+        const plaza=document.getElementById("miniGameWorldPlaza");
+        if(plaza)plaza.classList.remove("hidden");
+      },450);
     }else{
       message.style.color="#fca5a5";
       message.textContent="❌ コードが違います。もう一度確認してください。";
@@ -16642,6 +16702,13 @@ body #adminAbuseAbilityHUD{
   openBtn.addEventListener("click",openGate);
   submit.addEventListener("click",verify);
   cancel.addEventListener("click",closeGate);
+  const back=document.getElementById("mgwPlazaBack");
+  if(back)back.addEventListener("click",()=>{
+    const plaza=document.getElementById("miniGameWorldPlaza");
+    if(plaza)plaza.classList.add("hidden");
+    const map=document.getElementById("mapSelect");
+    if(map)map.classList.remove("hidden");
+  });
   input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();verify();}if(e.key==="Escape"){e.preventDefault();closeGate();}});
 })();
 </script>

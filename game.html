@@ -10354,6 +10354,7 @@ loop();
 
     if (code === "pawa" || code === "rakku") {
       const publicPromoActive = Date.now() < Date.parse("2026-12-21T09:00:00+09:00");
+      if (!publicPromoActive) { codeMsg.textContent = "⌛ このコードの配布期間は終了しました。"; return; }
       const ticketType = code === "pawa" ? "attack" : "fusionLuck";
       const releasedKey = "adminAbuseCodeReleased_20261212_" + code;
       const usedKey = "adminAbuseCodeUsed_20261212_" + code;

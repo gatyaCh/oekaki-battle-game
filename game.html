@@ -16831,7 +16831,35 @@ document.addEventListener("keydown",e=>{if(screen.classList.contains("hidden"))r
 window.addEventListener("keydown",e=>{if(screen.classList.contains("hidden"))return;});
 const originalDraw=window.__mgwNoop;function avatarLoop(){if(screen.classList.contains("hidden")){updateAvatar();syncPrompt();}requestAnimationFrame(avatarLoop);}requestAnimationFrame(avatarLoop);
 window.__mgwStage1Start=openStage;
-})();</script></body>
+})();</script>
+<script id="mgw-stage1-click-fallback">
+(function(){
+  "use strict";
+  document.addEventListener("click",function(event){
+    const button=event.target&&event.target.closest?event.target.closest("#mgwGateStart"):null;
+    if(!button)return;
+    if(typeof window.__mgwStage1Start==="function"){
+      window.__mgwStage1Start();
+      return;
+    }
+    const plaza=document.getElementById("miniGameWorldPlaza");
+    const screen=document.getElementById("mgwStage1Screen");
+    const modal=document.getElementById("mgwRaceDifficulty");
+    if(plaza)plaza.classList.add("hidden");
+    if(screen){
+      screen.classList.remove("hidden");
+      screen.style.setProperty("display","flex","important");
+      screen.style.setProperty("visibility","visible","important");
+      screen.style.setProperty("opacity","1","important");
+      screen.style.setProperty("z-index","2000012","important");
+    }
+    if(modal){
+      modal.classList.remove("hidden");
+      modal.style.setProperty("display","flex","important");
+    }
+  },true);
+})();
+</script></body>
 </html>
 
 <script id="achievement-feature-20261018">

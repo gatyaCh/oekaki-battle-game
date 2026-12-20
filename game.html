@@ -16811,7 +16811,7 @@ function nearFirstGate(){const x=parseFloat(player.style.left)||50;const y=parse
 function syncPrompt(){const n=nearFirstGate();if(n!==near){near=n;prompt.classList.toggle("hidden",!n);} }
 function showTutorial(){tutIndex=0;renderTutorial();tutorial.classList.remove("hidden");}
 function renderTutorial(){const st=tutorialSteps[tutIndex];stepBox.innerHTML="<b>"+st.title+"</b><span>"+st.body+"</span>";prev.style.visibility=tutIndex===0?"hidden":"visible";next.textContent=tutIndex===tutorialSteps.length-1?"レース開始！":"次へ";}
-function openStage(){prompt.classList.add("hidden");plaza.classList.add("hidden");screen.classList.remove("hidden");screen.style.setProperty("display","flex","important");screen.style.setProperty("visibility","visible","important");screen.style.setProperty("opacity","1","important");screen.style.setProperty("z-index","2000012","important");difficultyModal.classList.remove("hidden");difficultyModal.style.setProperty("display","flex","important");drawRacePreview();}
+function openStage(){prompt.classList.add("hidden");/* Keep the plaza ancestor visible: the stage overlay may be nested inside it. */screen.classList.remove("hidden");screen.style.setProperty("display","flex","important");screen.style.setProperty("visibility","visible","important");screen.style.setProperty("opacity","1","important");screen.style.setProperty("z-index","2000012","important");difficultyModal.classList.remove("hidden");difficultyModal.style.setProperty("display","flex","important");drawRacePreview();}
 function drawRacePreview(){if(!ctx)return;const saved=game;game=makeRace();drawRace();game=saved;}
 function closeStage(){stopRace();screen.classList.add("hidden");tutorial.classList.add("hidden");difficultyModal.classList.add("hidden");result.classList.add("hidden");plaza.classList.remove("hidden");syncPrompt();}
 function drawPlazaAvatar(){const c=player.getContext("2d");if(c){c.clearRect(0,0,96,96);drawProfileSkin(c,48,48,70);}player.style.left=px+"%";player.style.top=py+"%";}
@@ -16845,7 +16845,7 @@ window.__mgwStage1Start=openStage;
     const plaza=document.getElementById("miniGameWorldPlaza");
     const screen=document.getElementById("mgwStage1Screen");
     const modal=document.getElementById("mgwRaceDifficulty");
-    if(plaza)plaza.classList.add("hidden");
+    /* Do not hide the plaza: it can be an ancestor of the stage overlay. */
     if(screen){
       screen.classList.remove("hidden");
       screen.style.setProperty("display","flex","important");

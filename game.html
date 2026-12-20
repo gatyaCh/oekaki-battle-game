@@ -16807,12 +16807,12 @@ const tutorialSteps=[
 function skinEmoji(){return window.getSelectedSkinEmoji?window.getSelectedSkinEmoji():"😂";}
 function drawProfileSkin(c,x,y,size){if(window.drawSelectedSkin&&window.drawSelectedSkin(c,x,y,size))return;c.save();c.font=(size*.86)+"px serif";c.textAlign="center";c.textBaseline="middle";c.fillText(skinEmoji(),x,y);c.restore();}
 function updateAvatar(){const c=player.getContext("2d");if(!c)return;c.clearRect(0,0,96,96);drawProfileSkin(c,48,48,70);}
-function nearFirstGate(){return px<24&&py<34;}
+function nearFirstGate(){const x=parseFloat(player.style.left)||50;const y=parseFloat(player.style.top)||84;return x<24&&y<34;}
 function syncPrompt(){const n=nearFirstGate();if(n!==near){near=n;prompt.classList.toggle("hidden",!n);} }
 function showTutorial(){tutIndex=0;renderTutorial();tutorial.classList.remove("hidden");}
 function renderTutorial(){const st=tutorialSteps[tutIndex];stepBox.innerHTML="<b>"+st.title+"</b><span>"+st.body+"</span>";prev.style.visibility=tutIndex===0?"hidden":"visible";next.textContent=tutIndex===tutorialSteps.length-1?"レース開始！":"次へ";}
 function openStage(){prompt.classList.add("hidden");screen.classList.remove("hidden");plaza.classList.add("hidden");if(localStorage.getItem("mgwStage1TutorialSeen")!=="1")showTutorial();else startRace();}
-function closeStage(){stopRace();screen.classList.add("hidden");tutorial.classList.add("hidden");result.classList.add("hidden");plaza.classList.remove("hidden");px=12;py=35;drawPlazaAvatar();syncPrompt();}
+function closeStage(){stopRace();screen.classList.add("hidden");tutorial.classList.add("hidden");result.classList.add("hidden");plaza.classList.remove("hidden");syncPrompt();}
 function drawPlazaAvatar(){const c=player.getContext("2d");if(c){c.clearRect(0,0,96,96);drawProfileSkin(c,48,48,70);}player.style.left=px+"%";player.style.top=py+"%";}
 function makeRace(){return {runners:[{id:"player",name:"YOU",lane:1,dist:0,speed:10.6,finish:null,stun:0,color:"#38bdf8"},{id:"red",name:"CPU 1",lane:0,dist:0,speed:9.5+Math.random()*1.1,finish:null,stun:0,color:"#ef4444"},{id:"yellow",name:"CPU 2",lane:2,dist:0,speed:9.7+Math.random()*1.2,finish:null,stun:0,color:"#facc15"},{id:"green",name:"CPU 3",lane:3,dist:0,speed:9.4+Math.random()*1.4,finish:null,stun:0,color:"#22c55e"}],obstacles:[{d:18,l:1,t:0},{d:34,l:0,t:1},{d:48,l:2,t:0},{d:65,l:1,t:1},{d:82,l:3,t:0},{d:99,l:2,t:1},{d:116,l:0,t:0},{d:133,l:1,t:1},{d:150,l:3,t:0},{d:168,l:2,t:1},{d:184,l:1,t:0}],last:0,done:false};}
 function startRace(){tutorial.classList.add("hidden");localStorage.setItem("mgwStage1TutorialSeen","1");game=makeRace();result.classList.add("hidden");$("mgwRaceDistance").textContent="0 / 200m";$("mgwRaceRank").textContent="4位";if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}

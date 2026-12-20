@@ -5088,7 +5088,7 @@ body {
       <div class="mgw-gate mgw-gate-locked" data-mgw-gate="3" aria-label="乱闘バトル・未解放"><b>乱闘バトル</b><small>MINI GAME 03</small><em>未解放</em></div>
       <div class="mgw-gate mgw-gate-locked" data-mgw-gate="4" aria-label="チキンレース・未解放"><b>チキンレース</b><small>MINI GAME 04</small><em>未解放</em></div>
     </div>
-    <div class="mgw-walk-surface"><canvas id="mgwPlayer" class="mgw-player" width="96" height="96" aria-label="プロフィールで設定中のスキン"></canvas></div><div id="mgwGatePrompt" class="mgw-gate-prompt hidden"><strong>🏁 ステージ1：障害物レース</strong><span>門の前に到着！</span><button type="button" id="mgwGateStart">ステージ1を始める</button><small>Enter / E でも開始できます</small></div>
+    <div class="mgw-walk-surface"><div id="mgwPlayer" class="mgw-player" aria-label="プレイヤー"></div></div>
     <div class="mgw-move-hint">WASD / ↑ ↓ ← → で移動　・　広場の外には出られません</div>
     <div class="mgw-plaza-caption"><strong>中央広場</strong><span>4つの門を目指して自由に歩き回ろう</span></div>
   </div>
@@ -16759,107 +16759,7 @@ body #adminAbuseAbilityHUD{
   input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();verify();}if(e.key==="Escape"){e.preventDefault();closeGate();}});
 })();
 </script>
-<style id="mgw-stage1-style">
-#miniGameWorldPlaza .mgw-player{width:58px;height:58px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;pointer-events:none}
-#miniGameWorldPlaza .mgw-player:after{display:none}
-#miniGameWorldPlaza .mgw-gate-prompt{position:absolute;z-index:10;left:16%;top:34%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;min-width:210px;padding:12px 15px;border:2px solid #fde68a;border-radius:14px;background:#102a3fee;color:#fff;box-shadow:0 0 22px #fde04799;text-align:center}
-#miniGameWorldPlaza .mgw-gate-prompt.hidden{display:none!important}
-#miniGameWorldPlaza .mgw-gate-prompt strong{font-size:14px}
-#miniGameWorldPlaza .mgw-gate-prompt span,#miniGameWorldPlaza .mgw-gate-prompt small{font-size:11px;color:#dbeafe}
-#miniGameWorldPlaza .mgw-gate-prompt button{padding:9px 13px;border:0;border-radius:9px;background:linear-gradient(90deg,#facc15,#fb923c);color:#422006;font-weight:1000;cursor:pointer}
-#mgwStage1Screen{position:fixed;inset:0;z-index:2000012;background:#071526;color:#fff;display:flex;flex-direction:column;font-family:inherit}
-#mgwStage1Screen.hidden{display:none!important}
-#mgwStage1Screen .mgw-race-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:#102d43;border-bottom:1px solid #38bdf8}
-#mgwStage1Screen .mgw-race-head strong{font-size:clamp(15px,2vw,22px)}
-#mgwStage1Screen button{cursor:pointer}
-#mgwStage1Screen .mgw-race-head button,#mgwStage1Screen .mgw-race-result button{padding:9px 13px;border:1px solid #93c5fd;border-radius:9px;background:#1e4561;color:white;font-weight:900}
-#mgwRaceCanvas{display:block;width:min(100%,1200px);height:auto;max-height:calc(100vh - 145px);margin:auto;object-fit:contain;background:#86c85d;border:2px solid #8bd3ff;box-shadow:0 0 30px #38bdf855}
-#mgwStage1Screen .mgw-race-hud{display:flex;justify-content:space-around;gap:8px;padding:9px;background:#102d43;font-weight:900;flex-wrap:wrap}
-#mgwStage1Screen .mgw-race-hud span{color:#fde68a}
-#mgwStage1Screen .mgw-race-help{padding:7px;text-align:center;color:#dbeafe;font-size:12px}
-#mgwStage1Screen .mgw-race-modal{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;background:#020817c9}
-#mgwStage1Screen .mgw-race-modal.hidden{display:none!important}
-#mgwStage1Screen .mgw-race-card{width:min(560px,94vw);padding:22px;border:2px solid #60a5fa;border-radius:18px;background:linear-gradient(145deg,#173b59,#101e36);box-shadow:0 0 36px #38bdf866}
-#mgwStage1Screen .mgw-race-card h2{margin:0 0 12px;color:#fde68a}
-#mgwStage1Screen .mgw-tutorial-step{min-height:112px;display:flex;flex-direction:column;justify-content:center;gap:8px;line-height:1.7}
-#mgwStage1Screen .mgw-tutorial-step b{font-size:18px;color:#7dd3fc}
-#mgwStage1Screen .mgw-tutorial-nav{display:flex;justify-content:space-between;gap:8px;margin-top:15px}
-#mgwStage1Screen .mgw-tutorial-nav button{padding:10px 16px;border:0;border-radius:9px;background:#0ea5e9;color:white;font-weight:1000}
-#mgwStage1Screen .mgw-race-result{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:16px;background:#020817d9}
-#mgwStage1Screen .mgw-race-result.hidden{display:none!important}
-#mgwStage1Screen .mgw-race-result-card{width:min(460px,94vw);padding:24px;border:2px solid #facc15;border-radius:18px;background:linear-gradient(145deg,#164e63,#10233a);text-align:center}
-#mgwStage1Screen .mgw-race-result-card h2{color:#fde68a;font-size:28px}
-#mgwStage1Screen .mgw-race-ranking{display:grid;gap:8px;margin:14px 0}
-#mgwStage1Screen .mgw-race-ranking div{padding:9px;border-radius:9px;background:#ffffff18;font-weight:900}
-@media(max-width:600px){#mgwStage1Screen .mgw-race-head{padding:8px}#mgwRaceCanvas{width:100%;max-height:58vh}#mgwStage1Screen .mgw-race-help{font-size:10px}}
-</style>
-<div id="mgwStage1Screen" class="hidden" aria-label="ステージ1 障害物レース"><header class="mgw-race-head"><strong>🏁 STAGE 1　障害物レース</strong><button type="button" id="mgwRaceExit">広場へ戻る</button></header><div class="mgw-race-hud"><div>距離：<span id="mgwRaceDistance">0 / 200m</span></div><div>順位：<span id="mgwRaceRank">--</span></div><div>参加者：4人</div></div><canvas id="mgwRaceCanvas" width="1200" height="620" aria-label="4人で走る障害物レース"></canvas><div class="mgw-race-help">W / ↑：上のレーンへ　　S / ↓：下のレーンへ　　障害物をよけて200m先のゴールを目指そう！</div><div id="mgwRaceDifficulty" class="mgw-race-modal hidden"><div class="mgw-race-card"><h2>🎚️ CPUの難易度</h2><p>挑戦するたびに難易度を選べます。CPUの速さは選んだ難易度の範囲内で毎回ランダムに変わります。</p><div class="mgw-tutorial-nav"><button type="button" data-mgw-difficulty="easy">かんたん</button><button type="button" data-mgw-difficulty="normal">ふつう</button><button type="button" data-mgw-difficulty="hard">むずかしい</button></div></div></div><div id="mgwRaceTutorial" class="mgw-race-modal hidden"><div class="mgw-race-card"><h2>📘 ステージ1 チュートリアル</h2><div id="mgwTutorialStep" class="mgw-tutorial-step"></div><div class="mgw-tutorial-nav"><button type="button" id="mgwTutorialPrev">戻る</button><button type="button" id="mgwTutorialNext">次へ</button></div></div></div><div id="mgwRaceResult" class="mgw-race-result hidden"><div class="mgw-race-result-card"><h2 id="mgwRaceResultTitle">🏆 レース結果</h2><div id="mgwRaceRanking" class="mgw-race-ranking"></div><button type="button" id="mgwRaceAgain">もう一度挑戦</button> <button type="button" id="mgwRaceToPlaza">広場へ戻る</button></div></div></div><script id="mgw-stage1-game-script">(function(){
-"use strict";
-const $=id=>document.getElementById(id), plaza=$("miniGameWorldPlaza"), player=$("mgwPlayer"), prompt=$("mgwGatePrompt"), startBtn=$("mgwGateStart"), screen=$("mgwStage1Screen"), canvas=$("mgwRaceCanvas"),ctx=canvas&&canvas.getContext("2d");
-if(!plaza||!player||!prompt||!screen||!canvas||!ctx)return;
-const difficultyModal=$("mgwRaceDifficulty"),tutorial=$("mgwRaceTutorial"),stepBox=$("mgwTutorialStep"),prev=$("mgwTutorialPrev"),next=$("mgwTutorialNext"),result=$("mgwRaceResult");
-let px=50,py=84,near=false,tutIndex=0,game=null,raf=0,keys=new Set(),difficulty="normal";
-const tutorialSteps=[
-{title:"🏁 レースの目的",body:"プレイヤー1人とCPU3人の合計4人で競争！コースの長さは200m。制限時間はありません。誰が先にゴールするかを競います。"},
-{title:"↕️ 操作方法",body:"Wキーまたは↑キーで1つ上のレーンへ。Sキーまたは↓キーで1つ下のレーンへ移動します。障害物が近づいたら、空いているレーンへ移動して避けよう！"},
-{title:"🪨 障害物に注意",body:"コース上には岩や木箱などの障害物が固定配置されています。障害物にぶつかると少し減速します。同じコースで何度でも練習できます。"},
-{title:"🏆 順位の決まり方",body:"ゴールした順番がそのまま順位になります。CPUは赤・黄・緑の3人。全員がゴールしたら結果発表！準備ができたらレース開始！"}];
-function skinEmoji(){return window.getSelectedSkinEmoji?window.getSelectedSkinEmoji():"😂";}
-function drawProfileSkin(c,x,y,size){if(window.drawSelectedSkin&&window.drawSelectedSkin(c,x,y,size))return;c.save();c.font=(size*.86)+"px serif";c.textAlign="center";c.textBaseline="middle";c.fillText(skinEmoji(),x,y);c.restore();}
-function updateAvatar(){const c=player.getContext("2d");if(!c)return;c.clearRect(0,0,96,96);drawProfileSkin(c,48,48,70);}
-function nearFirstGate(){const x=parseFloat(player.style.left)||50;const y=parseFloat(player.style.top)||84;return x<24&&y<34;}
-function syncPrompt(){const n=nearFirstGate();if(n!==near){near=n;prompt.classList.toggle("hidden",!n);} }
-function showTutorial(){tutIndex=0;renderTutorial();tutorial.classList.remove("hidden");}
-function renderTutorial(){const st=tutorialSteps[tutIndex];stepBox.innerHTML="<b>"+st.title+"</b><span>"+st.body+"</span>";prev.style.visibility=tutIndex===0?"hidden":"visible";next.textContent=tutIndex===tutorialSteps.length-1?"レース開始！":"次へ";}
-function openStage(){prompt.classList.add("hidden");plaza.classList.add("hidden");screen.classList.remove("hidden");screen.style.setProperty("display","flex","important");screen.style.setProperty("visibility","visible","important");screen.style.setProperty("opacity","1","important");screen.style.setProperty("z-index","2000012","important");difficultyModal.classList.remove("hidden");difficultyModal.style.setProperty("display","flex","important");drawRacePreview();}
-function drawRacePreview(){if(!ctx)return;const saved=game;game=makeRace();drawRace();game=saved;}
-function closeStage(){stopRace();screen.classList.add("hidden");tutorial.classList.add("hidden");difficultyModal.classList.add("hidden");result.classList.add("hidden");plaza.classList.remove("hidden");syncPrompt();}
-function drawPlazaAvatar(){const c=player.getContext("2d");if(c){c.clearRect(0,0,96,96);drawProfileSkin(c,48,48,70);}player.style.left=px+"%";player.style.top=py+"%";}
-function makeRace(){const ranges={easy:[8.3,9.2],normal:[9.5,10.5],hard:[10.4,11.4]},range=ranges[difficulty]||ranges.normal;const cpuSpeed=()=>range[0]+Math.random()*(range[1]-range[0]);return {runners:[{id:"player",name:"YOU",lane:1,dist:0,speed:10.6,finish:null,stun:0,color:"#38bdf8"},{id:"red",name:"CPU 1",lane:0,dist:0,speed:cpuSpeed(),finish:null,stun:0,color:"#ef4444"},{id:"yellow",name:"CPU 2",lane:2,dist:0,speed:cpuSpeed(),finish:null,stun:0,color:"#facc15"},{id:"green",name:"CPU 3",lane:3,dist:0,speed:cpuSpeed(),finish:null,stun:0,color:"#22c55e"}],obstacles:[{d:18,l:1,t:0},{d:34,l:0,t:1},{d:48,l:2,t:0},{d:65,l:1,t:1},{d:82,l:3,t:0},{d:99,l:2,t:1},{d:116,l:0,t:0},{d:133,l:1,t:1},{d:150,l:3,t:0},{d:168,l:2,t:1},{d:184,l:1,t:0}],last:0,done:false};}
-function startRace(){tutorial.classList.add("hidden");localStorage.setItem("mgwStage1TutorialSeen","1");game=makeRace();result.classList.add("hidden");$("mgwRaceDistance").textContent="0 / 200m";$("mgwRaceRank").textContent="4位";if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
-function stopRace(){if(raf)cancelAnimationFrame(raf);raf=0;game=null;keys.clear();}
-function moveLane(r,dir){r.lane=Math.max(0,Math.min(3,r.lane+dir));}
-function loop(t){if(!game)return;const dt=game.last?(Math.min(.05,(t-game.last)/1000)):0;game.last=t;const me=game.runners[0];if(me.finish===null){if(keys.has("w")||keys.has("ArrowUp")){moveLane(me,-1);keys.delete("w");keys.delete("ArrowUp");}if(keys.has("s")||keys.has("ArrowDown")){moveLane(me,1);keys.delete("s");keys.delete("ArrowDown");}}
-for(const r of game.runners){if(r.finish!==null)continue;if(r.stun>0)r.stun=Math.max(0,r.stun-dt);let targetSpeed=r.speed*(r.stun>0?.42:1);if(r.id!=="player"){const upcoming=game.obstacles.find(o=>o.d>r.dist&&o.d-r.dist<13&&o.l===r.lane);if(upcoming){const candidates=[r.lane-1,r.lane+1].filter(l=>l>=0&&l<4&&!game.obstacles.some(o=>o.l===l&&Math.abs(o.d-upcoming.d)<7));if(candidates.length)r.lane=candidates[Math.floor(Math.random()*candidates.length)];}}r.dist=Math.min(200,r.dist+targetSpeed*dt);if(r.dist>=200)r.finish=performance.now();const hit=game.obstacles.find(o=>!o.hitBy?.includes(r.id)&&o.l===r.lane&&Math.abs(o.d-r.dist)<1.2);if(hit){hit.hitBy=hit.hitBy||[];hit.hitBy.push(r.id);r.stun=1.25;}}
-const sorted=[...game.runners].sort((a,b)=>(b.dist-a.dist));$("mgwRaceDistance").textContent=Math.floor(me.dist)+" / 200m";$("mgwRaceRank").textContent=(sorted.findIndex(r=>r.id==="player")+1)+"位";drawRace();if(game.runners.every(r=>r.finish!==null)){showResult();return;}raf=requestAnimationFrame(loop);}
-function drawRace(){const w=canvas.width,h=canvas.height,c=ctx;c.clearRect(0,0,w,h);const sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#b8e8ff");sky.addColorStop(.3,"#d9f2c2");sky.addColorStop(.31,"#82c65b");sky.addColorStop(1,"#438e43");c.fillStyle=sky;c.fillRect(0,0,w,h);c.fillStyle="#2f773d";c.fillRect(0,100,w,h-100);c.fillStyle="#c8b995";c.fillRect(0,130,w,420);for(let l=0;l<4;l++){const y=150+l*100;c.fillStyle=l%2?"#d8c9a7":"#e7d8b6";c.fillRect(0,y,w,88);c.strokeStyle="#ffffff99";c.setLineDash([18,16]);c.beginPath();c.moveTo(0,y+88);c.lineTo(w,y+88);c.stroke();c.setLineDash([]);}c.fillStyle="#f8fafc";c.fillRect(1120,125,18,430);c.fillStyle="#0f172a";c.font="bold 24px sans-serif";c.fillText("GOAL",1080,112);const me=game.runners[0],offset=Math.max(0,me.dist-12);for(const o of game.obstacles){const x=160+(o.d-offset)*5.1;if(x<0||x>w)continue;const y=194+o.l*100;c.save();c.translate(x,y);if(o.t===0){c.fillStyle="#78716c";c.beginPath();c.moveTo(-22,20);c.lineTo(-14,-15);c.lineTo(8,-27);c.lineTo(24,-6);c.lineTo(22,20);c.closePath();c.fill();c.strokeStyle="#d6d3d1";c.lineWidth=3;c.stroke();}else{c.fillStyle="#9a5b2e";c.fillRect(-22,-22,44,44);c.strokeStyle="#f5d0a5";c.lineWidth=4;c.strokeRect(-22,-22,44,44);c.beginPath();c.moveTo(-20,-20);c.lineTo(20,20);c.moveTo(20,-20);c.lineTo(-20,20);c.stroke();}c.restore();}
-for(const r of game.runners){const x=160+(r.dist-offset)*5.1,y=194+r.lane*100;c.save();c.fillStyle="#0005";c.beginPath();c.ellipse(x,y+29,28,8,0,0,Math.PI*2);c.fill();if(r.id==="player")drawProfileSkin(c,x,y,52);else{c.fillStyle=r.color;c.beginPath();c.arc(x,y,24,0,Math.PI*2);c.fill();c.strokeStyle="#fff";c.lineWidth=4;c.stroke();c.font="26px serif";c.textAlign="center";c.textBaseline="middle";c.fillStyle="#111827";c.fillText("🤖",x,y);}c.font="bold 15px sans-serif";c.textAlign="center";c.fillStyle="#fff";c.strokeStyle="#102a1d";c.lineWidth=4;c.strokeText(r.name,x,y-38);c.fillText(r.name,x,y-38);if(r.stun>0){c.font="24px serif";c.fillText("💫",x,y-55);}c.restore();}}
-function showResult(){const ordered=[...game.runners].sort((a,b)=>a.finish-b.finish);stopRace();const meRank=ordered.findIndex(r=>r.id==="player")+1;$("mgwRaceResultTitle").textContent=meRank===1?"🥇 1位！ゴール！":"🏁 "+meRank+"位でゴール！";$("mgwRaceRanking").innerHTML=ordered.map((r,i)=>"<div>"+(i+1)+"位　"+(r.id==="player"?"あなた":r.name)+"　"+(r.id==="player"?"✨":"")+"</div>").join("");result.classList.remove("hidden");}
-difficultyModal.querySelectorAll("[data-mgw-difficulty]").forEach(btn=>btn.addEventListener("click",()=>{difficulty=btn.getAttribute("data-mgw-difficulty");difficultyModal.classList.add("hidden");if(localStorage.getItem("mgwStage1TutorialSeen")!=="1")showTutorial();else startRace();}));startBtn.addEventListener("click",openStage);document.addEventListener("keydown",e=>{if(!screen.classList.contains("hidden")||prompt.classList.contains("hidden"))return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(k==="e"||k==="Enter"){e.preventDefault();openStage();}});$("mgwRaceExit").addEventListener("click",closeStage);$("mgwRaceToPlaza").addEventListener("click",closeStage);$("mgwRaceAgain").addEventListener("click",()=>{result.classList.add("hidden");difficultyModal.classList.remove("hidden");});prev.addEventListener("click",()=>{tutIndex=Math.max(0,tutIndex-1);renderTutorial();});next.addEventListener("click",()=>{if(tutIndex<tutorialSteps.length-1){tutIndex++;renderTutorial();}else startRace();});
-document.addEventListener("keydown",e=>{if(screen.classList.contains("hidden"))return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(["ArrowUp","ArrowDown","w","s"].includes(k)){e.preventDefault();keys.add(k);}if(k==="Escape"&&tutorial.classList.contains("hidden")&&result.classList.contains("hidden")){e.preventDefault();if(confirm("レースを終了して広場に戻りますか？"))closeStage();}});document.addEventListener("keyup",e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys.delete(k);});
-// expose position sync for the existing plaza movement loop
-window.addEventListener("keydown",e=>{if(screen.classList.contains("hidden"))return;});
-const originalDraw=window.__mgwNoop;function avatarLoop(){if(screen.classList.contains("hidden")){updateAvatar();syncPrompt();}requestAnimationFrame(avatarLoop);}requestAnimationFrame(avatarLoop);
-window.__mgwStage1Start=openStage;
-})();</script>
-<script id="mgw-stage1-click-fallback">
-(function(){
-  "use strict";
-  document.addEventListener("click",function(event){
-    const button=event.target&&event.target.closest?event.target.closest("#mgwGateStart"):null;
-    if(!button)return;
-    if(typeof window.__mgwStage1Start==="function"){
-      window.__mgwStage1Start();
-      return;
-    }
-    const plaza=document.getElementById("miniGameWorldPlaza");
-    const screen=document.getElementById("mgwStage1Screen");
-    const modal=document.getElementById("mgwRaceDifficulty");
-    if(plaza)plaza.classList.add("hidden");
-    if(screen){
-      screen.classList.remove("hidden");
-      screen.style.setProperty("display","flex","important");
-      screen.style.setProperty("visibility","visible","important");
-      screen.style.setProperty("opacity","1","important");
-      screen.style.setProperty("z-index","2000012","important");
-    }
-    if(modal){
-      modal.classList.remove("hidden");
-      modal.style.setProperty("display","flex","important");
-    }
-  },true);
-})();
-</script></body>
+</body>
 </html>
 
 <script id="achievement-feature-20261018">

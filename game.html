@@ -16821,7 +16821,7 @@ body #adminAbuseAbilityHUD{
  function nearGate(){return px<24&&py<34;}
  function showPrompt(){const n=nearGate();if(n!==near){near=n;prompt.classList.toggle("is-visible",n);}}
  function showLayer(el){[difficulty,tutorial,result].forEach(x=>x.classList.remove("is-visible"));el.classList.add("is-visible");}
- function openStage(){prompt.classList.remove("is-visible");plaza.classList.add("hidden");stage.classList.add("is-visible");showLayer(difficulty);drawRunners();}
+ function openStage(){prompt.classList.remove("is-visible");if(stage.parentElement!==document.body)document.body.appendChild(stage);plaza.classList.add("hidden");stage.classList.remove("hidden");stage.classList.add("is-visible");stage.style.setProperty("display","flex","important");stage.style.setProperty("visibility","visible","important");showLayer(difficulty);drawRunners();}
  function exitStage(){stop();stage.classList.remove("is-visible");[difficulty,tutorial,result].forEach(x=>x.classList.remove("is-visible"));plaza.classList.remove("hidden");near=false;showPrompt();}
  function drawRunners(){const ids=["mgw1Player","mgw1Red","mgw1Yellow","mgw1Green"];runners.forEach((r,i)=>{const el=$(ids[i]);if(el){el.style.top=lanes[r.lane]+"%";el.style.left=Math.min(90,12+r.dist*.38)+"%";el.style.color=r.color;if(r.id==="player"){const ctx=el.getContext("2d");if(ctx){ctx.clearRect(0,0,88,88);let drawn=false;try{drawn=!!(window.drawSelectedSkin&&window.drawSelectedSkin(ctx,44,44,36));}catch(e){}if(!drawn){ctx.font="54px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(profileSkin(),44,44);}}}else{el.textContent="🤖";}}});}
  function makeRace(){const ranges={easy:[8.3,9.2],normal:[9.5,10.5],hard:[10.4,11.4]},range=ranges[difficultyName];runners=[{id:"player",lane:1,dist:0,speed:10.6,stun:0,color:"#38bdf8"},{id:"red",lane:0,dist:0,speed:range[0]+Math.random()*(range[1]-range[0]),stun:0,color:cpuColors[0]},{id:"yellow",lane:2,dist:0,speed:range[0]+Math.random()*(range[1]-range[0]),stun:0,color:cpuColors[1]},{id:"green",lane:3,dist:0,speed:range[0]+Math.random()*(range[1]-range[0]),stun:0,color:cpuColors[2]}];obstacles=obstacleData.map(([d,l])=>({d,l,hit:[]}));$("mgw1Obstacles").innerHTML=obstacles.map((o,i)=>'<span class="mgw1-obstacle" id="mgw1Obs'+i+'">'+(i%2?"📦":"🪨")+"</span>").join("");finished=false;playing=true;last=0;drawRunners();$("mgw1Distance").textContent="距離 0 / 200m";$("mgw1Rank").textContent="順位 4位";}
@@ -16869,7 +16869,10 @@ body #adminAbuseAbilityHUD{
   const prompt=document.getElementById("mgwStage1Prompt");
   if(!plaza||!stage||!difficulty)return;
   if(prompt)prompt.classList.remove("is-visible");
+  /* Detach the stage from any hidden or clipped ancestor before showing it. */
+  if(stage.parentElement!==document.body)document.body.appendChild(stage);
   plaza.classList.add("hidden");
+  stage.classList.remove("hidden");
   stage.classList.add("is-visible");
   stage.style.setProperty("display","flex","important");
   stage.style.setProperty("visibility","visible","important");

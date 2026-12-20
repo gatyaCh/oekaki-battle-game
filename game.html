@@ -5302,6 +5302,15 @@ body {
     <button id="skinAttributeGachaSpinLocked" type="button">🎰 ガチャ画面を開く</button>
   </div>
   <h2>狙う武器を選択して描こう！</h2>
+  <section id="adminAbusePublicPromo" style="width:min(920px,96%);box-sizing:border-box;margin:10px auto 14px;padding:12px 16px;border:2px solid #d6a928;border-radius:12px;background:linear-gradient(135deg,#fff8db,#fff);color:#33250a;text-align:left;box-shadow:0 3px 12px #0002">
+    <p style="margin:0 0 8px;font-weight:800;line-height:1.5">ADMIN ABUSEで公開予定だったスペシャルコードが配布されていなかったため、今回は誰でも獲得できるようにしました。以下のコードを使用してください。すべて効果は一回のみです。</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+      <div style="flex:1 1 150px;padding:8px;border:1px solid #d6a928;border-radius:8px;background:#fff;text-align:center"><b style="font-size:19px">pawa</b><br><small>⚔️ 攻撃チケット ×1</small></div>
+      <div style="flex:1 1 150px;padding:8px;border:1px solid #d6a928;border-radius:8px;background:#fff;text-align:center"><b style="font-size:19px">rakku</b><br><small>🍀 マシンラックブーストチケット ×1</small></div>
+      <div style="flex:1 1 150px;padding:8px;border:1px solid #d6a928;border-radius:8px;background:#fff;text-align:center"><b style="font-size:19px">1212</b><br><small>🎁 未受取ログイン報酬をランダム解放</small></div>
+    </div>
+    <p style="margin:8px 0 0;text-align:center;font-weight:800;color:#9a3412">⏰ 12月21日 朝9:00まで</p>
+  </section>
   <button id="gearBtn" title="キー設定">⚙️</button>
   <div class="weapon-select-row">
     <div class="weapon-select-box">
@@ -10344,6 +10353,7 @@ loop();
     const code = String(codeInput.value || "").normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g, "").toLowerCase();
 
     if (code === "pawa" || code === "rakku") {
+      const publicPromoActive = Date.now() < Date.parse("2026-12-21T09:00:00+09:00");
       const ticketType = code === "pawa" ? "attack" : "fusionLuck";
       const releasedKey = "adminAbuseCodeReleased_20261212_" + code;
       const usedKey = "adminAbuseCodeUsed_20261212_" + code;
@@ -10352,7 +10362,7 @@ loop();
         isReleased = localStorage.getItem(releasedKey) === "true";
         alreadyUsed = localStorage.getItem(usedKey) === "true";
       } catch(e) {}
-      if (!isReleased) {
+      if (!isReleased && !publicPromoActive) {
         codeMsg.textContent = "🔒 このコードはADMIN ABUSEでボックスを拾うと公開されます。";
         return;
       }
@@ -19141,7 +19151,8 @@ function advanceStep2Mode(){
   const say=t=>{if(msg)msg.textContent=t;};
   let released=false,used=false;
   try{released=localStorage.getItem("adminAbuseCodeReleased_20261212_1212")==="true";used=localStorage.getItem("adminAbuseCodeUsed_20261212_1212")==="true";}catch(e){}
-  if(!released){say("🔒 このコードはADMIN ABUSEでボックスを拾うと公開されます。");return false;}
+  if(Date.now()>=Date.parse("2026-12-21T09:00:00+09:00")){say("⌛ このコードの配布期間は終了しました。");return false;}
+  if(!released&&Date.now()>=Date.parse("2026-12-21T09:00:00+09:00")){say("🔒 このコードはまだ公開されていません。");return false;}
   if(used){say("⚠️ このコードはすでに使用済みです。");return false;}
   if(typeof window.claimRandomUnclaimedLoginReward!=="function"){say("⚠️ ログイン報酬機能を読み込めませんでした。");return false;}
   const result=window.claimRandomUnclaimedLoginReward();

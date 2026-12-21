@@ -17044,7 +17044,10 @@ window.openStoryWorld4FromMove=function(){
    }else{
     if(activeStart){activeStart=0;window.miniAdminAbuseRunning=false;window.miniAdminAbuseStageEffect=null;}
     timer.textContent="次回まで "+String(Math.floor(Math.max(0,w.next.start-now)/3600000)).padStart(2,"0")+":"+String(Math.floor(Math.max(0,w.next.start-now)/60000%60)).padStart(2,"0")+":"+String(Math.floor(Math.max(0,w.next.start-now)/1000%60)).padStart(2,"0");
-    rewardEl.textContent="？";effectEl.textContent="？";
+    // 開催終了後も、直近の抽選結果を次回開催まで表示し続ける。
+    rewardEl.textContent=reward.icon;effectEl.textContent=effect.icon;
+    rewardEl.title=reward.label;effectEl.title=({gift5:"毎ステージ🎁を5個召喚",satellite2:"毎ステージ🛰️ボックスを2個召喚",invincible30:"毎ステージ無敵30秒",combo:"毎ステージ🎁3個＋🛰️2個を召喚"})[effect.key];
+    rewardEl.style.fontSize="clamp(16px,2vw,25px)";effectEl.style.fontSize="clamp(16px,2vw,25px)";
    }
    deliver(data);
   }else{

@@ -16780,14 +16780,14 @@ window.openStoryWorld4FromMove=function(){
 <div id="mgwStage1Prompt" role="dialog" aria-live="polite"><strong>🏁 ステージ1：障害物レース</strong><span>門の前に到着！準備ができたら挑戦しよう。</span><button id="mgwStage1Enter" type="button">ステージ1を始める</button><small>Enter / E でも開始できます</small></div>
 <section id="mgwStage1Rebuild" aria-label="ステージ1 障害物レース">
  <header class="mgw1-head"><strong>🏁 STAGE 1　障害物レース</strong><button class="mgw1-back" id="mgw1Exit" type="button">広場へ戻る</button></header>
- <div class="mgw1-hud"><span id="mgw1Distance">距離 0 / 200m</span><span id="mgw1Rank">順位 --</span><span>参加者 4人</span></div>
+ <div class="mgw1-hud"><span id="mgw1Distance">残り 30.0秒</span><span id="mgw1Rank">被弾回数 あなた 0回</span><span>参加者 4人</span></div>
  <div class="mgw1-arena" id="mgw1Arena">
   <div class="mgw1-lane" style="top:0"></div><div class="mgw1-lane" style="top:25%"></div><div class="mgw1-lane" style="top:50%"></div><div class="mgw1-lane" style="top:75%"></div>
-  <div class="mgw1-finish"></div>
+  <div class="mgw1-finish" style="display:none"></div>
   <canvas class="mgw1-runner player" id="mgw1Player" width="88" height="88" aria-label="プロフィール設定中のスキン"></canvas><div class="mgw1-runner" id="mgw1Red">🤖</div><div class="mgw1-runner" id="mgw1Yellow">🤖</div><div class="mgw1-runner" id="mgw1Green">🤖</div>
   <div id="mgw1Obstacles"></div>
  </div>
- <div class="mgw1-controls">W / ↑：上のレーン　S / ↓：下のレーン　障害物を避けて200mを目指そう！</div>
+ <div class="mgw1-controls">W / ↑：上へ　S / ↓：下へ　自分のレーン内だけで移動して30秒間避け続けよう！</div>
  <div class="mgw1-layer is-visible" id="mgw1Difficulty"><div class="mgw1-card"><h2>🎚️ CPUの難易度</h2><p>挑戦するたびに難易度を選択できます。</p><div class="mgw1-actions"><button data-mgw1-diff="easy">かんたん</button><button data-mgw1-diff="normal">ふつう</button><button data-mgw1-diff="hard">むずかしい</button></div></div></div>
  <div class="mgw1-layer" id="mgw1Tutorial"><div class="mgw1-card"><h2 id="mgw1TutTitle">📘 チュートリアル</h2><p id="mgw1TutBody"></p><div class="mgw1-actions"><button class="alt" id="mgw1TutPrev">戻る</button><button id="mgw1TutNext">次へ</button></div></div></div>
  <div class="mgw1-layer" id="mgw1Result"><div class="mgw1-card"><h2>🏆 レース結果</h2><div class="mgw1-ranking" id="mgw1Ranking"></div><div class="mgw1-actions"><button id="mgw1Again">もう一度挑戦</button><button class="alt" id="mgw1ToPlaza">広場へ戻る</button></div></div></div>
@@ -16796,47 +16796,51 @@ window.openStoryWorld4FromMove=function(){
 (function(){
  "use strict";
  const $=id=>document.getElementById(id);
- const plaza=$("miniGameWorldPlaza"), avatar=$("mgwPlayer"), prompt=$("mgwStage1Prompt"), stage=$("mgwStage1Rebuild");
+ const plaza=$("miniGameWorldPlaza"),avatar=$("mgwPlayer"),prompt=$("mgwStage1Prompt"),stage=$("mgwStage1Rebuild");
  if(!plaza||!avatar||!prompt||!stage)return;
  const enter=$("mgwStage1Enter"),difficulty=$("mgw1Difficulty"),tutorial=$("mgw1Tutorial"),result=$("mgw1Result");
- const lanes=[12.5,37.5,62.5,87.5],obstacleData=[];
- const steps=[["🏁 レースの目的","プレイヤー1人とCPU3人で200mを走ります。制限時間はありません。ゴールした順番で順位が決まります。"],["🎮 操作方法","A・Dキーまたは←・→キーで左右移動。W・Sキーまたは↑・↓キーで自分のレーン内を上下移動します。"],["🪨 障害物","岩や木箱に当たると一時的に減速します。コースの障害物配置は毎回同じです。"],["🏆 順位","CPUは赤・黄・緑の3人です。全員がゴールすると結果が表示されます。"]];
- let px=50,py=84,near=false,raf=0,last=0,runners=[],obstacles=[],tutorialIndex=0,keys=new Set(),difficultyName="normal",playing=false,finished=false;
- const cpuColors=["#ef4444","#facc15","#22c55e"];
+ const lanes=[12.5,37.5,62.5,87.5],cpuColors=["#ef4444","#facc15","#22c55e"];
+ const steps=[["🏁 ゲームの目的","ゴールはありません。30秒間、右から流れてくる障害物を避け続けよう！"],["🎮 操作方法","W・Sキーまたは↑・↓キーで、自分のレーン内だけを上下に移動できます。A・Dキーや←・→キーではレーンを移動できません。"],["🪨 障害物","障害物は右から左へ次々に流れてきます。プレイヤーもNPCも同じ移動範囲・移動速度・当たり判定です。"],["🏆 順位","30秒終了時、障害物に当たった回数が少ない順に順位が決まります。同じ回数なら同順位です。"]];
+ let raf=0,last=0,keys=new Set(),tutorialIndex=0,difficultyName="normal",playing=false,finished=false,remaining=30,spawnClock=0,obstacles=[],runners=[];
+ const laneBounds=i=>({top:lanes[i]-9.5,bottom:lanes[i]+9.5});
  function profileSkin(){try{return typeof window.getSelectedSkinEmoji==="function"?window.getSelectedSkinEmoji():"😂";}catch(e){return "😂";}}
- function updateAvatar(){let c=avatar.querySelector("canvas");if(!c){avatar.textContent="";c=document.createElement("canvas");c.width=88;c.height=88;c.style.cssText="position:absolute;inset:-25px;width:88px;height:88px;pointer-events:none";avatar.appendChild(c);}const ctx=c.getContext("2d");if(ctx){ctx.clearRect(0,0,88,88);let ok=false;try{ok=!!(window.drawSelectedSkin&&window.drawSelectedSkin(ctx,44,44,36));}catch(e){}if(!ok){ctx.font="54px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(profileSkin(),44,44);}}}
- function nearGate(){return px<24&&py<34;}
- function showPrompt(){const n=nearGate();if(n!==near){near=n;prompt.classList.toggle("is-visible",n);}}
+ function nearGate(){const x=parseFloat(avatar.style.left)||50,y=parseFloat(avatar.style.top)||84;return x<24&&y<34;}
+ function showPrompt(){prompt.classList.toggle("is-visible",nearGate());}
  function showLayer(el){[difficulty,tutorial,result].forEach(x=>{x.classList.remove("is-visible");x.style.setProperty("display","none","important");});el.classList.add("is-visible");el.style.setProperty("display","flex","important");}
- function openStage(){prompt.classList.remove("is-visible");if(stage.parentElement!==document.body)document.body.appendChild(stage);plaza.classList.add("hidden");stage.classList.remove("hidden");stage.classList.add("is-visible");stage.style.setProperty("display","flex","important");stage.style.setProperty("visibility","visible","important");showLayer(difficulty);drawRunners();}
- function exitStage(){stop();stage.classList.remove("is-visible");[difficulty,tutorial,result].forEach(x=>x.classList.remove("is-visible"));stage.style.removeProperty("display");stage.style.removeProperty("visibility");stage.style.removeProperty("opacity");stage.style.removeProperty("z-index");plaza.classList.remove("hidden");near=false;showPrompt();}
- function drawRunners(){const ids=["mgw1Player","mgw1Red","mgw1Yellow","mgw1Green"];runners.forEach((r,i)=>{const el=$(ids[i]);if(el){el.style.top=(r.id==="player"?r.y:lanes[r.lane])+"%";el.style.left=(r.id==="player"?r.x:Math.max(12,Math.min(88,12+(r.dist-runners[0].dist)*.68)))+"%";el.style.color=r.color;el.style.opacity=(r.id==="player"&&r.stun>0&&Math.floor(performance.now()/90)%2===0)?"0.18":"1";if(r.id==="player"){const ctx=el.getContext("2d");if(ctx){ctx.clearRect(0,0,88,88);let drawn=false;try{drawn=!!(window.drawSelectedSkin&&window.drawSelectedSkin(ctx,44,44,36));}catch(e){}if(!drawn){ctx.font="54px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(profileSkin(),44,44);}}}else{el.textContent="🤖";}}});}
- function makeRace(){const ranges={easy:[25,27],normal:[27,29],hard:[29,31]},range=ranges[difficultyName];runners=[{id:"player",lane:1,dist:0,speed:27.5,stun:0,color:"#38bdf8",x:9,y:lanes[1]},{id:"red",lane:0,dist:0,speed:range[0]+Math.random()*(range[1]-range[0]),stun:0,color:cpuColors[0]},{id:"yellow",lane:2,dist:0,speed:range[0]+Math.random()*(range[1]-range[0]),stun:0,color:cpuColors[1]},{id:"green",lane:3,dist:0,speed:range[0]+Math.random()*(range[1]-range[0]),stun:0,color:cpuColors[2]}];obstacles=[];let next=12;while(next<205){obstacles.push({d:next,l:Math.floor(Math.random()*4),hit:[],kind:Math.random()<.5?"🪨":"📦"});next+=10+Math.random()*7;}$("mgw1Obstacles").innerHTML=obstacles.map((o,i)=>'<span class="mgw1-obstacle" id="mgw1Obs'+i+'">'+o.kind+"</span>").join("");finished=false;playing=true;last=0;drawRunners();$("mgw1Distance").textContent="距離 0 / 200m";$("mgw1Rank").textContent="順位 4位";}
- function startRace(){showLayerDummy();makeRace();raf=requestAnimationFrame(loop);}
+ function openStage(){prompt.classList.remove("is-visible");if(stage.parentElement!==document.body)document.body.appendChild(stage);plaza.classList.add("hidden");stage.classList.remove("hidden");stage.classList.add("is-visible");stage.style.setProperty("display","flex","important");stage.style.setProperty("visibility","visible","important");showLayer(difficulty);}
+ function exitStage(){stop();stage.classList.remove("is-visible");[difficulty,tutorial,result].forEach(x=>x.classList.remove("is-visible"));stage.style.removeProperty("display");stage.style.removeProperty("visibility");stage.style.removeProperty("opacity");stage.style.removeProperty("z-index");plaza.classList.remove("hidden");showPrompt();}
+ function drawRunners(){
+  const ids=["mgw1Player","mgw1Red","mgw1Yellow","mgw1Green"];
+  runners.forEach((r,i)=>{const el=$(ids[i]);if(!el)return;el.style.left="12%";el.style.top=r.y+"%";el.style.color=r.color;el.style.opacity=(r.stun>0&&Math.floor(performance.now()/90)%2===0)?"0.2":"1";
+   if(r.id==="player"){const ctx=el.getContext("2d");if(ctx){ctx.clearRect(0,0,88,88);let drawn=false;try{drawn=!!(window.drawSelectedSkin&&window.drawSelectedSkin(ctx,44,44,36));}catch(e){}if(!drawn){ctx.font="54px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(profileSkin(),44,44);}}}else el.textContent="🤖";
+  });
+ }
+ function makeGame(){const settings={easy:{speed:23,spawn:.92},normal:{speed:29,spawn:.76},hard:{speed:35,spawn:.62}}[difficultyName];runners=[{id:"player",lane:1,y:lanes[1],hits:0,stun:0,color:"#38bdf8"},{id:"red",lane:0,y:lanes[0],hits:0,stun:0,color:cpuColors[0]},{id:"yellow",lane:2,y:lanes[2],hits:0,stun:0,color:cpuColors[1]},{id:"green",lane:3,y:lanes[3],hits:0,stun:0,color:cpuColors[2]}];obstacles=[];$("mgw1Obstacles").innerHTML="";remaining=30;spawnClock=0;finished=false;playing=true;last=0;$("mgw1Distance").textContent="残り 30.0秒";$("mgw1Rank").textContent="被弾回数 あなた 0回";$("mgw1Obstacles").innerHTML="";drawRunners();stage.querySelector(".mgw1-finish").style.display="none";}
+ function spawnObstacle(){const lane=Math.floor(Math.random()*4),kind=Math.random()<.5?"🪨":"📦",el=document.createElement("span");el.className="mgw1-obstacle";el.textContent=kind;$("mgw1Obstacles").appendChild(el);obstacles.push({x:105,lane,el,hit:[]});}
+ function dodgeNpc(r,dt){if(r.stun>0)return;const danger=obstacles.find(o=>o.lane===r.lane&&o.x>8&&o.x<31&&Math.abs(o.x-12)<19);if(!danger)return;const b=laneBounds(r.lane),dir=r.y<(b.top+b.bottom)/2?1:-1;r.y=Math.max(b.top,Math.min(b.bottom,r.y+dir*24*dt));}
+ function collide(r,o){return o.lane===r.lane&&Math.abs(o.x-12)<4.2&&Math.abs(r.y-lanes[r.lane])<7.5;}
+ function endGame(){if(finished)return;finished=true;playing=false;if(raf)cancelAnimationFrame(raf);raf=0;keys.clear();const order=[...runners].sort((a,b)=>a.hits-b.hits);$("mgw1Ranking").innerHTML=order.map((r,i)=>"<div>"+(i===0||r.hits!==order[i-1].hits?(i+1)+"位":"同率")+"　"+(r.id==="player"?"あなた":"CPU（"+(r.id==="red"?"赤":r.id==="yellow"?"黄":"緑")+"）")+"　"+r.hits+"回</div>").join("");showLayer(result);}
+ function loop(t){if(!playing)return;const dt=last?Math.min(.05,(t-last)/1000):0;last=t;remaining=Math.max(0,remaining-dt);spawnClock+=dt;const interval={easy:1.05,normal:.84,hard:.68}[difficultyName];if(spawnClock>=interval){spawnClock-=interval;spawnObstacle();}
+  const me=runners[0],b=laneBounds(me.lane);if(keys.has("w")||keys.has("ArrowUp"))me.y=Math.max(b.top,me.y-24*dt);if(keys.has("s")||keys.has("ArrowDown"))me.y=Math.min(b.bottom,me.y+24*dt);
+  runners.forEach(r=>{if(r.id!=="player")dodgeNpc(r,dt);if(r.stun>0)r.stun=Math.max(0,r.stun-dt);});
+  const speed={easy:23,normal:29,hard:35}[difficultyName];obstacles.forEach(o=>{o.x-=speed*dt;o.el.style.left=o.x+"%";o.el.style.top=lanes[o.lane]+"%";if(o.x< -6)o.el.remove();runners.forEach(r=>{if(!o.hit.includes(r.id)&&collide(r,o)){o.hit.push(r.id);r.hits++;r.stun=.45;if(r.id!=="player")r.y=laneBounds(r.lane).top+Math.random()*19;}});});
+  obstacles=obstacles.filter(o=>o.x>=-6);drawRunners();$("mgw1Distance").textContent="残り "+remaining.toFixed(1)+"秒";$("mgw1Rank").textContent="被弾回数 あなた "+me.hits+"回";if(remaining<=0){endGame();return;}raf=requestAnimationFrame(loop);
+ }
+ function startRace(){showLayerDummy();makeGame();raf=requestAnimationFrame(loop);}
  function showLayerDummy(){[difficulty,tutorial,result].forEach(x=>{x.classList.remove("is-visible");x.style.setProperty("display","none","important");});}
  function beginAfterDifficulty(){if(localStorage.getItem("mgwStage1TutorialSeen")!=="1"){tutorialIndex=0;renderTut();showLayer(tutorial);}else startRace();}
- function renderTut(){const st=steps[tutorialIndex];$("mgw1TutTitle").textContent=st[0];$("mgw1TutBody").textContent=st[1];$("mgw1TutPrev").style.visibility=tutorialIndex===0?"hidden":"visible";$("mgw1TutNext").textContent=tutorialIndex===steps.length-1?"レース開始！":"次へ";}
- function endRace(){if(finished)return;finished=true;playing=false;cancelAnimationFrame(raf);const order=[...runners].sort((a,b)=>b.dist-a.dist);$("mgw1Ranking").innerHTML=order.map((r,i)=>"<div>"+(i+1)+"位　"+(r.id==="player"?"あなた":"CPU（"+(r.id==="red"?"赤":r.id==="yellow"?"黄":"緑")+"）")+"</div>").join("");showLayer(result);}
- function loop(t){if(!playing)return;const dt=last?Math.min(.05,(t-last)/1000):0;last=t;const me=runners[0];if(keys.has("a")||keys.has("ArrowLeft"))me.x=Math.max(5,me.x-30*dt);if(keys.has("d")||keys.has("ArrowRight"))me.x=Math.min(34,me.x+30*dt);const laneTop=lanes[me.lane]-9,laneBottom=lanes[me.lane]+9;if(keys.has("w")||keys.has("ArrowUp"))me.y=Math.max(laneTop,me.y-22*dt);if(keys.has("s")||keys.has("ArrowDown"))me.y=Math.min(laneBottom,me.y+22*dt);
- runners.forEach(r=>{if(r.dist>=200)return;if(r.stun>0)r.stun=Math.max(0,r.stun-dt);if(r.id!=="player"){const danger=obstacles.find(o=>o.d>r.dist&&o.d-r.dist<13&&o.l===r.lane);if(danger){const alt=[r.lane-1,r.lane+1].filter(l=>l>=0&&l<4&&!obstacles.some(o=>o.l===l&&Math.abs(o.d-danger.d)<7));if(alt.length)r.lane=alt[Math.floor(Math.random()*alt.length)];}}r.dist=Math.min(200,r.dist+r.speed*(r.stun?0.42:1)*dt);const hit=r.id==="player"?obstacles.find(o=>o.l===r.lane&&Math.abs((12+(o.d-r.dist)*.68)-r.x)<(o.size||3.8)&&Math.abs(lanes[o.l]-r.y)<(o.sizeY||5.2)&&!o.hit.includes(r.id)):obstacles.find(o=>o.l===r.lane&&Math.abs(o.d-r.dist)<2.4&&!o.hit.includes(r.id));if(hit){hit.hit.push(r.id);r.stun=1.35;}});
- obstacles.forEach((o,i)=>{const el=$("mgw1Obs"+i);if(el){const ahead=o.d-runners[0].dist;const oy=lanes[o.l],scale=0.78+oy/100*.5;o.size=3.8*scale;o.sizeY=5.2*scale;el.style.left=(12+ahead*.68)+"%";el.style.top=oy+"%";el.style.width=(34*scale)+"px";el.style.height=(34*scale)+"px";el.style.fontSize=(25*scale)+"px";el.style.display=(ahead>-8&&ahead<115)?"block":"none";}});
- drawRunners();const sorted=[...runners].sort((a,b)=>b.dist-a.dist);$("mgw1Distance").textContent="距離 "+Math.floor(me.dist)+" / 200m";$("mgw1Rank").textContent="順位 "+(sorted.indexOf(me)+1)+"位";
- if(runners.every(r=>r.dist>=200)){endRace();return;}raf=requestAnimationFrame(loop);
- }
+ function renderTut(){const st=steps[tutorialIndex];$("mgw1TutTitle").textContent=st[0];$("mgw1TutBody").textContent=st[1];$("mgw1TutPrev").style.visibility=tutorialIndex===0?"hidden":"visible";$("mgw1TutNext").textContent=tutorialIndex===steps.length-1?"ゲーム開始！":"次へ";}
  function stop(){playing=false;if(raf)cancelAnimationFrame(raf);raf=0;keys.clear();}
  enter.addEventListener("click",openStage);const firstGate=$("mgwStage1Gate");if(firstGate){firstGate.addEventListener("click",openStage);firstGate.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openStage();}});}
- $("mgw1Exit").addEventListener("click",()=>{if(playing&&!confirm("レースを終了して広場に戻りますか？"))return;exitStage();});
- $("mgw1ToPlaza").addEventListener("click",exitStage);
- $("mgw1Again").addEventListener("click",()=>{stop();showLayer(difficulty);});
+ $("mgw1Exit").addEventListener("click",()=>{if(playing&&!confirm("ゲームを終了して広場に戻りますか？"))return;exitStage();});$("mgw1ToPlaza").addEventListener("click",exitStage);$("mgw1Again").addEventListener("click",()=>{stop();showLayer(difficulty);});
  stage.querySelectorAll("[data-mgw1-diff]").forEach(b=>b.addEventListener("click",()=>{difficultyName=b.dataset.mgw1Diff;beginAfterDifficulty();}));
- $("mgw1TutPrev").addEventListener("click",()=>{tutorialIndex=Math.max(0,tutorialIndex-1);renderTut();});
- $("mgw1TutNext").addEventListener("click",()=>{if(tutorialIndex<steps.length-1){tutorialIndex++;renderTut();}else{localStorage.setItem("mgwStage1TutorialSeen","1");startRace();}});
- document.addEventListener("keydown",e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(stage.classList.contains("is-visible")){if(["w","a","s","d","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(k)&&playing){e.preventDefault();keys.add(k);}if((k==="e"||k==="Enter")&&prompt.classList.contains("is-visible")){e.preventDefault();openStage();}if(k==="Escape"&&playing){e.preventDefault();if(confirm("レースを終了して広場に戻りますか？"))exitStage();}return;}if(plaza.classList.contains("hidden"))return;if(["w","a","s","d","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(k)){const x=parseFloat(avatar.style.left)||50,y=parseFloat(avatar.style.top)||84;px=x;py=y;}if((k==="e"||k==="Enter")&&nearGate()){e.preventDefault();openStage();}});
+ $("mgw1TutPrev").addEventListener("click",()=>{tutorialIndex=Math.max(0,tutorialIndex-1);renderTut();});$("mgw1TutNext").addEventListener("click",()=>{if(tutorialIndex<steps.length-1){tutorialIndex++;renderTut();}else{localStorage.setItem("mgwStage1TutorialSeen","1");startRace();}});
+ document.addEventListener("keydown",e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(stage.classList.contains("is-visible")){if(["w","s","ArrowUp","ArrowDown"].includes(k)&&playing){e.preventDefault();keys.add(k);}if(["a","d","ArrowLeft","ArrowRight"].includes(k)&&playing){e.preventDefault();}if((k==="e"||k==="Enter")&&prompt.classList.contains("is-visible")){e.preventDefault();openStage();}if(k==="Escape"&&playing){e.preventDefault();if(confirm("ゲームを終了して広場に戻りますか？"))exitStage();}return;}if(plaza.classList.contains("hidden"))return;if((k==="e"||k==="Enter")&&nearGate()){e.preventDefault();openStage();}});
  document.addEventListener("keyup",e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys.delete(k);});
- const observer=new MutationObserver(()=>{if(plaza.classList.contains("hidden")){prompt.classList.remove("is-visible");near=false;}else{px=parseFloat(avatar.style.left)||50;py=parseFloat(avatar.style.top)||84;updateAvatar();showPrompt();}});
- observer.observe(plaza,{attributes:true,attributeFilter:["class"]});
- function proximityLoop(){if(!plaza.classList.contains("hidden")&&!stage.classList.contains("is-visible")){px=parseFloat(avatar.style.left)||50;py=parseFloat(avatar.style.top)||84;updateAvatar();showPrompt();}requestAnimationFrame(proximityLoop);}
- updateAvatar();requestAnimationFrame(proximityLoop);
+ const observer=new MutationObserver(()=>{if(plaza.classList.contains("hidden")){prompt.classList.remove("is-visible");}else showPrompt();});observer.observe(plaza,{attributes:true,attributeFilter:["class"]});
+ function proximityLoop(){if(!plaza.classList.contains("hidden")&&!stage.classList.contains("is-visible"))showPrompt();requestAnimationFrame(proximityLoop);}requestAnimationFrame(proximityLoop);
+ updateAvatar();
+ function updateAvatar(){let c=avatar.querySelector("canvas");if(!c){c=document.createElement("canvas");c.width=88;c.height=88;c.style.cssText="position:absolute;inset:-25px;width:88px;height:88px;pointer-events:none";avatar.appendChild(c);}const ctx=c.getContext("2d");if(ctx){ctx.clearRect(0,0,88,88);let ok=false;try{ok=!!(window.drawSelectedSkin&&window.drawSelectedSkin(ctx,44,44,36));}catch(e){}if(!ok){ctx.font="54px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(profileSkin(),44,44);}}}
 })();
 </script>
 

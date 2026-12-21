@@ -8193,7 +8193,7 @@ function damageEnemy(amount) {
 }
 function damageMinion(m, amount) {
   if(tutorialActive){m.hp=m.maxHp=999999999;dmgText.push({x:m.x,y:m.y,t:"∞",life:24});return;}
-  if (window.adminAbuseActive) amount *= Math.max(1, Number(window.adminAbuseAttackMultiplier) || 1);
+  if (window.adminAbuseActive || window.adminAbuseMiniActive) amount *= Math.max(1, Number(window.adminAbuseActive ? window.adminAbuseAttackMultiplier : window.adminAbuseMiniAttackMultiplier) || 1);
   const critical=rollCriticalHit(amount);
   amount=critical.amount;
   m.hp -= amount;

@@ -17020,9 +17020,9 @@ window.openStoryWorld4FromMove=function(){
  function applyStageEffect(){
   if(!window.miniAdminAbuseRunning||!Array.isArray(window.miniAdminAbuseStageEffect))return;
   const key=window.miniAdminAbuseStageEffect[0];
-  if(!Array.isArray(window.boxes))return;
-  const addGift=()=>window.boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:typeof window.weightedItem==="function"?window.weightedItem():"❤",adminGift:true});
-  const addSatellite=()=>window.boxes.push({x:90+Math.random()*720,y:70+Math.random()*360,item:"🛰️"});
+  if(typeof boxes==="undefined"||!Array.isArray(boxes))return;
+  const addGift=()=>boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:typeof weightedItem==="function"?weightedItem():"❤",adminGift:true});
+  const addSatellite=()=>boxes.push({x:90+Math.random()*720,y:70+Math.random()*360,item:"🛰️"});
   if(key==="gift5"){for(let i=0;i<5;i++)addGift();}
   else if(key==="satellite2"){for(let i=0;i<2;i++)addSatellite();}
   else if(key==="invincible30"){if(typeof p!=="undefined")p.invincibility=Math.max(Number(p.invincibility)||0,30);}

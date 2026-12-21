@@ -5468,26 +5468,26 @@ body {
       <button id="btnSword" onclick="selectTargetWeapon('⚔️')">⚔️ 剣</button>
       <button id="btnFree" class="active" onclick="selectTargetWeapon('FREE')">🎨 自由描画</button>
     </div>
-    <div class="guideline-placeholder" aria-label="ミニADMIN ABUSE情報">
+    <div class="guideline-placeholder" id="miniAdminPanel" aria-label="ミニADMIN ABUSE情報">
       <div class="mini-admin-main">
-        <div class="mini-admin-timer">？？？</div>
+        <div class="mini-admin-timer" id="miniAdminTimer">次回まで --:--:--</div>
         <div class="mini-admin-details">
           <div class="mini-admin-detail">
             <div class="mini-admin-detail-label">報酬</div>
-            <div class="mini-admin-detail-box">？？？</div>
+            <div class="mini-admin-detail-box" id="miniAdminReward">？？？</div>
           </div>
           <div class="mini-admin-detail">
             <div class="mini-admin-detail-label">効果</div>
-            <div class="mini-admin-detail-box">？？？</div>
+            <div class="mini-admin-detail-box" id="miniAdminEffects">抽選待ち</div>
           </div>
         </div>
       </div>
-      <div class="mini-admin-side-slots" aria-label="追加情報欄">
-        <div class="mini-admin-side-slot"></div>
-        <div class="mini-admin-side-slot"></div>
-        <div class="mini-admin-side-slot"></div>
-        <div class="mini-admin-side-slot"></div>
-        <div class="mini-admin-side-slot"></div>
+      <div class="mini-admin-side-slots" aria-label="5種類のブースト抽選結果">
+        <div class="mini-admin-side-slot" id="miniAdminSlotSpeed" title="移動速度アップ">👟</div>
+        <div class="mini-admin-side-slot" id="miniAdminSlotAttack" title="攻撃力アップ">⚔️</div>
+        <div class="mini-admin-side-slot" id="miniAdminSlotInvincible" title="無敵時間">🛡️</div>
+        <div class="mini-admin-side-slot" id="miniAdminSlotSecond" title="セカンドチャンス">💖</div>
+        <div class="mini-admin-side-slot" id="miniAdminSlotLuck" title="ラッキーブースト">🍀</div>
       </div>
     </div>
   </div>
@@ -16971,6 +16971,92 @@ window.openStoryWorld4FromMove=function(){
 })();
 </script>
 
+<script id="mini-admin-abuse-live-script">
+(()=> {
+ "use strict";
+ const TIMES=[[4,0],[8,30],[13,20],[16,0],[19,0],[23,0]];
+ const DURATION=5*60*1000, KEY="miniAdminAbuseDrawV1";
+ const defs=[
+  {key:"speed",id:"miniAdminSlotSpeed",icon:"👟",name:"移動速度アップ"},
+  {key:"attack",id:"miniAdminSlotAttack",icon:"⚔️",name:"攻撃力アップ"},
+  {key:"invincible",id:"miniAdminSlotInvincible",icon:"🛡️",name:"無敵時間"},
+  {key:"second",id:"miniAdminSlotSecond",icon:"💖",name:"セカンドチャンス"},
+  {key:"luck",id:"miniAdminSlotLuck",icon:"🍀",name:"ラッキーブースト"}
+ ];
+ const $=id=>document.getElementById(id);
+ let activeStart=0,drawn=null;
+ function atDate(base,h,m){const d=new Date(base);d.setHours(h,m,0,0);return d.getTime()}
+ function getWindow(now){
+  const candidates=[];
+  for(let offset=-1;offset<=1;offset++){
+   const day=new Date(now);day.setDate(day.getDate()+offset);
+   for(const [h,m] of TIMES){const start=atDate(day,h,m);candidates.push({start,end:start+DURATION})}
+  }
+  candidates.sort((a,b)=>a.start-b.start);
+  return {current:candidates.find(x=>now>=x.start&&now<x.end)||null,next:candidates.find(x=>x.start>now)||candidates[candidates.length-1]};
+ }
+ function drawFor(start){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+  if(saved&&saved.start===start&&Array.isArray(saved.wins))return saved.wins;
+  const wins=defs.filter(()=>Math.random()<.20).map(x=>x.key);
+  try{localStorage.setItem(KEY,JSON.stringify({start,wins}))}catch(e){}
+  return wins;
+ }
+ function clearEffects(){
+  window.adminAbuseMiniActive=false;
+  window.adminAbuseMiniSpeedMultiplier=1;
+  window.adminAbuseMiniAttackMultiplier=1;
+  window.adminAbuseMiniLuckMultiplier=1;
+  if(window.adminAbuseActive){
+   window.adminAbuseSpeedMultiplier=1;
+   window.adminAbuseAttackMultiplier=1;
+   window.adminAbuseLuckMultiplier=1;
+   window.adminAbuseEventInvincibleUntil=0;
+  }
+ }
+ function applyEffects(wins,end){
+  window.adminAbuseMiniActive=true;
+  window.adminAbuseMiniSpeedMultiplier=wins.includes("speed")?2:1;
+  window.adminAbuseMiniAttackMultiplier=wins.includes("attack")?2:1;
+  window.adminAbuseMiniLuckMultiplier=wins.includes("luck")?2:1;
+  if(window.adminAbuseActive){
+   window.adminAbuseSpeedMultiplier=window.adminAbuseMiniSpeedMultiplier;
+   window.adminAbuseAttackMultiplier=window.adminAbuseMiniAttackMultiplier;
+   window.adminAbuseLuckMultiplier=window.adminAbuseMiniLuckMultiplier;
+   window.adminAbuseEventInvincibleUntil=wins.includes("invincible")?end:0;
+  }else{
+   window.adminAbusePlayerSpeedMultiplier=window.adminAbuseMiniSpeedMultiplier;
+   window.adminAbuseEventInvincibleUntil=wins.includes("invincible")?end:0;
+  }
+  window.adminAbuseMiniSecondChance=wins.includes("second");
+ }
+ function render(now){
+  const timer=$("miniAdminTimer"),effect=$("miniAdminEffects");
+  if(!timer)return;
+  const w=getWindow(now);
+  const current=w.current;
+  if(current){
+   if(activeStart!==current.start){activeStart=current.start;drawn=drawFor(current.start);applyEffects(drawn,current.end)}
+   const left=Math.max(0,Math.ceil((current.end-now)/1000));
+   timer.textContent="開催中 "+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+   const names=defs.filter(x=>drawn.includes(x.key)).map(x=>x.name);
+   effect.textContent=names.length?names.join("・"):"今回は当選なし";
+   effect.style.fontSize=names.length>1?"clamp(9px,1.15vw,13px)":"clamp(12px,1.6vw,18px)";
+   defs.forEach(x=>{const el=$(x.id),won=drawn.includes(x.key);if(el){el.textContent=won?x.icon:"";el.style.background=won?"#dcfce7":"#fff";el.style.borderColor=won?"#16a34a":"#334155";el.style.opacity=won?"1":".42";el.style.boxShadow=won?"0 0 8px #22c55e": "none";}});
+   $("miniAdminPanel").style.borderColor="#16a34a";
+  }else{
+   if(activeStart){clearEffects();activeStart=0;drawn=null}
+   const diff=Math.max(0,w.next.start-now),s=Math.floor(diff/1000);
+   timer.textContent="次回まで "+String(Math.floor(s/3600)).padStart(2,"0")+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+   effect.textContent="次回抽選まで待機";
+   defs.forEach(x=>{const el=$(x.id);if(el){el.textContent=x.icon;el.style.background="#fff";el.style.borderColor="#334155";el.style.opacity=".35";el.style.boxShadow="none";}});
+   $("miniAdminPanel").style.borderColor="#334155";
+  }
+ }
+ render(Date.now());setInterval(()=>render(Date.now()),1000);
+ window.addEventListener("pagehide",clearEffects);
+})();
+</script>
 </body>
 </html>
 

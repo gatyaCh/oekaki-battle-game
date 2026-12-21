@@ -5272,7 +5272,7 @@ body {
   <div id="storyWorldMove" class="story-world-move" aria-label="ワールド移動">
     <strong>🌐 ワールド移動</strong>
     <button type="button" onclick="switchStoryWorld(1)">🌍 ワールド1</button>
-    <button type="button" onclick="switchStoryWorld(2)">🔴 ワールド2</button><button type="button" onclick="openStorySpaceStation()">🛰️ 宇宙ステーション</button><button type="button" onclick="openStoryWorld4Gate()">🌑 ワールド4</button><button type="button" id="storySecretAdminButton" onclick="openStoryAdminCodeGate()" aria-label="特殊コード">🤫</button>
+    <button type="button" onclick="switchStoryWorld(2)">🔴 ワールド2</button><button type="button" onclick="openStorySpaceStation()">🛰️ 宇宙ステーション</button><button type="button" onclick="openStoryWorld4Gate()">🌑 ワールド4</button><button type="button" onclick="openStoryWorld5()">🌌 ワールド5：最終章</button><button type="button" id="storySecretAdminButton" onclick="openStoryAdminCodeGate()" aria-label="特殊コード">🤫</button>
   </div>
   <div id="storyAdminCodeGate" class="hidden" role="dialog" aria-modal="true" aria-label="特殊コード認証" style="position:fixed;inset:0;z-index:2147483600;display:none;align-items:center;justify-content:center;padding:18px;background:#020617dd;color:#fff">
     <section style="width:min(420px,100%);padding:24px;border:1px solid #64748b;border-radius:18px;background:#101b30;box-shadow:0 18px 60px #000b;text-align:center">
@@ -15497,7 +15497,7 @@ body #adminAbuseAbilityHUD{
  <div class="w4-spawn-label">▼ 初期スポーン地点</div>
  <button class="w4-back" type="button" onclick="closeStoryWorld4()">← 草原へ戻る</button>
  <div class="w4-hud"><strong>🌑 ワールド4：闇の世界</strong><span>移動：WASD / 方向キー　調べる：スペース</span></div><div class="w4-player" id="storyWorld4Player">🧑‍🚀</div><button type="button" class="w4-stage-marker" id="storyWorld41Marker" onclick="openStoryWorld41()">🚩<small>4-1<br>ここは…？</small></button><button type="button" class="w4-stage-marker w4-stage-marker-42" id="storyWorld42Marker" onclick="openStoryWorld42()">🚩<small>4-2<br>闇の世界の起源</small></button><button type="button" class="w4-stage-marker w4-stage-marker-43" id="storyWorld43Marker" onclick="openStoryWorld43()">🚩<small>4-3<br>エーテル</small></button><button type="button" class="w4-stage-marker w4-stage-marker-44" id="storyWorld44Marker" onclick="openStoryWorld44()">🚩<small>4-4<br>ダークナーの襲来</small></button><button type="button" class="w4-stage-marker w4-stage-marker-45" id="storyWorld45Marker" onclick="openStoryWorld45()">🚩<small>4-5<br>元凶</small></button>
-<button type="button" class="w4-stage-marker w4-stage-marker-46" id="storyWorld46Marker" onclick="openStoryWorld46()">🚩<small>4-6<br>終わりの始まり</small></button><button type="button" class="w4-stage-marker w4-stage-marker-47" id="storyWorld47Marker" onclick="openStoryWorld47()">🚩<small>4-7<br>脱出</small></button><button type="button" id="storyWorld5Mystery" onclick="openStoryWorld5()" aria-label="ワールド5 最終章">？？？<small>最終章</small></button>
+<button type="button" class="w4-stage-marker w4-stage-marker-46" id="storyWorld46Marker" onclick="openStoryWorld46()">🚩<small>4-6<br>終わりの始まり</small></button><button type="button" class="w4-stage-marker w4-stage-marker-47" id="storyWorld47Marker" onclick="openStoryWorld47()">🚩<small>4-7<br>脱出</small></button><button type="button" id="storyWorld5Mystery" onclick="openStoryWorld5()" aria-label="ワールド5 最終章">最終章</button>
 <div id="storyWorld46Intro" class="w4-46-overlay" aria-hidden="true"><section class="w4-46-cinematic"><div class="w4-46-scene" id="w4-46-scene"><div class="w4-46-stars"></div><div class="w4-46-haze">🌫️</div><div class="w4-46-building">🏭</div><div class="w4-46-door">🚪</div><div class="w4-46-heroes">🧑‍🚀　🧑‍🚀</div></div><div class="w4-46-dialog"><small id="w4-46-speaker">ナレーション</small><p id="w4-46-line"></p><button type="button" id="w4-46-next">次へ ▶</button></div></section></div>
 <div id="storyWorld46Rules" class="w4-46-overlay" aria-hidden="true"><section class="w4-46-card"><h2>🧩 4-6 謎解きルール</h2><p>ブラック・ヘイズから逃げ込み、施設の中にある武器庫を開けよう！</p><ul><li>部屋の中央にある4つのドクロから鍵を探そう。</li><li>右側の紙に書かれたヒント「〇〇1」を確認しよう。</li><li>武器庫の入力画面で3桁のパスワード「741」を入力しよう。</li><li>武器庫が開いた瞬間にステージクリア！</li><li>制限時間は1分30秒。時間切れになったら最初からやり直し。</li></ul><p class="w4-46-warning">準備ができたらスタート！</p><button type="button" id="w4-46-start">謎解きスタート！</button></section></div>
 <div id="storyWorld46Overlay" class="w4-46-overlay" aria-hidden="true">
@@ -16522,22 +16522,7 @@ body #adminAbuseAbilityHUD{
 })();
 </script>
 <script id="story-world5-code-gate">
-(function(){
- const style=document.createElement("style");
- style.textContent="#storyWorld5CodeGate{position:fixed;inset:0;z-index:2147483610;display:none;align-items:center;justify-content:center;padding:18px;background:#020617ed;color:#fff}#storyWorld5CodeGate.active{display:flex}#storyWorld5CodeGate .w5-code-card{width:min(430px,100%);padding:24px;border:1px solid #8b5cf6;border-radius:18px;background:linear-gradient(145deg,#1e1b4b,#09090b);text-align:center;box-shadow:0 0 35px #7c3aed66}#storyWorld5CodeGate input{width:100%;box-sizing:border-box;padding:12px;margin:12px 0;background:#020617;color:#fff;border:1px solid #8b5cf6;border-radius:8px;font-size:18px}#storyWorld5CodeGate button{padding:10px 16px;margin:4px;border:1px solid #a78bfa;border-radius:9px;background:#312e81;color:white;font-weight:900}";
- document.head.appendChild(style);
- const gate=document.createElement("div");gate.id="storyWorld5CodeGate";gate.setAttribute("role","dialog");gate.setAttribute("aria-modal","true");
- gate.innerHTML='<section class="w5-code-card"><h2>🔒 ワールド５（？？？）</h2><p>最終章へのコードを入力してください。</p><input id="storyWorld5CodeInput" type="password" autocomplete="off" placeholder="コード"><p id="storyWorld5CodeMessage" role="status" style="min-height:22px;color:#fca5a5"></p><button type="button" id="storyWorld5CodeSubmit">認証する</button><button type="button" id="storyWorld5CodeCancel">戻る</button></section>';
- document.body.appendChild(gate);
- const input=gate.querySelector("#storyWorld5CodeInput"),message=gate.querySelector("#storyWorld5CodeMessage");
- const originalOpen=window.openStoryWorld5;
- window.openStoryWorld5=function(){gate.classList.add("active");message.textContent="";input.value="";setTimeout(()=>input.focus(),30);};
- function close(){gate.classList.remove("active");}
- function submit(){if(String(input.value||"").trim().toLowerCase()!=="utor"){message.textContent="❌ コードが違います。";input.select();return;}close();if(typeof originalOpen==="function")originalOpen();}
- gate.querySelector("#storyWorld5CodeSubmit").addEventListener("click",submit);
- gate.querySelector("#storyWorld5CodeCancel").addEventListener("click",close);
- input.addEventListener("keydown",e=>{if(e.key==="Enter")submit();if(e.key==="Escape")close();});
-})();
+(()=>{const gate=document.getElementById("storyWorld5CodeGate");if(gate)gate.remove();})();
 </script>
 
 <style id="quest-feature-style">

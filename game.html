@@ -10596,52 +10596,6 @@ loop();
       return;
     }
 
-    if (code === "golud") {
-      const usedKey = "oekakiPrivateSpecialCodeUsed_golud_v1";
-      let alreadyUsed = false;
-      try { alreadyUsed = localStorage.getItem(usedKey) === "true"; } catch(e) {}
-      if (alreadyUsed) {
-        codeMsg.textContent = "⚠️ goludはすでに使用済みです。";
-        return;
-      }
-      if (typeof window.addCampusGold !== "function") {
-        codeMsg.textContent = "⚠️ ゴールド報酬を追加できませんでした。";
-        return;
-      }
-      window.addCampusGold(5000);
-      try { localStorage.setItem(usedKey, "true"); } catch(e) {}
-      codeInput.value = "";
-      codeBox.classList.add("hidden");
-      document.body.classList.remove("special-code-open");
-      codeMsg.textContent = "💰 golud 成功！ゴールドを5,000個追加しました！";
-      msg.textContent = "💰 スペシャル報酬：ゴールド +5,000！";
-      if(window.gameSavePaused&&currentScreen==="game"&&window.returnToBattlePauseMenu)window.returnToBattlePauseMenu();
-      return;
-    }
-
-    if (code === "daiya") {
-      const usedKey = "oekakiPrivateSpecialCodeUsed_daiya_v1";
-      let alreadyUsed = false;
-      try { alreadyUsed = localStorage.getItem(usedKey) === "true"; } catch(e) {}
-      if (alreadyUsed) {
-        codeMsg.textContent = "⚠️ daiyaはすでに使用済みです。";
-        return;
-      }
-      if (typeof window.addMADiamonds !== "function") {
-        codeMsg.textContent = "⚠️ ダイヤ報酬を追加できませんでした。";
-        return;
-      }
-      window.addMADiamonds(20000);
-      try { localStorage.setItem(usedKey, "true"); } catch(e) {}
-      codeInput.value = "";
-      codeBox.classList.add("hidden");
-      document.body.classList.remove("special-code-open");
-      codeMsg.textContent = "💎 daiya 成功！ダイヤを20,000個追加しました！";
-      msg.textContent = "💎 スペシャル報酬：ダイヤ +20,000！";
-      if(window.gameSavePaused&&currentScreen==="game"&&window.returnToBattlePauseMenu)window.returnToBattlePauseMenu();
-      return;
-    }
-
     if (code === "daia") {
       const rewardKey = "oekakiPrivateSpecialCodeUsed_daia_v1";
       const countKey = "oekakiPrivateSpecialCodeCount_daia_v2";

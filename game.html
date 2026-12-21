@@ -5272,7 +5272,7 @@ body {
   <div id="storyWorldMove" class="story-world-move" aria-label="ワールド移動">
     <strong>🌐 ワールド移動</strong>
     <button type="button" onclick="switchStoryWorld(1)">🌍 ワールド1</button>
-    <button type="button" onclick="switchStoryWorld(2)">🔴 ワールド2</button><button type="button" onclick="openStorySpaceStation()">🛰️ 宇宙ステーション</button><button type="button" onclick="openStoryWorld4Gate()">🌑 ワールド4</button><button type="button" onclick="openStoryWorld5()">🌌 ワールド5：最終章</button><button type="button" id="storySecretAdminButton" onclick="openStoryAdminCodeGate()" aria-label="特殊コード">🤫</button>
+    <button type="button" onclick="switchStoryWorld(2)">🔴 ワールド2</button><button type="button" onclick="openStorySpaceStation()">🛰️ 宇宙ステーション</button><button type="button" onclick="openStoryWorld4FromMove()">🌑 ワールド4</button><button type="button" onclick="openStoryWorld5()">🌌 ワールド5：最終章</button><button type="button" id="storySecretAdminButton" onclick="openStoryAdminCodeGate()" aria-label="特殊コード">🤫</button>
   </div>
   <div id="storyAdminCodeGate" class="hidden" role="dialog" aria-modal="true" aria-label="特殊コード認証" style="position:fixed;inset:0;z-index:2147483600;display:none;align-items:center;justify-content:center;padding:18px;background:#020617dd;color:#fff">
     <section style="width:min(420px,100%);padding:24px;border:1px solid #64748b;border-radius:18px;background:#101b30;box-shadow:0 18px 60px #000b;text-align:center">
@@ -16520,6 +16520,17 @@ body #adminAbuseAbilityHUD{
  // Rebind controls after all progression helpers are initialized.
  window.openStoryWorld5=function(){if(!root.classList.contains("active")){show();stopGame();clearInterval(creditInterval);beginOpening();}};
 })();
+</script>
+<script id="story-world4-move-isolation">
+window.openStoryWorld4FromMove=function(){
+ const w5=document.getElementById("w5Game");
+ if(w5){w5.classList.remove("active");w5.style.display="none";w5.setAttribute("aria-hidden","true");}
+ const w4=document.getElementById("storyWorld4Screen");
+ const explore=document.getElementById("storyExploreScreen");
+ if(typeof window.openStoryWorld4Gate==="function")window.openStoryWorld4Gate();
+ if(w4){w4.classList.add("active");w4.style.display="block";w4.setAttribute("aria-hidden","false");}
+ if(explore)explore.classList.add("hidden");
+};
 </script>
 <script id="story-world5-code-gate">
 (()=>{const gate=document.getElementById("storyWorld5CodeGate");if(gate)gate.remove();})();

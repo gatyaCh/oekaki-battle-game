@@ -8078,7 +8078,7 @@ c.onmousemove = e => {
 function weightedItem() {
   // 管理者パネルで変更できる独立抽選率（初期値0.3%）。
   const baseTripleRate = Math.max(0, Math.min(100, Number(window.tripleGatlingRate ?? 0.3) || 0));
-  const tripleRate = Math.min(100, baseTripleRate * (window.adminAbuseActive ? Math.max(1, Number(window.adminAbuseLuckMultiplier) || 1) : 1));
+  const tripleRate = Math.min(100, baseTripleRate * (window.adminAbuseActive ? Math.max(1, Number(window.adminAbuseLuckMultiplier) || 1) : (window.adminAbuseMiniActive ? Math.max(1, Number(window.adminAbuseMiniLuckMultiplier) || 1) : 1)));
   if (Math.random() < tripleRate / 100) return "tripleGatling";
   const entries = Object.entries(window.itemRates);
   const total = entries.reduce((a, [, v]) => a + Math.max(0, Number(v) || 0), 0);
@@ -8142,7 +8142,7 @@ function rollCriticalHit(amount) {
 }
 function damageEnemy(amount) {
   if(tutorialActive){enemy.hp=enemy.maxHp=999999999;dmgText.push({x:enemy.x,y:enemy.y,t:"∞",life:24});return;}
-  if (window.adminAbuseActive) amount *= Math.max(1, Number(window.adminAbuseAttackMultiplier) || 1);
+  if (window.adminAbuseActive || window.adminAbuseMiniActive) amount *= Math.max(1, Number(window.adminAbuseActive ? window.adminAbuseAttackMultiplier : window.adminAbuseMiniAttackMultiplier) || 1);
   if (bossSpecialState) return;
   // Stage 8 ボス無敵判定：累計10体の子分が全滅するまでは完全無敵バリア
   if (stage === 8 && stage8TotalSummoned < 10) {
@@ -9190,6 +9190,7 @@ function normalEnemyDps() {
 }
 function damagePlayer(dmg) {
   if (Date.now() < (Number(window.adminAbuseEventInvincibleUntil) || 0)) return;
+  if (window.adminAbuseMiniActive && window.adminAbuseMiniSecondChance && Math.random() < 0.30) { msg.textContent = "💖 セカンドチャンス発動！攻撃を回避！"; return; }
   if (tutorialActive) return; // 練習中はプレイヤーが倒されない
   if (p.invincibility > 0 || shieldActive || ghost || admin.invincible || admin.god) return;
   if (adminRankAbility === "guard" && adminGuardBlocksLeft > 0) {
@@ -9617,7 +9618,7 @@ function update() {
   if (bigSlashAnimTimer > 0) bigSlashAnimTimer--;
   let speedMult = slowDebuffTimer > 0 ? 0.5 : 1.0;
   if (stage === 5) speedMult *= 0.85;
-  let sp = (charging ? 2 : 4) * speedMult * (kizuku2Active ? 2.0 : 1) * getEquippedSkinAttributeMultiplier("diamond", 1.1) * (1 + upgradeLevels.speed * 0.05) * (Date.now() < Number(window.adminAbuseRewardBoostUntil || 0) ? 2 : 1) * (Date.now() < weaponSpecialBuffUntil ? 1.35 : 1) * (window.adminAbuseActive ? (Number(window.adminAbuseSpeedMultiplier) || 1) : 1) * (window.adminAbuseActive ? (Number(window.adminAbusePlayerSpeedMultiplier) || 1) : 1) * (Date.now() < Number(window.loginRewardSpeedUntil || 0) ? 1.5 : 1) * (window.battleTicketSpeedActive ? 1.5 : 1);
+  let sp = (charging ? 2 : 4) * speedMult * (kizuku2Active ? 2.0 : 1) * getEquippedSkinAttributeMultiplier("diamond", 1.1) * (1 + upgradeLevels.speed * 0.05) * (Date.now() < Number(window.adminAbuseRewardBoostUntil || 0) ? 2 : 1) * (Date.now() < weaponSpecialBuffUntil ? 1.35 : 1) * (window.adminAbuseActive ? (Number(window.adminAbuseSpeedMultiplier) || 1) : (window.adminAbuseMiniActive ? (Number(window.adminAbuseMiniSpeedMultiplier) || 1) : 1)) * (window.adminAbuseActive ? (Number(window.adminAbusePlayerSpeedMultiplier) || 1) : 1) * (Date.now() < Number(window.loginRewardSpeedUntil || 0) ? 1.5 : 1) * (window.battleTicketSpeedActive ? 1.5 : 1);
   const ku = window.controlKeys.up, kd = window.controlKeys.down, kl = window.controlKeys.left, kr = window.controlKeys.right;
   let dx = 0, dy = 0;
   const halloweenFx = window.halloweenEffects || {};
@@ -17007,6 +17008,8 @@ window.openStoryWorld4FromMove=function(){
   window.adminAbuseMiniSpeedMultiplier=1;
   window.adminAbuseMiniAttackMultiplier=1;
   window.adminAbuseMiniLuckMultiplier=1;
+  window.adminAbuseMiniSecondChance=false;
+  if(!window.adminAbuseActive)window.adminAbusePlayerSpeedMultiplier=1;
   if(window.adminAbuseActive){
    window.adminAbuseSpeedMultiplier=1;
    window.adminAbuseAttackMultiplier=1;

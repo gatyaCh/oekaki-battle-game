@@ -171,10 +171,9 @@ input[type="text"] { font-size: 18px; padding: 6px; border-radius: 4px; border: 
   margin:0;
 }
 .guideline-placeholder {
-  display:flex;
-  flex-direction:column;
+  display:grid;
+  grid-template-columns:minmax(0,4fr) minmax(58px,1fr);
   align-items:stretch;
-  justify-content:stretch;
   padding:0;
   border:2px solid #fff;
   border-radius:8px;
@@ -185,8 +184,9 @@ input[type="text"] { font-size: 18px; padding: 6px; border-radius: 4px; border: 
   font-size:16px;
   font-weight:800;
 }
+.mini-admin-main {display:flex;flex-direction:column;min-width:0;min-height:0;}
 .mini-admin-timer {
-  height:33.333%;
+  flex:0 0 33.333%;
   min-height:52px;
   display:flex;
   align-items:center;
@@ -197,7 +197,8 @@ input[type="text"] { font-size: 18px; padding: 6px; border-radius: 4px; border: 
   letter-spacing:2px;
 }
 .mini-admin-details {
-  height:66.667%;
+  flex:1 1 66.667%;
+  min-height:0;
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:12px;
@@ -219,6 +220,27 @@ input[type="text"] { font-size: 18px; padding: 6px; border-radius: 4px; border: 
   background:#fff;
   color:#172033;
   font-size:22px;
+}
+.mini-admin-side-slots {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-evenly;
+  gap:5px;
+  padding:7px 5px;
+  border-left:2px solid #1e293b;
+  box-sizing:border-box;
+  min-width:0;
+}
+.mini-admin-side-slot {
+  width:min(100%,42px);
+  aspect-ratio:1 / 1;
+  flex:0 1 auto;
+  min-height:0;
+  border:2px solid #334155;
+  border-radius:6px;
+  background:#fff;
+  box-sizing:border-box;
 }
 @media (max-width:600px) {
   .weapon-select-row { width:96%; gap:6px; }
@@ -5447,16 +5469,25 @@ body {
       <button id="btnFree" class="active" onclick="selectTargetWeapon('FREE')">🎨 自由描画</button>
     </div>
     <div class="guideline-placeholder" aria-label="ミニADMIN ABUSE情報">
-      <div class="mini-admin-timer">？？？</div>
-      <div class="mini-admin-details">
-        <div class="mini-admin-detail">
-          <div class="mini-admin-detail-label">報酬</div>
-          <div class="mini-admin-detail-box">？？？</div>
+      <div class="mini-admin-main">
+        <div class="mini-admin-timer">？？？</div>
+        <div class="mini-admin-details">
+          <div class="mini-admin-detail">
+            <div class="mini-admin-detail-label">報酬</div>
+            <div class="mini-admin-detail-box">？？？</div>
+          </div>
+          <div class="mini-admin-detail">
+            <div class="mini-admin-detail-label">効果</div>
+            <div class="mini-admin-detail-box">？？？</div>
+          </div>
         </div>
-        <div class="mini-admin-detail">
-          <div class="mini-admin-detail-label">効果</div>
-          <div class="mini-admin-detail-box">？？？</div>
-        </div>
+      </div>
+      <div class="mini-admin-side-slots" aria-label="追加情報欄">
+        <div class="mini-admin-side-slot"></div>
+        <div class="mini-admin-side-slot"></div>
+        <div class="mini-admin-side-slot"></div>
+        <div class="mini-admin-side-slot"></div>
+        <div class="mini-admin-side-slot"></div>
       </div>
     </div>
   </div>

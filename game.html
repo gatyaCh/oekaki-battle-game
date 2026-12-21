@@ -172,21 +172,62 @@ input[type="text"] { font-size: 18px; padding: 6px; border-radius: 4px; border: 
 }
 .guideline-placeholder {
   display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:12px;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:stretch;
+  padding:0;
   border:2px solid #fff;
   border-radius:8px;
-  background:rgba(255,255,255,.06);
-  color:#fff;
-  font-size:24px;
+  background:#fff;
+  color:#172033;
+  overflow:hidden;
+  min-height:184px;
+  font-size:16px;
   font-weight:800;
+}
+.mini-admin-timer {
+  height:33.333%;
+  min-height:52px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-bottom:2px solid #1e293b;
+  box-sizing:border-box;
+  font-size:22px;
+  letter-spacing:2px;
+}
+.mini-admin-details {
+  height:66.667%;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  padding:10px 12px 12px;
+  box-sizing:border-box;
+}
+.mini-admin-detail {display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-width:0;}
+.mini-admin-detail-label {font-size:15px;line-height:1.2;color:#172033;}
+.mini-admin-detail-box {
+  width:100%;
+  max-width:170px;
+  flex:1;
+  min-height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:2px solid #334155;
+  border-radius:7px;
+  background:#fff;
+  color:#172033;
+  font-size:22px;
 }
 @media (max-width:600px) {
   .weapon-select-row { width:96%; gap:6px; }
-  .weapon-select-row .weapon-select-box,
-  .weapon-select-row .guideline-placeholder { padding:8px 4px; }
-  .guideline-placeholder { font-size:18px; }
+  .weapon-select-row .weapon-select-box { padding:8px 4px; }
+  .guideline-placeholder { min-height:160px; }
+  .mini-admin-timer {font-size:17px;}
+  .mini-admin-details {gap:6px;padding:8px 6px;}
+  .mini-admin-detail-label {font-size:13px;}
+  .mini-admin-detail-box {font-size:18px;}
 }
 .weapon-select-box {
   margin: 10px auto;
@@ -5405,7 +5446,19 @@ body {
       <button id="btnSword" onclick="selectTargetWeapon('⚔️')">⚔️ 剣</button>
       <button id="btnFree" class="active" onclick="selectTargetWeapon('FREE')">🎨 自由描画</button>
     </div>
-    <div class="guideline-placeholder" aria-label="？？？">？？？</div>
+    <div class="guideline-placeholder" aria-label="ミニADMIN ABUSE情報">
+      <div class="mini-admin-timer">？？？</div>
+      <div class="mini-admin-details">
+        <div class="mini-admin-detail">
+          <div class="mini-admin-detail-label">報酬</div>
+          <div class="mini-admin-detail-box">？？？</div>
+        </div>
+        <div class="mini-admin-detail">
+          <div class="mini-admin-detail-label">効果</div>
+          <div class="mini-admin-detail-box">？？？</div>
+        </div>
+      </div>
+    </div>
   </div>
   <p id="guideInstruction" style="color:#ffcc00; font-size:14px; margin-bottom:8px;">★マークを丁寧になぞろう！ずれると他の武器になっちゃうぞ！</p>
   <canvas id="drawCanvas" width="400" height="400"></canvas>

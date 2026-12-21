@@ -237,10 +237,25 @@ input[type="text"] { font-size: 18px; padding: 6px; border-radius: 4px; border: 
   aspect-ratio:1 / 1;
   flex:0 1 auto;
   min-height:0;
-  border:2px solid #334155;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:2px solid #64748b;
   border-radius:6px;
-  background:#fff;
+  background:#cbd5e1;
+  color:#64748b;
   box-sizing:border-box;
+  font-size:clamp(17px,2vw,24px);
+  opacity:.35;
+  filter:grayscale(1);
+}
+.mini-admin-side-slot.is-active {
+  background:linear-gradient(145deg,#fef3c7,#f59e0b);
+  color:#111827;
+  border-color:#facc15;
+  opacity:1;
+  filter:none;
+  box-shadow:0 0 10px #facc1588;
 }
 @media (max-width:600px) {
   .weapon-select-row { width:96%; gap:6px; }
@@ -5481,6 +5496,13 @@ body {
             <div class="mini-admin-detail-box" id="miniAdminEffects">抽選待ち</div>
           </div>
         </div>
+      </div>
+      <div class="mini-admin-side-slots" id="miniAdminBoostSlots" aria-label="ブースト抽選結果">
+        <div class="mini-admin-side-slot" data-boost="speed" title="移動速度2倍">👟</div>
+        <div class="mini-admin-side-slot" data-boost="attack" title="攻撃力2倍">⚔️</div>
+        <div class="mini-admin-side-slot" data-boost="invincible" title="開催中ずっと無敵">🛡️</div>
+        <div class="mini-admin-side-slot" data-boost="second" title="セカンドチャンス（30%回避）">💖</div>
+        <div class="mini-admin-side-slot" data-boost="luck" title="対象確率2倍">🍀</div>
       </div>
     </div>
   </div>
@@ -16970,7 +16992,7 @@ window.openStoryWorld4FromMove=function(){
 (()=> {
  "use strict";
  const TIMES=[[4,0],[8,30],[13,20],[16,0],[19,0],[23,0]];
- const DURATION=5*60*1000, KEY="miniAdminAbuseDrawV2";
+ const DURATION=5*60*1000, KEY="miniAdminAbuseDrawV3";
  const rewards=[
   {key:"diamond3",icon:"💎×3",label:"💎×3",give:()=>window.addMADiamonds?.(3)},
   {key:"gold1000",icon:"💰1000",label:"ゴールド1000",give:()=>window.addCampusGold?.(1000)},
@@ -16979,14 +17001,16 @@ window.openStoryWorld4FromMove=function(){
   {key:"goldRush",icon:"💰⚡×1",label:"ゴールドラッシュチケット×1",give:()=>window.addQuestTicket?.("goldRush",1)},
   {key:"speed",icon:"👟×1",label:"移動速度アップチケット×1",give:()=>window.addQuestTicket?.("speed",1)}
  ];
- const effects=[
-  {key:"gift5",icon:"🎁×5"},
-  {key:"satellite2",icon:"🛰️×2"},
-  {key:"invincible30",icon:"🛡️⏱️30"},
-  {key:"combo",icon:"🎁×3 🛰️×2"}
+ const effects=[{key:"gift5",icon:"🎁×5"},{key:"satellite2",icon:"🛰️×2"},{key:"invincible30",icon:"🛡️⏱️30"},{key:"combo",icon:"🎁×3 🛰️×2"}];
+ const boosts=[
+  {key:"speed",icon:"👟",label:"移動速度2倍"},
+  {key:"attack",icon:"⚔️",label:"攻撃力2倍"},
+  {key:"invincible",icon:"🛡️",label:"開催中ずっと無敵"},
+  {key:"second",icon:"💖",label:"セカンドチャンス（30%回避）"},
+  {key:"luck",icon:"🍀",label:"対象確率2倍"}
  ];
  const $=id=>document.getElementById(id);
- let activeStart=0,drawn=null;
+ let activeStart=0;
  function atDate(base,h,m){const d=new Date(base);d.setHours(h,m,0,0);return d.getTime()}
  function getWindows(now){
   const a=[];for(let offset=-1;offset<=1;offset++){const day=new Date(now);day.setDate(day.getDate()+offset);for(const [h,m] of TIMES){const start=atDate(day,h,m);a.push({start,end:start+DURATION});}}
@@ -16995,67 +17019,69 @@ window.openStoryWorld4FromMove=function(){
  }
  function readDraw(start){
   let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
-  if(saved&&saved.start===start&&saved.rewardKey&&saved.effectKey&&Number.isFinite(saved.rewardAt))return saved;
-  const reward=rewards[Math.floor(Math.random()*rewards.length)];
-  const effect=effects[Math.floor(Math.random()*effects.length)];
-  const data={start,rewardKey:reward.key,effectKey:effect.key,rewardAt:start+Math.floor((20+Math.random()*260)*1000),paid:false};
+  if(saved&&saved.start===start&&saved.rewardKey&&saved.effectKey&&Number.isFinite(saved.rewardAt)&&Array.isArray(saved.boosts))return saved;
+  const reward=rewards[Math.floor(Math.random()*rewards.length)],effect=effects[Math.floor(Math.random()*effects.length)];
+  const selected=boosts.filter(()=>Math.random()<.20).map(x=>x.key);
+  const data={start,rewardKey:reward.key,effectKey:effect.key,boosts:selected,rewardAt:start+Math.floor((20+Math.random()*260)*1000),paid:false};
   try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
   return data;
  }
  function rewardByKey(key){return rewards.find(x=>x.key===key)||rewards[0]}
  function effectByKey(key){return effects.find(x=>x.key===key)||effects[0]}
  function notifyReward(reward){
-  const text=reward.label+"をミニADMIN ABUSEでゲットしました！";
   let el=$("miniAdminRewardToast");
   if(!el){el=document.createElement("div");el.id="miniAdminRewardToast";el.style.cssText="position:fixed;top:16%;left:50%;transform:translateX(-50%);z-index:2147483646;padding:13px 20px;border:2px solid #facc15;border-radius:14px;background:#0f172a;color:#fff;font-size:clamp(15px,2.5vw,22px);font-weight:900;text-align:center;box-shadow:0 8px 30px #0009;max-width:92vw;";document.body.appendChild(el);}
-  el.textContent=text;el.style.display="block";clearTimeout(window.miniAdminRewardToastTimer);window.miniAdminRewardToastTimer=setTimeout(()=>{el.style.display="none"},6500);
+  el.textContent=reward.label+"をミニADMIN ABUSEでゲットしました！";el.style.display="block";clearTimeout(window.miniAdminRewardToastTimer);window.miniAdminRewardToastTimer=setTimeout(()=>{el.style.display="none"},6500);
  }
  function deliver(data){
   if(!data||data.paid||Date.now()<data.rewardAt)return;
-  const reward=rewardByKey(data.rewardKey);
-  reward.give();
-  data.paid=true;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
-  notifyReward(reward);
+  rewardByKey(data.rewardKey).give();data.paid=true;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+  notifyReward(rewardByKey(data.rewardKey));
+ }
+ function setBoosts(data,enabled){
+  const chosen=new Set(enabled&&data&&Array.isArray(data.boosts)?data.boosts:[]);
+  window.adminAbuseMiniActive=!!enabled;
+  window.adminAbuseMiniSpeedMultiplier=chosen.has("speed")?2:1;
+  window.adminAbuseMiniAttackMultiplier=chosen.has("attack")?2:1;
+  window.adminAbuseMiniLuckMultiplier=chosen.has("luck")?2:1;
+  window.adminAbuseMiniSecondChance=chosen.has("second");
+  if(chosen.has("invincible")&&enabled)window.adminAbuseEventInvincibleUntil=Date.now()+Math.max(0,(data.start+DURATION)-Date.now());
+  else if(!enabled&&Number(window.adminAbuseEventInvincibleUntil)>Date.now())window.adminAbuseEventInvincibleUntil=0;
+  document.querySelectorAll("#miniAdminBoostSlots [data-boost]").forEach(el=>{
+   const yes=chosen.has(el.dataset.boost);el.classList.toggle("is-active",yes);el.textContent=el.dataset.boost==="speed"?"👟":el.dataset.boost==="attack"?"⚔️":el.dataset.boost==="invincible"?"🛡️":el.dataset.boost==="second"?"💖":"🍀";
+   el.title=boosts.find(x=>x.key===el.dataset.boost)?.label+(yes?"（当選）":"（抽選はずれ）");
+  });
  }
  function applyStageEffect(){
   if(!window.miniAdminAbuseRunning||!Array.isArray(window.miniAdminAbuseStageEffect))return;
-  const key=window.miniAdminAbuseStageEffect[0];
-  if(typeof boxes==="undefined"||!Array.isArray(boxes))return;
+  const key=window.miniAdminAbuseStageEffect[0];if(typeof boxes==="undefined"||!Array.isArray(boxes))return;
   const addGift=()=>boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:typeof weightedItem==="function"?weightedItem():"❤",adminGift:true});
   const addSatellite=()=>boxes.push({x:90+Math.random()*720,y:70+Math.random()*360,item:"🛰️"});
-  if(key==="gift5"){for(let i=0;i<5;i++)addGift();}
-  else if(key==="satellite2"){for(let i=0;i<2;i++)addSatellite();}
-  else if(key==="invincible30"){if(typeof p!=="undefined")p.invincibility=Math.max(Number(p.invincibility)||0,30);}
-  else if(key==="combo"){for(let i=0;i<3;i++)addGift();for(let i=0;i<2;i++)addSatellite();}
+  if(key==="gift5"){for(let i=0;i<5;i++)addGift()}else if(key==="satellite2"){for(let i=0;i<2;i++)addSatellite()}else if(key==="invincible30"){if(typeof p!=="undefined")p.invincibility=Math.max(Number(p.invincibility)||0,30)}else if(key==="combo"){for(let i=0;i<3;i++)addGift();for(let i=0;i<2;i++)addSatellite()}
  }
  window.applyMiniAdminAbuseStageEffect=applyStageEffect;
  function render(now){
-  const timer=$("miniAdminTimer"),rewardEl=$("miniAdminReward"),effectEl=$("miniAdminEffects");
-  if(!timer)return;
+  const timer=$("miniAdminTimer"),rewardEl=$("miniAdminReward"),effectEl=$("miniAdminEffects");if(!timer)return;
   const w=getWindows(now),current=w.current,session=current||w.latest;
   if(session){
    const data=readDraw(session.start),reward=rewardByKey(data.rewardKey),effect=effectByKey(data.effectKey);
    if(current){
-    if(activeStart!==current.start){activeStart=current.start;drawn=data;window.miniAdminAbuseRunning=true;window.miniAdminAbuseStageEffect=[effect.key];}
+    if(activeStart!==current.start){activeStart=current.start;window.miniAdminAbuseRunning=true;window.miniAdminAbuseStageEffect=[effect.key];setBoosts(data,true)}
     timer.textContent="開催中 "+String(Math.floor(Math.max(0,current.end-now)/60000)).padStart(2,"0")+":"+String(Math.floor(Math.max(0,current.end-now)/1000%60)).padStart(2,"0");
-    rewardEl.textContent=reward.icon;effectEl.textContent=effect.icon;
-    rewardEl.title=reward.label;effectEl.title=({gift5:"毎ステージ🎁を5個召喚",satellite2:"毎ステージ🛰️ボックスを2個召喚",invincible30:"毎ステージ無敵30秒",combo:"毎ステージ🎁3個＋🛰️2個を召喚"})[effect.key];
-    rewardEl.style.fontSize="clamp(16px,2vw,25px)";effectEl.style.fontSize="clamp(16px,2vw,25px)";
    }else{
-    if(activeStart){activeStart=0;window.miniAdminAbuseRunning=false;window.miniAdminAbuseStageEffect=null;}
+    if(activeStart){activeStart=0;window.miniAdminAbuseRunning=false;window.miniAdminAbuseStageEffect=null;setBoosts(data,false)}
     timer.textContent="次回まで "+String(Math.floor(Math.max(0,w.next.start-now)/3600000)).padStart(2,"0")+":"+String(Math.floor(Math.max(0,w.next.start-now)/60000%60)).padStart(2,"0")+":"+String(Math.floor(Math.max(0,w.next.start-now)/1000%60)).padStart(2,"0");
-    // 開催終了後も、直近の抽選結果を次回開催まで表示し続ける。
-    rewardEl.textContent=reward.icon;effectEl.textContent=effect.icon;
-    rewardEl.title=reward.label;effectEl.title=({gift5:"毎ステージ🎁を5個召喚",satellite2:"毎ステージ🛰️ボックスを2個召喚",invincible30:"毎ステージ無敵30秒",combo:"毎ステージ🎁3個＋🛰️2個を召喚"})[effect.key];
-    rewardEl.style.fontSize="clamp(16px,2vw,25px)";effectEl.style.fontSize="clamp(16px,2vw,25px)";
    }
-   deliver(data);
+   rewardEl.textContent=reward.icon;effectEl.textContent=effect.icon;rewardEl.title=reward.label;
+   effectEl.title=({gift5:"毎ステージ🎁を5個召喚",satellite2:"毎ステージ🛰️ボックスを2個召喚",invincible30:"毎ステージ無敵30秒",combo:"毎ステージ🎁3個＋🛰️2個を召喚"})[effect.key];
+   rewardEl.style.fontSize="clamp(16px,2vw,25px)";effectEl.style.fontSize="clamp(16px,2vw,25px)";
+   if(!current)setBoosts(data,false);deliver(data);
   }else{
-   timer.textContent="次回まで --:--:--";rewardEl.textContent="？";effectEl.textContent="？";
+   timer.textContent="次回まで --:--:--";rewardEl.textContent="？";effectEl.textContent="？";setBoosts(null,false);
   }
  }
  render(Date.now());setInterval(()=>render(Date.now()),1000);
- window.addEventListener("pagehide",()=>{window.miniAdminAbuseRunning=false;window.miniAdminAbuseStageEffect=null;});
+ window.addEventListener("pagehide",()=>{window.miniAdminAbuseRunning=false;window.miniAdminAbuseStageEffect=null;setBoosts(null,false)});
 })();
 </script>
 </body>

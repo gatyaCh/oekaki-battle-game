@@ -20464,17 +20464,14 @@ function advanceStep2Mode(){
   <button id="mgw4Start" type="button">迷路に入る！</button>
  </div>
  <div id="mgw4Game" style="display:none;width:100%;flex-direction:column;align-items:center">
-  <div class="mgw4-hud"><span id="mgw4Time">⏱️ 5:00</span><span id="mgw4Rank">🏁 1位</span><span id="mgw4Held">💎 お宝 0/5</span><span id="mgw4Effects">効果：なし</span><button id="mgw4Skip" type="button" style="display:none">CPUの結果をスキップ</button></div>
+  <div class="mgw4-hud"><span id="mgw4Time">⏱️ 5:00</span><span id="mgw4Rank">🏁 1位</span><span id="mgw4Held">💎 お宝 0/5</span><span id="mgw4Effects">効果：なし</span><span id="mgw4WatchLine">観戦：プレイ中</span><button id="mgw4Skip" type="button" style="display:none">CPUの結果をスキップ</button></div>
   <div class="mgw4-stage"><canvas id="mgw4Canvas" width="1200" height="720" aria-label="迷路ゲーム画面"></canvas><canvas id="mgw4Mini" width="220" height="220" aria-label="探索済みエリアのミニマップ"></canvas></div>
   <div class="mgw4-controls"><button type="button" data-mgw4-dir="left">◀</button><button type="button" data-mgw4-dir="up">▲</button><button type="button" data-mgw4-dir="down">▼</button><button type="button" data-mgw4-dir="right">▶</button><button id="mgw4Passage" type="button" disabled>🌀 秘密通路を開く（お宝1）</button></div>
   <p id="mgw4Status" style="min-height:24px;color:#fde68a;font-weight:900;text-align:center"></p>
  </div>
  <div class="mgw4-panel" id="mgw4Result" style="display:none">
   <h2>🏆 迷路脱出・結果</h2><div class="mgw4-result-list" id="mgw4Ranking"></div><p id="mgw4Prize"></p>
-  <button id="mgw4Again" type="button">もう一度挑戦</button> <button id="mgw4ToPlaza" type="button">広場へ戻る</button>
- </div>
-</section>
-<script id="mgw-stage4-maze-script">
+  <button id="mgw4Again" type="button">もう一度挑戦</button> <button id="mgw4ToPlaza" type="but<script id="mgw-stage4-maze-script">
 (function(){
  "use strict";
  const $=id=>document.getElementById(id),stage=$("mgwStage4Maze"),plaza=$("miniGameWorldPlaza"),gate=$("mgwStage4Gate"),canvas=$("mgw4Canvas"),mini=$("mgw4Mini");
@@ -20570,7 +20567,7 @@ function advanceStep2Mode(){
   const t=treasures.find(t=>!t.found&&same(t,f));if(t){t.found=true;t.by=f.id;if(f.held.length>=5){const i=f.held.findIndex(r=>r.type==="gold");if(i>=0)f.held.splice(i,1);else f.held.shift();}f.held.push(t.reward);if(f.id===0)say("💎 お宝を発見！ "+t.reward.label);}
   const it=items.find(i=>!i.taken&&same(i,f));if(it){it.taken=true;f.effects[it.type]=Math.min(30,f.effects[it.type]+10);if(f.id===0)say(({speed:"👟 スピードアップ！",hint:"🧭 ゴールの方向を表示！",light:"🔦 探索ライト発動！"})[it.type]);}
  }
- function finishActor(f){if(f.done)return;f.done=true;f.rank=finishOrder.length+1;finishOrder.push(f.id);if(f.id===0)say("🏁 ゴール到達！ CPUの結果を待とう。");}
+ function finishActor(f){if(f.done)return;f.done=true;f.rank=finishOrder.length+1;finishOrder.push(f.id);say("🏁 "+f.name+" がゴール！ "+f.rank+"位");}
  function nearSecret(){const f=fighters[0];return secret.find(s=>!s.open&&((Math.abs(f.x-s.x)+Math.abs(f.y-s.y)<=1)||(Math.abs(f.x-s.ax)+Math.abs(f.y-s.ay)<=1)));}
  function openPassage(f,chosen){if(!chosen||f.held.length<1)return false;f.held.shift();chosen.open=true;if(f.id===0)say("🌀 秘密通路を開通！");return true;}
  function award(f,rank){
@@ -20593,11 +20590,11 @@ function advanceStep2Mode(){
   remaining=Math.max(0,remaining-dt);if(remaining<=0){finishGame();return;}
   fighters.forEach(f=>{Object.keys(f.effects).forEach(k=>f.effects[k]=Math.max(0,f.effects[k]-dt));if(f.id===0){if(!f.done)moveActor(f,dt,true);}else if(!f.done){moveActor(f,dt,false);if(f.held.length>0&&Math.random()<dt*.035){const s=nearSecretFor(f);if(s)openPassage(f,s);}}});
   if(fighters.every(f=>f.done))finishGame();$("mgw4Skip").style.display=(fighters[0].done&&fighters.some(f=>f.id!==0&&!f.done))?"inline-block":"none";
-  const me=fighters[0],pos=finishOrder.indexOf(0);$("mgw4Time").textContent="⏱️ "+formatTime(remaining);$("mgw4Held").textContent="💎 お宝 "+me.held.length+"/5";$("mgw4Rank").textContent="🏁 "+(pos>=0?(pos+1)+"位":(rankActors().findIndex(f=>f.id===0)+1)+"位");$("mgw4Effects").textContent="効果："+Object.entries(me.effects).filter(e=>e[1]>0).map(e=>({speed:"👟"+Math.ceil(e[1])+"秒",hint:"🧭"+Math.ceil(e[1])+"秒",light:"🔦"+Math.ceil(e[1])+"秒"}[e[0]])).join(" ")||"なし";
+  const me=fighters[0],pos=finishOrder.indexOf(0),watcher=me.done?fighters.find(f=>f.id!==0&&!f.done):null;$("mgw4WatchLine").textContent=me.done?(watcher?"👀 観戦中："+watcher.name:"🏁 全員ゴール！"):"観戦：プレイ中";$("mgw4Time").textContent="⏱️ "+formatTime(remaining);$("mgw4Held").textContent="💎 お宝 "+me.held.length+"/5";$("mgw4Rank").textContent="🏁 "+(pos>=0?(pos+1)+"位":(rankActors().findIndex(f=>f.id===0)+1)+"位");$("mgw4Effects").textContent="効果："+Object.entries(me.effects).filter(e=>e[1]>0).map(e=>({speed:"👟"+Math.ceil(e[1])+"秒",hint:"🧭"+Math.ceil(e[1])+"秒",light:"🔦"+Math.ceil(e[1])+"秒"}[e[0]])).join(" ")||"なし";
   const s=nearSecret();$("mgw4Passage").disabled=!s||me.held.length<1;$("mgw4Passage").textContent=s?"🌀 秘密通路を開く（お宝1）":"🌀 近くに秘密通路なし";
  }
  function draw(){
-  const me=fighters[0];if(!me)return;const tile=difficulty==="easy"?72:difficulty==="normal"?60:48,cols=Math.floor(W/tile),rows=Math.floor(H/tile),camX=Math.floor(Math.max(0,Math.min(Math.max(0,N-cols),me.x-Math.floor(cols/2)))),camY=Math.floor(Math.max(0,Math.min(Math.max(0,N-rows),me.y-Math.floor(rows/2))));
+  const me=fighters[0];if(!me)return;const watcher=me.done?(fighters.find(f=>f.id!==0&&!f.done)||me):me;const tile=difficulty==="easy"?72:difficulty==="normal"?60:48,cols=Math.floor(W/tile),rows=Math.floor(H/tile),camX=Math.floor(Math.max(0,Math.min(Math.max(0,N-cols),watcher.x-Math.floor(cols/2)))),camY=Math.floor(Math.max(0,Math.min(Math.max(0,N-rows),watcher.y-Math.floor(rows/2))));
   ctx.clearRect(0,0,W,H);
   // Seamless grassy ground: no visible tile grid or square floor cells.
   const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#587b55");bg.addColorStop(.55,"#496c4b");bg.addColorStop(1,"#355b43");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
@@ -20613,7 +20610,7 @@ function advanceStep2Mode(){
     ctx.fillStyle="#c5d0c0";ctx.globalAlpha=.48;ctx.beginPath();ctx.ellipse(rx+rw*.42,ry+rh*.2,rw*.24,rh*.09,-.2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
    }
   }
-  const gx=me.goal.x-camX,gy=me.goal.y-camY;if(gx>=0&&gy>=0&&gx<cols&&gy<rows&&dist(me,me.goal)<=2){ctx.font="28px sans-serif";ctx.fillText("🏁",gx*tile+tile*.25,gy*tile+tile*.68);}
+  const gx=me.goal.x-camX,gy=me.goal.y-camY;if(gx>=0&&gy>=0&&gx<cols&&gy<rows){ctx.font="34px sans-serif";ctx.fillText("🏁",gx*tile+tile*.2,gy*tile+tile*.7);}
   treasures.forEach(t=>{const revealRadius=(difficulty==="easy"?2:difficulty==="normal"?1:0)*(me.effects.light>0?2:1);if(!t.found&&dist(me,t)<=revealRadius&&t.x>=camX&&t.y>=camY&&t.x<camX+cols&&t.y<camY+rows){ctx.font="25px sans-serif";ctx.fillText("💎",(t.x-camX)*tile+tile*.2,(t.y-camY)*tile+tile*.68);}});
   items.forEach(it=>{const revealRadius=(difficulty==="easy"?2:difficulty==="normal"?1:0)*(me.effects.light>0?2:1);if(!it.taken&&dist(me,it)<=revealRadius&&it.x>=camX&&it.y>=camY&&it.x<camX+cols&&it.y<camY+rows){ctx.font="23px sans-serif";ctx.fillText(({speed:"👟",hint:"🧭",light:"🔦"})[it.type],(it.x-camX)*tile+tile*.2,(it.y-camY)*tile+tile*.68);}});
   secret.forEach(s=>{if(!s.open&&((Math.abs(me.x-s.x)+Math.abs(me.y-s.y)<=2)||(Math.abs(me.x-s.ax)+Math.abs(me.y-s.ay)<=2))){const x=(s.x-camX)*tile,y=(s.y-camY)*tile;ctx.fillStyle="#facc15";ctx.beginPath();ctx.arc(x+tile/2,y+tile/2,tile*.18,0,Math.PI*2);ctx.fill();ctx.font="18px sans-serif";ctx.fillText("❔",x+tile*.28,y+tile*.67);}});
@@ -20621,7 +20618,7 @@ function advanceStep2Mode(){
   // Minimap: explored field only; player and CPU markers remain visible.
   const ms=220/N;mctx.clearRect(0,0,220,220);mctx.fillStyle="#020617";mctx.fillRect(0,0,220,220);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(me.explored.has(key(x,y))){mctx.fillStyle=grid[y][x]?"#94a3a0":"#d1d5db";mctx.fillRect(x*ms,y*ms,Math.ceil(ms),Math.ceil(ms));}
-  const miniReveal=difficulty==="easy"?2:difficulty==="normal"?1:0;treasures.forEach(t=>{if(!t.found&&dist(me,t)<=miniReveal*(me.effects.light>0?2:1)){mctx.fillStyle="#facc15";mctx.fillRect(t.x*ms,t.y*ms,Math.max(2,ms),Math.max(2,ms));}});if(dist(me,me.goal)<=2){mctx.fillStyle="#22c55e";mctx.fillRect(me.goal.x*ms,me.goal.y*ms,Math.max(3,ms),Math.max(3,ms));}secret.forEach(s=>{if(!s.open&&(dist(me,s)<=2||dist(me,{x:s.ax,y:s.ay})<=2)){mctx.fillStyle="#facc15";mctx.fillRect(s.x*ms,s.y*ms,Math.max(3,ms),Math.max(3,ms));}});
+  const miniReveal=difficulty==="easy"?2:difficulty==="normal"?1:0;treasures.forEach(t=>{if(!t.found&&dist(me,t)<=miniReveal*(me.effects.light>0?2:1)){mctx.fillStyle="#facc15";mctx.fillRect(t.x*ms,t.y*ms,Math.max(2,ms),Math.max(2,ms));}});mctx.fillStyle="#22c55e";mctx.fillRect(me.goal.x*ms,me.goal.y*ms,Math.max(4,ms),Math.max(4,ms));secret.forEach(s=>{if(!s.open&&(dist(me,s)<=2||dist(me,{x:s.ax,y:s.ay})<=2)){mctx.fillStyle="#facc15";mctx.fillRect(s.x*ms,s.y*ms,Math.max(3,ms),Math.max(3,ms));}});
   fighters.forEach(f=>{mctx.fillStyle=colors[f.id];mctx.beginPath();mctx.arc((f.x+.5)*ms,(f.y+.5)*ms,Math.max(3,ms*.35),0,Math.PI*2);mctx.fill();});
   if(me.effects.hint>0){mctx.strokeStyle="#22d3ee";mctx.lineWidth=2;mctx.beginPath();mctx.moveTo((me.x+.5)*ms,(me.y+.5)*ms);mctx.lineTo((me.goal.x+.5)*ms,(me.goal.y+.5)*ms);mctx.stroke();}
   if(me.effects.light>0){ctx.fillStyle="#fde68a";ctx.globalAlpha=.14;ctx.beginPath();ctx.arc((me.x-camX+.5)*tile,(me.y-camY+.5)*tile,tile*2.5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
@@ -20642,6 +20639,9 @@ function advanceStep2Mode(){
  document.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(["arrowleft","a"].includes(k))keys.delete("left");if(["arrowright","d"].includes(k))keys.delete("right");if(["arrowup","w"].includes(k))keys.delete("up");if(["arrowdown","s"].includes(k))keys.delete("down");});
  stage.querySelectorAll("[data-mgw4-dir]").forEach(b=>{const d=b.dataset.mgw4Dir;b.addEventListener("pointerdown",e=>{e.preventDefault();keys.add(d)});["pointerup","pointerleave","pointercancel"].forEach(t=>b.addEventListener(t,()=>keys.delete(d)));});
  document.addEventListener("visibilitychange",()=>{if(document.hidden)keys.clear();});
+ selectDifficulty("easy");
+})();
+);});
  selectDifficulty("easy");
 })();
 </script>

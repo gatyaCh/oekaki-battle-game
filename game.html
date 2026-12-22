@@ -20491,7 +20491,7 @@ function advanceStep2Mode(){
   const candidates=[];
   for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++)candidates.push({x,y});
   shuffle(candidates);
-  const obstacleCount=Math.floor(N*N*.075);
+  const obstacleCount=Math.floor(N*N*.12);
   for(let i=0;i<obstacleCount&&i<candidates.length;i++){
    const p=candidates[i];grid[p.y][p.x]=1;
    // A small number of rocks form short natural clusters, never long maze-like walls.
@@ -20596,7 +20596,7 @@ function advanceStep2Mode(){
   const s=nearSecret();$("mgw4Passage").disabled=!s||me.held.length<1;$("mgw4Passage").textContent=s?"🌀 秘密通路を開く（お宝1）":"🌀 近くに秘密通路なし";
  }
  function draw(){
-  const me=fighters[0];if(!me)return;const tile=difficulty==="easy"?72:difficulty==="normal"?60:48,cols=Math.floor(W/tile),rows=Math.floor(H/tile),camX=Math.max(0,Math.min(N-cols,me.x-Math.floor(cols/2))),camY=Math.max(0,Math.min(N-rows,me.y-Math.floor(rows/2)));
+  const me=fighters[0];if(!me)return;const tile=difficulty==="easy"?72:difficulty==="normal"?60:48,cols=Math.floor(W/tile),rows=Math.floor(H/tile),camX=Math.floor(Math.max(0,Math.min(Math.max(0,N-cols),me.x-Math.floor(cols/2)))),camY=Math.floor(Math.max(0,Math.min(Math.max(0,N-rows),me.y-Math.floor(rows/2))));
   ctx.clearRect(0,0,W,H);
   // Seamless grassy ground: no visible tile grid or square floor cells.
   const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#587b55");bg.addColorStop(.55,"#496c4b");bg.addColorStop(1,"#355b43");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
@@ -20632,7 +20632,7 @@ function advanceStep2Mode(){
  function stop(){running=false;if(raf)cancelAnimationFrame(raf);raf=0;keys.clear();}
  function close(){stop();stage.classList.remove("is-visible");plaza.classList.remove("hidden");$("mgw4Setup").style.display="block";$("mgw4Game").style.display="none";$("mgw4Result").style.display="none";}
  function open(){if(stage.parentElement!==document.body)document.body.appendChild(stage);plaza.classList.add("hidden");stage.classList.add("is-visible");$("mgw4Setup").style.display="block";$("mgw4Game").style.display="none";$("mgw4Result").style.display="none";}
- function selectDifficulty(d){difficulty=d;mini.style.width=d==="easy"?"250px":d==="normal"?"210px":"180px";stage.querySelectorAll("[data-mgw4-difficulty]").forEach(b=>b.classList.toggle("active",b.dataset.mgw4Difficulty===d));const s=settings[d];$("mgw4DifficultyInfo").textContent=({easy:"小さめの迷路",normal:"中くらいの迷路",hard:"大きな迷路"})[d]+"・制限時間"+Math.floor(s.time/60)+"分・アイテム"+s.items+"個";}
+ function selectDifficulty(d){difficulty=d;mini.style.width=d==="easy"?"250px":d==="normal"?"210px":"180px";stage.querySelectorAll("[data-mgw4-difficulty]").forEach(b=>b.classList.toggle("active",b.dataset.mgw4Difficulty===d));const s=settings[d];$("mgw4DifficultyInfo").textContent=({easy:"広く歩き回れる探索フィールド",normal:"障害物が増えた探索フィールド",hard:"広くて障害物の多い探索フィールド"})[d]+"・制限時間"+Math.floor(s.time/60)+"分・アイテム"+s.items+"個";}
  gate.addEventListener("click",open);gate.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
  stage.querySelectorAll("[data-mgw4-difficulty]").forEach(b=>b.addEventListener("click",()=>selectDifficulty(b.dataset.mgw4Difficulty)));
  $("mgw4Start").addEventListener("click",start);$("mgw4Exit").addEventListener("click",close);$("mgw4ToPlaza").addEventListener("click",close);$("mgw4Again").addEventListener("click",()=>{$("mgw4Result").style.display="none";$("mgw4Setup").style.display="block";});

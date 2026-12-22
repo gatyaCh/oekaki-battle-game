@@ -16994,8 +16994,8 @@ window.openStoryWorld4FromMove=function(){
 <div id="mgwStage2Prompt" role="dialog" aria-live="polite"><strong>🧩 ステージ2：スキン名前あてクイズ</strong><span>門の前に到着！5問のクイズに挑戦しよう。</span><button id="mgwStage2Enter" type="button">ステージ2を始める</button></div>
 <section id="mgwStage2Quiz" aria-label="ステージ2 スキン名前あてクイズ">
  <header class="mgw2-head"><strong>🧩 STAGE 2　スキン名前あて</strong><button class="mgw2-back" id="mgw2Exit" type="button">広場へ戻る</button></header>
- <div class="mgw2-hud"><span id="mgw2Question">第1問 / 5問</span><span id="mgw2Timer">残り 10.0秒</span><span id="mgw2Score">正解 0問</span></div>
- <div class="mgw2-card" id="mgw2Intro" style="display:none"><h2>📘 ステージ2の遊び方</h2><p>スキンの絵文字や画像を見て、正しい名前を4択から選ぼう！全5問、各問題は10秒間。早く答えても10秒が終わるまで次の問題には進まないよ。</p><p>CPU3体も同じ問題に挑戦し、選んだ答えが表示されるよ。毎試合、1体だけ特に頭の良いAIが選ばれる！</p><button class="mgw2-back" id="mgw2StartAfterIntro" type="button">クイズ開始！</button></div>\n <div class="mgw2-card" id="mgw2QuestionCard">
+ <div class="mgw2-hud"><span id="mgw2Question">第1問 / 5問</span><span id="mgw2Timer">残り 7.0秒</span><span id="mgw2Score">正解 0問</span></div>
+ <div class="mgw2-card" id="mgw2Intro" style="display:none"><h2>📘 ステージ2の遊び方</h2><p>スキンの絵文字や画像を見て、正しい名前を4択から選ぼう！全5問、各問題は7秒間。早く答えても7秒が終わるまで次の問題には進まないよ。</p><p>CPU3体も同じ問題に挑戦し、選んだ答えが表示されるよ。毎試合、1体だけ特に頭の良いAIが選ばれる！</p><button class="mgw2-back" id="mgw2StartAfterIntro" type="button">クイズ開始！</button></div>\n <div class="mgw2-card" id="mgw2QuestionCard">
   <h2>このスキンの名前は？</h2><div class="mgw2-emoji" id="mgw2Emoji">⚪️</div>
   <div class="mgw2-options" id="mgw2Options"></div><div class="mgw2-status" id="mgw2Status">正しい名前を4択から選ぼう！</div><div id="mgw2CpuChoices" style="display:grid;gap:6px;margin-top:12px;text-align:left"></div>
  </div>
@@ -17029,14 +17029,14 @@ window.openStoryWorld4FromMove=function(){
  function cpuDifficulty(){return ["弱い","普通","強い","超強い"][Math.floor(Math.random()*4)];}
  function cpuChance(level){return {"弱い":.30,"普通":.52,"強い":.73,"超強い":.90}[level];}
  function start(){stop();questions=shuffle(bank).slice(0,5);index=0;score=0;cpuScores=[0,0,0];cpuLevels=[cpuDifficulty(),cpuDifficulty(),cpuDifficulty()];smartCpu=Math.floor(Math.random()*3);$("mgw2Intro").style.display="none";$("mgw2Result").style.display="none";$("mgw2QuestionCard").style.display="block";active=true;showQuestion();}
- function renderCpuChoices(reveal=false){const box=$("mgw2CpuChoices");box.innerHTML="";["赤","黄","緑"].forEach((color,i)=>{const row=document.createElement("div");row.style.cssText="padding:7px 9px;border-radius:8px;background:#ffffff14;font-size:13px";const pick=cpuChoices[i];row.textContent="🤖 CPU"+(i+1)+"（"+color+"）"+(i===smartCpu?" ⭐頭脳AI":"")+"："+(pick?(reveal?"「"+pick.name+"」"+(pick.name===questions[index].name?" ✅":" ❌"):"「"+pick.name+"」を選択"):"考え中…");box.appendChild(row);});}
+ function renderCpuChoices(reveal=false){const box=$("mgw2CpuChoices");box.innerHTML="";["赤","黄","緑"].forEach((color,i)=>{const row=document.createElement("div");row.style.cssText="padding:7px 9px;border-radius:8px;background:#ffffff14;font-size:13px";const pick=cpuChoices[i];row.textContent="🤖 CPU"+(i+1)+"（"+color+"）"+""+"："+(pick?(reveal?"「"+pick.name+"」"+(pick.name===questions[index].name?" ✅":" ❌"):"「"+pick.name+"」を選択"):"考え中…");box.appendChild(row);});}
  function showQuestion(){
-  if(index>=5){finish();return;}answered=false;playerChoice=null;cpuChoices=[null,null,null];timeLeft=10;
-  $("mgw2Question").textContent="第"+(index+1)+"問 / 5問";$("mgw2Timer").textContent="残り 10.0秒";$("mgw2Score").textContent="正解 "+score+"問";
+  if(index>=5){finish();return;}answered=false;playerChoice=null;cpuChoices=[null,null,null];timeLeft=7;
+  $("mgw2Question").textContent="第"+(index+1)+"問 / 5問";$("mgw2Timer").textContent="残り 7.0秒";$("mgw2Score").textContent="正解 "+score+"問";
   const q=questions[index],choices=shuffle([q,...shuffle(bank.filter(x=>x.name!==q.name)).slice(0,3)]),visual=$("mgw2Emoji");
   visual.innerHTML="";if(q.image){const img=document.createElement("img");img.src=q.image;img.alt="クイズ対象のスキン";img.style.cssText="width:clamp(100px,22vw,150px);height:clamp(100px,22vw,150px);object-fit:contain;border-radius:16px;background:#ffffff18;padding:8px";visual.appendChild(img);}else visual.textContent=q.icon;
-  $("mgw2Status").textContent="答えを選んでね。10秒後に正解発表！";const box=$("mgw2Options");box.innerHTML="";
-  choices.forEach(c=>{const btn=document.createElement("button");btn.type="button";btn.textContent=c.name;btn.addEventListener("click",()=>{if(!active||answered||playerChoice!==null)return;playerChoice=c.name;btn.style.borderColor="#facc15";btn.style.background="#66521c";$("mgw2Status").textContent="回答を受け付けたよ！10秒終了まで待とう。";});box.appendChild(btn);});
+  $("mgw2Status").textContent="答えを選んでね。7秒後に正解発表！";const box=$("mgw2Options");box.innerHTML="";
+  choices.forEach(c=>{const btn=document.createElement("button");btn.type="button";btn.textContent=c.name;btn.addEventListener("click",()=>{if(!active||answered||playerChoice!==null)return;playerChoice=c.name;btn.style.borderColor="#facc15";btn.style.background="#66521c";$("mgw2Status").textContent="回答を受け付けたよ！7秒終了まで待とう。";});box.appendChild(btn);});
   cpuLevels.forEach((level,i)=>{const delay=500+Math.random()*6500;cpuTimers.push(setTimeout(()=>{if(!active||answered)return;let picked;if(i===smartCpu)picked=Math.random()<.97?q:choices[Math.floor(Math.random()*choices.length)];else picked=Math.random()<cpuChance(level)?q:choices.filter(c=>c.name!==q.name)[Math.floor(Math.random()*3)];cpuChoices[i]=picked;renderCpuChoices();},delay));});
   if(timer)clearInterval(timer);timer=setInterval(()=>{if(!active||answered)return;timeLeft=Math.max(0,timeLeft-.1);$("mgw2Timer").textContent="残り "+timeLeft.toFixed(1)+"秒";if(timeLeft<=0)resolve(q);},100);renderCpuChoices();
  }

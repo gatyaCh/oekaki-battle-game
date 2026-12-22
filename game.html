@@ -20531,7 +20531,7 @@ function advanceStep2Mode(){
   remaining=Math.max(0,remaining-dt);if(remaining<=0){finishGame();return;}
   fighters.forEach(f=>{Object.keys(f.effects).forEach(k=>f.effects[k]=Math.max(0,f.effects[k]-dt));if(f.id===0){if(!f.done)moveActor(f,dt,true);}else if(!f.done){moveActor(f,dt,false);if(f.held.length>0&&Math.random()<dt*.035){const s=nearSecretFor(f);if(s)openPassage(f,s);}}});
   if(fighters.every(f=>f.done))finishGame();$("mgw4Skip").style.display=(fighters[0].done&&fighters.some(f=>f.id!==0&&!f.done))?"inline-block":"none";
-  const me=fighters[0],pos=finishOrder.indexOf(0);$("mgw4Time").textContent="⏱️ "+formatTime(remaining);$("mgw4Held").textContent="💎 お宝 "+me.held.length+"/5";$("mgw4Rank").textContent="🏁 "+(pos>=0?(pos+1)+"位":(rankActors().findIndex(f=>f.id===0)+1)+"位");$("mgw4Effects").textContent="効果："+Object.entries(me.effects).filter(e=>e[1]>0).map(e=>({speed:"👟"+Math.ceil(e[1])+"秒",hint:"🧭"+Math.ceil(e[1])+"秒",light:"🔦"+Math.ceil(e[1])+"秒"}[e[0]])).join(" ")||"なし");
+  const me=fighters[0],pos=finishOrder.indexOf(0);$("mgw4Time").textContent="⏱️ "+formatTime(remaining);$("mgw4Held").textContent="💎 お宝 "+me.held.length+"/5";$("mgw4Rank").textContent="🏁 "+(pos>=0?(pos+1)+"位":(rankActors().findIndex(f=>f.id===0)+1)+"位");$("mgw4Effects").textContent="効果："+Object.entries(me.effects).filter(e=>e[1]>0).map(e=>({speed:"👟"+Math.ceil(e[1])+"秒",hint:"🧭"+Math.ceil(e[1])+"秒",light:"🔦"+Math.ceil(e[1])+"秒"}[e[0]])).join(" ")||"なし";
   const s=nearSecret();$("mgw4Passage").disabled=!s||me.held.length<1;$("mgw4Passage").textContent=s?"🌀 秘密通路を開く（お宝1）":"🌀 近くに秘密通路なし";
  }
  function draw(){

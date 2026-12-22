@@ -20532,7 +20532,7 @@ function advanceStep2Mode(){
   let speed=3.0*(f.effects.speed>0?1.65:1),step=speed*dt;f.progress=(f.progress||0)+step;
   if(f.progress<1)return;f.progress=0;
   let next=null;
-  if(manual){let dx=(keys.has("right")||keys.has("d")?1:0)-(keys.has("left")||keys.has("a")?1:0),dy=(keys.has("down")||keys.has("s")?1:0)-(keys.has("up")||keys.has("w")?1:0);if(dx||dy){const nx=f.x+dx,ny=f.y+dy;if(open(nx,ny)||secret.some(s=>s.open&&((s.x===f.x&&s.y===f.y&&s.ax===nx&&s.ay===ny)||(s.ax===f.x&&s.ay===f.y&&s.x===nx&&s.y===ny))))next={x:nx,y:ny};}}
+  if(manual){let dx=(keys.has("right")||keys.has("d")?1:0)-(keys.has("left")||keys.has("a")?1:0),dy=(keys.has("down")||keys.has("s")?1:0)-(keys.has("up")||keys.has("w")?1:0);if(dx||dy){const nx=f.x+dx,ny=f.y+dy;if(isOpen(nx,ny)||secret.some(s=>s.open&&((s.x===f.x&&s.y===f.y&&s.ax===nx&&s.ay===ny)||(s.ax===f.x&&s.ay===f.y&&s.x===nx&&s.y===ny))))next={x:nx,y:ny};}}
   else{
    f.think-=dt;if(f.think<=0||!f.path.length){f.think=rand(1,3);const treasureChance=difficulty==="easy"?.3:difficulty==="normal"?.55:.8;const t=(f.held.length<5&&Math.random()<treasureChance)?nearestTreasure(f):null;f.target=t||f.goal;f.path=bfs(f,f.target);if(f.path.length<2)f.path=bfs(f,f.goal);}
    if(f.path.length>1){f.path.shift();next=f.path[0];}

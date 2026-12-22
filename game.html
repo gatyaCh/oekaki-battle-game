@@ -13049,11 +13049,22 @@ body.mobile-mode #battlePickupNotice {
     window.gameSavePaused=false;refreshPauseButton();
     showOverlay("💾 セーブ記録",'<p>保存した記録を選んでね。</p>',false);renderRecords();
   }
+  let miniAdminPauseButton=document.getElementById("gameSaveMiniAdminPauseButton");
+  if(!miniAdminPauseButton){
+    miniAdminPauseButton=document.createElement("button");
+    miniAdminPauseButton.id="gameSaveMiniAdminPauseButton";
+    miniAdminPauseButton.type="button";
+    miniAdminPauseButton.textContent="👑 ミニADMIN ABUSE";
+    miniAdminPauseButton.style.cssText="position:fixed;left:50%;top:5vh;transform:translateX(-50%);z-index:2147483646;display:none;width:min(560px,90vw);padding:10px 18px;border:3px solid #6b7280;border-radius:12px;background:#e5e7eb;color:#374151;font-weight:900;font-size:clamp(14px,2vw,18px);line-height:1.35;text-shadow:none;box-shadow:0 3px 10px #0005;cursor:pointer";
+    document.body.appendChild(miniAdminPauseButton);
+    miniAdminPauseButton.addEventListener("click",()=>{const campusAdmin=document.getElementById("adminAbuseOpenBtn");if(campusAdmin&&!campusAdmin.disabled)campusAdmin.click();});
+  }
   function showPauseMenu(){
     window.gameSavePaused=true;pauseBtn.style.display="none";
     const codeBtn=document.getElementById("gameSpecialCodePauseBtn");if(codeBtn)codeBtn.style.display="none";
-    showOverlay("⏸️ ポーズ中",'<p>ゲームは一時停止中です。</p><button type="button" id="gameSaveMiniAdminAbuseBtn" style="display:block;width:min(560px,95%);margin:10px auto 14px;padding:9px 14px;border:3px solid #6b7280;border-radius:12px;background:#e5e7eb;color:#374151;font-weight:900;font-size:clamp(14px,2vw,18px);line-height:1.35;text-shadow:none;box-shadow:0 3px 10px #0003">👑 ADMIN ABUSE</button><div class="game-save-actions"><button id="gameSaveResumeBtn">▶️ ゲームに戻る</button><button id="gameSaveOpenInventoryBtn">🗄️ アイテム保管庫</button><button id="gameSaveOpenFusionBtn">⚗️ ヒューズスキンマシン</button><button id="gameSaveOpenSpecialCodeBtn">🤫 スペシャルコード</button><button id="gameSaveStartSaveBtn">💾 セーブする</button><button id="gameSaveRetireBtn">🏳️ リタイアする</button></div>',true);
-     const miniAdmin=document.getElementById("gameSaveMiniAdminAbuseBtn"),campusAdmin=document.getElementById("adminAbuseOpenBtn");if(miniAdmin&&campusAdmin){miniAdmin.textContent=campusAdmin.textContent;miniAdmin.disabled=campusAdmin.disabled;miniAdmin.style.opacity=campusAdmin.disabled?".55":"1";miniAdmin.style.cursor=campusAdmin.disabled?"not-allowed":"pointer";miniAdmin.addEventListener("click",()=>{if(!campusAdmin.disabled)campusAdmin.click();});}
+    const campusAdmin=document.getElementById("adminAbuseOpenBtn");
+    if(miniAdminPauseButton){miniAdminPauseButton.textContent=campusAdmin?campusAdmin.textContent:"👑 ミニADMIN ABUSE";miniAdminPauseButton.disabled=!!(campusAdmin&&campusAdmin.disabled);miniAdminPauseButton.style.opacity=miniAdminPauseButton.disabled?".55":"1";miniAdminPauseButton.style.cursor=miniAdminPauseButton.disabled?"not-allowed":"pointer";miniAdminPauseButton.style.display="block";}
+    showOverlay("⏸️ ポーズ中",'<p>ゲームは一時停止中です。</p><div class="game-save-actions"><button id="gameSaveResumeBtn">▶️ ゲームに戻る</button><button id="gameSaveOpenInventoryBtn">🗄️ アイテム保管庫</button><button id="gameSaveOpenFusionBtn">⚗️ ヒューズスキンマシン</button><button id="gameSaveOpenSpecialCodeBtn">🤫 スペシャルコード</button><button id="gameSaveStartSaveBtn">💾 セーブする</button><button id="gameSaveRetireBtn">🏳️ リタイアする</button></div>',true);
   }
   window.returnToBattlePauseMenu=function(){if(window.gameSavePaused)showPauseMenu();};
   window.openBattleSpecialCodeFromPause=function(){
@@ -13096,7 +13107,7 @@ body.mobile-mode #battlePickupNotice {
   pauseBtn.addEventListener("click",()=>{if(!isBattleActive())return;keys={};charging=false;window.gameSavePaused=true;showPauseMenu();});
   body.addEventListener("click",e=>{
     const t=e.target.closest("button");if(!t)return;
-    if(t.id==="gameSaveResumeBtn"){overlay.classList.add("hidden");window.gameSavePaused=false;keys={};charging=false;refreshPauseButton();return;}
+    if(t.id==="gameSaveResumeBtn"){overlay.classList.add("hidden");if(miniAdminPauseButton)miniAdminPauseButton.style.display="none";window.gameSavePaused=false;keys={};charging=false;refreshPauseButton();return;}
     if(t.id==="gameSaveRetireBtn"){
       // リタイアも通常の結果処理を通し、その時点の戦績・報酬を確定する。
       overlay.classList.add("hidden");window.gameSavePaused=false;keys={};charging=false;

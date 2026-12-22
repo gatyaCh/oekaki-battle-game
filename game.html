@@ -13389,6 +13389,7 @@ body.mobile-mode #battlePickupNotice {
       storageBtn.style.pointerEvents=visible?"auto":"none";
     }
     if(specialCodePauseBtn){specialCodePauseBtn.style.display=visible&&inventoryClosed&&saveClosed?"flex":"none";specialCodePauseBtn.style.pointerEvents=visible?"auto":"none";}
+    if(savePause){savePause.style.display=visible&&inventoryClosed&&saveClosed?"block":"none";savePause.style.pointerEvents=visible&&inventoryClosed&&saveClosed?"auto":"none";savePause.style.zIndex="999900";}
   };
   setInterval(styleRefresh,300);
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!overlay.classList.contains("hidden")){e.preventDefault();startCountdown();}});
@@ -18301,9 +18302,8 @@ function step2Move(obj,dx,dy,r){
 }
 function keepPlayerOutsideEnemyAttackRanges(oldX,oldY){
   const inStep2=typeof step2Mode!=="undefined"&&step2Mode.active;
-  // 魔法の杖を装備中は、敵の攻撃が届く距離より内側へプレイヤーが進めない。
-  // STEP 2では従来どおりステージごとの専用範囲を使用する。
-  if(!inStep2&&weapon!=="🪄")return true;
+  // 通常マップでは敵との距離による移動制限を行わない。STEP 2専用の安全距離だけを維持する。
+  if(!inStep2)return true;
   const cfg=inStep2?step2Mode.stages[step2Mode.index-1]:null;
   let units=[];
   if(enemy&&enemy.hp>0){

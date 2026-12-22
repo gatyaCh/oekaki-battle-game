@@ -20336,13 +20336,13 @@ function advanceStep2Mode(){
  function move(f,dx,dy,dt){const len=Math.hypot(dx,dy)||1,step=(f.id===0?255:rand(155,205))*dt/len;let nx=clamp(f.x+dx/len*step,28,W-28),ny=clamp(f.y+dy/len*step,28,H-28);if(!collides(nx,ny,19)){f.x=nx;f.y=ny;}else{if(!collides(nx,f.y,19))f.x=nx;if(!collides(f.x,ny,19))f.y=ny;}}
  function hit(target,amount,attacker){if(!target.alive||target.invuln>0)return;target.hp-=amount;if(attacker)attacker.damage+=amount;if(target.hp<=0){target.hp=0;target.alive=false;target.respawn=5;if(target.id===0&&deathOverlay){deathOverlay.style.display="flex";$("mgw3DeathCount").textContent="復活まで 5 秒";}if(attacker&&attacker!==target)attacker.kills++;}}
  function attack(f){
-  if(!f.alive||f.cool>0)return;
+  if(!f.alive||f.cool>0||f.car>0)return;
   f.cool=f.weapon==="sword"?.48:f.weapon==="star"?1:0;
   if(f.weapon==="sword"){
    const range=82;fighters.forEach(t=>{if(t!==f&&t.alive&&dist(f,t)<range+17){const a=Math.atan2(t.y-f.y,t.x-f.x),diff=Math.abs(Math.atan2(Math.sin(a-f.angle),Math.cos(a-f.angle)));if(diff<.9)hit(t,18,f);}});
   }else if(f.weapon==="star"){
    for(let i=0;i<10;i++){const a=rand(0,Math.PI*2),speed=rand(390,520);shots.push({x:f.x,y:f.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,owner:f.id,life:1.15,damage:5});}
-  }else{f.car=5;f.carHits=new Set();f.carTurn=0;}
+  }else{f.car=5;f.cool=99;f.carHits=new Set();f.carTurn=0;}
  }
  function spawnHeal(){const p=spawnPoint();heal={x:p.x,y:p.y};}
  function update(dt){

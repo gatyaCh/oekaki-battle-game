@@ -20649,3 +20649,28 @@ function advanceStep2Mode(){
  selectDifficulty("easy");
 })();
 </script>
+
+<script id="mgw-stage4-gate-delegated-open-fix">
+(function(){
+  function openMazeGate(e){
+    const gate=e.target&&e.target.closest?e.target.closest("#mgwStage4Gate"):null;
+    if(!gate)return;
+    const plaza=document.getElementById("miniGameWorldPlaza");
+    const stage=document.getElementById("mgwStage4Maze");
+    if(!plaza||!stage)return;
+    e.preventDefault();
+    e.stopPropagation();
+    if(stage.parentElement!==document.body)document.body.appendChild(stage);
+    plaza.classList.add("hidden");
+    stage.classList.add("is-visible");
+    const setup=document.getElementById("mgw4Setup");
+    const game=document.getElementById("mgw4Game");
+    const result=document.getElementById("mgw4Result");
+    if(setup)setup.style.display="block";
+    if(game)game.style.display="none";
+    if(result)result.style.display="none";
+  }
+  document.addEventListener("click",openMazeGate,true);
+  document.addEventListener("pointerup",openMazeGate,true);
+})();
+</script>

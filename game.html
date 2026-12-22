@@ -20407,14 +20407,14 @@ function advanceStep2Mode(){
 #mgwStage4Maze .mgw4-difficulties{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px}
 #mgwStage4Maze .mgw4-difficulties button.active{background:#a16207;border:2px solid #fde68a}
 #mgwStage4Maze .mgw4-hud{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;width:min(1100px,98vw);padding:8px;margin:5px 0;background:#0b2036;border-radius:9px;font-weight:900}
-#mgwStage4Maze .mgw4-stage{position:relative;width:min(100%,1000px);margin:0 auto}
+#mgwStage4Maze .mgw4-stage{position:relative;width:min(1280px,98vw);margin:0 auto}
 #mgwStage4Maze canvas{display:block;width:100%;height:auto;aspect-ratio:5/3;border:2px solid #bae6fd;border-radius:10px;background:#172b3b;touch-action:none}
-#mgwStage4Maze #mgw4Mini{position:absolute;right:10px;top:10px;width:clamp(110px,18vw,190px);aspect-ratio:1;border:2px solid #fef3c7;border-radius:8px;background:#020617eF}
+#mgwStage4Maze #mgw4Mini{position:absolute;right:14px;top:14px;width:clamp(170px,20vw,250px);aspect-ratio:1;border:3px solid #fef3c7;border-radius:10px;background:#020617ef;box-shadow:0 4px 18px #0009}
 #mgwStage4Maze .mgw4-controls{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:8px}
 #mgwStage4Maze .mgw4-controls button{min-width:48px;touch-action:none}
 #mgwStage4Maze .mgw4-result-list{max-width:620px;margin:12px auto;text-align:left}
 #mgwStage4Maze .mgw4-result-list div{padding:9px;margin:5px 0;border-radius:8px;background:#ffffff16}
-@media(max-width:560px){#mgwStage4Maze{padding:5px}#mgwStage4Maze .mgw4-panel{padding:8px}#mgwStage4Maze .mgw4-hud{font-size:12px}#mgwStage4Maze #mgw4Mini{width:112px;right:5px;top:5px}}
+@media(max-width:560px){#mgwStage4Maze{padding:5px}#mgwStage4Maze .mgw4-panel{padding:8px}#mgwStage4Maze .mgw4-hud{font-size:12px}#mgwStage4Maze #mgw4Mini{width:clamp(145px,38vw,190px);right:7px;top:7px}}
 </style>
 <section id="mgwStage4Maze" aria-label="ステージ4 迷路脱出とお宝探し">
  <div class="mgw4-top"><strong>🌀 MINI GAME 04 / 迷路脱出・お宝探し</strong><button id="mgw4Exit" type="button">広場へ戻る</button></div>
@@ -20428,7 +20428,7 @@ function advanceStep2Mode(){
  </div>
  <div id="mgw4Game" style="display:none;width:100%;flex-direction:column;align-items:center">
   <div class="mgw4-hud"><span id="mgw4Time">⏱️ 5:00</span><span id="mgw4Rank">🏁 1位</span><span id="mgw4Held">💎 お宝 0/5</span><span id="mgw4Effects">効果：なし</span><button id="mgw4Skip" type="button" style="display:none">CPUの結果をスキップ</button></div>
-  <div class="mgw4-stage"><canvas id="mgw4Canvas" width="1000" height="600" aria-label="迷路ゲーム画面"></canvas><canvas id="mgw4Mini" width="220" height="220" aria-label="探索済みエリアのミニマップ"></canvas></div>
+  <div class="mgw4-stage"><canvas id="mgw4Canvas" width="1200" height="720" aria-label="迷路ゲーム画面"></canvas><canvas id="mgw4Mini" width="220" height="220" aria-label="探索済みエリアのミニマップ"></canvas></div>
   <div class="mgw4-controls"><button type="button" data-mgw4-dir="left">◀</button><button type="button" data-mgw4-dir="up">▲</button><button type="button" data-mgw4-dir="down">▼</button><button type="button" data-mgw4-dir="right">▶</button><button id="mgw4Passage" type="button" disabled>🌀 秘密通路を開く（お宝1）</button></div>
   <p id="mgw4Status" style="min-height:24px;color:#fde68a;font-weight:900;text-align:center"></p>
  </div>
@@ -20463,7 +20463,7 @@ function advanceStep2Mode(){
  }
  function pickDistinct(pool,count,used){const out=[];for(const p of shuffle(pool.slice()))if(out.length<count&&!used.has(key(p.x,p.y))){out.push({...p});used.add(key(p.x,p.y));}return out;}
  function edgeWalls(){
-  const out=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(open(x,y)){for(let d=1;d<=2;d+=1){const nx=x+1,ny=y;if(inside(nx,ny)&&grid[y][nx]===1&&isOpen(nx+1,ny))out.push({x,y,nx,ny,ax:nx+1,ay:ny});}}
+  const out=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(isOpen(x,y)){for(let d=1;d<=2;d+=1){const nx=x+1,ny=y;if(inside(nx,ny)&&grid[y][nx]===1&&isOpen(nx+1,ny))out.push({x,y,nx,ny,ax:nx+1,ay:ny});}}
   return out;
  }
  function makeSecrets(){
@@ -20535,7 +20535,7 @@ function advanceStep2Mode(){
   const s=nearSecret();$("mgw4Passage").disabled=!s||me.held.length<1;$("mgw4Passage").textContent=s?"🌀 秘密通路を開く（お宝1）":"🌀 近くに秘密通路なし";
  }
  function draw(){
-  const me=fighters[0];if(!me)return;const tile=30,cols=Math.floor(W/tile),rows=Math.floor(H/tile),camX=Math.max(0,Math.min(N-cols,me.x-Math.floor(cols/2))),camY=Math.max(0,Math.min(N-rows,me.y-Math.floor(rows/2)));
+  const me=fighters[0];if(!me)return;const tile=difficulty==="easy"?72:difficulty==="normal"?60:48,cols=Math.floor(W/tile),rows=Math.floor(H/tile),camX=Math.max(0,Math.min(N-cols,me.x-Math.floor(cols/2))),camY=Math.max(0,Math.min(N-rows,me.y-Math.floor(rows/2)));
   ctx.clearRect(0,0,W,H);ctx.fillStyle="#081827";ctx.fillRect(0,0,W,H);
   for(let y=camY;y<Math.min(N,camY+rows);y++)for(let x=camX;x<Math.min(N,camX+cols);x++){const sx=(x-camX)*tile,sy=(y-camY)*tile;ctx.fillStyle=grid[y][x]?"#34495e":"#b7c8b5";ctx.fillRect(sx,sy,tile-1,tile-1);if(!grid[y][x]){ctx.fillStyle="#879c87";ctx.fillRect(sx+3,sy+3,tile-6,tile-6);}}
   const gx=me.goal.x-camX,gy=me.goal.y-camY;if(gx>=0&&gy>=0&&gx<cols&&gy<rows&&dist(me,me.goal)<=2){ctx.font="24px sans-serif";ctx.fillText("🏁",gx*tile+2,gy*tile+25);}
@@ -20558,7 +20558,7 @@ function advanceStep2Mode(){
  function stop(){running=false;if(raf)cancelAnimationFrame(raf);raf=0;keys.clear();}
  function close(){stop();stage.classList.remove("is-visible");plaza.classList.remove("hidden");$("mgw4Setup").style.display="block";$("mgw4Game").style.display="none";$("mgw4Result").style.display="none";}
  function open(){if(stage.parentElement!==document.body)document.body.appendChild(stage);plaza.classList.add("hidden");stage.classList.add("is-visible");$("mgw4Setup").style.display="block";$("mgw4Game").style.display="none";$("mgw4Result").style.display="none";}
- function selectDifficulty(d){difficulty=d;mini.style.width=d==="easy"?"190px":d==="normal"?"150px":"112px";stage.querySelectorAll("[data-mgw4-difficulty]").forEach(b=>b.classList.toggle("active",b.dataset.mgw4Difficulty===d));const s=settings[d];$("mgw4DifficultyInfo").textContent=({easy:"小さめの迷路",normal:"中くらいの迷路",hard:"大きな迷路"})[d]+"・制限時間"+Math.floor(s.time/60)+"分・アイテム"+s.items+"個";}
+ function selectDifficulty(d){difficulty=d;mini.style.width=d==="easy"?"250px":d==="normal"?"210px":"180px";stage.querySelectorAll("[data-mgw4-difficulty]").forEach(b=>b.classList.toggle("active",b.dataset.mgw4Difficulty===d));const s=settings[d];$("mgw4DifficultyInfo").textContent=({easy:"小さめの迷路",normal:"中くらいの迷路",hard:"大きな迷路"})[d]+"・制限時間"+Math.floor(s.time/60)+"分・アイテム"+s.items+"個";}
  gate.addEventListener("click",open);gate.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
  stage.querySelectorAll("[data-mgw4-difficulty]").forEach(b=>b.addEventListener("click",()=>selectDifficulty(b.dataset.mgw4Difficulty)));
  $("mgw4Start").addEventListener("click",start);$("mgw4Exit").addEventListener("click",close);$("mgw4ToPlaza").addEventListener("click",close);$("mgw4Again").addEventListener("click",()=>{$("mgw4Result").style.display="none";$("mgw4Setup").style.display="block";});

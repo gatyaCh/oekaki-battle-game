@@ -20671,3 +20671,32 @@ function advanceStep2Mode(){
   document.addEventListener("pointerup",openMazeGate,true);
 })();
 </script>
+
+<style id="mgw-stage4-controls-interaction-hotfix">
+#mgwStage4Maze{z-index:2147483647!important;pointer-events:auto!important;isolation:isolate}
+#mgwStage4Maze *{pointer-events:auto}
+#mgwStage4Maze button{position:relative;z-index:2;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
+#mgwStage4Maze button:disabled{pointer-events:none!important}
+</style>
+<script id="mgw-stage4-controls-delegated-fallback">
+(function(){
+ document.addEventListener("click",function(e){
+  const b=e.target&&e.target.closest?e.target.closest("#mgwStage4Maze button"):null;
+  if(!b)return;
+  const id=b.id;
+  const stage=document.getElementById("mgwStage4Maze");
+  if(!stage||!stage.classList.contains("is-visible"))return;
+  if(b.dataset.mgw4Difficulty){
+   stage.querySelectorAll("[data-mgw4-difficulty]").forEach(x=>x.classList.toggle("active",x===b));
+   const info=document.getElementById("mgw4DifficultyInfo");
+   const d=b.dataset.mgw4Difficulty;
+   if(info)info.textContent=({easy:"小さめ・障害物少なめで探索しやすい・制限時間5分・アイテム12個",normal:"広め・障害物と分岐が増える・制限時間4分・アイテム8個",hard:"最大サイズ・障害物が多く道選びが難しい・制限時間3分・アイテム5個"})[d];
+   return;
+  }
+  if(id==="mgw4Start"){
+   const original=window.__mgw4StartFallback;
+   if(typeof original==="function")original();
+  }
+ },true);
+})();
+</script>

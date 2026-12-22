@@ -16992,7 +16992,7 @@ window.openStoryWorld4FromMove=function(){
 (()=> {
  "use strict";
  const TIMES=[[4,0],[8,30],[13,20],[16,0],[19,0],[23,0]];
- const DURATION=5*60*1000, KEY="miniAdminAbuseDrawV3";
+ const DURATION=5*60*1000, KEY="miniAdminAbuseDrawV4";
  const rewards=[
   {key:"diamond3",icon:"💎×3",label:"💎×3",give:()=>window.addMADiamonds?.(3)},
   {key:"gold1000",icon:"💰1000",label:"ゴールド1000",give:()=>window.addCampusGold?.(1000)},
@@ -17022,7 +17022,7 @@ window.openStoryWorld4FromMove=function(){
   if(saved&&saved.start===start&&saved.rewardKey&&saved.effectKey&&Number.isFinite(saved.rewardAt)&&Array.isArray(saved.boosts))return saved;
   const reward=rewards[Math.floor(Math.random()*rewards.length)],effect=effects[Math.floor(Math.random()*effects.length)];
   const selected=boosts.filter(()=>Math.random()<.20).map(x=>x.key);
-  const data={start,rewardKey:reward.key,effectKey:effect.key,boosts:selected,rewardAt:start+Math.floor((20+Math.random()*260)*1000),paid:false};
+  const data={start,rewardKey:reward.key,effectKey:effect.key,boosts:selected,rewardAt:0,joined:false,paid:false};
   try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
   return data;
  }
@@ -17033,8 +17033,11 @@ window.openStoryWorld4FromMove=function(){
   if(!el){el=document.createElement("div");el.id="miniAdminRewardToast";el.style.cssText="position:fixed;top:16%;left:50%;transform:translateX(-50%);z-index:2147483646;padding:13px 20px;border:2px solid #facc15;border-radius:14px;background:#0f172a;color:#fff;font-size:clamp(15px,2.5vw,22px);font-weight:900;text-align:center;box-shadow:0 8px 30px #0009;max-width:92vw;";document.body.appendChild(el);}
   el.textContent=reward.label+"をミニADMIN ABUSEでゲットしました！";el.style.display="block";clearTimeout(window.miniAdminRewardToastTimer);window.miniAdminRewardToastTimer=setTimeout(()=>{el.style.display="none"},6500);
  }
- function deliver(data){
-  if(!data||data.paid||Date.now()<data.rewardAt)return;
+ function isPlayingNormalMap(){return typeof currentScreen!=="undefined"&&currentScreen==="game";}
+ function enrollAndDeliver(data,end,now){
+  if(!data||!isPlayingNormalMap())return;
+  if(!data.joined){const remaining=Math.max(0,end-now);if(remaining<=0)return;data.joined=true;data.rewardAt=now+Math.floor(Math.random()*remaining);try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+  if(data.paid||now<data.rewardAt)return;
   rewardByKey(data.rewardKey).give();data.paid=true;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
   notifyReward(rewardByKey(data.rewardKey));
  }
@@ -17075,7 +17078,7 @@ window.openStoryWorld4FromMove=function(){
    rewardEl.textContent=reward.icon;effectEl.textContent=effect.icon;rewardEl.title=reward.label;
    effectEl.title=({gift5:"毎ステージ🎁を5個召喚",satellite2:"毎ステージ🛰️ボックスを2個召喚",invincible30:"毎ステージ無敵30秒",combo:"毎ステージ🎁3個＋🛰️2個を召喚"})[effect.key];
    rewardEl.style.fontSize="clamp(16px,2vw,25px)";effectEl.style.fontSize="clamp(16px,2vw,25px)";
-   if(!current)setBoosts(data,false);deliver(data);
+   if(!current)setBoosts(data,false);if(current)enrollAndDeliver(data,current.end,now);
   }else{
    timer.textContent="次回まで --:--:--";rewardEl.textContent="？";effectEl.textContent="？";setBoosts(null,false);
   }

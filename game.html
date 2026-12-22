@@ -13052,12 +13052,21 @@ body.mobile-mode #battlePickupNotice {
   const miniAdminPanel=document.getElementById("miniAdminPanel");
   const miniAdminOriginalParent=miniAdminPanel?miniAdminPanel.parentNode:null;
   const miniAdminOriginalNext=miniAdminPanel?miniAdminPanel.nextSibling:null;
+  let miniAdminPauseTitle=document.getElementById("gameSaveMiniAdminPauseTitle");
+  if(!miniAdminPauseTitle){
+    miniAdminPauseTitle=document.createElement("div");
+    miniAdminPauseTitle.id="gameSaveMiniAdminPauseTitle";
+    miniAdminPauseTitle.textContent="👑 ミニADMIN ABUSE";
+    miniAdminPauseTitle.style.cssText="position:fixed;left:50%;top:1vh;transform:translateX(-50%);z-index:2147483647;display:none;width:min(560px,90vw);box-sizing:border-box;text-align:center;padding:7px 12px;border:2px solid #facc15;border-radius:10px;background:#172033;color:#fff;font-size:clamp(16px,2.2vw,21px);font-weight:900;box-shadow:0 3px 12px #0008";
+    document.body.appendChild(miniAdminPauseTitle);
+  }
   function showMiniAdminPanelAbovePause(){
     if(!miniAdminPanel)return;
     if(miniAdminPanel.parentNode!==document.body)document.body.appendChild(miniAdminPanel);
+    if(miniAdminPauseTitle)miniAdminPauseTitle.style.display="block";
     miniAdminPanel.style.setProperty("position","fixed","important");
     miniAdminPanel.style.setProperty("left","50%","important");
-    miniAdminPanel.style.setProperty("top","3vh","important");
+    miniAdminPanel.style.setProperty("top","5vh","important");
     miniAdminPanel.style.setProperty("transform","translateX(-50%)","important");
     miniAdminPanel.style.setProperty("z-index","2147483646","important");
     miniAdminPanel.style.setProperty("display","grid","important");
@@ -13070,6 +13079,7 @@ body.mobile-mode #battlePickupNotice {
     miniAdminPanel.style.setProperty("box-shadow","0 5px 22px #0009","important");
   }
   function restoreMiniAdminPanel(){
+    if(miniAdminPauseTitle)miniAdminPauseTitle.style.display="none";
     if(!miniAdminPanel||!miniAdminOriginalParent)return;
     if(miniAdminOriginalNext&&miniAdminOriginalNext.parentNode===miniAdminOriginalParent)miniAdminOriginalParent.insertBefore(miniAdminPanel,miniAdminOriginalNext);
     else miniAdminOriginalParent.appendChild(miniAdminPanel);

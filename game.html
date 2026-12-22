@@ -5166,7 +5166,7 @@ body {
       <div class="mgw-gate mgw-gate-open" data-mgw-gate="1" id="mgwStage1Gate" role="button" tabindex="0" aria-label="障害物レースを開始"><b>障害物レース</b><small>MINI GAME 01</small><em>✨ 解放中・クリックして挑戦</em></div>
       <div class="mgw-gate mgw-gate-open" data-mgw-gate="2" id="mgwStage2Gate" role="button" tabindex="0" aria-label="スキン名前あてクイズを開始"><b>スキン名前あて</b><small>MINI GAME 02</small><em>✨ 解放中・クリックして挑戦</em></div>
       <div class="mgw-gate mgw-gate-open" data-mgw-gate="3" id="mgwStage3Gate" role="button" tabindex="0" aria-label="乱闘バトルを開始"><b>乱闘バトル</b><small>MINI GAME 03</small><em>✨ 解放中・クリックして挑戦</em></div>
-      <div class="mgw-gate mgw-gate-locked" data-mgw-gate="4" aria-label="チキンレース・未解放"><b>チキンレース</b><small>MINI GAME 04</small><em>未解放</em></div>
+      <div class="mgw-gate mgw-gate-open" data-mgw-gate="4" id="mgwStage4Gate" role="button" tabindex="0" aria-label="迷路脱出・お宝探しを開始"><b>迷路脱出・お宝探し</b><small>MINI GAME 04</small><em>✨ 解放中・クリックして挑戦</em></div>
     </div>
     <div class="mgw-walk-surface"><div id="mgwPlayer" class="mgw-player" aria-label="プレイヤー"></div></div>
     <div class="mgw-move-hint">WASD / ↑ ↓ ← → で移動　・　広場の外には出られません</div>
@@ -20389,5 +20389,186 @@ function advanceStep2Mode(){
  document.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(["arrowleft","a"].includes(k))keys.delete("left");if(["arrowright","d"].includes(k))keys.delete("right");if(["arrowup","w"].includes(k))keys.delete("up");if(["arrowdown","s"].includes(k))keys.delete("down");if(e.code==="Space")fireHeld=false;});
  stage.querySelectorAll("[data-mgw3-dir]").forEach(b=>{const d=b.dataset.mgw3Dir;b.addEventListener("pointerdown",e=>{e.preventDefault();keys.add(d)});["pointerup","pointerleave","pointercancel"].forEach(t=>b.addEventListener(t,()=>keys.delete(d)));});
  document.addEventListener("visibilitychange",()=>{if(document.hidden)fireHeld=false;});
+})();
+</script>
+
+
+<style id="mgw-stage4-maze-style">
+#mgwStage4Maze{position:fixed;inset:0;z-index:2147483003;display:none;flex-direction:column;align-items:center;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#24476a,#07111f 76%);color:#fff;padding:10px;box-sizing:border-box}
+#mgwStage4Maze.is-visible{display:flex!important}
+#mgwStage4Maze *{box-sizing:border-box}
+#mgwStage4Maze .mgw4-top,#mgwStage4Maze .mgw4-panel{width:min(1100px,98vw)}
+#mgwStage4Maze .mgw4-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#mgwStage4Maze .mgw4-panel{padding:12px;border:2px solid #67e8f9;border-radius:14px;background:#10243bef;text-align:center}
+#mgwStage4Maze h2{margin:5px 0 10px}
+#mgwStage4Maze p{color:#dbeafe;line-height:1.55;margin:7px 0}
+#mgwStage4Maze button{border:1px solid #bae6fd;border-radius:9px;padding:9px 13px;background:#164e63;color:#fff;font-weight:900;cursor:pointer}
+#mgwStage4Maze button:disabled{opacity:.45;cursor:not-allowed}
+#mgwStage4Maze .mgw4-difficulties{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px}
+#mgwStage4Maze .mgw4-difficulties button.active{background:#a16207;border:2px solid #fde68a}
+#mgwStage4Maze .mgw4-hud{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;width:min(1100px,98vw);padding:8px;margin:5px 0;background:#0b2036;border-radius:9px;font-weight:900}
+#mgwStage4Maze .mgw4-stage{position:relative;width:min(100%,1000px);margin:0 auto}
+#mgwStage4Maze canvas{display:block;width:100%;height:auto;aspect-ratio:5/3;border:2px solid #bae6fd;border-radius:10px;background:#172b3b;touch-action:none}
+#mgwStage4Maze #mgw4Mini{position:absolute;right:10px;top:10px;width:clamp(110px,18vw,190px);aspect-ratio:1;border:2px solid #fef3c7;border-radius:8px;background:#020617eF}
+#mgwStage4Maze .mgw4-controls{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:8px}
+#mgwStage4Maze .mgw4-controls button{min-width:48px;touch-action:none}
+#mgwStage4Maze .mgw4-result-list{max-width:620px;margin:12px auto;text-align:left}
+#mgwStage4Maze .mgw4-result-list div{padding:9px;margin:5px 0;border-radius:8px;background:#ffffff16}
+@media(max-width:560px){#mgwStage4Maze{padding:5px}#mgwStage4Maze .mgw4-panel{padding:8px}#mgwStage4Maze .mgw4-hud{font-size:12px}#mgwStage4Maze #mgw4Mini{width:112px;right:5px;top:5px}}
+</style>
+<section id="mgwStage4Maze" aria-label="ステージ4 迷路脱出とお宝探し">
+ <div class="mgw4-top"><strong>🌀 MINI GAME 04 / 迷路脱出・お宝探し</strong><button id="mgw4Exit" type="button">広場へ戻る</button></div>
+ <div class="mgw4-panel" id="mgw4Setup">
+  <h2>🌀 迷路脱出・お宝探し</h2>
+  <p>迷路を探索してゴールを目指そう！お宝を集めると報酬を獲得できるよ。秘密通路はお宝1個で開けられるよ。</p>
+  <p>WASD／矢印キーで移動。ミニマップには探索済みの場所だけ表示されるよ。CPU3体も同じ迷路で競争！</p>
+  <div class="mgw4-difficulties"><button type="button" data-mgw4-difficulty="easy" class="active">🟢 EASY</button><button type="button" data-mgw4-difficulty="normal">🔵 NORMAL</button><button type="button" data-mgw4-difficulty="hard">🔴 HARD</button></div>
+  <p id="mgw4DifficultyInfo">小さめの迷路・制限時間5分・アイテム12個</p>
+  <button id="mgw4Start" type="button">迷路に入る！</button>
+ </div>
+ <div id="mgw4Game" style="display:none;width:100%;flex-direction:column;align-items:center">
+  <div class="mgw4-hud"><span id="mgw4Time">⏱️ 5:00</span><span id="mgw4Rank">🏁 1位</span><span id="mgw4Held">💎 お宝 0/5</span><span id="mgw4Effects">効果：なし</span></div>
+  <div class="mgw4-stage"><canvas id="mgw4Canvas" width="1000" height="600" aria-label="迷路ゲーム画面"></canvas><canvas id="mgw4Mini" width="220" height="220" aria-label="探索済みエリアのミニマップ"></canvas></div>
+  <div class="mgw4-controls"><button type="button" data-mgw4-dir="left">◀</button><button type="button" data-mgw4-dir="up">▲</button><button type="button" data-mgw4-dir="down">▼</button><button type="button" data-mgw4-dir="right">▶</button><button id="mgw4Passage" type="button" disabled>🌀 秘密通路を開く（お宝1）</button></div>
+  <p id="mgw4Status" style="min-height:24px;color:#fde68a;font-weight:900;text-align:center"></p>
+ </div>
+ <div class="mgw4-panel" id="mgw4Result" style="display:none">
+  <h2>🏆 迷路脱出・結果</h2><div class="mgw4-result-list" id="mgw4Ranking"></div><p id="mgw4Prize"></p>
+  <button id="mgw4Again" type="button">もう一度挑戦</button> <button id="mgw4ToPlaza" type="button">広場へ戻る</button>
+ </div>
+</section>
+<script id="mgw-stage4-maze-script">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id),stage=$("mgwStage4Maze"),plaza=$("miniGameWorldPlaza"),gate=$("mgwStage4Gate"),canvas=$("mgw4Canvas"),mini=$("mgw4Mini");
+ if(!stage||!plaza||!gate||!canvas||!mini)return;
+ const ctx=canvas.getContext("2d"),mctx=mini.getContext("2d"),W=canvas.width,H=canvas.height,dirs=[[0,-1],[1,0],[0,1],[-1,0]],names=["あなた","CPU（赤）","CPU（黄）","CPU（緑）"],colors=["#38bdf8","#ef4444","#facc15","#22c55e"],skins=["","","",""];
+ const settings={easy:{size:15,time:300,items:12},normal:{size:21,time:240,items:8},hard:{size:27,time:180,items:5}};
+ let difficulty="easy",N=15,grid=[],secret=[],fighters=[],treasures=[],items=[],keys=new Set(),running=false,raf=0,last=0,remaining=300,startedAt=0,finishOrder=[],ended=false,skip=false,toast="",toastUntil=0;
+ const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),same=(a,b)=>a.x===b.x&&a.y===b.y,key=(x,y)=>x+","+y,inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N,open=(x,y)=>inside(x,y)&&grid[y][x]===0,dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+ function say(s){toast=s;toastUntil=performance.now()+2200;$("mgw4Status").textContent=s;}
+ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rand(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
+ function buildMaze(){
+  grid=Array.from({length:N},()=>Array(N).fill(1));
+  const seen=new Set(),stack=[[1,1]];grid[1][1]=0;seen.add(key(1,1));
+  while(stack.length){const [x,y]=stack[stack.length-1],opts=shuffle([[0,-2],[2,0],[0,2],[-2,0]]).filter(([dx,dy])=>inside(x+dx,y+dy)&&x+dx>0&&y+dy>0&&x+dx<N-1&&y+dy<N-1&&!seen.has(key(x+dx,y+dy)));if(!opts.length){stack.pop();continue;}const [dx,dy]=opts[0];grid[y+dy/2][x+dx/2]=0;grid[y+dy][x+dx]=0;seen.add(key(x+dx,y+dy));stack.push([x+dx,y+dy]);}
+  // A few extra fixed-pattern connectors keep routes varied without changing the maze between retries.
+  for(let y=2;y<N-2;y+=4)for(let x=2;x<N-2;x+=4)if(grid[y][x]===1&&((x+y)%3===0))grid[y][x]=0;
+ }
+ function cells(){const a=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(open(x,y))a.push({x,y});return a;}
+ function bfs(from,target,allowSecret=false){
+  const q=[{x:from.x,y:from.y}],prev=new Map([[key(from.x,from.y),null]]);let found=null;
+  for(let i=0;i<q.length;i++){const p=q[i];if(same(p,target)){found=p;break;}for(let d=0;d<4;d++){const nx=p.x+dirs[d][0],ny=p.y+dirs[d][1],k=key(nx,ny);if(!open(nx,ny)||prev.has(k))continue;prev.set(k,p);q.push({x:nx,y:ny});}}
+  if(!found)return [];const path=[];let p=found;while(p){path.push(p);p=prev.get(key(p.x,p.y));}return path.reverse();
+ }
+ function pickDistinct(pool,count,used){const out=[];for(const p of shuffle(pool.slice()))if(out.length<count&&!used.has(key(p.x,p.y))){out.push({...p});used.add(key(p.x,p.y));}return out;}
+ function edgeWalls(){
+  const out=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(open(x,y)){for(let d=1;d<=2;d+=1){const nx=x+1,ny=y;if(inside(nx,ny)&&grid[y][nx]===1&&open(nx+1,ny))out.push({x,y,nx,ny,ax:nx+1,ay:ny});}}
+  return out;
+ }
+ function makeSecrets(){
+  const candidates=shuffle(edgeWalls());secret=candidates.slice(0,rand(1,3)).map(s=>({...s,open:false,seen:false}));
+ }
+ function makeActors(){
+  const pool=shuffle(cells()),chosen=[],goal=pool.find(p=>p.x> N-4&&p.y>N-4)||pool[pool.length-1];chosen.push(goal);
+  const starts=[];for(let i=0;i<4;i++){let p=pool.find(q=>!chosen.some(z=>same(z,q))&&(!starts.length||starts.every(s=>dist(s,q)>Math.floor(N/3))));if(!p)p=pool.find(q=>!chosen.some(z=>same(z,q)));starts.push(p);chosen.push(p);}
+  fighters=starts.map((p,i)=>({id:i,name:names[i],x:p.x,y:p.y,start:{...p},done:false,rank:0,held:[],effects:{speed:0,hint:0,light:0},path:[],think:rand(1,3),stuck:0,explored:new Set([key(p.x,p.y)]),target:null,skin:i===0?(window.getSelectedSkinEmoji?window.getSelectedSkinEmoji():"😂"):"🤖"}));
+  return goal;
+ }
+ function rewardRoll(){const n=Math.random()*100;return n<70?{type:"gold",amount:100,label:"💰100G"}:n<90?{type:"diamond",amount:1,label:"💎×1"}:n<95?{type:"ticket",label:"🎟️ランダムチケット"}:n<98?{type:"bundle",gold:200,diamond:2,label:"💰200G＋💎×2"}:{type:"ticketDiamond",diamond:3,label:"🎟️ランダムチケット＋💎×3"};}
+ function makeLoot(goal){
+  const pool=cells().filter(p=>!fighters.some(f=>same(f,p))&&!same(goal,p)),used=new Set(),tp=pickDistinct(pool,8,used);
+  treasures=tp.map(p=>({...p,reward:rewardRoll(),found:false,by:null}));
+  const count=settings[difficulty].items,types=["speed","hint","light"],ip=pickDistinct(pool,count,used);
+  items=ip.map((p,i)=>({...p,type:types[rand(0,2)],taken:false}));
+ }
+ function init(){
+  const s=settings[difficulty];N=s.size;buildMaze();const goal=makeActors();makeSecrets();makeLoot(goal);
+  fighters.forEach(f=>{f.goal={...goal};f.done=false;f.rank=0;f.held=[];f.effects={speed:0,hint:0,light:0};f.explored=new Set([key(f.x,f.y)]);f.path=[];f.target=null;f.think=rand(.5,2);});
+  finishOrder=[];remaining=s.time;skip=false;ended=false;startedAt=performance.now();last=startedAt;keys.clear();
+  $("mgw4Time").textContent="⏱️ "+formatTime(remaining);$("mgw4Held").textContent="💎 お宝 0/5";$("mgw4Effects").textContent="効果：なし";$("mgw4Rank").textContent="🏁 1位";$("mgw4Status").textContent="迷路を探索してゴールを探そう！";
+ }
+ function formatTime(t){return Math.floor(t/60)+":"+String(Math.ceil(t%60)%60).padStart(2,"0");}
+ function nearestTreasure(f){let best=null,bestLen=1e9;for(const t of treasures)if(!t.found){const p=bfs(f,t);if(p.length&&p.length<bestLen){best=t;bestLen=p.length;}}return best;}
+ function moveActor(f,dt,manual=false){
+  if(f.done)return;
+  let speed=3.0*(f.effects.speed>0?1.65:1),step=speed*dt;f.progress=(f.progress||0)+step;
+  if(f.progress<.19)return;f.progress=0;
+  let next=null;
+  if(manual){let dx=(keys.has("right")||keys.has("d")?1:0)-(keys.has("left")||keys.has("a")?1:0),dy=(keys.has("down")||keys.has("s")?1:0)-(keys.has("up")||keys.has("w")?1:0);if(dx||dy){const nx=f.x+dx,ny=f.y+dy;if(open(nx,ny)||secret.some(s=>s.open&&((s.x===f.x&&s.y===f.y&&s.ax===nx&&s.ay===ny)||(s.ax===f.x&&s.ay===f.y&&s.x===nx&&s.y===ny))))next={x:nx,y:ny};}}
+  else{
+   f.think-=dt;if(f.think<=0||!f.path.length){f.think=rand(1,3);const t=(f.held.length<5&&Math.random()<.55)?nearestTreasure(f):null;f.target=t||f.goal;f.path=bfs(f,f.target);if(f.path.length<2)f.path=bfs(f,f.goal);}
+   if(f.path.length>1){f.path.shift();next=f.path[0];}
+   if(next&&!open(next.x,next.y)&&!secret.some(s=>s.open&&((s.x===f.x&&s.y===f.y&&s.ax===next.x&&s.ay===next.y)||(s.ax===f.x&&s.ay===f.y&&s.x===next.x&&s.y===next.y))))next=null;
+  }
+  if(next){f.x=next.x;f.y=next.y;f.explored.add(key(f.x,f.y));f.stuck=0;pickup(f);}else if(!manual){f.stuck+=dt;if(f.stuck>=3){f.path=[];f.stuck=0;}}
+  if(same(f,f.goal))finishActor(f);
+ }
+ function pickup(f){
+  const t=treasures.find(t=>!t.found&&same(t,f));if(t){t.found=true;t.by=f.id;if(f.held.length>=5){const i=f.held.findIndex(r=>r.type==="gold");if(i>=0)f.held.splice(i,1);else f.held.shift();}f.held.push(t.reward);if(f.id===0)say("💎 お宝を発見！ "+t.reward.label);}
+  const it=items.find(i=>!i.taken&&same(i,f));if(it){it.taken=true;f.effects[it.type]=Math.min(30,f.effects[it.type]+10);if(f.id===0)say(({speed:"👟 スピードアップ！",hint:"🧭 ゴールの方向を表示！",light:"🔦 探索ライト発動！"})[it.type]);}
+ }
+ function finishActor(f){if(f.done)return;f.done=true;f.rank=finishOrder.length+1;finishOrder.push(f.id);if(f.id===0)say("🏁 ゴール到達！ CPUの結果を待とう。");}
+ function nearSecret(){const f=fighters[0];return secret.find(s=>!s.open&&((Math.abs(f.x-s.x)+Math.abs(f.y-s.y)<=1)||(Math.abs(f.x-s.ax)+Math.abs(f.y-s.ay)<=1)));}
+ function openPassage(f,chosen){if(!chosen||f.held.length<1)return false;f.held.shift();chosen.open=true;if(f.id===0)say("🌀 秘密通路を開通！");return true;}
+ function award(f,rank){
+  const summary=[];for(const r of f.held){if(r.type==="gold"){if(window.addCampusGold)window.addCampusGold(r.amount);summary.push("💰"+r.amount+"G");}
+   else if(r.type==="diamond"){if(window.addMADiamonds)window.addMADiamonds(r.amount);summary.push("💎×"+r.amount);}
+   else if(r.type==="bundle"){if(window.addCampusGold)window.addCampusGold(r.gold);if(window.addMADiamonds)window.addMADiamonds(r.diamond);summary.push(r.label);}
+   else if(r.type==="ticket"||r.type==="ticketDiamond"){const ticketType=["fusionSkip","fusionLuck","roulette","christmasDiamondRush"][rand(0,3)];if(typeof window.addGameTicket==="function")window.addGameTicket(ticketType,1);else if(typeof window.addTicket==="function")window.addTicket(ticketType,1);summary.push(r.label);if(r.type==="ticketDiamond"&&window.addMADiamonds)window.addMADiamonds(r.diamond);}
+  }
+  // Placement bonus: higher finish ranks receive a modest gold bonus.
+  const bonus=[300,200,100,50][rank-1]||0;if(bonus&&window.addCampusGold)window.addCampusGold(bonus);
+  return (summary.length?summary.join("、"):"お宝なし")+" ＋順位ボーナス 💰"+bonus+"G";
+ }
+ function rankActors(){const unfinished=fighters.filter(f=>!f.done).map(f=>({...f,remaining:dist(f,f.goal)})).sort((a,b)=>a.remaining-b.remaining||b.held.length-a.held.length);const finished=fighters.filter(f=>f.done).sort((a,b)=>a.rank-b.rank);return finished.concat(unfinished);}
+ function finishGame(){
+  if(ended)return;ended=true;running=false;if(raf)cancelAnimationFrame(raf);raf=0;
+  const rows=rankActors(),playerRank=rows.findIndex(f=>f.id===0)+1,prize=award(fighters[0],playerRank);
+  $("mgw4Game").style.display="none";$("mgw4Result").style.display="block";
+  $("mgw4Ranking").innerHTML=rows.map((f,i)=>"<div>"+(i+1)+"位　"+f.name+(f.done?"　🏁 ゴール":"　残り距離 "+dist(f,f.goal))+"　💎 お宝 "+f.held.length+"</div>").join("");
+  $("mgw4Prize").textContent="獲得報酬："+prize;
+ }
+ function update(dt){
+  remaining=Math.max(0,remaining-dt);if(remaining<=0){finishGame();return;}
+  fighters.forEach(f=>{Object.keys(f.effects).forEach(k=>f.effects[k]=Math.max(0,f.effects[k]-dt));if(f.id===0){if(!f.done)moveActor(f,dt,true);}else if(!f.done){moveActor(f,dt,false);if(f.held.length>0&&Math.random()<dt*.035){const s=nearSecretFor(f);if(s)openPassage(f,s);}}});
+  if(fighters.every(f=>f.done))finishGame();
+  const me=fighters[0],pos=finishOrder.indexOf(0);$("mgw4Time").textContent="⏱️ "+formatTime(remaining);$("mgw4Held").textContent="💎 お宝 "+me.held.length+"/5";$("mgw4Rank").textContent="🏁 "+(pos>=0?(pos+1)+"位":(rankActors().findIndex(f=>f.id===0)+1)+"位");$("mgw4Effects").textContent="効果："+Object.entries(me.effects).filter(e=>e[1]>0).map(e=>({speed:"👟"+Math.ceil(e[1])+"秒",hint:"🧭"+Math.ceil(e[1])+"秒",light:"🔦"+Math.ceil(e[1])+"秒"}[e[0]])).join(" ")||"なし");
+  const s=nearSecret();$("mgw4Passage").disabled=!s||me.held.length<1;$("mgw4Passage").textContent=s?"🌀 秘密通路を開く（お宝1）":"🌀 近くに秘密通路なし";
+ }
+ function draw(){
+  const me=fighters[0];if(!me)return;const tile=30,cols=Math.floor(W/tile),rows=Math.floor(H/tile),camX=Math.max(0,Math.min(N-cols,me.x-Math.floor(cols/2))),camY=Math.max(0,Math.min(N-rows,me.y-Math.floor(rows/2)));
+  ctx.clearRect(0,0,W,H);ctx.fillStyle="#081827";ctx.fillRect(0,0,W,H);
+  for(let y=camY;y<Math.min(N,camY+rows);y++)for(let x=camX;x<Math.min(N,camX+cols);x++){const sx=(x-camX)*tile,sy=(y-camY)*tile;ctx.fillStyle=grid[y][x]?"#34495e":"#b7c8b5";ctx.fillRect(sx,sy,tile-1,tile-1);if(!grid[y][x]){ctx.fillStyle="#879c87";ctx.fillRect(sx+3,sy+3,tile-6,tile-6);}}
+  const gx=me.goal.x-camX,gy=me.goal.y-camY;if(gx>=0&&gy>=0&&gx<cols&&gy<rows&&me.explored.has(key(me.goal.x,me.goal.y))){ctx.font="24px sans-serif";ctx.fillText("🏁",gx*tile+2,gy*tile+25);}
+  treasures.forEach(t=>{if(!t.found&&me.explored.has(key(t.x,t.y))&&t.x>=camX&&t.y>=camY&&t.x<camX+cols&&t.y<camY+rows){ctx.font="23px sans-serif";ctx.fillText("💎",(t.x-camX)*tile+1,(t.y-camY)*tile+25);}});
+  items.forEach(it=>{if(!it.taken&&it.x>=camX&&it.y>=camY&&it.x<camX+cols&&it.y<camY+rows&&me.explored.has(key(it.x,it.y))){ctx.font="21px sans-serif";ctx.fillText(({speed:"👟",hint:"🧭",light:"🔦"})[it.type],(it.x-camX)*tile+2,(it.y-camY)*tile+24);}});
+  secret.forEach(s=>{if(!s.open&&((Math.abs(me.x-s.x)+Math.abs(me.y-s.y)<=2)||(Math.abs(me.x-s.ax)+Math.abs(me.y-s.ay)<=2))){ctx.fillStyle="#facc15";ctx.fillRect((s.x-camX)*tile+5,(s.y-camY)*tile+5,20,20);ctx.font="16px sans-serif";ctx.fillText("❔",(s.x-camX)*tile+3,(s.y-camY)*tile+22);}});
+  fighters.forEach(f=>{if(f.x<camX||f.y<camY||f.x>=camX+cols||f.y>=camY+rows)return;const x=(f.x-camX)*tile+tile/2,y=(f.y-camY)*tile+tile/2;ctx.fillStyle=colors[f.id];ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();ctx.font="12px sans-serif";ctx.textAlign="center";ctx.fillStyle="#fff";ctx.fillText(f.id===0?f.skin:"🤖",x,y+4);});
+  // Minimap: explored cells only, CPU/player markers always visible.
+  const ms=220/N;mctx.clearRect(0,0,220,220);mctx.fillStyle="#020617";mctx.fillRect(0,0,220,220);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(me.explored.has(key(x,y))){mctx.fillStyle=grid[y][x]?"#64748b":"#d1d5db";mctx.fillRect(x*ms,y*ms,Math.ceil(ms),Math.ceil(ms));}
+  treasures.forEach(t=>{if(!t.found&&me.explored.has(key(t.x,t.y))){mctx.fillStyle="#facc15";mctx.fillRect(t.x*ms,t.y*ms,Math.max(2,ms),Math.max(2,ms));}});
+  fighters.forEach(f=>{mctx.fillStyle=colors[f.id];mctx.beginPath();mctx.arc((f.x+.5)*ms,(f.y+.5)*ms,Math.max(3,ms*.35),0,Math.PI*2);mctx.fill();});
+  if(me.effects.hint>0){mctx.strokeStyle="#22d3ee";mctx.lineWidth=2;mctx.beginPath();mctx.moveTo((me.x+.5)*ms,(me.y+.5)*ms);mctx.lineTo((me.goal.x+.5)*ms,(me.goal.y+.5)*ms);mctx.stroke();}
+  if(me.effects.light>0){ctx.fillStyle="#fde68a";ctx.globalAlpha=.14;ctx.beginPath();ctx.arc((me.x-camX+.5)*tile,(me.y-camY+.5)*tile,tile*2.5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+  ctx.textAlign="left";if(performance.now()<toastUntil){ctx.fillStyle="#020617cc";ctx.fillRect(12,H-45,Math.min(W-24,toast.length*17+25),34);ctx.fillStyle="#fff";ctx.font="bold 18px sans-serif";ctx.fillText(toast,22,H-22);}
+ }
+ function nearSecretFor(f){return secret.find(s=>!s.open&&(Math.abs(f.x-s.x)+Math.abs(f.y-s.y)<=1||Math.abs(f.x-s.ax)+Math.abs(f.y-s.ay)<=1));}
+ function loop(now){if(!running)return;const dt=Math.min(.05,(now-last)/1000||.016);last=now;update(dt);draw();if(running)raf=requestAnimationFrame(loop);}
+ function start(){init();$("mgw4Setup").style.display="none";$("mgw4Result").style.display="none";$("mgw4Game").style.display="flex";running=true;raf=requestAnimationFrame(loop);}
+ function stop(){running=false;if(raf)cancelAnimationFrame(raf);raf=0;keys.clear();}
+ function close(){stop();stage.classList.remove("is-visible");plaza.classList.remove("hidden");$("mgw4Setup").style.display="block";$("mgw4Game").style.display="none";$("mgw4Result").style.display="none";}
+ function open(){if(stage.parentElement!==document.body)document.body.appendChild(stage);plaza.classList.add("hidden");stage.classList.add("is-visible");$("mgw4Setup").style.display="block";$("mgw4Game").style.display="none";$("mgw4Result").style.display="none";}
+ function selectDifficulty(d){difficulty=d;stage.querySelectorAll("[data-mgw4-difficulty]").forEach(b=>b.classList.toggle("active",b.dataset.mgw4Difficulty===d));const s=settings[d];$("mgw4DifficultyInfo").textContent=({easy:"小さめの迷路",normal:"中くらいの迷路",hard:"大きな迷路"})[d]+"・制限時間"+Math.floor(s.time/60)+"分・アイテム"+s.items+"個";}
+ gate.addEventListener("click",open);gate.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+ stage.querySelectorAll("[data-mgw4-difficulty]").forEach(b=>b.addEventListener("click",()=>selectDifficulty(b.dataset.mgw4Difficulty)));
+ $("mgw4Start").addEventListener("click",start);$("mgw4Exit").addEventListener("click",close);$("mgw4ToPlaza").addEventListener("click",close);$("mgw4Again").addEventListener("click",()=>{$("mgw4Result").style.display="none";$("mgw4Setup").style.display="block";});
+ $("mgw4Passage").addEventListener("click",()=>{const s=nearSecret();if(openPassage(fighters[0],s)){fighters[0].path=[];}});
+ document.addEventListener("keydown",e=>{if(!stage.classList.contains("is-visible")||!running)return;const k=e.key.toLowerCase();if(["arrowleft","a"].includes(k))keys.add("left");if(["arrowright","d"].includes(k))keys.add("right");if(["arrowup","w"].includes(k))keys.add("up");if(["arrowdown","s"].includes(k))keys.add("down");});
+ document.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(["arrowleft","a"].includes(k))keys.delete("left");if(["arrowright","d"].includes(k))keys.delete("right");if(["arrowup","w"].includes(k))keys.delete("up");if(["arrowdown","s"].includes(k))keys.delete("down");});
+ stage.querySelectorAll("[data-mgw4-dir]").forEach(b=>{const d=b.dataset.mgw4Dir;b.addEventListener("pointerdown",e=>{e.preventDefault();keys.add(d)});["pointerup","pointerleave","pointercancel"].forEach(t=>b.addEventListener(t,()=>keys.delete(d)));});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)keys.clear();});
+ selectDifficulty("easy");
 })();
 </script>

@@ -17022,8 +17022,8 @@ window.openStoryWorld4FromMove=function(){
  const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
  function nearGate(){const x=parseFloat(avatar.style.left)||50,y=parseFloat(avatar.style.top)||84;return x>38&&x<64&&y<34;}
  function showPrompt(){prompt.classList.toggle("is-visible",nearGate());}
- function open(){prompt.classList.remove("is-visible");plaza.classList.add("hidden");stage.classList.add("is-visible");start();}
- function close(){stop();stage.classList.remove("is-visible");plaza.classList.remove("hidden");showPrompt();}
+ function open(){prompt.classList.remove("is-visible");if(stage.parentElement!==document.body)document.body.appendChild(stage);plaza.classList.add("hidden");stage.classList.remove("hidden");stage.classList.add("is-visible");stage.style.setProperty("display","flex","important");stage.style.setProperty("visibility","visible","important");stage.style.setProperty("opacity","1","important");stage.style.setProperty("z-index","2147483000","important");start();}
+ function close(){stop();stage.classList.remove("is-visible");stage.style.removeProperty("display");stage.style.removeProperty("visibility");stage.style.removeProperty("opacity");stage.style.removeProperty("z-index");plaza.classList.remove("hidden");showPrompt();}
  function stop(){active=false;if(timer){clearInterval(timer);timer=0;}}
  function cpuDifficulty(){return ["弱い","普通","強い","超強い"][Math.floor(Math.random()*4)];}
  function cpuAnswerChance(level){return {"弱い":.30,"普通":.52,"強い":.73,"超強い":.90}[level];}

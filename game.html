@@ -20445,7 +20445,7 @@ function advanceStep2Mode(){
  const ctx=canvas.getContext("2d"),mctx=mini.getContext("2d"),W=canvas.width,H=canvas.height,dirs=[[0,-1],[1,0],[0,1],[-1,0]],names=["あなた","CPU（赤）","CPU（黄）","CPU（緑）"],colors=["#38bdf8","#ef4444","#facc15","#22c55e"],skins=["","","",""];
  const settings={easy:{size:15,time:300,items:12},normal:{size:21,time:240,items:8},hard:{size:27,time:180,items:5}};
  let difficulty="easy",N=15,grid=[],secret=[],fighters=[],treasures=[],items=[],keys=new Set(),running=false,raf=0,last=0,remaining=300,startedAt=0,finishOrder=[],ended=false,skip=false,toast="",toastUntil=0;
- const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),same=(a,b)=>a.x===b.x&&a.y===b.y,key=(x,y)=>x+","+y,inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N,open=(x,y)=>inside(x,y)&&grid[y][x]===0,dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+ const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),same=(a,b)=>a.x===b.x&&a.y===b.y,key=(x,y)=>x+","+y,inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N,isOpen=(x,y)=>inside(x,y)&&grid[y][x]===0,dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
  function say(s){toast=s;toastUntil=performance.now()+2200;$("mgw4Status").textContent=s;}
  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rand(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
  function buildMaze(){
@@ -20455,15 +20455,15 @@ function advanceStep2Mode(){
   // A few extra fixed-pattern connectors keep routes varied without changing the maze between retries.
   for(let y=2;y<N-2;y+=4)for(let x=2;x<N-2;x+=4)if(grid[y][x]===1&&((x+y)%3===0))grid[y][x]=0;
  }
- function cells(){const a=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(open(x,y))a.push({x,y});return a;}
+ function cells(){const a=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(isOpen(x,y))a.push({x,y});return a;}
  function bfs(from,target,allowSecret=false){
   const q=[{x:from.x,y:from.y}],prev=new Map([[key(from.x,from.y),null]]);let found=null;
-  for(let i=0;i<q.length;i++){const p=q[i];if(same(p,target)){found=p;break;}for(let d=0;d<4;d++){const nx=p.x+dirs[d][0],ny=p.y+dirs[d][1],k=key(nx,ny);if(!open(nx,ny)||prev.has(k))continue;prev.set(k,p);q.push({x:nx,y:ny});}}
+  for(let i=0;i<q.length;i++){const p=q[i];if(same(p,target)){found=p;break;}for(let d=0;d<4;d++){const nx=p.x+dirs[d][0],ny=p.y+dirs[d][1],k=key(nx,ny);if(!isOpen(nx,ny)||prev.has(k))continue;prev.set(k,p);q.push({x:nx,y:ny});}}
   if(!found)return [];const path=[];let p=found;while(p){path.push(p);p=prev.get(key(p.x,p.y));}return path.reverse();
  }
  function pickDistinct(pool,count,used){const out=[];for(const p of shuffle(pool.slice()))if(out.length<count&&!used.has(key(p.x,p.y))){out.push({...p});used.add(key(p.x,p.y));}return out;}
  function edgeWalls(){
-  const out=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(open(x,y)){for(let d=1;d<=2;d+=1){const nx=x+1,ny=y;if(inside(nx,ny)&&grid[y][nx]===1&&open(nx+1,ny))out.push({x,y,nx,ny,ax:nx+1,ay:ny});}}
+  const out=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(open(x,y)){for(let d=1;d<=2;d+=1){const nx=x+1,ny=y;if(inside(nx,ny)&&grid[y][nx]===1&&isOpen(nx+1,ny))out.push({x,y,nx,ny,ax:nx+1,ay:ny});}}
   return out;
  }
  function makeSecrets(){

@@ -13134,7 +13134,8 @@ body.mobile-mode #battlePickupNotice {
     const t=e.target.closest("button");if(!t)return;
     if(t.id==="gameSaveResumeBtn"){overlay.classList.add("hidden");restoreMiniAdminPanel();window.gameSavePaused=false;keys={};charging=false;refreshPauseButton();return;}
     if(t.id==="gameSaveRetireBtn"){
-      // リタイアも通常の結果処理を通し、その時点の戦績・報酬を確定する。
+      // リタイア時はポーズ専用のミニADMIN ABUSE表示も必ず解除する。
+      restoreMiniAdminPanel();
       overlay.classList.add("hidden");window.gameSavePaused=false;keys={};charging=false;
       const codeBox=document.getElementById("specialCodeBox");if(codeBox)codeBox.classList.add("hidden");
       showResult(false);

@@ -20529,7 +20529,7 @@ function advanceStep2Mode(){
   const candidates=shuffle(edgeWalls());secret=candidates.slice(0,rand(1,3)).map(s=>({...s,open:false,seen:false}));
  }
  function makeActors(){
-  const pool=shuffle(cells()),chosen=[],goal=pool[rand(0,pool.length-1)];chosen.push(goal);
+  const pool=shuffle(cells()),deadEnds=pool.filter(p=>dirs.filter(([dx,dy])=>isOpen(p.x+dx,p.y+dy)).length===1),goalPool=deadEnds.length?deadEnds:pool,chosen=[],goal=goalPool[rand(0,goalPool.length-1)];chosen.push(goal);
   const starts=[];for(let i=0;i<4;i++){let p=pool.find(q=>!chosen.some(z=>same(z,q))&&(!starts.length||starts.every(s=>dist(s,q)>Math.floor(N/3))));if(!p)p=pool.find(q=>!chosen.some(z=>same(z,q)));starts.push(p);chosen.push(p);}
   fighters=starts.map((p,i)=>({id:i,name:names[i],x:p.x,y:p.y,start:{...p},done:false,rank:0,held:[],effects:{speed:0,hint:0,light:0},path:[],think:rand(1,3),stuck:0,explored:new Set([key(p.x,p.y)]),target:null,skin:i===0?(window.getSelectedSkinEmoji?window.getSelectedSkinEmoji():"😂"):"🤖"}));
   return goal;

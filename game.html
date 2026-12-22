@@ -20289,8 +20289,8 @@ function advanceStep2Mode(){
   <p>選んだ武器は試合終了まで変更できません。CPU3人は毎試合ランダムに武器を選びます。</p>
   <div class="mgw3-weapons">
    <button class="mgw3-weapon selected" data-weapon="sword" type="button"><strong>⚔️</strong>近距離攻撃<br><small>通常マップと同じ感覚・範囲短め</small></button>
-   <button class="mgw3-weapon" data-weapon="star" type="button"><strong>💫</strong>10方向ショット<br><small>1発5ダメージ・CT0.3秒</small></button>
-   <button class="mgw3-weapon" data-weapon="car" type="button"><strong>🚙</strong>突進カー<br><small>CT4秒・5秒間接触で10ダメージ</small></button>
+   <button class="mgw3-weapon" data-weapon="star" type="button"><strong>💫</strong>10方向ショット<br><small>1発5ダメージ・CT1秒</small></button>
+   <button class="mgw3-weapon" data-weapon="car" type="button"><strong>🚙</strong>突進カー<br><small>5秒間突進・終了後CT4秒</small></button>
   </div>
   <p>❤️ 初期HP120　💖 10秒ごとに出現・取得で30回復（最大120）<br>💀 撃破されると5秒後にHP60で復活</p>
   <button id="mgw3Start" type="button">🔥 乱闘スタート！</button>
@@ -20298,7 +20298,7 @@ function advanceStep2Mode(){
  </div>
  <div id="mgw3Game" style="display:none;width:100%;flex-direction:column;align-items:center">
   <div class="mgw3-hud"><span id="mgw3Time">⏱️ 1:30</span><span id="mgw3Hp">❤️ HP 120</span><span id="mgw3WeaponLabel">⚔️</span><span id="mgw3Kills">🏆 撃破 0</span></div>
-  <canvas id="mgw3Canvas" width="1100" height="700" aria-label="乱闘バトルのマップ"></canvas>
+  <canvas id="mgw3Canvas" width="1100" height="700" aria-label="乱闘バトルのマップ"></canvas><div id="mgw3DeathOverlay" style="display:none;position:absolute;z-index:5;inset:20% 8% auto;background:#7f1d1df2;border:3px solid #fecaca;border-radius:18px;padding:25px;text-align:center;box-shadow:0 8px 30px #0009"><div id="mgw3DeathText" style="font-size:clamp(30px,6vw,56px);font-weight:1000;color:white">撃破された！</div><div id="mgw3DeathCount" style="font-size:24px;font-weight:900;color:#fde68a;margin-top:12px">復活まで 5 秒</div></div>
   <div class="mgw3-status" id="mgw3Status">WASD / 矢印キーで移動、スペースキーで攻撃！</div>
   <div class="mgw3-controls"><button type="button" data-mgw3-dir="left">◀</button><button type="button" data-mgw3-dir="up">▲</button><button type="button" data-mgw3-dir="down">▼</button><button type="button" data-mgw3-dir="right">▶</button><button id="mgw3Fire" type="button">攻撃</button></div>
  </div>
@@ -20313,16 +20313,16 @@ function advanceStep2Mode(){
  const $=id=>document.getElementById(id),plaza=$("miniGameWorldPlaza"),gate=$("mgwStage3Gate"),stage=$("mgwStage3Brawl"),canvas=$("mgw3Canvas");
  if(!plaza||!gate||!stage||!canvas)return;
  const ctx=canvas.getContext("2d"),W=1100,H=700,colors=["#38bdf8","#ef4444","#facc15","#22c55e"],names=["あなた","CPU（赤）","CPU（黄）","CPU（緑）"],icons=["🧑","🔴","🟡","🟢"];
- let selected="sword",running=false,ended=false,last=0,raf=0,startAt=0,remaining=90,elapsed=0,healAt=10,heal=null,obstacles=[],fighters=[],shots=[],keys=new Set(),fireHeld=false;
+ let selected="sword",running=false,ended=false,last=0,raf=0,startAt=0,remaining=90,elapsed=0,healAt=10,heal=null,obstacles=[],fighters=[],shots=[],keys=new Set(),fireHeld=false,deathOverlay=null;
  const rand=(a,b)=>a+Math.random()*(b-a),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function weaponName(w){return w==="sword"?"⚔️":w==="star"?"💫":"🚙";}
  function choose(w){selected=w;stage.querySelectorAll(".mgw3-weapon").forEach(b=>b.classList.toggle("selected",b.dataset.weapon===w));}
  stage.querySelectorAll(".mgw3-weapon").forEach(b=>b.addEventListener("click",()=>choose(b.dataset.weapon)));
  function spawnPoint(){for(let n=0;n<80;n++){const p={x:rand(65,W-65),y:rand(65,H-65)};if(obstacles.every(o=>Math.hypot(p.x-o.x,p.y-o.y)>o.r+60))return p;}return{x:W/2,y:H/2};}
  function makeFighter(i,w){const p=spawnPoint();return{id:i,name:names[i],color:colors[i],x:p.x,y:p.y,hp:120,kills:0,damage:0,weapon:w,alive:true,respawn:0,invuln:1.5,angle:rand(0,Math.PI*2),cool:0,car:0,carCd:0,carHits:new Set(),carTurn:0,aiThink:rand(.2,.8),vx:0,vy:0};}
- function makeMap(){obstacles=[];for(let i=0;i<18;i++){const r=rand(24,52),x=rand(75,W-75),y=rand(75,H-75);if(Math.hypot(x-W/2,y-H/2)<100){i--;continue;}obstacles.push({x,y,r,type:Math.random()<.5?"rock":"wall",turn:rand(0,6)});}}
+ function makeMap(){obstacles=[];for(let i=0;i<7;i++){const r=rand(24,52),x=rand(75,W-75),y=rand(75,H-75);if(Math.hypot(x-W/2,y-H/2)<100){i--;continue;}obstacles.push({x,y,r,type:Math.random()<.5?"rock":"wall",turn:rand(0,6)});}}
  function start(){
-  stop();ended=false;running=true;shots=[];keys.clear();fireHeld=false;makeMap();
+  stop();deathOverlay=$("mgw3DeathOverlay");deathOverlay.style.display="none";ended=false;running=true;shots=[];keys.clear();fireHeld=false;makeMap();
   const weapons=[selected,...Array.from({length:3},()=>["sword","star","car"][Math.floor(Math.random()*3)])];
   fighters=weapons.map((w,i)=>makeFighter(i,w));
   startAt=performance.now();last=startAt;remaining=90;elapsed=0;healAt=10;heal=null;
@@ -20334,10 +20334,10 @@ function advanceStep2Mode(){
  function close(){stop();stage.classList.remove("is-visible");plaza.classList.remove("hidden");$("mgw3Setup").style.display="block";$("mgw3Game").style.display="none";$("mgw3Result").style.display="none";keys.clear();}
  function collides(x,y,r){return obstacles.some(o=>Math.hypot(x-o.x,y-o.y)<r+o.r*.72);}
  function move(f,dx,dy,dt){const len=Math.hypot(dx,dy)||1,step=(f.id===0?255:rand(155,205))*dt/len;let nx=clamp(f.x+dx/len*step,28,W-28),ny=clamp(f.y+dy/len*step,28,H-28);if(!collides(nx,ny,19)){f.x=nx;f.y=ny;}else{if(!collides(nx,f.y,19))f.x=nx;if(!collides(f.x,ny,19))f.y=ny;}}
- function hit(target,amount,attacker){if(!target.alive||target.invuln>0)return;target.hp-=amount;if(attacker)attacker.damage+=amount;if(target.hp<=0){target.hp=0;target.alive=false;target.respawn=5;if(attacker&&attacker!==target)attacker.kills++;}}
+ function hit(target,amount,attacker){if(!target.alive||target.invuln>0)return;target.hp-=amount;if(attacker)attacker.damage+=amount;if(target.hp<=0){target.hp=0;target.alive=false;target.respawn=5;if(target.id===0&&deathOverlay){deathOverlay.style.display="flex";$("mgw3DeathCount").textContent="復活まで 5 秒";}if(attacker&&attacker!==target)attacker.kills++;}}
  function attack(f){
   if(!f.alive||f.cool>0)return;
-  f.cool=f.weapon==="sword"?.48:f.weapon==="star"?.3:4;
+  f.cool=f.weapon==="sword"?.48:f.weapon==="star"?1:0;
   if(f.weapon==="sword"){
    const range=82;fighters.forEach(t=>{if(t!==f&&t.alive&&dist(f,t)<range+17){const a=Math.atan2(t.y-f.y,t.x-f.x),diff=Math.abs(Math.atan2(Math.sin(a-f.angle),Math.cos(a-f.angle)));if(diff<.9)hit(t,18,f);}});
   }else if(f.weapon==="star"){
@@ -20350,7 +20350,7 @@ function advanceStep2Mode(){
   if(remaining<=0){finish();return;}
   if(elapsed>=healAt){spawnHeal();healAt+=10;}
   fighters.forEach(f=>{
-   if(!f.alive){f.respawn-=dt;if(f.respawn<=0){const p=spawnPoint();f.x=p.x;f.y=p.y;f.hp=60;f.alive=true;f.invuln=1.4;}return;}
+   if(!f.alive){f.respawn-=dt;if(f.id===0&&deathOverlay){$("mgw3DeathCount").textContent="復活まで "+Math.max(0,Math.ceil(f.respawn))+" 秒";}if(f.respawn<=0){const p=spawnPoint();f.x=p.x;f.y=p.y;f.hp=60;f.alive=true;f.invuln=1.4;if(f.id===0&&deathOverlay)deathOverlay.style.display="none";}return;}
    f.cool=Math.max(0,f.cool-dt);f.carCd=Math.max(0,f.carCd-dt);f.invuln=Math.max(0,f.invuln-dt);
    let dx=0,dy=0;
    if(f.id===0){if(keys.has("left")||keys.has("a"))dx--;if(keys.has("right")||keys.has("d"))dx++;if(keys.has("up")||keys.has("w"))dy--;if(keys.has("down")||keys.has("s"))dy++;if(dx||dy){f.angle=Math.atan2(dy,dx);move(f,dx,dy,dt);}if(fireHeld&&f.cool<=0)attack(f);}
@@ -20358,7 +20358,7 @@ function advanceStep2Mode(){
     f.aiThink-=dt;if(f.aiThink<=0){f.aiThink=rand(.25,.75);const targets=fighters.filter(t=>t!==f&&t.alive).sort((a,b)=>dist(f,a)-dist(f,b));if(targets[0]){f.target=targets[0].id;f.angle=Math.atan2(targets[0].y-f.y,targets[0].x-f.x);}}
     const t=fighters[f.target];if(t&&t.alive){const d=dist(f,t);if(d>(f.weapon==="sword"?62:160)){dx=Math.cos(f.angle);dy=Math.sin(f.angle);move(f,dx,dy,dt);}else if(f.cool<=0)attack(f);}
    }
-   if(f.car>0){f.car-=dt;f.carTurn-=dt;if(f.carTurn<=0){f.carTurn=rand(.35,.8);f.angle+=rand(-1.15,1.15);}const nx=clamp(f.x+Math.cos(f.angle)*430*dt,24,W-24),ny=clamp(f.y+Math.sin(f.angle)*430*dt,24,H-24);if(!collides(nx,ny,20)){f.x=nx;f.y=ny;}else f.angle+=Math.PI*.65;fighters.forEach(t=>{if(t!==f&&t.alive&&dist(f,t)<48&&!f.carHits.has(t.id)){f.carHits.add(t.id);hit(t,10,f);}});}
+   if(f.car>0){f.car-=dt;f.carTurn-=dt;if(f.carTurn<=0){f.carTurn=rand(.35,.8);f.angle+=rand(-1.15,1.15);}const nx=clamp(f.x+Math.cos(f.angle)*430*dt,24,W-24),ny=clamp(f.y+Math.sin(f.angle)*430*dt,24,H-24);if(!collides(nx,ny,20)){f.x=nx;f.y=ny;}else f.angle+=Math.PI*.65;fighters.forEach(t=>{if(t!==f&&t.alive&&dist(f,t)<48&&!f.carHits.has(t.id)){f.carHits.add(t.id);hit(t,10,f);}});if(f.car<=0)f.cool=4;}
    if(heal&&dist(f,heal)<35){f.hp=Math.min(120,f.hp+30);if(f.id===0)$("mgw3Status").textContent="💖 HPが30回復！";heal=null;}
   });
   shots=shots.filter(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<=0||b.x<0||b.x>W||b.y<0||b.y>H)return false;for(const t of fighters){if(t.id!==b.owner&&t.alive&&dist(t,b)<26){hit(t,b.damage,fighters[b.owner]);return false;}}return true;});

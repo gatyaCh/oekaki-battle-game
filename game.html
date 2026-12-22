@@ -20452,6 +20452,10 @@ function advanceStep2Mode(){
 #mgwStage4Maze .mgw4-result-list{max-width:620px;margin:12px auto;text-align:left}
 #mgwStage4Maze .mgw4-result-list div{padding:9px;margin:5px 0;border-radius:8px;background:#ffffff16}
 @media(max-width:560px){#mgwStage4Maze{padding:5px}#mgwStage4Maze .mgw4-panel{padding:8px}#mgwStage4Maze .mgw4-hud{font-size:12px}#mgwStage4Maze #mgw4Mini{width:clamp(145px,38vw,190px);right:7px;top:7px}}
+
+/* Stage 4 gate click-layer hotfix: keep the fourth gate above plaza overlays. */
+#miniGameWorldPlaza .mgw-gates{z-index:2147483002!important;pointer-events:auto!important}
+#miniGameWorldPlaza #mgwStage4Gate{position:relative!important;z-index:2147483003!important;pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation}
 </style>
 <section id="mgwStage4Maze" aria-label="ステージ4 迷路脱出とお宝探し">
  <div class="mgw4-top"><strong>🌀 MINI GAME 04 / 迷路脱出・お宝探し</strong><button id="mgw4Exit" type="button">広場へ戻る</button></div>

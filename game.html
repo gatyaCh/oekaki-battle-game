@@ -20486,11 +20486,21 @@ function advanceStep2Mode(){
  function say(s){toast=s;toastUntil=performance.now()+2200;$("mgw4Status").textContent=s;}
  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rand(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
  function buildMaze(){
-  grid=Array.from({length:N},()=>Array(N).fill(1));
-  const seen=new Set(),stack=[[1,1]];grid[1][1]=0;seen.add(key(1,1));
-  while(stack.length){const [x,y]=stack[stack.length-1],opts=[[0,-2],[2,0],[0,2],[-2,0]].filter(([dx,dy])=>inside(x+dx,y+dy)&&x+dx>0&&y+dy>0&&x+dx<N-1&&y+dy<N-1&&!seen.has(key(x+dx,y+dy)));if(!opts.length){stack.pop();continue;}const [dx,dy]=opts[0];grid[y+dy/2][x+dx/2]=0;grid[y+dy][x+dx]=0;seen.add(key(x+dx,y+dy));stack.push([x+dx,y+dy]);}
-  // A few extra fixed-pattern connectors keep routes varied without changing the maze between retries.
-  for(let y=2;y<N-2;y+=4)for(let x=2;x<N-2;x+=4)if(grid[y][x]===1&&((x+y)%3===0))grid[y][x]=0;
+  // Open exploration field: most cells are walkable; scattered rocks and ruins form natural obstacles.
+  grid=Array.from({length:N},(_,y)=>Array.from({length:N},(_,x)=>(x===0||y===0||x===N-1||y===N-1)?1:0));
+  const candidates=[];
+  for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++)candidates.push({x,y});
+  shuffle(candidates);
+  const obstacleCount=Math.floor(N*N*.075);
+  for(let i=0;i<obstacleCount&&i<candidates.length;i++){
+   const p=candidates[i];grid[p.y][p.x]=1;
+   // A small number of rocks form short natural clusters, never long maze-like walls.
+   if(i%5===0){const d=shuffle([[1,0],[-1,0],[0,1],[0,-1]])[0],x=p.x+d[0],y=p.y+d[1];if(x>1&&y>1&&x<N-2&&y<N-2)grid[y][x]=1;}
+  }
+  // Keep the field connected so every area can be explored without maze corridors.
+  const connected=()=>{const start={x:1,y:1},seen=new Set([key(1,1)]),q=[start];for(let i=0;i<q.length;i++){const p=q[i];for(const [dx,dy] of dirs){const x=p.x+dx,y=p.y+dy,k=key(x,y);if(inside(x,y)&&!grid[y][x]&&!seen.has(k)){seen.add(k);q.push({x,y});}}}return seen;};
+  let seen=connected(),openCount=grid.flat().filter(v=>v===0).length;
+  if(!seen.has(key(N-2,N-2))||seen.size<openCount*.88){for(const p of candidates){if(grid[p.y][p.x]){grid[p.y][p.x]=0;seen=connected();openCount=grid.flat().filter(v=>v===0).length;if(seen.size===openCount)break;}}}
  }
  function cells(){const a=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(isOpen(x,y))a.push({x,y});return a;}
  function bfs(from,target,allowSecret=false){
@@ -20587,16 +20597,29 @@ function advanceStep2Mode(){
  }
  function draw(){
   const me=fighters[0];if(!me)return;const tile=difficulty==="easy"?72:difficulty==="normal"?60:48,cols=Math.floor(W/tile),rows=Math.floor(H/tile),camX=Math.max(0,Math.min(N-cols,me.x-Math.floor(cols/2))),camY=Math.max(0,Math.min(N-rows,me.y-Math.floor(rows/2)));
-  ctx.clearRect(0,0,W,H);ctx.fillStyle="#081827";ctx.fillRect(0,0,W,H);
-  for(let y=camY;y<Math.min(N,camY+rows);y++)for(let x=camX;x<Math.min(N,camX+cols);x++){const sx=(x-camX)*tile,sy=(y-camY)*tile;ctx.fillStyle=grid[y][x]?"#34495e":"#b7c8b5";ctx.fillRect(sx,sy,tile-1,tile-1);if(!grid[y][x]){ctx.fillStyle="#879c87";ctx.fillRect(sx+3,sy+3,tile-6,tile-6);}}
-  const gx=me.goal.x-camX,gy=me.goal.y-camY;if(gx>=0&&gy>=0&&gx<cols&&gy<rows&&dist(me,me.goal)<=2){ctx.font="24px sans-serif";ctx.fillText("🏁",gx*tile+2,gy*tile+25);}
-  treasures.forEach(t=>{const revealRadius=(difficulty==="easy"?2:difficulty==="normal"?1:0)*(me.effects.light>0?2:1);if(!t.found&&dist(me,t)<=revealRadius&&t.x>=camX&&t.y>=camY&&t.x<camX+cols&&t.y<camY+rows){ctx.font="23px sans-serif";ctx.fillText("💎",(t.x-camX)*tile+1,(t.y-camY)*tile+25);}});
-  items.forEach(it=>{const revealRadius=(difficulty==="easy"?2:difficulty==="normal"?1:0)*(me.effects.light>0?2:1);if(!it.taken&&dist(me,it)<=revealRadius&&it.x>=camX&&it.y>=camY&&it.x<camX+cols&&it.y<camY+rows ){ctx.font="21px sans-serif";ctx.fillText(({speed:"👟",hint:"🧭",light:"🔦"})[it.type],(it.x-camX)*tile+2,(it.y-camY)*tile+24);}});
-  secret.forEach(s=>{if(!s.open&&((Math.abs(me.x-s.x)+Math.abs(me.y-s.y)<=2)||(Math.abs(me.x-s.ax)+Math.abs(me.y-s.ay)<=2))){ctx.fillStyle="#facc15";ctx.fillRect((s.x-camX)*tile+5,(s.y-camY)*tile+5,20,20);ctx.font="16px sans-serif";ctx.fillText("❔",(s.x-camX)*tile+3,(s.y-camY)*tile+22);}});
-  fighters.forEach(f=>{if(f.x<camX||f.y<camY||f.x>=camX+cols||f.y>=camY+rows)return;const x=(f.x-camX)*tile+tile/2,y=(f.y-camY)*tile+tile/2;ctx.fillStyle=colors[f.id];ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();ctx.font="12px sans-serif";ctx.textAlign="center";ctx.fillStyle="#fff";ctx.fillText(f.id===0?f.skin:"🤖",x,y+4);});
-  // Minimap: explored cells only, CPU/player markers always visible.
+  ctx.clearRect(0,0,W,H);
+  // Seamless grassy ground: no visible tile grid or square floor cells.
+  const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#587b55");bg.addColorStop(.55,"#496c4b");bg.addColorStop(1,"#355b43");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  for(let y=camY;y<Math.min(N,camY+rows+1);y++)for(let x=camX;x<Math.min(N,camX+cols+1);x++){
+   const sx=(x-camX)*tile,sy=(y-camY)*tile;
+   if(!grid[y][x]){
+    const seed=(x*92821+y*68917)%97;ctx.fillStyle=seed%3===0?"#ffffff0b":seed%3===1?"#102b1b0b":"#d9f99d0a";ctx.beginPath();ctx.ellipse(sx+((seed*7)%tile),sy+((seed*13)%tile),tile*.12,tile*.055,seed,0,Math.PI*2);ctx.fill();
+    if(seed%11===0){ctx.fillStyle="#d9f99d55";ctx.font=Math.max(12,tile*.22)+"px sans-serif";ctx.fillText("✦",sx+tile*.25,sy+tile*.7);}
+   }else{
+    const pad=tile*.09,rx=sx+pad,ry=sy+pad,rw=tile-pad*2,rh=tile-pad*2;
+    ctx.fillStyle="#263c35";ctx.beginPath();ctx.ellipse(sx+tile*.53,sy+tile*.78,tile*.39,tile*.19,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#65736a";ctx.strokeStyle="#aab8a8";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(rx+rw*.12,ry+rh*.35);ctx.lineTo(rx+rw*.25,ry+rh*.08);ctx.lineTo(rx+rw*.72,ry+rh*.02);ctx.lineTo(rx+rw*.96,ry+rh*.3);ctx.lineTo(rx+rw*.88,ry+rh*.82);ctx.lineTo(rx+rw*.58,ry+rh*.96);ctx.lineTo(rx+rw*.16,ry+rh*.8);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle="#c5d0c0";ctx.globalAlpha=.48;ctx.beginPath();ctx.ellipse(rx+rw*.42,ry+rh*.2,rw*.24,rh*.09,-.2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+   }
+  }
+  const gx=me.goal.x-camX,gy=me.goal.y-camY;if(gx>=0&&gy>=0&&gx<cols&&gy<rows&&dist(me,me.goal)<=2){ctx.font="28px sans-serif";ctx.fillText("🏁",gx*tile+tile*.25,gy*tile+tile*.68);}
+  treasures.forEach(t=>{const revealRadius=(difficulty==="easy"?2:difficulty==="normal"?1:0)*(me.effects.light>0?2:1);if(!t.found&&dist(me,t)<=revealRadius&&t.x>=camX&&t.y>=camY&&t.x<camX+cols&&t.y<camY+rows){ctx.font="25px sans-serif";ctx.fillText("💎",(t.x-camX)*tile+tile*.2,(t.y-camY)*tile+tile*.68);}});
+  items.forEach(it=>{const revealRadius=(difficulty==="easy"?2:difficulty==="normal"?1:0)*(me.effects.light>0?2:1);if(!it.taken&&dist(me,it)<=revealRadius&&it.x>=camX&&it.y>=camY&&it.x<camX+cols&&it.y<camY+rows){ctx.font="23px sans-serif";ctx.fillText(({speed:"👟",hint:"🧭",light:"🔦"})[it.type],(it.x-camX)*tile+tile*.2,(it.y-camY)*tile+tile*.68);}});
+  secret.forEach(s=>{if(!s.open&&((Math.abs(me.x-s.x)+Math.abs(me.y-s.y)<=2)||(Math.abs(me.x-s.ax)+Math.abs(me.y-s.ay)<=2))){const x=(s.x-camX)*tile,y=(s.y-camY)*tile;ctx.fillStyle="#facc15";ctx.beginPath();ctx.arc(x+tile/2,y+tile/2,tile*.18,0,Math.PI*2);ctx.fill();ctx.font="18px sans-serif";ctx.fillText("❔",x+tile*.28,y+tile*.67);}});
+  fighters.forEach(f=>{if(f.x<camX||f.y<camY||f.x>=camX+cols||f.y>=camY+rows)return;const x=(f.x-camX)*tile+tile/2,y=(f.y-camY)*tile+tile/2;ctx.fillStyle=colors[f.id];ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();ctx.font="17px sans-serif";ctx.textAlign="center";ctx.fillStyle="#fff";ctx.fillText(f.id===0?f.skin:"🤖",x,y+6);});
+  // Minimap: explored field only; player and CPU markers remain visible.
   const ms=220/N;mctx.clearRect(0,0,220,220);mctx.fillStyle="#020617";mctx.fillRect(0,0,220,220);
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(me.explored.has(key(x,y))){mctx.fillStyle=grid[y][x]?"#64748b":"#d1d5db";mctx.fillRect(x*ms,y*ms,Math.ceil(ms),Math.ceil(ms));}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(me.explored.has(key(x,y))){mctx.fillStyle=grid[y][x]?"#94a3a0":"#d1d5db";mctx.fillRect(x*ms,y*ms,Math.ceil(ms),Math.ceil(ms));}
   const miniReveal=difficulty==="easy"?2:difficulty==="normal"?1:0;treasures.forEach(t=>{if(!t.found&&dist(me,t)<=miniReveal*(me.effects.light>0?2:1)){mctx.fillStyle="#facc15";mctx.fillRect(t.x*ms,t.y*ms,Math.max(2,ms),Math.max(2,ms));}});if(dist(me,me.goal)<=2){mctx.fillStyle="#22c55e";mctx.fillRect(me.goal.x*ms,me.goal.y*ms,Math.max(3,ms),Math.max(3,ms));}secret.forEach(s=>{if(!s.open&&(dist(me,s)<=2||dist(me,{x:s.ax,y:s.ay})<=2)){mctx.fillStyle="#facc15";mctx.fillRect(s.x*ms,s.y*ms,Math.max(3,ms),Math.max(3,ms));}});
   fighters.forEach(f=>{mctx.fillStyle=colors[f.id];mctx.beginPath();mctx.arc((f.x+.5)*ms,(f.y+.5)*ms,Math.max(3,ms*.35),0,Math.PI*2);mctx.fill();});
   if(me.effects.hint>0){mctx.strokeStyle="#22d3ee";mctx.lineWidth=2;mctx.beginPath();mctx.moveTo((me.x+.5)*ms,(me.y+.5)*ms);mctx.lineTo((me.goal.x+.5)*ms,(me.goal.y+.5)*ms);mctx.stroke();}

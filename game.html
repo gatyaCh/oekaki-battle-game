@@ -8495,7 +8495,8 @@ function showResult(cleared) {
   const hpPts = getHpPoints();
   const dmgPts = getDamagePoints();
   const minionPts = minionPointTotal;
-  const allMinionsDefeated = totalMinionsSpawned === minionsDefeated && minions.length === 0;
+  const adminMinionTargets = [0,2,2,3,6,3,3,3,10];
+  const allMinionsDefeated = adminMinionTargets.slice(1).every((required,sIndex)=>adminStageMinionsDefeated[sIndex+1]>=required) && minions.length === 0;
   const allEnemiesDefeated = bossesDefeated >= 8 && allMinionsDefeated;
   const adminEligible = cleared && allEnemiesDefeated && !reviveUsed && !specialUsed && totalDamageTaken <= 400 && !adminRankCodeUsed;
   const clearPts = cleared ? 60 : 0;
@@ -8553,9 +8554,10 @@ function showResult(cleared) {
   setScreen("result");
 }
 function showAdminConditionDetail(kind){
-  const bossRows=Array.from({length:8},(_,i)=>{const s=i+1;return "ステージ"+s+"：ボス "+(adminStageBossesDefeated[s]?"✅撃破":"❌未撃破")+" ／ 雑魚 "+(adminStageMinionsDefeated[s]||0)+"/"+(adminStageMinionsSpawned[s]||0)+(adminStageMinionsDefeated[s]===adminStageMinionsSpawned[s]?" ✅":" ❌");});
+  const adminMinionTargets = [0,2,2,3,6,3,3,3,10];
+  const bossRows=Array.from({length:8},(_,i)=>{const s=i+1,required=adminMinionTargets[s],defeated=adminStageMinionsDefeated[s]||0;return "ステージ"+s+"：ボス "+(adminStageBossesDefeated[s]?"✅撃破":"❌未撃破")+" ／ 雑魚 "+defeated+"/"+required+(defeated>=required?" ✅":" ❌");});
   const checks=[
-    ["全敵撃破",bossesDefeated>=8&&totalMinionsSpawned===minionsDefeated&&minions.length===0,"ボス "+bossesDefeated+"/8体、雑魚 "+minionsDefeated+"/"+totalMinionsSpawned+"体"],
+    ["全敵撃破",bossesDefeated>=8&&adminMinionTargets.slice(1).every((required,sIndex)=>adminStageMinionsDefeated[sIndex+1]>=required)&&minions.length===0,"ボス "+bossesDefeated+"/8体、雑魚撃破："+adminMinionTargets.slice(1).reduce((sum,required,sIndex)=>sum+Math.min(required,adminStageMinionsDefeated[sIndex+1]||0),0)+"/"+adminMinionTargets.slice(1).reduce((sum,n)=>sum+n,0)+"体"],
     ["復活未使用",!reviveUsed,reviveUsed?"復活の石などによる復活を使用しました":"復活は使用していません"],
     ["必殺技未使用",!specialUsed,specialUsed?"必殺技を使用しました":"必殺技は使用していません"],
     ["総ダメージ400以下",totalDamageTaken<=400,"実際に受けた総ダメージ："+totalDamageTaken+" ／ 条件：400以下"]

@@ -20482,7 +20482,7 @@ function advanceStep2Mode(){
  const ctx=canvas.getContext("2d"),mctx=mini.getContext("2d"),W=canvas.width,H=canvas.height,dirs=[[0,-1],[1,0],[0,1],[-1,0]],names=["あなた","CPU（赤）","CPU（黄）","CPU（緑）"],colors=["#38bdf8","#ef4444","#facc15","#22c55e"],skins=["","","",""];
  const settings={easy:{size:15,time:300,items:12},normal:{size:21,time:240,items:8},hard:{size:27,time:180,items:5}};
  let difficulty="easy",N=15,grid=[],secret=[],fighters=[],treasures=[],items=[],keys=new Set(),running=false,raf=0,last=0,remaining=300,startedAt=0,finishOrder=[],ended=false,skip=false,toast="",toastUntil=0;
- const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),same=(a,b)=>a.x===b.x&&a.y===b.y,key=(x,y)=>x+","+y,inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N,isOpen=(x,y)=>inside(x,y)&&grid[y][x]===0,dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+ const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),same=(a,b)=>Math.round(a.x)===Math.round(b.x)&&Math.round(a.y)===Math.round(b.y),key=(x,y)=>x+","+y,inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N,isOpen=(x,y)=>inside(x,y)&&grid[y][x]===0,dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
  function say(s){toast=s;toastUntil=performance.now()+2200;$("mgw4Status").textContent=s;}
  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rand(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
  function buildMaze(){
@@ -20494,7 +20494,7 @@ function advanceStep2Mode(){
  }
  function cells(){const a=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(isOpen(x,y))a.push({x,y});return a;}
  function bfs(from,target,allowSecret=false){
-  const q=[{x:from.x,y:from.y}],prev=new Map([[key(from.x,from.y),null]]);let found=null;
+  const start={x:Math.round(from.x),y:Math.round(from.y)},q=[start],prev=new Map([[key(start.x,start.y),null]]);let found=null;
   for(let i=0;i<q.length;i++){const p=q[i];if(same(p,target)){found=p;break;}for(let d=0;d<4;d++){const nx=p.x+dirs[d][0],ny=p.y+dirs[d][1],k=key(nx,ny);if(!isOpen(nx,ny)||prev.has(k))continue;prev.set(k,p);q.push({x:nx,y:ny});}}
   if(!found)return [];const path=[];let p=found;while(p){path.push(p);p=prev.get(key(p.x,p.y));}return path.reverse();
  }
@@ -20527,18 +20527,32 @@ function advanceStep2Mode(){
  }
  function formatTime(t){return Math.floor(t/60)+":"+String(Math.ceil(t%60)%60).padStart(2,"0");}
  function nearestTreasure(f){let best=null,bestLen=1e9;for(const t of treasures)if(!t.found){const p=bfs(f,t);if(p.length&&p.length<bestLen){best=t;bestLen=p.length;}}return best;}
+ function canOccupy(x,y){
+  const r=.22,points=[[0,0],[r,0],[-r,0],[0,r],[0,-r],[r*.7,r*.7],[-r*.7,r*.7],[r*.7,-r*.7],[-r*.7,-r*.7]];
+  return points.every(([ox,oy])=>{const tx=Math.floor(x+ox+.5),ty=Math.floor(y+oy+.5);return isOpen(tx,ty)||secret.some(s=>s.open&&((s.x===tx&&s.y===ty)||(s.ax===tx&&s.ay===ty)));});
+ }
  function moveActor(f,dt,manual=false){
   if(f.done)return;
-  let speed=3.0*(f.effects.speed>0?1.65:1),step=speed*dt;f.progress=(f.progress||0)+step;
-  if(f.progress<1)return;f.progress=0;
-  let next=null;
-  if(manual){let dx=(keys.has("right")||keys.has("d")?1:0)-(keys.has("left")||keys.has("a")?1:0),dy=(keys.has("down")||keys.has("s")?1:0)-(keys.has("up")||keys.has("w")?1:0);if(dx||dy){const nx=f.x+dx,ny=f.y+dy;if(isOpen(nx,ny)||secret.some(s=>s.open&&((s.x===f.x&&s.y===f.y&&s.ax===nx&&s.ay===ny)||(s.ax===f.x&&s.ay===f.y&&s.x===nx&&s.y===ny))))next={x:nx,y:ny};}}
-  else{
-   f.think-=dt;if(f.think<=0||!f.path.length){f.think=rand(1,3);const treasureChance=difficulty==="easy"?.3:difficulty==="normal"?.55:.8;const t=(f.held.length<5&&Math.random()<treasureChance)?nearestTreasure(f):null;f.target=t||f.goal;f.path=bfs(f,f.target);if(f.path.length<2)f.path=bfs(f,f.goal);}
-   if(f.path.length>1){f.path.shift();next=f.path[0];}
-   if(next&&!isOpen(next.x,next.y)&&!secret.some(s=>s.open&&((s.x===f.x&&s.y===f.y&&s.ax===next.x&&s.ay===next.y)||(s.ax===f.x&&s.ay===f.y&&s.x===next.x&&s.y===next.y))))next=null;
+  const oldCell={x:Math.round(f.x),y:Math.round(f.y)};
+  let vx=0,vy=0;
+  if(manual){
+   vx=(keys.has("right")||keys.has("d")?1:0)-(keys.has("left")||keys.has("a")?1:0);
+   vy=(keys.has("down")||keys.has("s")?1:0)-(keys.has("up")||keys.has("w")?1:0);
+   if(vx&&vy){vx*=Math.SQRT1_2;vy*=Math.SQRT1_2;}
+  }else{
+   f.think-=dt;
+   if(f.think<=0||!f.path.length){f.think=rand(1,3);const treasureChance=difficulty==="easy"?.3:difficulty==="normal"?.55:.8;const t=(f.held.length<5&&Math.random()<treasureChance)?nearestTreasure(f):null;f.target=t||f.goal;f.path=bfs(f,f.target);if(f.path.length<2)f.path=bfs(f,f.goal);}
+   while(f.path.length&&Math.hypot(f.path[0].x-f.x,f.path[0].y-f.y)<.12)f.path.shift();
+   if(f.path.length){const target=f.path[0],dx=target.x-f.x,dy=target.y-f.y,len=Math.hypot(dx,dy)||1;vx=dx/len;vy=dy/len;}
   }
-  if(next){f.x=next.x;f.y=next.y;f.explored.add(key(f.x,f.y));f.stuck=0;pickup(f);}else if(!manual){f.stuck+=dt;if(f.stuck>=3){f.path=[];f.stuck=0;}}
+  const speed=(manual?3.2:2.65)*(f.effects.speed>0?1.65:1),step=speed*dt;
+  if(vx||vy){
+   const nx=f.x+vx*step,ny=f.y+vy*step;
+   if(canOccupy(nx,f.y))f.x=nx;
+   if(canOccupy(f.x,ny))f.y=ny;
+  }
+  const newCell={x:Math.round(f.x),y:Math.round(f.y)};
+  if(!same(oldCell,newCell)){f.explored.add(key(newCell.x,newCell.y));pickup(f);}
   if(same(f,f.goal))finishActor(f);
  }
  function pickup(f){

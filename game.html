@@ -5689,13 +5689,7 @@ body {
         <p style="color: #ffd700; font-weight: bold;" id="price_revive">100 G</p>
         <button id="buy_revive" onclick="buyShopItem('revive')">購入</button>
       </div>
-      <div class="shop-card">
-        <h3>🌟 必殺技</h3>
-        <p style="font-size: 12px; margin: 4px 0;">ストック+1 (ランダム)</p>
-        <p style="color: #ffd700; font-weight: bold;" id="price_special">200 G</p>
-        <button id="buy_special" onclick="buyShopItem('special')">購入</button>
       </div>
-    </div>
     <div style="margin-top: 10px;">
       <button id="expandSlotBtn" onclick="expandShopSlot()" style="background: #eab308; color: #000; font-weight: bold;">🔓 購入枠を拡張 (+1枠 / 40 G)</button>
       <button id="regularRouletteBtn" onclick="buyRegularRouletteEntry()" style="background:#f59e0b;color:#111;font-weight:bold;">🎰 ルーレット（30 G）</button>
@@ -6080,7 +6074,7 @@ const tutorialCanvasSteps = [
 ];
 const tutorialShopSteps = [
   {title:"⑫ 🛒 通常ショップのお手本",text:"ステージ4・7などで開く通常ショップでは、回復やアイテム、購入枠の拡張などができるよ。商品ごとの価格を確認して、必要なものを選ぼう。",hint:()=>"お手本：購入したい商品のボタンに表示された価格を確認してから押すよ。実際に購入する必要はないよ。",practice:false},
-  {title:"⑬ ✨ 自己強化ショップのお手本",text:"ステージクリア後の自己強化ショップでは、攻撃力・移動速度・防御力・ポイント倍率・回復・必殺技チャージ・最大HPを強化できるよ。",hint:()=>"お手本：各カードの「Lv」と価格を見て、コインを使う順番を考えよう。強化は次のステージにも引き継がれるよ。",practice:false},
+  {title:"⑬ ✨ 自己強化ショップのお手本",text:"ステージクリア後の自己強化ショップでは、攻撃力・移動速度・防御力・ポイント倍率・回復量・最大HPを強化できるよ。",hint:()=>"お手本：各カードの「Lv」と価格を見て、コインを使う順番を考えよう。強化は次のステージにも引き継がれるよ。",practice:false},
   {title:"⑭ 📈 強化レベルと価格",text:"強化にはレベルと購入価格があるよ。回復は1レベルごとに回復量が＋10、最大HPは1レベルごとに＋10。強化はゲーム中有効で、次のゲームには持ち越されないよ。",hint:()=>"レベルが上がるほど、次の強化価格も変わるよ。",practice:false},
   {title:"⑮ 🎰 ロシアンルーレット",text:"ショップでは30コインでルーレットに挑戦できるよ。当たりは20%、ハズレは80%。当たると自己強化ショップの価格が20% OFFになるよ！",hint:()=>"お手本：ルーレット画面で「ルーレットを回す」を押すと抽選されるよ。割引は重複しないよ。",practice:false},
   {title:"⑰ ⚗️ ヒューズマシン",text:"スキンを3つ素材にして、新しいスキンを獲得できる機能だよ。専用画面で素材のポイントや排出確率、待ち時間を確認できるよ。",hint:()=>"「専用画面を見る」を押して、ヒューズマシンの使い方を確認しよう。",practice:false,feature:"fusion"},
@@ -8886,10 +8880,12 @@ function buyShopItem(item) {
 function getUpgradePrice(key, level) {
   const general=[5,7,12,17,25,35,48,60,75,88];
   const point=[8,11,18,26,38,53,72,90,113,132];
-  const special=[10,20,35,50,65,80,100,120];
-  const arr=key==="points"?point:key==="special"?special:general;
+  const arr=key==="points"?point:general;
   const base=arr[level];
-  return base==null?null:(upgradeDiscountWon?Math.ceil(base*0.8):base);
+  const increaseRates={atk:1.25,speed:1.18,defense:1.20,points:1.30,hp:1.27,heal:1.31};
+  if(base==null||!increaseRates[key])return null;
+  const increased=Math.ceil(base*increaseRates[key]);
+  return upgradeDiscountWon?Math.ceil(increased*0.8):increased;
 }
 function openUpgradeShop(advanceAfterClose=true) {
   if(window.specialCodes?.kakeru){if(advanceAfterClose)proceedToNextStageNumber();return;}
@@ -8912,7 +8908,6 @@ function renderUpgradeShop() {
     ["defense","🛡️ 防御力","受けるダメージ -5% / Lv",10],
     ["points","🏆 ポイント倍率","獲得ポイント +10% / Lv",10],
     ["heal","💖 回復量","回復効果 +10 / Lv",10],
-    ["special","⚡ 必殺技チャージ","チャージ効率 +10% / Lv",8],
     ["hp","❤️ 最大HP","最大HP +10 / Lv",10]
   ];
   root.innerHTML=defs.map(([k,label,desc,max])=>{
@@ -8927,7 +8922,7 @@ function renderUpgradeShop() {
 function buyUpgrade(key) {
   if(!(key in upgradeLevels))return;
   const price=getUpgradePrice(key,upgradeLevels[key]);
-  const caps={atk:10,speed:10,defense:10,points:10,heal:10,special:8,hp:10};
+  const caps={atk:10,speed:10,defense:10,points:10,heal:10,hp:10};
   if(price==null||upgradeLevels[key]>=caps[key]||coins<price)return;
   coins-=price; upgradeLevels[key]++;
   if(key==="hp"){p.max+=10;p.hp+=10;}

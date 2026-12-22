@@ -20323,7 +20323,7 @@ function advanceStep2Mode(){
  function makeMap(){obstacles=[];for(let i=0;i<7;i++){const r=rand(24,52),x=rand(75,W-75),y=rand(75,H-75);if(Math.hypot(x-W/2,y-H/2)<100){i--;continue;}obstacles.push({x,y,r,type:Math.random()<.5?"rock":"wall",turn:rand(0,6)});}}
  function start(){
   stop();deathOverlay=$("mgw3DeathOverlay");deathOverlay.style.display="none";ended=false;running=true;shots=[];keys.clear();fireHeld=false;makeMap();
-  const weapons=[selected,...Array.from({length:3},()=>["sword","star","car"][Math.floor(Math.random()*3)])];
+  const cpuWeapons=[];let starTaken=selected==="star";for(let i=0;i<3;i++){let w=["sword","star","car"][Math.floor(Math.random()*3)];if(starTaken&&w==="star")w=Math.random()<.5?"sword":"car";if(w==="star")starTaken=true;cpuWeapons.push(w);}const weapons=[selected,...cpuWeapons];
   fighters=weapons.map((w,i)=>makeFighter(i,w));
   startAt=performance.now();last=startAt;remaining=90;elapsed=0;healAt=10;heal=null;
   $("mgw3Setup").style.display="none";$("mgw3Result").style.display="none";$("mgw3Game").style.display="flex";

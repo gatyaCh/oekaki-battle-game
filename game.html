@@ -17185,7 +17185,8 @@ window.openStoryWorld4FromMove=function(){
   notifyReward(rewardByKey(data.rewardKey));
  }
  function setBoosts(data,enabled){
-  const chosen=new Set(data&&Array.isArray(data.boosts)?data.boosts:[]);
+  const selected=new Set(data&&Array.isArray(data.boosts)?data.boosts:[]);
+  const chosen=enabled?selected:new Set();
   window.adminAbuseMiniActive=!!enabled;
   window.adminAbuseMiniSpeedMultiplier=chosen.has("speed")?2:1;
   window.adminAbuseMiniAttackMultiplier=chosen.has("attack")?2:1;
@@ -17194,7 +17195,7 @@ window.openStoryWorld4FromMove=function(){
   if(chosen.has("invincible")&&enabled)window.adminAbuseEventInvincibleUntil=Date.now()+Math.max(0,(data.start+DURATION)-Date.now());
   else if(!enabled&&Number(window.adminAbuseEventInvincibleUntil)>Date.now())window.adminAbuseEventInvincibleUntil=0;
   document.querySelectorAll("#miniAdminBoostSlots [data-boost]").forEach(el=>{
-   const yes=chosen.has(el.dataset.boost);el.classList.toggle("is-active",yes);el.style.opacity=yes?"1":"0.25";el.style.filter=yes?"none":"grayscale(1)";el.style.background=yes?"linear-gradient(145deg,#fef3c7,#f59e0b)":"#cbd5e1";el.style.borderColor=yes?"#facc15":"#64748b";el.textContent=el.dataset.boost==="speed"?"👟":el.dataset.boost==="attack"?"⚔️":el.dataset.boost==="invincible"?"🛡️":el.dataset.boost==="second"?"💖":"🍀";
+   const yes=selected.has(el.dataset.boost);el.classList.toggle("is-active",yes);el.style.opacity=yes?"1":"0.25";el.style.filter=yes?"none":"grayscale(1)";el.style.background=yes?"linear-gradient(145deg,#fef3c7,#f59e0b)":"#cbd5e1";el.style.borderColor=yes?"#facc15":"#64748b";el.textContent=el.dataset.boost==="speed"?"👟":el.dataset.boost==="attack"?"⚔️":el.dataset.boost==="invincible"?"🛡️":el.dataset.boost==="second"?"💖":"🍀";
    el.title=boosts.find(x=>x.key===el.dataset.boost)?.label+(yes?"（当選）":"（抽選はずれ）");
   });
  }

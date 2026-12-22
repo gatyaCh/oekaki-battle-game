@@ -20497,7 +20497,7 @@ function advanceStep2Mode(){
   let next=null;
   if(manual){let dx=(keys.has("right")||keys.has("d")?1:0)-(keys.has("left")||keys.has("a")?1:0),dy=(keys.has("down")||keys.has("s")?1:0)-(keys.has("up")||keys.has("w")?1:0);if(dx||dy){const nx=f.x+dx,ny=f.y+dy;if(open(nx,ny)||secret.some(s=>s.open&&((s.x===f.x&&s.y===f.y&&s.ax===nx&&s.ay===ny)||(s.ax===f.x&&s.ay===f.y&&s.x===nx&&s.y===ny))))next={x:nx,y:ny};}}
   else{
-   f.think-=dt;if(f.think<=0||!f.path.length){f.think=rand(1,3);const t=(f.held.length<5&&Math.random()<.55)?nearestTreasure(f):null;f.target=t||f.goal;f.path=bfs(f,f.target);if(f.path.length<2)f.path=bfs(f,f.goal);}
+   f.think-=dt;if(f.think<=0||!f.path.length){f.think=rand(1,3);const treasureChance=difficulty==="easy"?.3:difficulty==="normal"?.55:.8;const t=(f.held.length<5&&Math.random()<treasureChance)?nearestTreasure(f):null;f.target=t||f.goal;f.path=bfs(f,f.target);if(f.path.length<2)f.path=bfs(f,f.goal);}
    if(f.path.length>1){f.path.shift();next=f.path[0];}
    if(next&&!open(next.x,next.y)&&!secret.some(s=>s.open&&((s.x===f.x&&s.y===f.y&&s.ax===next.x&&s.ay===next.y)||(s.ax===f.x&&s.ay===f.y&&s.x===next.x&&s.y===next.y))))next=null;
   }
@@ -20539,14 +20539,14 @@ function advanceStep2Mode(){
   ctx.clearRect(0,0,W,H);ctx.fillStyle="#081827";ctx.fillRect(0,0,W,H);
   for(let y=camY;y<Math.min(N,camY+rows);y++)for(let x=camX;x<Math.min(N,camX+cols);x++){const sx=(x-camX)*tile,sy=(y-camY)*tile;ctx.fillStyle=grid[y][x]?"#34495e":"#b7c8b5";ctx.fillRect(sx,sy,tile-1,tile-1);if(!grid[y][x]){ctx.fillStyle="#879c87";ctx.fillRect(sx+3,sy+3,tile-6,tile-6);}}
   const gx=me.goal.x-camX,gy=me.goal.y-camY;if(gx>=0&&gy>=0&&gx<cols&&gy<rows&&dist(me,me.goal)<=2){ctx.font="24px sans-serif";ctx.fillText("🏁",gx*tile+2,gy*tile+25);}
-  treasures.forEach(t=>{const revealRadius=difficulty==="easy"?2:difficulty==="normal"?1:0;if(!t.found&&dist(me,t)<=revealRadius&&t.x>=camX&&t.y>=camY&&t.x<camX+cols&&t.y<camY+rows){ctx.font="23px sans-serif";ctx.fillText("💎",(t.x-camX)*tile+1,(t.y-camY)*tile+25);}});
-  items.forEach(it=>{const revealRadius=difficulty==="easy"?2:difficulty==="normal"?1:0;if(!it.taken&&dist(me,it)<=revealRadius&&it.x>=camX&&it.y>=camY&&it.x<camX+cols&&it.y<camY+rows&&me.explored.has(key(it.x,it.y))){ctx.font="21px sans-serif";ctx.fillText(({speed:"👟",hint:"🧭",light:"🔦"})[it.type],(it.x-camX)*tile+2,(it.y-camY)*tile+24);}});
+  treasures.forEach(t=>{const revealRadius=(difficulty==="easy"?2:difficulty==="normal"?1:0)*(me.effects.light>0?2:1);if(!t.found&&dist(me,t)<=revealRadius&&t.x>=camX&&t.y>=camY&&t.x<camX+cols&&t.y<camY+rows){ctx.font="23px sans-serif";ctx.fillText("💎",(t.x-camX)*tile+1,(t.y-camY)*tile+25);}});
+  items.forEach(it=>{const revealRadius=(difficulty==="easy"?2:difficulty==="normal"?1:0)*(me.effects.light>0?2:1);if(!it.taken&&dist(me,it)<=revealRadius&&it.x>=camX&&it.y>=camY&&it.x<camX+cols&&it.y<camY+rows ){ctx.font="21px sans-serif";ctx.fillText(({speed:"👟",hint:"🧭",light:"🔦"})[it.type],(it.x-camX)*tile+2,(it.y-camY)*tile+24);}});
   secret.forEach(s=>{if(!s.open&&((Math.abs(me.x-s.x)+Math.abs(me.y-s.y)<=2)||(Math.abs(me.x-s.ax)+Math.abs(me.y-s.ay)<=2))){ctx.fillStyle="#facc15";ctx.fillRect((s.x-camX)*tile+5,(s.y-camY)*tile+5,20,20);ctx.font="16px sans-serif";ctx.fillText("❔",(s.x-camX)*tile+3,(s.y-camY)*tile+22);}});
   fighters.forEach(f=>{if(f.x<camX||f.y<camY||f.x>=camX+cols||f.y>=camY+rows)return;const x=(f.x-camX)*tile+tile/2,y=(f.y-camY)*tile+tile/2;ctx.fillStyle=colors[f.id];ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();ctx.font="12px sans-serif";ctx.textAlign="center";ctx.fillStyle="#fff";ctx.fillText(f.id===0?f.skin:"🤖",x,y+4);});
   // Minimap: explored cells only, CPU/player markers always visible.
   const ms=220/N;mctx.clearRect(0,0,220,220);mctx.fillStyle="#020617";mctx.fillRect(0,0,220,220);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(me.explored.has(key(x,y))){mctx.fillStyle=grid[y][x]?"#64748b":"#d1d5db";mctx.fillRect(x*ms,y*ms,Math.ceil(ms),Math.ceil(ms));}
-  treasures.forEach(t=>{if(!t.found&&me.explored.has(key(t.x,t.y))){mctx.fillStyle="#facc15";mctx.fillRect(t.x*ms,t.y*ms,Math.max(2,ms),Math.max(2,ms));}});
+  const miniReveal=difficulty==="easy"?2:difficulty==="normal"?1:0;treasures.forEach(t=>{if(!t.found&&dist(me,t)<=miniReveal*(me.effects.light>0?2:1)){mctx.fillStyle="#facc15";mctx.fillRect(t.x*ms,t.y*ms,Math.max(2,ms),Math.max(2,ms));}});if(dist(me,me.goal)<=2){mctx.fillStyle="#22c55e";mctx.fillRect(me.goal.x*ms,me.goal.y*ms,Math.max(3,ms),Math.max(3,ms));}secret.forEach(s=>{if(!s.open&&(dist(me,s)<=2||dist(me,{x:s.ax,y:s.ay})<=2)){mctx.fillStyle="#facc15";mctx.fillRect(s.x*ms,s.y*ms,Math.max(3,ms),Math.max(3,ms));}});
   fighters.forEach(f=>{mctx.fillStyle=colors[f.id];mctx.beginPath();mctx.arc((f.x+.5)*ms,(f.y+.5)*ms,Math.max(3,ms*.35),0,Math.PI*2);mctx.fill();});
   if(me.effects.hint>0){mctx.strokeStyle="#22d3ee";mctx.lineWidth=2;mctx.beginPath();mctx.moveTo((me.x+.5)*ms,(me.y+.5)*ms);mctx.lineTo((me.goal.x+.5)*ms,(me.goal.y+.5)*ms);mctx.stroke();}
   if(me.effects.light>0){ctx.fillStyle="#fde68a";ctx.globalAlpha=.14;ctx.beginPath();ctx.arc((me.x-camX+.5)*tile,(me.y-camY+.5)*tile,tile*2.5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}

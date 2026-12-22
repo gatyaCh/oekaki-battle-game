@@ -20448,14 +20448,14 @@ function advanceStep2Mode(){
 #mgwStage4Maze .mgw4-difficulties{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px}
 #mgwStage4Maze .mgw4-difficulties button.active{background:#a16207;border:2px solid #fde68a}
 #mgwStage4Maze .mgw4-hud{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;width:min(1100px,98vw);padding:8px;margin:5px 0;background:#0b2036;border-radius:9px;font-weight:900}
-#mgwStage4Maze .mgw4-stage{position:relative;width:min(1280px,98vw);margin:0 auto}
+#mgwStage4Maze .mgw4-stage{position:relative;width:min(1080px,94vw);margin:0 auto}
 #mgwStage4Maze canvas{display:block;width:100%;height:auto;aspect-ratio:5/3;border:2px solid #bae6fd;border-radius:10px;background:#172b3b;touch-action:none}
-#mgwStage4Maze #mgw4Mini{position:absolute;right:14px;top:14px;width:clamp(170px,20vw,250px);aspect-ratio:1;border:3px solid #fef3c7;border-radius:10px;background:#020617ef;box-shadow:0 4px 18px #0009}
+#mgwStage4Maze #mgw4Mini{position:absolute;right:12px;top:12px;width:clamp(145px,16vw,190px);aspect-ratio:1;border:3px solid #fef3c7;border-radius:10px;background:#020617ef;box-shadow:0 4px 18px #0009}
 #mgwStage4Maze .mgw4-controls{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:8px}
 #mgwStage4Maze .mgw4-controls button{min-width:48px;touch-action:none}
 #mgwStage4Maze .mgw4-result-list{max-width:620px;margin:12px auto;text-align:left}
 #mgwStage4Maze .mgw4-result-list div{padding:9px;margin:5px 0;border-radius:8px;background:#ffffff16}
-@media(max-width:560px){#mgwStage4Maze{padding:5px}#mgwStage4Maze .mgw4-panel{padding:8px}#mgwStage4Maze .mgw4-hud{font-size:12px}#mgwStage4Maze #mgw4Mini{width:clamp(145px,38vw,190px);right:7px;top:7px}}
+@media(max-width:560px){#mgwStage4Maze{padding:5px}#mgwStage4Maze .mgw4-panel{padding:8px}#mgwStage4Maze .mgw4-hud{font-size:12px}#mgwStage4Maze #mgw4Mini{width:clamp(125px,32vw,160px);right:7px;top:7px}}
 
 /* Stage 4 gate click-layer hotfix: keep the fourth gate above plaza overlays. */
 #miniGameWorldPlaza .mgw-gates{z-index:2147483002!important;pointer-events:auto!important}
@@ -20489,26 +20489,30 @@ function advanceStep2Mode(){
  if(!stage||!plaza||!gate||!canvas||!mini)return;
  const ctx=canvas.getContext("2d"),mctx=mini.getContext("2d"),W=canvas.width,H=canvas.height,dirs=[[0,-1],[1,0],[0,1],[-1,0]],names=["あなた","CPU（赤）","CPU（黄）","CPU（緑）"],colors=["#38bdf8","#ef4444","#facc15","#22c55e"],skins=["","","",""];
  const settings={easy:{size:22,time:300,items:12,density:.075},normal:{size:30,time:240,items:8,density:.12},hard:{size:38,time:180,items:5,density:.17}};
- let difficulty="easy",N=15,grid=[],secret=[],fighters=[],treasures=[],items=[],keys=new Set(),running=false,raf=0,last=0,remaining=300,startedAt=0,finishOrder=[],ended=false,skip=false,toast="",toastUntil=0;
+ let difficulty="easy",N=15,grid=[],secret=[],fighters=[],treasures=[],items=[],keys=new Set(),running=false,raf=0,last=0,remaining=300,startedAt=0,finishOrder=[],ended=false,skip=false,toast="",toastUntil=0,goalCelebrationUntil=0;
  const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),same=(a,b)=>Math.round(a.x)===Math.round(b.x)&&Math.round(a.y)===Math.round(b.y),key=(x,y)=>x+","+y,inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N,isOpen=(x,y)=>inside(x,y)&&grid[y][x]===0,dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
  function say(s){toast=s;toastUntil=performance.now()+2200;$("mgw4Status").textContent=s;}
  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rand(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
  function buildMaze(){
-  // Open exploration field: most cells are walkable; scattered rocks and ruins form natural obstacles.
-  grid=Array.from({length:N},(_,y)=>Array.from({length:N},(_,x)=>(x===0||y===0||x===N-1||y===N-1)?1:0));
-  const candidates=[];
-  for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++)candidates.push({x,y});
-  shuffle(candidates);
-  const obstacleCount=Math.floor(N*N*settings[difficulty].density);
-  for(let i=0;i<obstacleCount&&i<candidates.length;i++){
-   const p=candidates[i];grid[p.y][p.x]=1;
-   // A small number of rocks form short natural clusters, never long maze-like walls.
-   if(i%5===0){const d=shuffle([[1,0],[-1,0],[0,1],[0,-1]])[0],x=p.x+d[0],y=p.y+d[1];if(x>1&&y>1&&x<N-2&&y<N-2)grid[y][x]=1;}
+  // 本格的なランダム迷路：全体を壁で埋め、深さ優先探索で一本道の通路を掘る。
+  grid=Array.from({length:N},()=>Array(N).fill(1));
+  const nodes=[];
+  for(let y=1;y<N-1;y+=2)for(let x=1;x<N-1;x+=2)nodes.push({x,y});
+  const visited=new Set([key(1,1)]),stack=[{x:1,y:1}];
+  grid[1][1]=0;
+  while(stack.length){
+   const cur=stack[stack.length-1],choices=[];
+   for(const [dx,dy] of dirs){
+    const nx=cur.x+dx*2,ny=cur.y+dy*2,k=key(nx,ny);
+    if(nx>0&&ny>0&&nx<N-1&&ny<N-1&&!visited.has(k))choices.push({x:nx,y:ny,dx,dy});
+   }
+   if(!choices.length){stack.pop();continue;}
+   const next=choices[rand(0,choices.length-1)];
+   grid[cur.y+next.dy][cur.x+next.dx]=0;
+   grid[next.y][next.x]=0;visited.add(key(next.x,next.y));stack.push({x:next.x,y:next.y});
   }
-  // Keep the field connected so every area can be explored without maze corridors.
-  const connected=()=>{const start={x:1,y:1},seen=new Set([key(1,1)]),q=[start];for(let i=0;i<q.length;i++){const p=q[i];for(const [dx,dy] of dirs){const x=p.x+dx,y=p.y+dy,k=key(x,y);if(inside(x,y)&&!grid[y][x]&&!seen.has(k)){seen.add(k);q.push({x,y});}}}return seen;};
-  let seen=connected(),openCount=grid.flat().filter(v=>v===0).length;
-  if(!seen.has(key(N-2,N-2))||seen.size<openCount*.88){for(const p of candidates){if(grid[p.y][p.x]){grid[p.y][p.x]=0;seen=connected();openCount=grid.flat().filter(v=>v===0).length;if(seen.size===openCount)break;}}}
+  // 入口付近だけ少し広げ、スタート直後に詰まらないようにする。
+  for(let y=1;y<=2;y++)for(let x=1;x<=2;x++)grid[y][x]=0;
  }
  function cells(){const a=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(isOpen(x,y))a.push({x,y});return a;}
  function bfs(from,target,allowSecret=false){
@@ -20525,7 +20529,7 @@ function advanceStep2Mode(){
   const candidates=shuffle(edgeWalls());secret=candidates.slice(0,rand(1,3)).map(s=>({...s,open:false,seen:false}));
  }
  function makeActors(){
-  const pool=shuffle(cells()),chosen=[],goal=pool.find(p=>p.x> N-4&&p.y>N-4)||pool[pool.length-1];chosen.push(goal);
+  const pool=shuffle(cells()),chosen=[],goal=pool[rand(0,pool.length-1)];chosen.push(goal);
   const starts=[];for(let i=0;i<4;i++){let p=pool.find(q=>!chosen.some(z=>same(z,q))&&(!starts.length||starts.every(s=>dist(s,q)>Math.floor(N/3))));if(!p)p=pool.find(q=>!chosen.some(z=>same(z,q)));starts.push(p);chosen.push(p);}
   fighters=starts.map((p,i)=>({id:i,name:names[i],x:p.x,y:p.y,start:{...p},done:false,rank:0,held:[],effects:{speed:0,hint:0,light:0},path:[],think:rand(1,3),stuck:0,explored:new Set([key(p.x,p.y)]),target:null,skin:i===0?(window.getSelectedSkinEmoji?window.getSelectedSkinEmoji():"😂"):"🤖"}));
   return goal;
@@ -20539,8 +20543,8 @@ function advanceStep2Mode(){
  }
  function init(){
   const s=settings[difficulty];N=s.size;buildMaze();const goal=makeActors();makeSecrets();makeLoot(goal);
-  fighters.forEach(f=>{f.goal={...goal};f.done=false;f.rank=0;f.held=[];f.effects={speed:0,hint:0,light:0};f.explored=new Set([key(f.x,f.y)]);f.path=[];f.target=null;f.think=rand(.5,2);});
-  finishOrder=[];remaining=s.time;skip=false;ended=false;startedAt=performance.now();last=startedAt;keys.clear();
+  fighters.forEach(f=>{f.goal={...goal};f.done=false;f.rank=0;f.held=[];f.effects={speed:0,hint:0,light:0};f.explored=new Set([key(f.x,f.y)]);f.path=[];f.target=null;f.think=rand(.5,2);f.vx=0;f.vy=0;});
+  finishOrder=[];remaining=s.time;skip=false;ended=false;goalCelebrationUntil=0;startedAt=performance.now();last=startedAt;keys.clear();
   $("mgw4Time").textContent="⏱️ "+formatTime(remaining);$("mgw4Held").textContent="💎 お宝 0/5";$("mgw4Effects").textContent="効果：なし";$("mgw4Rank").textContent="🏁 1位";$("mgw4Status").textContent="迷路を探索してゴールを探そう！";
  }
  function formatTime(t){return Math.floor(t/60)+":"+String(Math.ceil(t%60)%60).padStart(2,"0");}
@@ -20557,28 +20561,29 @@ function advanceStep2Mode(){
   if(manual){
    vx=(keys.has("right")||keys.has("d")?1:0)-(keys.has("left")||keys.has("a")?1:0);
    vy=(keys.has("down")||keys.has("s")?1:0)-(keys.has("up")||keys.has("w")?1:0);
-   if(vx&&vy){vx*=Math.SQRT1_2;vy*=Math.SQRT1_2;}
   }else{
    f.think-=dt;
    if(f.think<=0||!f.path.length){f.think=rand(1.8,3.2);const t=f.held.length<5?nearestTreasure(f):null;const goalRush=remaining<=55||f.held.length>=4;const explore=(!goalRush&&(!t||f.held.length>=2))?explorationTarget(f):null;f.target=goalRush?f.goal:(t&&f.held.length<3?t:(explore||t||f.goal));f.path=bfs(f,f.target);if(f.path.length<2&&f.target!==f.goal){f.target=explorationTarget(f)||f.goal;f.path=bfs(f,f.target);}if(f.path.length<2&&goalRush)f.path=bfs(f,f.goal);}
    while(f.path.length&&Math.hypot(f.path[0].x-f.x,f.path[0].y-f.y)<.12)f.path.shift();
    if(f.path.length){const target=f.path[0],dx=target.x-f.x,dy=target.y-f.y,len=Math.hypot(dx,dy)||1;vx=dx/len;vy=dy/len;}
   }
-  const speed=(manual?3.2:2.25)*(f.effects.speed>0?1.5:1),step=speed*dt;
-  if(vx||vy){
-   const nx=f.x+vx*step,ny=f.y+vy*step;
-   if(canOccupy(nx,f.y))f.x=nx;
-   if(canOccupy(f.x,ny))f.y=ny;
-  }
+  const speed=(manual?3.15:2.15)*(f.effects.speed>0?1.5:1);
+  const desiredX=vx*speed,desiredY=vy*speed,blend=Math.min(1,dt*13);
+  f.vx=(f.vx||0)+(desiredX-(f.vx||0))*blend;
+  f.vy=(f.vy||0)+(desiredY-(f.vy||0))*blend;
+  const nx=f.x+f.vx*dt,ny=f.y+f.vy*dt;
+  if(canOccupy(nx,f.y))f.x=nx;else f.vx=0;
+  if(canOccupy(f.x,ny))f.y=ny;else f.vy=0;
+  if(!vx&&!vy){f.vx*=Math.max(0,1-dt*10);f.vy*=Math.max(0,1-dt*10);}
   const newCell={x:Math.round(f.x),y:Math.round(f.y)};
   if(!same(oldCell,newCell)){f.explored.add(key(newCell.x,newCell.y));pickup(f);}
-  if(same(f,f.goal))finishActor(f);
+  if(Math.hypot(f.x-f.goal.x,f.y-f.goal.y)<.22)finishActor(f);
  }
  function pickup(f){
   const t=treasures.find(t=>!t.found&&same(t,f));if(t){t.found=true;t.by=f.id;if(f.held.length>=5){const i=f.held.findIndex(r=>r.type==="gold");if(i>=0)f.held.splice(i,1);else f.held.shift();}f.held.push(t.reward);if(f.id===0)say("💎 お宝を発見！ "+t.reward.label);}
   const it=items.find(i=>!i.taken&&same(i,f));if(it){it.taken=true;f.effects[it.type]=Math.min(30,f.effects[it.type]+10);if(f.id===0)say(({speed:"👟 スピードアップ！",hint:"🧭 ゴールの方向を表示！",light:"🔦 探索ライト発動！"})[it.type]);}
  }
- function finishActor(f){if(f.done)return;f.done=true;f.rank=finishOrder.length+1;finishOrder.push(f.id);say("🏁 "+f.name+" がゴール！ "+f.rank+"位");}
+ function finishActor(f){if(f.done)return;f.done=true;f.vx=0;f.vy=0;f.rank=finishOrder.length+1;finishOrder.push(f.id);if(f.id===0){goalCelebrationUntil=performance.now()+2200;toast="🎉 ゴール！！ "+f.rank+"位";toastUntil=goalCelebrationUntil;}else say("🏁 "+f.name+" がゴール！ "+f.rank+"位");}
  function nearSecret(){const f=fighters[0];return secret.find(s=>!s.open&&((Math.abs(f.x-s.x)+Math.abs(f.y-s.y)<=1)||(Math.abs(f.x-s.ax)+Math.abs(f.y-s.ay)<=1)));}
  function openPassage(f,chosen){if(!chosen||f.held.length<1)return false;f.held.shift();chosen.open=true;if(f.id===0)say("🌀 秘密通路を開通！");return true;}
  function award(f,rank){
@@ -20598,14 +20603,14 @@ function advanceStep2Mode(){
   $("mgw4Prize").textContent="獲得報酬："+prize;
  }
  function update(dt){
-  remaining=Math.max(0,remaining-dt);if(remaining<=0){finishGame();return;}
+  remaining=Math.max(0,remaining-dt);if(remaining<=0&&performance.now()>=goalCelebrationUntil){finishGame();return;}if(remaining<=0)remaining=.001;
   fighters.forEach(f=>{Object.keys(f.effects).forEach(k=>f.effects[k]=Math.max(0,f.effects[k]-dt));if(f.id===0){if(!f.done)moveActor(f,dt,true);}else if(!f.done){moveActor(f,dt,false);if(f.held.length>0&&Math.random()<dt*.035){const s=nearSecretFor(f);if(s)openPassage(f,s);}}});
-  if(fighters.every(f=>f.done))finishGame();$("mgw4Skip").style.display=(fighters[0].done&&fighters.some(f=>f.id!==0&&!f.done))?"inline-block":"none";
+  if(fighters.every(f=>f.done)&&performance.now()>=goalCelebrationUntil)finishGame();$("mgw4Skip").style.display=(fighters[0].done&&fighters.some(f=>f.id!==0&&!f.done))?"inline-block":"none";
   const me=fighters[0],pos=finishOrder.indexOf(0),watcher=me.done?fighters.find(f=>f.id!==0&&!f.done):null;$("mgw4WatchLine").textContent=me.done?(watcher?"👀 観戦中："+watcher.name:"🏁 全員ゴール！"):"観戦：プレイ中";$("mgw4Time").textContent="⏱️ "+formatTime(remaining);$("mgw4Held").textContent="💎 お宝 "+me.held.length+"/5";$("mgw4Rank").textContent="🏁 "+(pos>=0?(pos+1)+"位":(rankActors().findIndex(f=>f.id===0)+1)+"位");$("mgw4Effects").textContent="効果："+Object.entries(me.effects).filter(e=>e[1]>0).map(e=>({speed:"👟"+Math.ceil(e[1])+"秒",hint:"🧭"+Math.ceil(e[1])+"秒",light:"🔦"+Math.ceil(e[1])+"秒"}[e[0]])).join(" ")||"なし";
   const s=nearSecret();$("mgw4Passage").disabled=!s||me.held.length<1;$("mgw4Passage").textContent=s?"🌀 秘密通路を開く（お宝1）":"🌀 近くに秘密通路なし";
  }
  function draw(){
-  const me=fighters[0];if(!me)return;const watcher=me.done?(fighters.find(f=>f.id!==0&&!f.done)||me):me;const tile=difficulty==="easy"?72:difficulty==="normal"?60:48,cols=Math.floor(W/tile),rows=Math.floor(H/tile),camX=Math.floor(Math.max(0,Math.min(Math.max(0,N-cols),watcher.x-Math.floor(cols/2)))),camY=Math.floor(Math.max(0,Math.min(Math.max(0,N-rows),watcher.y-Math.floor(rows/2))));
+  const me=fighters[0];if(!me)return;const watcher=me.done?(fighters.find(f=>f.id!==0&&!f.done)||me):me;const tile=difficulty==="easy"?62:difficulty==="normal"?52:42,cols=Math.floor(W/tile),rows=Math.floor(H/tile),camX=Math.floor(Math.max(0,Math.min(Math.max(0,N-cols),watcher.x-Math.floor(cols/2)))),camY=Math.floor(Math.max(0,Math.min(Math.max(0,N-rows),watcher.y-Math.floor(rows/2))));
   ctx.clearRect(0,0,W,H);
   // Seamless grassy ground: no visible tile grid or square floor cells.
   const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#587b55");bg.addColorStop(.55,"#496c4b");bg.addColorStop(1,"#355b43");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
@@ -20621,7 +20626,6 @@ function advanceStep2Mode(){
     ctx.fillStyle="#c5d0c0";ctx.globalAlpha=.48;ctx.beginPath();ctx.ellipse(rx+rw*.42,ry+rh*.2,rw*.24,rh*.09,-.2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
    }
   }
-  const gx=me.goal.x-camX,gy=me.goal.y-camY;if(gx>=0&&gy>=0&&gx<cols&&gy<rows){ctx.font="34px sans-serif";ctx.fillText("🏁",gx*tile+tile*.2,gy*tile+tile*.7);}
   treasures.forEach(t=>{const revealRadius=(difficulty==="easy"?2:difficulty==="normal"?1:0)*(me.effects.light>0?2:1);if(!t.found&&dist(me,t)<=revealRadius&&t.x>=camX&&t.y>=camY&&t.x<camX+cols&&t.y<camY+rows){ctx.font="25px sans-serif";ctx.fillText("💎",(t.x-camX)*tile+tile*.2,(t.y-camY)*tile+tile*.68);}});
   items.forEach(it=>{const revealRadius=(difficulty==="easy"?2:difficulty==="normal"?1:0)*(me.effects.light>0?2:1);if(!it.taken&&dist(me,it)<=revealRadius&&it.x>=camX&&it.y>=camY&&it.x<camX+cols&&it.y<camY+rows){ctx.font="23px sans-serif";ctx.fillText(({speed:"👟",hint:"🧭",light:"🔦"})[it.type],(it.x-camX)*tile+tile*.2,(it.y-camY)*tile+tile*.68);}});
   secret.forEach(s=>{if(!s.open&&((Math.abs(me.x-s.x)+Math.abs(me.y-s.y)<=2)||(Math.abs(me.x-s.ax)+Math.abs(me.y-s.ay)<=2))){const x=(s.x-camX)*tile,y=(s.y-camY)*tile;ctx.fillStyle="#facc15";ctx.beginPath();ctx.arc(x+tile/2,y+tile/2,tile*.18,0,Math.PI*2);ctx.fill();ctx.font="18px sans-serif";ctx.fillText("❔",x+tile*.28,y+tile*.67);}});
@@ -20629,11 +20633,10 @@ function advanceStep2Mode(){
   // Minimap: explored field only; player and CPU markers remain visible.
   const ms=220/N;mctx.clearRect(0,0,220,220);mctx.fillStyle="#020617";mctx.fillRect(0,0,220,220);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(me.explored.has(key(x,y))){mctx.fillStyle=grid[y][x]?"#94a3a0":"#d1d5db";mctx.fillRect(x*ms,y*ms,Math.ceil(ms),Math.ceil(ms));}
-  const miniReveal=difficulty==="easy"?2:difficulty==="normal"?1:0;treasures.forEach(t=>{if(!t.found&&dist(me,t)<=miniReveal*(me.effects.light>0?2:1)){mctx.fillStyle="#facc15";mctx.fillRect(t.x*ms,t.y*ms,Math.max(2,ms),Math.max(2,ms));}});mctx.fillStyle="#22c55e";mctx.fillRect(me.goal.x*ms,me.goal.y*ms,Math.max(4,ms),Math.max(4,ms));secret.forEach(s=>{if(!s.open&&(dist(me,s)<=2||dist(me,{x:s.ax,y:s.ay})<=2)){mctx.fillStyle="#facc15";mctx.fillRect(s.x*ms,s.y*ms,Math.max(3,ms),Math.max(3,ms));}});
+  const miniReveal=difficulty==="easy"?2:difficulty==="normal"?1:0;treasures.forEach(t=>{if(!t.found&&dist(me,t)<=miniReveal*(me.effects.light>0?2:1)){mctx.fillStyle="#facc15";mctx.fillRect(t.x*ms,t.y*ms,Math.max(2,ms),Math.max(2,ms));}});secret.forEach(s=>{if(!s.open&&(dist(me,s)<=2||dist(me,{x:s.ax,y:s.ay})<=2)){mctx.fillStyle="#facc15";mctx.fillRect(s.x*ms,s.y*ms,Math.max(3,ms),Math.max(3,ms));}});
   fighters.forEach(f=>{mctx.fillStyle=colors[f.id];mctx.beginPath();mctx.arc((f.x+.5)*ms,(f.y+.5)*ms,Math.max(3,ms*.35),0,Math.PI*2);mctx.fill();});
-  if(me.effects.hint>0){mctx.strokeStyle="#22d3ee";mctx.lineWidth=2;mctx.beginPath();mctx.moveTo((me.x+.5)*ms,(me.y+.5)*ms);mctx.lineTo((me.goal.x+.5)*ms,(me.goal.y+.5)*ms);mctx.stroke();}
   if(me.effects.light>0){ctx.fillStyle="#fde68a";ctx.globalAlpha=.14;ctx.beginPath();ctx.arc((me.x-camX+.5)*tile,(me.y-camY+.5)*tile,tile*2.5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
-  ctx.textAlign="left";if(performance.now()<toastUntil){ctx.fillStyle="#020617cc";ctx.fillRect(12,H-45,Math.min(W-24,toast.length*17+25),34);ctx.fillStyle="#fff";ctx.font="bold 18px sans-serif";ctx.fillText(toast,22,H-22);}
+  if(performance.now()<goalCelebrationUntil){const p=1-(goalCelebrationUntil-performance.now())/2200;ctx.save();ctx.fillStyle="#07111f99";ctx.fillRect(0,0,W,H);ctx.textAlign="center";ctx.font="bold 62px sans-serif";ctx.fillText("🎉",W/2,H*.42);ctx.font="bold 38px sans-serif";ctx.fillStyle="#fde68a";ctx.fillText("GOAL!!",W/2,H*.57);ctx.font="bold 22px sans-serif";ctx.fillStyle="#fff";ctx.fillText("第"+fighters[0].rank+"位 おめでとう！",W/2,H*.65);ctx.restore();}else{ctx.textAlign="left";if(performance.now()<toastUntil){ctx.fillStyle="#020617cc";ctx.fillRect(12,H-45,Math.min(W-24,toast.length*17+25),34);ctx.fillStyle="#fff";ctx.font="bold 18px sans-serif";ctx.fillText(toast,22,H-22);}}
  }
  function nearSecretFor(f){return secret.find(s=>!s.open&&(Math.abs(f.x-s.x)+Math.abs(f.y-s.y)<=1||Math.abs(f.x-s.ax)+Math.abs(f.y-s.ay)<=1));}
  function loop(now){if(!running)return;const dt=Math.min(.05,(now-last)/1000||.016);last=now;update(dt);draw();if(running)raf=requestAnimationFrame(loop);}

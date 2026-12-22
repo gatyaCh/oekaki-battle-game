@@ -20480,7 +20480,7 @@ function advanceStep2Mode(){
  const $=id=>document.getElementById(id),stage=$("mgwStage4Maze"),plaza=$("miniGameWorldPlaza"),gate=$("mgwStage4Gate"),canvas=$("mgw4Canvas"),mini=$("mgw4Mini");
  if(!stage||!plaza||!gate||!canvas||!mini)return;
  const ctx=canvas.getContext("2d"),mctx=mini.getContext("2d"),W=canvas.width,H=canvas.height,dirs=[[0,-1],[1,0],[0,1],[-1,0]],names=["あなた","CPU（赤）","CPU（黄）","CPU（緑）"],colors=["#38bdf8","#ef4444","#facc15","#22c55e"],skins=["","","",""];
- const settings={easy:{size:15,time:300,items:12},normal:{size:21,time:240,items:8},hard:{size:27,time:180,items:5}};
+ const settings={easy:{size:22,time:300,items:12,density:.075},normal:{size:30,time:240,items:8,density:.12},hard:{size:38,time:180,items:5,density:.17}};
  let difficulty="easy",N=15,grid=[],secret=[],fighters=[],treasures=[],items=[],keys=new Set(),running=false,raf=0,last=0,remaining=300,startedAt=0,finishOrder=[],ended=false,skip=false,toast="",toastUntil=0;
  const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),same=(a,b)=>Math.round(a.x)===Math.round(b.x)&&Math.round(a.y)===Math.round(b.y),key=(x,y)=>x+","+y,inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N,isOpen=(x,y)=>inside(x,y)&&grid[y][x]===0,dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
  function say(s){toast=s;toastUntil=performance.now()+2200;$("mgw4Status").textContent=s;}
@@ -20491,7 +20491,7 @@ function advanceStep2Mode(){
   const candidates=[];
   for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++)candidates.push({x,y});
   shuffle(candidates);
-  const obstacleCount=Math.floor(N*N*.12);
+  const obstacleCount=Math.floor(N*N*settings[difficulty].density);
   for(let i=0;i<obstacleCount&&i<candidates.length;i++){
    const p=candidates[i];grid[p.y][p.x]=1;
    // A small number of rocks form short natural clusters, never long maze-like walls.
@@ -20632,7 +20632,7 @@ function advanceStep2Mode(){
  function stop(){running=false;if(raf)cancelAnimationFrame(raf);raf=0;keys.clear();}
  function close(){stop();stage.classList.remove("is-visible");plaza.classList.remove("hidden");$("mgw4Setup").style.display="block";$("mgw4Game").style.display="none";$("mgw4Result").style.display="none";}
  function open(){if(stage.parentElement!==document.body)document.body.appendChild(stage);plaza.classList.add("hidden");stage.classList.add("is-visible");$("mgw4Setup").style.display="block";$("mgw4Game").style.display="none";$("mgw4Result").style.display="none";}
- function selectDifficulty(d){difficulty=d;mini.style.width=d==="easy"?"250px":d==="normal"?"210px":"180px";stage.querySelectorAll("[data-mgw4-difficulty]").forEach(b=>b.classList.toggle("active",b.dataset.mgw4Difficulty===d));const s=settings[d];$("mgw4DifficultyInfo").textContent=({easy:"広く歩き回れる探索フィールド",normal:"障害物が増えた探索フィールド",hard:"広くて障害物の多い探索フィールド"})[d]+"・制限時間"+Math.floor(s.time/60)+"分・アイテム"+s.items+"個";}
+ function selectDifficulty(d){difficulty=d;mini.style.width=d==="easy"?"250px":d==="normal"?"210px":"180px";stage.querySelectorAll("[data-mgw4-difficulty]").forEach(b=>b.classList.toggle("active",b.dataset.mgw4Difficulty===d));const s=settings[d];$("mgw4DifficultyInfo").textContent=({easy:"小さめ・障害物少なめで探索しやすい",normal:"広め・障害物と分岐が増える",hard:"最大サイズ・障害物が多く道選びが難しい"})[d]+"・制限時間"+Math.floor(s.time/60)+"分・アイテム"+s.items+"個";}
  gate.addEventListener("click",open);gate.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
  stage.querySelectorAll("[data-mgw4-difficulty]").forEach(b=>b.addEventListener("click",()=>selectDifficulty(b.dataset.mgw4Difficulty)));
  $("mgw4Start").addEventListener("click",start);$("mgw4Exit").addEventListener("click",close);$("mgw4ToPlaza").addEventListener("click",close);$("mgw4Again").addEventListener("click",()=>{$("mgw4Result").style.display="none";$("mgw4Setup").style.display="block";});

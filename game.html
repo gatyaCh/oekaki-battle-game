@@ -12870,7 +12870,7 @@ body.mobile-mode #battlePickupNotice {
 <style id="game-save-style">
 #title{position:relative}
 #gameSaveOpenBtn{position:absolute;top:12px;right:14px;font-size:26px;padding:9px 12px;border:1px solid #64748b;border-radius:12px;background:#1e293b;color:#fff;z-index:20;cursor:pointer}
-#gameSavePauseBtn{position:fixed;right:14px;top:46%;z-index:899900;font-size:25px;min-width:54px;min-height:54px;border:1px solid #cbd5e1;border-radius:14px;background:#172033;color:#fff;box-shadow:0 3px 12px #0008;cursor:pointer;display:none}
+#gameSavePauseBtn{position:fixed!important;right:14px!important;top:46%!important;z-index:2147483000!important;font-size:25px;min-width:54px;min-height:54px;border:1px solid #cbd5e1;border-radius:14px;background:#172033;color:#fff;box-shadow:0 3px 12px #0008;cursor:pointer;display:none}
 #gameSpecialCodePauseBtn{position:fixed;right:14px;top:calc(46% + 190px);z-index:899900;font-size:20px;min-width:54px;min-height:54px;border:1px solid #a78bfa;border-radius:14px;background:#312e81;color:#fff;box-shadow:0 3px 12px #0008;cursor:pointer;display:none}
 #gameSpecialCodePauseBtn .return-canvas-label{display:block;font-size:10px;line-height:1.1;margin-top:2px}
 @media(max-width:600px){#gameSpecialCodePauseBtn{right:7px;top:calc(43% + 166px);min-width:46px;min-height:46px;font-size:19px}}
@@ -13389,7 +13389,7 @@ body.mobile-mode #battlePickupNotice {
       storageBtn.style.pointerEvents=visible?"auto":"none";
     }
     if(specialCodePauseBtn){specialCodePauseBtn.style.display=visible&&inventoryClosed&&saveClosed?"flex":"none";specialCodePauseBtn.style.pointerEvents=visible?"auto":"none";}
-    if(savePause){savePause.style.display=visible&&inventoryClosed&&saveClosed?"block":"none";savePause.style.pointerEvents=visible&&inventoryClosed&&saveClosed?"auto":"none";savePause.style.zIndex="999900";}
+    if(savePause){const showPause=visible&&inventoryClosed&&saveClosed&&!window.gameSavePaused;savePause.style.setProperty("display",showPause?"block":"none","important");savePause.style.setProperty("pointer-events",showPause?"auto":"none","important");savePause.style.setProperty("z-index","2147483000","important");}
   };
   setInterval(styleRefresh,300);
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!overlay.classList.contains("hidden")){e.preventDefault();startCountdown();}});

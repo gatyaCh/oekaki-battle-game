@@ -5164,7 +5164,7 @@ body {
     <div class="mgw-particle mgw-particle-a"></div><div class="mgw-particle mgw-particle-b"></div><div class="mgw-particle mgw-particle-c"></div><div class="mgw-particle mgw-particle-d"></div><div class="mgw-particle mgw-particle-e"></div>
     <div class="mgw-gates" aria-label="ミニゲームの門">
       <div class="mgw-gate mgw-gate-open" data-mgw-gate="1" id="mgwStage1Gate" role="button" tabindex="0" aria-label="障害物レースを開始"><b>障害物レース</b><small>MINI GAME 01</small><em>✨ 解放中・クリックして挑戦</em></div>
-      <div class="mgw-gate mgw-gate-locked" data-mgw-gate="2" aria-label="スキン名前あて・未解放"><b>スキン名前あて</b><small>MINI GAME 02</small><em>未解放</em></div>
+      <div class="mgw-gate mgw-gate-open" data-mgw-gate="2" id="mgwStage2Gate" role="button" tabindex="0" aria-label="スキン名前あてクイズを開始"><b>スキン名前あて</b><small>MINI GAME 02</small><em>✨ 解放中・クリックして挑戦</em></div>
       <div class="mgw-gate mgw-gate-locked" data-mgw-gate="3" aria-label="乱闘バトル・未解放"><b>乱闘バトル</b><small>MINI GAME 03</small><em>未解放</em></div>
       <div class="mgw-gate mgw-gate-locked" data-mgw-gate="4" aria-label="チキンレース・未解放"><b>チキンレース</b><small>MINI GAME 04</small><em>未解放</em></div>
     </div>
@@ -16966,6 +16966,96 @@ window.openStoryWorld4FromMove=function(){
  function proximityLoop(){if(!plaza.classList.contains("hidden")&&!stage.classList.contains("is-visible"))showPrompt();requestAnimationFrame(proximityLoop);}requestAnimationFrame(proximityLoop);
  updateAvatar();
  function updateAvatar(){let c=avatar.querySelector("canvas");if(!c){c=document.createElement("canvas");c.width=88;c.height=88;c.style.cssText="position:absolute;inset:-25px;width:88px;height:88px;pointer-events:none";avatar.appendChild(c);}const ctx=c.getContext("2d");if(ctx){ctx.clearRect(0,0,88,88);let ok=false;try{ok=!!(window.drawSelectedSkin&&window.drawSelectedSkin(ctx,44,44,36));}catch(e){}if(!ok){ctx.font="54px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(profileSkin(),44,44);}}}
+})();
+</script>
+
+<style id="mgw-stage2-quiz-style">
+#mgwStage2Prompt{position:fixed;z-index:2000021;left:50%;bottom:8%;transform:translateX(-50%);display:none;align-items:center;gap:10px;flex-direction:column;width:min(92vw,430px);padding:16px;border:2px solid #c4b5fd;border-radius:16px;background:#21143fee;color:#fff;text-align:center;box-shadow:0 8px 30px #0008}
+#mgwStage2Prompt.is-visible{display:flex}
+#mgwStage2Prompt button{padding:10px 18px;border:0;border-radius:10px;background:#a78bfa;color:#17132d;font-weight:1000;cursor:pointer}
+#mgwStage2Quiz{position:fixed;inset:0;z-index:2000031;display:none;flex-direction:column;align-items:stretch;background:radial-gradient(ellipse at 50% 20%,#51417d,#100d22 75%);color:#fff;font-family:inherit}
+#mgwStage2Quiz.is-visible{display:flex}
+#mgwStage2Quiz .mgw2-head{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:#17122c;border-bottom:1px solid #c4b5fd}
+#mgwStage2Quiz button{cursor:pointer}
+#mgwStage2Quiz .mgw2-back{padding:9px 13px;border:1px solid #ddd6fe;border-radius:9px;background:#43356d;color:white;font-weight:900}
+#mgwStage2Quiz .mgw2-hud{display:flex;justify-content:center;gap:clamp(14px,5vw,60px);padding:12px;background:#211a3d;font-weight:900}
+#mgwStage2Quiz .mgw2-card{width:min(680px,94vw);margin:clamp(18px,5vh,45px) auto;padding:clamp(18px,4vw,30px);border:2px solid #c4b5fd;border-radius:18px;background:linear-gradient(145deg,#302452,#17152d);box-shadow:0 12px 40px #0008;text-align:center}
+#mgwStage2Quiz .mgw2-emoji{font-size:clamp(72px,15vw,112px);margin:12px auto;text-shadow:0 5px 14px #0008}
+#mgwStage2Quiz .mgw2-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+#mgwStage2Quiz .mgw2-options button{min-height:58px;padding:12px 8px;border:2px solid #8b7ab8;border-radius:12px;background:#43356d;color:#fff;font-size:clamp(14px,2.4vw,18px);font-weight:900}
+#mgwStage2Quiz .mgw2-options button:disabled{opacity:.72}
+#mgwStage2Quiz .mgw2-options button.correct{background:#166534;border-color:#4ade80}
+#mgwStage2Quiz .mgw2-options button.wrong{background:#7f1d1d;border-color:#f87171}
+#mgwStage2Quiz .mgw2-status{min-height:32px;margin-top:14px;font-weight:900;color:#fde68a}
+#mgwStage2Quiz .mgw2-ranking{display:grid;gap:8px;margin:16px 0}
+#mgwStage2Quiz .mgw2-ranking div{padding:10px;border-radius:9px;background:#ffffff18}
+@media(max-width:520px){#mgwStage2Quiz .mgw2-options{gap:7px}#mgwStage2Quiz .mgw2-options button{min-height:54px;font-size:13px}}
+</style>
+<div id="mgwStage2Prompt" role="dialog" aria-live="polite"><strong>🧩 ステージ2：スキン名前あてクイズ</strong><span>門の前に到着！5問のクイズに挑戦しよう。</span><button id="mgwStage2Enter" type="button">ステージ2を始める</button></div>
+<section id="mgwStage2Quiz" aria-label="ステージ2 スキン名前あてクイズ">
+ <header class="mgw2-head"><strong>🧩 STAGE 2　スキン名前あて</strong><button class="mgw2-back" id="mgw2Exit" type="button">広場へ戻る</button></header>
+ <div class="mgw2-hud"><span id="mgw2Question">第1問 / 5問</span><span id="mgw2Timer">残り 10.0秒</span><span id="mgw2Score">正解 0問</span></div>
+ <div class="mgw2-card" id="mgw2QuestionCard">
+  <h2>このスキンの名前は？</h2><div class="mgw2-emoji" id="mgw2Emoji">⚪️</div>
+  <div class="mgw2-options" id="mgw2Options"></div><div class="mgw2-status" id="mgw2Status">正しい名前を4択から選ぼう！</div>
+ </div>
+ <div class="mgw2-card" id="mgw2Result" style="display:none"><h2>🏆 クイズ結果</h2><div class="mgw2-ranking" id="mgw2Ranking"></div><div class="mgw2-actions"><button id="mgw2Again" class="mgw2-back">もう一度挑戦</button><button id="mgw2ToPlaza" class="mgw2-back">広場へ戻る</button></div></div>
+</section>
+<script id="mgw-stage2-quiz-script">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id),plaza=$("miniGameWorldPlaza"),avatar=$("mgwPlayer"),gate=$("mgwStage2Gate"),prompt=$("mgwStage2Prompt"),stage=$("mgwStage2Quiz");
+ if(!plaza||!avatar||!gate||!prompt||!stage)return;
+ const bank=[
+  {name:"デフォルト",icon:"😂"},{name:"ホワイト",icon:"⚪️"},{name:"ブルー",icon:"🔵"},{name:"ブラック",icon:"⚫️"},
+  {name:"ADMIN ABUSE限定",icon:"😈"},{name:"GATYAカプセル",icon:"🫧"},{name:"ゆっくり緑茶",icon:"🌸"},{name:"カーレース",icon:"🏎️"},
+  {name:"リトライ",icon:"🔄"},{name:"Santa",icon:"🎄"},{name:"エッグ",icon:"🥚"},{name:"ツリー",icon:"🌲"},
+  {name:"ラッコ",icon:"🦦"},{name:"パンダ",icon:"🐼"},{name:"クマ",icon:"🐻"},{name:"たまご焼き",icon:"🍳"},
+  {name:"うずまき",icon:"🌀"},{name:"たつまき",icon:"🌪️"},{name:"フェニックス",icon:"🐦‍🔥"},{name:"初陣",icon:"🔰"},
+  {name:"初勝利",icon:"💯"},{name:"ボスハンター",icon:"👿"},{name:"無傷の勝利",icon:"🥳"},{name:"ゴールド",icon:"🏅"},
+  {name:"マジック",icon:"🫥"},{name:"ゲーマー",icon:"👾"},{name:"パンプキン",icon:"🎃"},{name:"黒猫",icon:"🐈‍⬛"},
+  {name:"スパイダー",icon:"🕷️"},{name:"魔女",icon:"🧙‍♀️"},{name:"ヴァンパイア",icon:"🧛"},{name:"鬼",icon:"👹"},
+  {name:"棺桶",icon:"⚰️"},{name:"墓石",icon:"🪦"},{name:"トナカイ",icon:"🦌"},{name:"ソリ",icon:"🛷"},
+  {name:"サンタ",icon:"🎅"},{name:"パンドラ",icon:"🪬"}
+ ];
+ let questions=[],index=0,score=0,cpuScores=[0,0,0],cpuLevels=[],timeLeft=10,timer=0,locked=false,active=false,answered=false;
+ const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+ function nearGate(){const x=parseFloat(avatar.style.left)||50,y=parseFloat(avatar.style.top)||84;return x>38&&x<64&&y<34;}
+ function showPrompt(){prompt.classList.toggle("is-visible",nearGate());}
+ function open(){prompt.classList.remove("is-visible");plaza.classList.add("hidden");stage.classList.add("is-visible");start();}
+ function close(){stop();stage.classList.remove("is-visible");plaza.classList.remove("hidden");showPrompt();}
+ function stop(){active=false;if(timer){clearInterval(timer);timer=0;}}
+ function cpuDifficulty(){return ["弱い","普通","強い","超強い"][Math.floor(Math.random()*4)];}
+ function cpuAnswerChance(level){return {"弱い":.30,"普通":.52,"強い":.73,"超強い":.90}[level];}
+ function start(){stop();questions=shuffle(bank).slice(0,5);index=0;score=0;cpuScores=[0,0,0];cpuLevels=[cpuDifficulty(),cpuDifficulty(),cpuDifficulty()];$("mgw2Result").style.display="none";$("mgw2QuestionCard").style.display="block";active=true;showQuestion();}
+ function showQuestion(){
+  if(index>=5){finish();return;}
+  answered=false;locked=false;timeLeft=10;$("mgw2Question").textContent="第"+(index+1)+"問 / 5問";$("mgw2Timer").textContent="残り 10.0秒";$("mgw2Score").textContent="正解 "+score+"問";
+  const q=questions[index],choices=shuffle([q,...shuffle(bank.filter(x=>x.name!==q.name)).slice(0,3)]);
+  $("mgw2Emoji").textContent=q.icon;$("mgw2Status").textContent="正しい名前を4択から選ぼう！";
+  const box=$("mgw2Options");box.innerHTML="";
+  choices.forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=c.name;b.addEventListener("click",()=>answer(c.name===q.name,b,choices,q));box.appendChild(b);});
+  if(timer)clearInterval(timer);timer=setInterval(()=>{if(!active||answered)return;timeLeft=Math.max(0,timeLeft-.1);$("mgw2Timer").textContent="残り "+timeLeft.toFixed(1)+"秒";if(timeLeft<=0)resolve(null);},100);
+ }
+ function answer(correct,button,choices,q){if(!active||answered)return;resolve(correct,button,choices,q);}
+ function resolve(correct,button,choices,q){
+  if(answered)return;answered=true;if(timer){clearInterval(timer);timer=0;}
+  if(correct)score++;
+  const buttons=[...$("mgw2Options").querySelectorAll("button")];buttons.forEach(b=>{b.disabled=true;if(b.textContent===q.name)b.classList.add("correct");else if(b===button&&!correct)b.classList.add("wrong");});
+  cpuLevels.forEach((level,i)=>{if(Math.random()<cpuAnswerChance(level))cpuScores[i]++;});
+  $("mgw2Score").textContent="正解 "+score+"問";$("mgw2Status").textContent=correct?"✅ 正解！":"❌ 正解は「"+q.name+"」！";
+  setTimeout(()=>{if(!active)return;index++;showQuestion();},900);
+ }
+ function finish(){
+  stop();$("mgw2QuestionCard").style.display="none";$("mgw2Result").style.display="block";
+  const rows=[{name:"あなた",score},...cpuScores.map((v,i)=>({name:"CPU（"+["赤","黄","緑"][i]+"・"+cpuLevels[i]+"）",score:v}))].sort((a,b)=>b.score-a.score);
+  $("mgw2Ranking").innerHTML=rows.map((r,i)=>"<div>"+(i===0||r.score!==rows[i-1].score?(i+1)+"位":"同率")+"　"+r.name+"　"+r.score+" / 5問正解</div>").join("");
+ }
+ gate.addEventListener("click",open);gate.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+ $("mgwStage2Enter").addEventListener("click",open);$("mgw2Exit").addEventListener("click",close);$("mgw2ToPlaza").addEventListener("click",close);$("mgw2Again").addEventListener("click",start);
+ document.addEventListener("keydown",e=>{if(stage.classList.contains("is-visible")&&e.key==="Escape"){e.preventDefault();close();}});
+ function check(){if(plaza.classList.contains("hidden")){prompt.classList.remove("is-visible");return;}showPrompt();requestAnimationFrame(check);}
+ requestAnimationFrame(check);
 })();
 </script>
 

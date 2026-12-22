@@ -7777,7 +7777,6 @@ let reviveUsed = false;
 let specialUsed = false;
 let minionsDefeated = 0;
 let totalMinionsSpawned = 0;
-  adminStageMinionsSpawned=Array(9).fill(0); adminStageMinionsDefeated=Array(9).fill(0); adminStageBossesDefeated=Array(9).fill(false);
 let adminStageMinionsSpawned = Array(9).fill(0);
 let adminStageMinionsDefeated = Array(9).fill(0);
 let adminStageBossesDefeated = Array(9).fill(false);
@@ -8687,6 +8686,9 @@ function resetGame() {
   specialUsed = false;
   minionsDefeated = 0;
   totalMinionsSpawned = 0;
+  adminStageMinionsSpawned = Array(9).fill(0);
+  adminStageMinionsDefeated = Array(9).fill(0);
+  adminStageBossesDefeated = Array(9).fill(false);
   bossesDefeated = 0;
   stage4PointEligibleKills = 0;
   minionPointTotal = 0;

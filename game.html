@@ -20536,7 +20536,8 @@ function advanceStep2Mode(){
   $("mgw4Time").textContent="⏱️ "+formatTime(remaining);$("mgw4Held").textContent="💎 お宝 0/5";$("mgw4Effects").textContent="効果：なし";$("mgw4Rank").textContent="🏁 1位";$("mgw4Status").textContent="迷路を探索してゴールを探そう！";
  }
  function formatTime(t){return Math.floor(t/60)+":"+String(Math.ceil(t%60)%60).padStart(2,"0");}
- function nearestTreasure(f){let best=null,bestLen=1e9;for(const t of treasures)if(!t.found){const p=bfs(f,t);if(p.length&&p.length<bestLen){best=t;bestLen=p.length;}}return best;}
+ function nearestTreasure(f){let best=null,bestLen=1e9;for(const t of treasures)if(!t.found){const p=bfs(f,t);if(p.length>1&&p.length<bestLen){best=t;bestLen=p.length;}}return best;}
+ function explorationTarget(f){const options=cells().filter(p=>dist(f,p)>=Math.max(4,Math.floor(N*.22))&&!same(p,f.goal)&&!treasures.some(t=>!t.found&&same(t,p)));shuffle(options);for(const p of options.slice(0,24)){const path=bfs(f,p);if(path.length>3)return p;}return null;}
  function canOccupy(x,y){
   const r=.22,points=[[0,0],[r,0],[-r,0],[0,r],[0,-r],[r*.7,r*.7],[-r*.7,r*.7],[r*.7,-r*.7],[-r*.7,-r*.7]];
   return points.every(([ox,oy])=>{const tx=Math.floor(x+ox+.5),ty=Math.floor(y+oy+.5);return isOpen(tx,ty)||secret.some(s=>s.open&&((s.x===tx&&s.y===ty)||(s.ax===tx&&s.ay===ty)));});
@@ -20551,11 +20552,11 @@ function advanceStep2Mode(){
    if(vx&&vy){vx*=Math.SQRT1_2;vy*=Math.SQRT1_2;}
   }else{
    f.think-=dt;
-   if(f.think<=0||!f.path.length){f.think=rand(1,3);const treasureChance=difficulty==="easy"?.3:difficulty==="normal"?.55:.8;const t=(f.held.length<5&&Math.random()<treasureChance)?nearestTreasure(f):null;f.target=t||f.goal;f.path=bfs(f,f.target);if(f.path.length<2)f.path=bfs(f,f.goal);}
+   if(f.think<=0||!f.path.length){f.think=rand(1.8,3.2);const t=f.held.length<5?nearestTreasure(f):null;const goalRush=remaining<=55||f.held.length>=4;const explore=(!goalRush&&(!t||f.held.length>=2))?explorationTarget(f):null;f.target=goalRush?f.goal:(t&&f.held.length<3?t:(explore||t||f.goal));f.path=bfs(f,f.target);if(f.path.length<2&&f.target!==f.goal){f.target=explorationTarget(f)||f.goal;f.path=bfs(f,f.target);}if(f.path.length<2&&goalRush)f.path=bfs(f,f.goal);}
    while(f.path.length&&Math.hypot(f.path[0].x-f.x,f.path[0].y-f.y)<.12)f.path.shift();
    if(f.path.length){const target=f.path[0],dx=target.x-f.x,dy=target.y-f.y,len=Math.hypot(dx,dy)||1;vx=dx/len;vy=dy/len;}
   }
-  const speed=(manual?3.2:2.65)*(f.effects.speed>0?1.65:1),step=speed*dt;
+  const speed=(manual?3.2:2.25)*(f.effects.speed>0?1.5:1),step=speed*dt;
   if(vx||vy){
    const nx=f.x+vx*step,ny=f.y+vy*step;
    if(canOccupy(nx,f.y))f.x=nx;

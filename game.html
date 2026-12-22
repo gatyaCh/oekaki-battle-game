@@ -7777,6 +7777,12 @@ let reviveUsed = false;
 let specialUsed = false;
 let minionsDefeated = 0;
 let totalMinionsSpawned = 0;
+  adminStageMinionsSpawned=Array(9).fill(0); adminStageMinionsDefeated=Array(9).fill(0); adminStageBossesDefeated=Array(9).fill(false);
+let adminStageMinionsSpawned = Array(9).fill(0);
+let adminStageMinionsDefeated = Array(9).fill(0);
+let adminStageBossesDefeated = Array(9).fill(false);
+function recordMinionSpawn(){ totalMinionsSpawned++; if(stage>=1&&stage<=8) adminStageMinionsSpawned[stage]++; }
+
 let bossesDefeated = 0;
 let stage4PointEligibleKills = 0;
 let minionPointTotal = 0;
@@ -7901,30 +7907,30 @@ function createMinionsForStage(stg) {
   stage8TotalSummoned = 0;
   bossSpecialTimer = 0;
   if (stg === 1) {
-    minions.push({ x: 650, y: 150, hp: 42, maxHp: 42, atk: 5, r: 18, type: "normal", shootTimer: 100 }); totalMinionsSpawned++;
-    minions.push({ x: 650, y: 350, hp: 42, maxHp: 42, atk: 5, r: 18, type: "normal", shootTimer: 120 }); totalMinionsSpawned++;
+    minions.push({ x: 650, y: 150, hp: 42, maxHp: 42, atk: 5, r: 18, type: "normal", shootTimer: 100 }); recordMinionSpawn();
+    minions.push({ x: 650, y: 350, hp: 42, maxHp: 42, atk: 5, r: 18, type: "normal", shootTimer: 120 }); recordMinionSpawn();
   } else if (stg === 2) {
-    minions.push({ x: 650, y: 150, hp: 48, maxHp: 48, atk: 8, r: 18, type: "normal", shootTimer: 90 }); totalMinionsSpawned++;
-    minions.push({ x: 650, y: 350, hp: 48, maxHp: 48, atk: 8, r: 18, type: "normal", shootTimer: 110 }); totalMinionsSpawned++;
+    minions.push({ x: 650, y: 150, hp: 48, maxHp: 48, atk: 8, r: 18, type: "normal", shootTimer: 90 }); recordMinionSpawn();
+    minions.push({ x: 650, y: 350, hp: 48, maxHp: 48, atk: 8, r: 18, type: "normal", shootTimer: 110 }); recordMinionSpawn();
   } else if (stg === 3) {
-    minions.push({ x: 650, y: 120, hp: 53, maxHp: 53, atk: 10, r: 18, type: "normal", shootTimer: 80 }); totalMinionsSpawned++;
-    minions.push({ x: 650, y: 250, hp: 53, maxHp: 53, atk: 10, r: 18, type: "normal", shootTimer: 100 }); totalMinionsSpawned++;
-    minions.push({ x: 650, y: 380, hp: 53, maxHp: 53, atk: 10, r: 18, type: "normal", shootTimer: 120 }); totalMinionsSpawned++;
+    minions.push({ x: 650, y: 120, hp: 53, maxHp: 53, atk: 10, r: 18, type: "normal", shootTimer: 80 }); recordMinionSpawn();
+    minions.push({ x: 650, y: 250, hp: 53, maxHp: 53, atk: 10, r: 18, type: "normal", shootTimer: 100 }); recordMinionSpawn();
+    minions.push({ x: 650, y: 380, hp: 53, maxHp: 53, atk: 10, r: 18, type: "normal", shootTimer: 120 }); recordMinionSpawn();
   } else if (stg === 4) {
     enemy.spawnTimer = 600;
   } else if (stg === 5) {
-    minions.push({ x: 650, y: 180, hp: 53, maxHp: 53, atk: 10, r: 18, type: "jellyfish", shootTimer: 90 }); totalMinionsSpawned++;
-    minions.push({ x: 650, y: 320, hp: 53, maxHp: 53, atk: 10, r: 18, type: "jellyfish", shootTimer: 110 }); totalMinionsSpawned++;
+    minions.push({ x: 650, y: 180, hp: 53, maxHp: 53, atk: 10, r: 18, type: "jellyfish", shootTimer: 90 }); recordMinionSpawn();
+    minions.push({ x: 650, y: 320, hp: 53, maxHp: 53, atk: 10, r: 18, type: "jellyfish", shootTimer: 110 }); recordMinionSpawn();
   } else if (stg === 6) {
-    minions.push({ x: 650, y: 180, hp: 64, maxHp: 64, atk: 15, r: 18, type: "magma", rushTimer: 100 }); totalMinionsSpawned++;
-    minions.push({ x: 650, y: 320, hp: 64, maxHp: 64, atk: 15, r: 18, type: "magma", rushTimer: 140 }); totalMinionsSpawned++;
+    minions.push({ x: 650, y: 180, hp: 64, maxHp: 64, atk: 15, r: 18, type: "magma", rushTimer: 100 }); recordMinionSpawn();
+    minions.push({ x: 650, y: 320, hp: 64, maxHp: 64, atk: 15, r: 18, type: "magma", rushTimer: 140 }); recordMinionSpawn();
   } else if (stg === 7) {
-    minions.push({ x: 750, y: 120, hp: 75, maxHp: 75, atk: 15, r: 18, type: "wind", shootTimer: 70 }); totalMinionsSpawned++;
-    minions.push({ x: 750, y: 380, hp: 75, maxHp: 75, atk: 15, r: 18, type: "wind", shootTimer: 90 }); totalMinionsSpawned++;
+    minions.push({ x: 750, y: 120, hp: 75, maxHp: 75, atk: 15, r: 18, type: "wind", shootTimer: 70 }); recordMinionSpawn();
+    minions.push({ x: 750, y: 380, hp: 75, maxHp: 75, atk: 15, r: 18, type: "wind", shootTimer: 90 }); recordMinionSpawn();
   } else if (stg === 8) {
     // Stage 8前半：動かず無敵バリア展開。シールド子分を最大2体同時に召喚（累計10体まで）
-    minions.push({ x: 650, y: 150, hp: 97, maxHp: 97, atk: 20, r: 20, type: "shield_minion", shootTimer: 60 }); totalMinionsSpawned++;
-    minions.push({ x: 650, y: 350, hp: 97, maxHp: 97, atk: 20, r: 20, type: "shield_minion", shootTimer: 80 }); totalMinionsSpawned++;
+    minions.push({ x: 650, y: 150, hp: 97, maxHp: 97, atk: 20, r: 20, type: "shield_minion", shootTimer: 60 }); recordMinionSpawn();
+    minions.push({ x: 650, y: 350, hp: 97, maxHp: 97, atk: 20, r: 20, type: "shield_minion", shootTimer: 80 }); recordMinionSpawn();
     stage8TotalSummoned = 2;
     enemy.spawnTimer = 180;
   }
@@ -8200,7 +8206,7 @@ function damageEnemy(amount) {
   }
   if (enemy.hp <= 0 && actual > 0 && !bossDefeatAwardedForStage) {
     bossDefeatAwardedForStage = true;
-    bossesDefeated++;
+    bossesDefeated++; if(stage>=1&&stage<=8) adminStageBossesDefeated[stage]=true;
     coins += (window.applyPrimeBoxGoldMultiplier?window.applyPrimeBoxGoldMultiplier(window.adminAbuseApplySoulMultiplier?window.adminAbuseApplySoulMultiplier(25):25):(window.adminAbuseApplySoulMultiplier?window.adminAbuseApplySoulMultiplier(25):25));
     showBattlePickupNotice("💰 コインGET！ +25 G");
   }
@@ -8213,7 +8219,7 @@ function damageMinion(m, amount) {
   m.hp -= amount;
   dmgText.push({ x: m.x, y: m.y, t: "-" + Math.floor(amount), life: 45, color: critical.isCritical ? "#ff3030" : "#ffeb00" });
   if (m.hp <= 0) {
-    minionsDefeated++;
+    minionsDefeated++; if(stage>=1&&stage<=8) adminStageMinionsDefeated[stage]++;
     const adminPointMul = window.adminAbuseActive ? Math.max(1, Number(window.adminAbuseRankPointMultiplier) || 1) : 1;
     if (stage !== 4) minionPointTotal += 2 * adminPointMul;
     else if (stage4PointEligibleKills < 6) { stage4PointEligibleKills++; minionPointTotal += 2 * adminPointMul; }
@@ -8492,7 +8498,7 @@ function showResult(cleared) {
   const minionPts = minionPointTotal;
   const allMinionsDefeated = totalMinionsSpawned === minionsDefeated && minions.length === 0;
   const allEnemiesDefeated = bossesDefeated >= 8 && allMinionsDefeated;
-  const adminEligible = cleared && allEnemiesDefeated && !reviveUsed && !specialUsed && totalDamageTaken <= 200 && !adminRankCodeUsed;
+  const adminEligible = cleared && allEnemiesDefeated && !reviveUsed && !specialUsed && totalDamageTaken <= 400 && !adminRankCodeUsed;
   const clearPts = cleared ? 60 : 0;
   const noSpecialPts = cleared && !specialUsed ? 50 : 0;
   const step2ClearPts = cleared && step2ClearBonusPending ? 50 : 0;
@@ -8531,11 +8537,12 @@ function showResult(cleared) {
     '<div><span>💰 持ち帰りゴールド（40%）</span><b>+'+campusGoldEarned+' G</b></div>'+
     '<div><span>💎 ランク報酬</span><b>'+(rankReward.diamonds>0?'💎 × '+rankReward.diamonds:(rankReward.fragments>0?'欠片 × '+rankReward.fragments+'（現在 '+rankReward.fragmentTotal+'/6）':'報酬なし'))+'</b></div>';
   document.getElementById("resultAdmin").innerHTML =
-    (adminEligible ? "👑 Admin Rank 条件達成！" : "👑 Admin Rank 条件未達成")+
-    '<br>全敵撃破：'+(allEnemiesDefeated?"✅":"❌")+
-    '　復活未使用：'+(!reviveUsed?"✅":"❌")+
-    '　必殺技未使用：'+(!specialUsed?"✅":"❌")+
-    '　総ダメージ400以下：'+(totalDamageTaken<=400?"✅":"❌");
+    (adminEligible ? "👑 ADMIN Rank 条件達成！" : "👑 ADMIN Rank 条件未達成")+
+    '<div class="admin-condition-row">全敵撃破：'+(allEnemiesDefeated?"✅":"❌")+' <button type="button" onclick="showAdminConditionDetail(\'enemies\')">詳細</button></div>'+
+    '<div class="admin-condition-row">復活未使用：'+(!reviveUsed?"✅":"❌")+' <button type="button" onclick="showAdminConditionDetail(\'revive\')">詳細</button></div>'+
+    '<div class="admin-condition-row">必殺技未使用：'+(!specialUsed?"✅":"❌")+' <button type="button" onclick="showAdminConditionDetail(\'special\')">詳細</button></div>'+
+    '<div class="admin-condition-row">総ダメージ400以下：'+(totalDamageTaken<=400?"✅":"❌")+' <button type="button" onclick="showAdminConditionDetail(\'damage\')">詳細</button></div>'+
+    '<div class="admin-condition-row">全体の達成状況 <button type="button" onclick="showAdminConditionDetail(\'all\')">詳細</button></div>';
   // ゲームオーバー時は制度表側のボタンをリトライにする。
   // クリア時は今までどおり「結果画面へ戻る」。
   const resultBackBtn = document.getElementById("resultBackBtn");
@@ -8545,6 +8552,22 @@ function showResult(cleared) {
   resultSlide=0;
   document.getElementById("resultTrack").style.transform="translateX(0)";
   setScreen("result");
+}
+function showAdminConditionDetail(kind){
+  const bossRows=Array.from({length:8},(_,i)=>{const s=i+1;return "ステージ"+s+"：ボス "+(adminStageBossesDefeated[s]?"✅撃破":"❌未撃破")+" ／ 雑魚 "+(adminStageMinionsDefeated[s]||0)+"/"+(adminStageMinionsSpawned[s]||0)+(adminStageMinionsDefeated[s]===adminStageMinionsSpawned[s]?" ✅":" ❌");});
+  const checks=[
+    ["全敵撃破",bossesDefeated>=8&&totalMinionsSpawned===minionsDefeated&&minions.length===0,"ボス "+bossesDefeated+"/8体、雑魚 "+minionsDefeated+"/"+totalMinionsSpawned+"体"],
+    ["復活未使用",!reviveUsed,reviveUsed?"復活の石などによる復活を使用しました":"復活は使用していません"],
+    ["必殺技未使用",!specialUsed,specialUsed?"必殺技を使用しました":"必殺技は使用していません"],
+    ["総ダメージ400以下",totalDamageTaken<=400,"実際に受けた総ダメージ："+totalDamageTaken+" ／ 条件：400以下"]
+  ];
+  const selected=kind==="all"?checks:checks.filter(x=>x[0]===(kind==="enemies"?"全敵撃破":kind==="revive"?"復活未使用":kind==="special"?"必殺技未使用":"総ダメージ400以下"));
+  const lines=selected.map(x=>"<p style='text-align:left;margin:9px 0'>"+(x[1]?"✅ ":"❌ ")+x[0]+"<br><span style='color:#cbd5e1'>"+x[2]+"</span></p>").join("");
+  const stageInfo=(kind==="all"||kind==="enemies")?"<hr><b>ステージ別・撃破状況</b>"+bossRows.map(x=>"<p style='text-align:left;margin:6px 0'>"+x+"</p>").join(""):"";
+  let modal=document.getElementById("adminConditionDetailModal");
+  if(!modal){modal=document.createElement("div");modal.id="adminConditionDetailModal";modal.style.cssText="position:fixed;inset:0;z-index:1000000;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px;";modal.innerHTML="<div style='width:min(520px,94vw);max-height:85vh;overflow:auto;background:#172033;color:white;border:2px solid #facc15;border-radius:14px;padding:18px'><h2 style='margin-top:0;color:#facc15'>👑 ADMIN Rank 条件の詳細</h2><div id='adminConditionDetailContent'></div><button id='adminConditionDetailClose' type='button' style='padding:10px 22px;margin-top:12px'>閉じる</button></div>";document.body.appendChild(modal);modal.querySelector("#adminConditionDetailClose").onclick=()=>modal.style.display="none";}
+  modal.querySelector("#adminConditionDetailContent").innerHTML=lines+stageInfo;
+  modal.style.display="flex";
 }
 function setResultSlide(n) {
   resultSlide = Math.max(0, Math.min(1,n));
@@ -9558,7 +9581,7 @@ function update() {
     enemy.spawnTimer--;
     if (enemy.spawnTimer <= 0) {
       minions.push({ x: enemy.x + (Math.random()*40-20), y: enemy.y + (Math.random()*40-20), hp: 97, maxHp: 97, atk: 20, r: 20, type: "shield_minion", shootTimer: 60 });
-      totalMinionsSpawned++;
+      recordMinionSpawn();
       stage8TotalSummoned++;
       enemy.spawnTimer = 180;
     }
@@ -9566,7 +9589,7 @@ function update() {
     enemy.spawnTimer--;
     if (enemy.spawnTimer <= 0) {
       if (minions.length < 5) {
-        minions.push({ x: enemy.x, y: enemy.y, hp: 53, maxHp: 53, atk: 10, r: 18, type: "normal", shootTimer: 80 }); totalMinionsSpawned++;
+        minions.push({ x: enemy.x, y: enemy.y, hp: 53, maxHp: 53, atk: 10, r: 18, type: "normal", shootTimer: 80 }); recordMinionSpawn();
       }
       enemy.spawnTimer = 500;
     }

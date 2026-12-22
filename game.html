@@ -16995,9 +16995,9 @@ window.openStoryWorld4FromMove=function(){
 <section id="mgwStage2Quiz" aria-label="ステージ2 スキン名前あてクイズ">
  <header class="mgw2-head"><strong>🧩 STAGE 2　スキン名前あて</strong><button class="mgw2-back" id="mgw2Exit" type="button">広場へ戻る</button></header>
  <div class="mgw2-hud"><span id="mgw2Question">第1問 / 5問</span><span id="mgw2Timer">残り 10.0秒</span><span id="mgw2Score">正解 0問</span></div>
- <div class="mgw2-card" id="mgw2QuestionCard">
+ <div class="mgw2-card" id="mgw2Intro" style="display:none"><h2>📘 ステージ2の遊び方</h2><p>スキンの絵文字や画像を見て、正しい名前を4択から選ぼう！全5問、各問題は10秒間。早く答えても10秒が終わるまで次の問題には進まないよ。</p><p>CPU3体も同じ問題に挑戦し、選んだ答えが表示されるよ。毎試合、1体だけ特に頭の良いAIが選ばれる！</p><button class="mgw2-back" id="mgw2StartAfterIntro" type="button">クイズ開始！</button></div>\n <div class="mgw2-card" id="mgw2QuestionCard">
   <h2>このスキンの名前は？</h2><div class="mgw2-emoji" id="mgw2Emoji">⚪️</div>
-  <div class="mgw2-options" id="mgw2Options"></div><div class="mgw2-status" id="mgw2Status">正しい名前を4択から選ぼう！</div>
+  <div class="mgw2-options" id="mgw2Options"></div><div class="mgw2-status" id="mgw2Status">正しい名前を4択から選ぼう！</div><div id="mgw2CpuChoices" style="display:grid;gap:6px;margin-top:12px;text-align:left"></div>
  </div>
  <div class="mgw2-card" id="mgw2Result" style="display:none"><h2>🏆 クイズ結果</h2><div class="mgw2-ranking" id="mgw2Ranking"></div><div class="mgw2-actions"><button id="mgw2Again" class="mgw2-back">もう一度挑戦</button><button id="mgw2ToPlaza" class="mgw2-back">広場へ戻る</button></div></div>
 </section>
@@ -17008,7 +17008,7 @@ window.openStoryWorld4FromMove=function(){
  if(!plaza||!avatar||!gate||!prompt||!stage)return;
  const bank=[
   {name:"デフォルト",icon:"😂"},{name:"ホワイト",icon:"⚪️"},{name:"ブルー",icon:"🔵"},{name:"ブラック",icon:"⚫️"},
-  {name:"ADMIN ABUSE限定",icon:"😈"},{name:"GATYAカプセル",icon:"🫧"},{name:"ゆっくり緑茶",icon:"🌸"},{name:"カーレース",icon:"🏎️"},
+  {name:"ADMIN ABUSE限定",icon:"😈"},{name:"GATYAカプセル",icon:"🫧"},{name:"ゆっくり緑茶",image:"assets/streamer_drawing_battle.svg"},{name:"カーレース",icon:"🏎️"},
   {name:"リトライ",icon:"🔄"},{name:"Santa",icon:"🎄"},{name:"エッグ",icon:"🥚"},{name:"ツリー",icon:"🌲"},
   {name:"ラッコ",icon:"🦦"},{name:"パンダ",icon:"🐼"},{name:"クマ",icon:"🐻"},{name:"たまご焼き",icon:"🍳"},
   {name:"うずまき",icon:"🌀"},{name:"たつまき",icon:"🌪️"},{name:"フェニックス",icon:"🐦‍🔥"},{name:"初陣",icon:"🔰"},
@@ -17016,46 +17016,36 @@ window.openStoryWorld4FromMove=function(){
   {name:"マジック",icon:"🫥"},{name:"ゲーマー",icon:"👾"},{name:"パンプキン",icon:"🎃"},{name:"黒猫",icon:"🐈‍⬛"},
   {name:"スパイダー",icon:"🕷️"},{name:"魔女",icon:"🧙‍♀️"},{name:"ヴァンパイア",icon:"🧛"},{name:"鬼",icon:"👹"},
   {name:"棺桶",icon:"⚰️"},{name:"墓石",icon:"🪦"},{name:"トナカイ",icon:"🦌"},{name:"ソリ",icon:"🛷"},
-  {name:"サンタ",icon:"🎅"},{name:"パンドラ",icon:"🪬"}
+  {name:"サンタ",icon:"🎅"},{name:"パンドラ",icon:"🪬"},{name:"ネオンスキン",image:"assets/secret_neon.jpg"},
+  {name:"進化したシールド",image:"assets/secret_evolved_shield.svg"},{name:"どうぶつトリオ",image:"assets/secret_animal_trio.jpg"}
  ];
- let questions=[],index=0,score=0,cpuScores=[0,0,0],cpuLevels=[],timeLeft=10,timer=0,locked=false,active=false,answered=false;
+ let questions=[],index=0,score=0,cpuScores=[0,0,0],cpuLevels=[],smartCpu=0,timeLeft=10,timer=0,active=false,answered=false,playerChoice=null,cpuChoices=[null,null,null],cpuTimers=[];
  const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
  function nearGate(){const x=parseFloat(avatar.style.left)||50,y=parseFloat(avatar.style.top)||84;return x>38&&x<64&&y<34;}
  function showPrompt(){prompt.classList.toggle("is-visible",nearGate());}
- function open(){prompt.classList.remove("is-visible");if(stage.parentElement!==document.body)document.body.appendChild(stage);plaza.classList.add("hidden");stage.classList.remove("hidden");stage.classList.add("is-visible");stage.style.setProperty("display","flex","important");stage.style.setProperty("visibility","visible","important");stage.style.setProperty("opacity","1","important");stage.style.setProperty("z-index","2147483000","important");start();}
+ function stop(){active=false;if(timer){clearInterval(timer);timer=0;}cpuTimers.forEach(clearTimeout);cpuTimers=[];}
+ function open(){prompt.classList.remove("is-visible");if(stage.parentElement!==document.body)document.body.appendChild(stage);plaza.classList.add("hidden");stage.classList.remove("hidden");stage.classList.add("is-visible");stage.style.setProperty("display","flex","important");stage.style.setProperty("visibility","visible","important");stage.style.setProperty("opacity","1","important");stage.style.setProperty("z-index","2147483000","important");if(localStorage.getItem("mgwStage2HowToSeen")==="1")start();else{$("mgw2Intro").style.display="block";$("mgw2QuestionCard").style.display="none";$("mgw2Result").style.display="none";}}
  function close(){stop();stage.classList.remove("is-visible");stage.style.removeProperty("display");stage.style.removeProperty("visibility");stage.style.removeProperty("opacity");stage.style.removeProperty("z-index");plaza.classList.remove("hidden");showPrompt();}
- function stop(){active=false;if(timer){clearInterval(timer);timer=0;}}
  function cpuDifficulty(){return ["弱い","普通","強い","超強い"][Math.floor(Math.random()*4)];}
- function cpuAnswerChance(level){return {"弱い":.30,"普通":.52,"強い":.73,"超強い":.90}[level];}
- function start(){stop();questions=shuffle(bank).slice(0,5);index=0;score=0;cpuScores=[0,0,0];cpuLevels=[cpuDifficulty(),cpuDifficulty(),cpuDifficulty()];$("mgw2Result").style.display="none";$("mgw2QuestionCard").style.display="block";active=true;showQuestion();}
+ function cpuChance(level){return {"弱い":.30,"普通":.52,"強い":.73,"超強い":.90}[level];}
+ function start(){stop();questions=shuffle(bank).slice(0,5);index=0;score=0;cpuScores=[0,0,0];cpuLevels=[cpuDifficulty(),cpuDifficulty(),cpuDifficulty()];smartCpu=Math.floor(Math.random()*3);$("mgw2Intro").style.display="none";$("mgw2Result").style.display="none";$("mgw2QuestionCard").style.display="block";active=true;showQuestion();}
+ function renderCpuChoices(reveal=false){const box=$("mgw2CpuChoices");box.innerHTML="";["赤","黄","緑"].forEach((color,i)=>{const row=document.createElement("div");row.style.cssText="padding:7px 9px;border-radius:8px;background:#ffffff14;font-size:13px";const pick=cpuChoices[i];row.textContent="🤖 CPU"+(i+1)+"（"+color+"）"+(i===smartCpu?" ⭐頭脳AI":"")+"："+(pick?(reveal?"「"+pick.name+"」"+(pick.name===questions[index].name?" ✅":" ❌"):"「"+pick.name+"」を選択"):"考え中…");box.appendChild(row);});}
  function showQuestion(){
-  if(index>=5){finish();return;}
-  answered=false;locked=false;timeLeft=10;$("mgw2Question").textContent="第"+(index+1)+"問 / 5問";$("mgw2Timer").textContent="残り 10.0秒";$("mgw2Score").textContent="正解 "+score+"問";
-  const q=questions[index],choices=shuffle([q,...shuffle(bank.filter(x=>x.name!==q.name)).slice(0,3)]);
-  $("mgw2Emoji").textContent=q.icon;$("mgw2Status").textContent="正しい名前を4択から選ぼう！";
-  const box=$("mgw2Options");box.innerHTML="";
-  choices.forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=c.name;b.addEventListener("click",()=>answer(c.name===q.name,b,choices,q));box.appendChild(b);});
-  if(timer)clearInterval(timer);timer=setInterval(()=>{if(!active||answered)return;timeLeft=Math.max(0,timeLeft-.1);$("mgw2Timer").textContent="残り "+timeLeft.toFixed(1)+"秒";if(timeLeft<=0)resolve(null);},100);
+  if(index>=5){finish();return;}answered=false;playerChoice=null;cpuChoices=[null,null,null];timeLeft=10;
+  $("mgw2Question").textContent="第"+(index+1)+"問 / 5問";$("mgw2Timer").textContent="残り 10.0秒";$("mgw2Score").textContent="正解 "+score+"問";
+  const q=questions[index],choices=shuffle([q,...shuffle(bank.filter(x=>x.name!==q.name)).slice(0,3)]),visual=$("mgw2Emoji");
+  visual.innerHTML="";if(q.image){const img=document.createElement("img");img.src=q.image;img.alt="クイズ対象のスキン";img.style.cssText="width:clamp(100px,22vw,150px);height:clamp(100px,22vw,150px);object-fit:contain;border-radius:16px;background:#ffffff18;padding:8px";visual.appendChild(img);}else visual.textContent=q.icon;
+  $("mgw2Status").textContent="答えを選んでね。10秒後に正解発表！";const box=$("mgw2Options");box.innerHTML="";
+  choices.forEach(c=>{const btn=document.createElement("button");btn.type="button";btn.textContent=c.name;btn.addEventListener("click",()=>{if(!active||answered||playerChoice!==null)return;playerChoice=c.name;btn.style.borderColor="#facc15";btn.style.background="#66521c";$("mgw2Status").textContent="回答を受け付けたよ！10秒終了まで待とう。";});box.appendChild(btn);});
+  cpuLevels.forEach((level,i)=>{const delay=500+Math.random()*6500;cpuTimers.push(setTimeout(()=>{if(!active||answered)return;let picked;if(i===smartCpu)picked=Math.random()<.97?q:choices[Math.floor(Math.random()*choices.length)];else picked=Math.random()<cpuChance(level)?q:choices.filter(c=>c.name!==q.name)[Math.floor(Math.random()*3)];cpuChoices[i]=picked;renderCpuChoices();},delay));});
+  if(timer)clearInterval(timer);timer=setInterval(()=>{if(!active||answered)return;timeLeft=Math.max(0,timeLeft-.1);$("mgw2Timer").textContent="残り "+timeLeft.toFixed(1)+"秒";if(timeLeft<=0)resolve(q);},100);renderCpuChoices();
  }
- function answer(correct,button,choices,q){if(!active||answered)return;resolve(correct,button,choices,q);}
- function resolve(correct,button,choices,q){
-  if(answered)return;answered=true;if(timer){clearInterval(timer);timer=0;}
-  if(correct)score++;
-  const buttons=[...$("mgw2Options").querySelectorAll("button")];buttons.forEach(b=>{b.disabled=true;if(b.textContent===q.name)b.classList.add("correct");else if(b===button&&!correct)b.classList.add("wrong");});
-  cpuLevels.forEach((level,i)=>{if(Math.random()<cpuAnswerChance(level))cpuScores[i]++;});
-  $("mgw2Score").textContent="正解 "+score+"問";$("mgw2Status").textContent=correct?"✅ 正解！":"❌ 正解は「"+q.name+"」！";
-  setTimeout(()=>{if(!active)return;index++;showQuestion();},900);
- }
- function finish(){
-  stop();$("mgw2QuestionCard").style.display="none";$("mgw2Result").style.display="block";
-  const rows=[{name:"あなた",score},...cpuScores.map((v,i)=>({name:"CPU（"+["赤","黄","緑"][i]+"・"+cpuLevels[i]+"）",score:v}))].sort((a,b)=>b.score-a.score);
-  $("mgw2Ranking").innerHTML=rows.map((r,i)=>"<div>"+(i===0||r.score!==rows[i-1].score?(i+1)+"位":"同率")+"　"+r.name+"　"+r.score+" / 5問正解</div>").join("");
- }
+ function resolve(q){if(answered)return;answered=true;if(timer){clearInterval(timer);timer=0;}cpuTimers.forEach(clearTimeout);cpuTimers=[];if(playerChoice===q.name)score++;cpuChoices.forEach((c,i)=>{if(c&&c.name===q.name)cpuScores[i]++;});[...$("mgw2Options").querySelectorAll("button")].forEach(btn=>{btn.disabled=true;if(btn.textContent===q.name)btn.classList.add("correct");else if(btn.textContent===playerChoice)btn.classList.add("wrong");});$("mgw2Score").textContent="正解 "+score+"問";$("mgw2Status").textContent=playerChoice===q.name?"✅ 正解！":"❌ 正解は「"+q.name+"」！";renderCpuChoices(true);setTimeout(()=>{if(!active)return;index++;showQuestion();},1300);}
+ function finish(){stop();$("mgw2QuestionCard").style.display="none";$("mgw2Result").style.display="block";const rows=[{name:"あなた",score},...cpuScores.map((v,i)=>({name:"CPU（"+["赤","黄","緑"][i]+"・"+cpuLevels[i]+(i===smartCpu+"・頭脳AI") +"）",score:v}))].sort((a,b)=>b.score-a.score);$("mgw2Ranking").innerHTML=rows.map((r,i)=>"<div>"+(i===0||r.score!==rows[i-1].score?(i+1)+"位":"同率")+"　"+r.name+"　"+r.score+" / 5問正解</div>").join("");}
  gate.addEventListener("click",open);gate.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
- $("mgwStage2Enter").addEventListener("click",open);$("mgw2Exit").addEventListener("click",close);$("mgw2ToPlaza").addEventListener("click",close);$("mgw2Again").addEventListener("click",start);
+ $("mgwStage2Enter").addEventListener("click",open);$("mgw2StartAfterIntro").addEventListener("click",()=>{localStorage.setItem("mgwStage2HowToSeen","1");start();});$("mgw2Exit").addEventListener("click",close);$("mgw2ToPlaza").addEventListener("click",close);$("mgw2Again").addEventListener("click",start);
  document.addEventListener("keydown",e=>{if(stage.classList.contains("is-visible")&&e.key==="Escape"){e.preventDefault();close();}});
- function check(){if(plaza.classList.contains("hidden")){prompt.classList.remove("is-visible");return;}showPrompt();requestAnimationFrame(check);}
- requestAnimationFrame(check);
+ function check(){if(plaza.classList.contains("hidden")){prompt.classList.remove("is-visible");return;}showPrompt();requestAnimationFrame(check);}requestAnimationFrame(check);
 })();
 </script>
 

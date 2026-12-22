@@ -17185,7 +17185,7 @@ window.openStoryWorld4FromMove=function(){
   notifyReward(rewardByKey(data.rewardKey));
  }
  function setBoosts(data,enabled){
-  const chosen=new Set(enabled&&data&&Array.isArray(data.boosts)?data.boosts:[]);
+  const chosen=new Set(data&&Array.isArray(data.boosts)?data.boosts:[]);
   window.adminAbuseMiniActive=!!enabled;
   window.adminAbuseMiniSpeedMultiplier=chosen.has("speed")?2:1;
   window.adminAbuseMiniAttackMultiplier=chosen.has("attack")?2:1;
@@ -17208,7 +17208,7 @@ window.openStoryWorld4FromMove=function(){
  window.applyMiniAdminAbuseStageEffect=applyStageEffect;
  function render(now){
   const timer=$("miniAdminTimer"),rewardEl=$("miniAdminReward"),effectEl=$("miniAdminEffects");if(!timer)return;
-  const w=getWindows(now),current=w.current,session=current||w.latest;
+  const w=getWindows(now),current=w.current,session=current||w.next;
   if(session){
    const data=readDraw(session.start),reward=rewardByKey(data.rewardKey),effect=effectByKey(data.effectKey);
    if(current){

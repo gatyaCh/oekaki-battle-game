@@ -20511,11 +20511,11 @@ function advanceStep2Mode(){
  function actions(html){$("mgw4Actions").innerHTML=html;}
  function table(html){$("mgw4Table").innerHTML=html;}
  function hand(html){$("mgw4Hand").innerHTML=html;}
- function showPlay(){screen.classList.remove("is-visible");gameScreen.classList.add("is-visible");plaza.classList.add("hidden");}
+ function showPlay(){if(gameScreen.parentElement!==document.body)document.body.appendChild(gameScreen);screen.classList.remove("is-visible");screen.style.setProperty("display","none","important");plaza.classList.add("hidden");gameScreen.classList.add("is-visible");gameScreen.style.setProperty("display","block","important");gameScreen.style.setProperty("visibility","visible","important");gameScreen.style.setProperty("opacity","1","important");gameScreen.style.setProperty("z-index","2147483601","important");}
  function clearTimers(){if(turnTimer)clearTimeout(turnTimer);if(interval)clearInterval(interval);turnTimer=interval=null;}
  function saveResult(key,won,detail){try{const k="mgw_trump_stats_v1",v=JSON.parse(localStorage.getItem(k)||"{}");v[key]=v[key]||{wins:0,losses:0,plays:0,history:[]};const x=v[key];x.plays++;if(won)x.wins++;else x.losses++;x.history.unshift({date:new Date().toISOString(),result:won?"win":"loss",detail});x.history=x.history.slice(0,30);localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
  function result(title,body,won,key){clearTimers();ended=true;saveResult(key,won,body);setStatus(title);table('<div class="mgw4-result"><div class="mgw4-result-icon">'+(won?"🏆":"🎴")+'</div><h3>'+title+'</h3><p>'+body+'</p></div>');actions('<button type="button" id="mgw4Again">もう一度遊ぶ</button><button type="button" class="secondary" id="mgw4ToSelect">ゲーム選択へ</button>');hand("");$("mgw4Again").onclick=()=>startGame(key);$("mgw4ToSelect").onclick=backToSelect;}
- function backToSelect(){clearTimers();ended=true;gameScreen.classList.remove("is-visible");screen.classList.add("is-visible");plaza.classList.add("hidden");}
+ function backToSelect(){clearTimers();ended=true;gameScreen.classList.remove("is-visible");gameScreen.style.setProperty("display","none","important");if(screen.parentElement!==document.body)document.body.appendChild(screen);screen.classList.remove("hidden");screen.classList.add("is-visible");screen.style.setProperty("display","flex","important");screen.style.setProperty("visibility","visible","important");screen.style.setProperty("z-index","2147483600","important");plaza.classList.add("hidden");}
  function cardButton(c,i,disabled){return '<button type="button" class="mgw4-card-btn" data-card="'+i+'" '+(disabled?"disabled":"")+'>'+face(c)+'</button>';}
  function startGame(key){
   clearTimers();ended=false;selectedCards=[];showPlay();$("mgw4PlayTitle").textContent=games[key].name;$("mgw4Footer").textContent="カードをタップして操作。途中でゲーム選択へ戻ると結果には記録されないよ。";
@@ -20713,6 +20713,23 @@ function advanceStep2Mode(){
   if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.closest&&e.target.closest("#mgwStage4Gate")){
    e.preventDefault();e.stopPropagation();launch();
   }
+ },true);
+})();
+</script>
+
+<script id="mgw4-play-start-recovery">
+(function(){
+ document.addEventListener("click",function(e){
+  const start=e.target&&e.target.closest?e.target.closest("#mgw4TutorialStart"):null;
+  if(!start)return;
+  const root=document.getElementById("mgw4Play");
+  if(!root)return;
+  const tutorial=root.querySelector("#mgw4Tutorial");
+  if(tutorial)tutorial.hidden=true;
+  root.classList.add("is-visible");
+  root.style.setProperty("display","block","important");
+  root.style.setProperty("visibility","visible","important");
+  root.style.setProperty("z-index","2147483601","important");
  },true);
 })();
 </script>

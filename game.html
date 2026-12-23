@@ -20616,11 +20616,17 @@ function advanceStep2Mode(){
    turnTimer=setTimeout(()=>{
     if(ended)return;const h=state.hands[target];if(!h||!h.length){oldMaidAfterDraw(target);return;}
     const i=Math.floor(Math.random()*h.length),c=h.splice(i,1)[0];state.hands[t].push(c);
-    oldMaidRenderOwn('<div class="mgw4-draw-reveal '+(fromPlayer?'mgw4-player-taken':'')+'"><span>'+(fromPlayer?'😮 CPU '+t+' があなたから引いたカード':'🤖 CPU '+t+' が引いたカード')+'</span>'+face(c)+(fromPlayer?'<strong class="mgw4-taken-note">あなたの手札から '+(c.joker?'ジョーカー':label(c)+suits[c.su])+' が取られた！</strong>':'')+'</div>');
-    setStatus(fromPlayer?'CPU '+t+' があなたから '+(c.joker?'ジョーカー':label(c)+suits[c.su])+' を引いた！':"CPU "+t+" が "+(c.joker?"ジョーカー":label(c)+suits[c.su])+" を引いた！");
-    table('<div class="mgw4-opponents">'+state.hands.map((x,i)=>'<div><b>'+(i===0?"あなた":"🤖 CPU "+i)+'</b><br>'+x.length+'枚</div>').join("")+'</div><div class="mgw4-draw-reveal-caption">'+(fromPlayer?'🎴 CPU '+t+' があなたの手札からカードを引きました':'🎴 CPU '+t+' がカードを引きました')+'</div>');
-    if(fromPlayer)trumpFx("miss");
-    turnTimer=setTimeout(()=>oldMaidAfterDraw(target),1350);
+    if(fromPlayer){
+     oldMaidRenderOwn('<div class="mgw4-draw-reveal mgw4-player-taken"><span>😮 CPU '+t+' があなたから引いたカード</span>'+face(c)+'<strong class="mgw4-taken-note">あなたの手札から '+(c.joker?'ジョーカー':label(c)+suits[c.su])+' が取られた！</strong></div>');
+     setStatus('CPU '+t+' があなたから '+(c.joker?'ジョーカー':label(c)+suits[c.su])+' を引いた！');
+     table('<div class="mgw4-opponents">'+state.hands.map((x,i)=>'<div><b>'+(i===0?"あなた":"🤖 CPU "+i)+'</b><br>'+x.length+'枚</div>').join("")+'</div><div class="mgw4-draw-reveal-caption">🎴 CPU '+t+' があなたの手札からカードを引きました</div>');
+     trumpFx("miss");
+    }else{
+     oldMaidRenderOwn('<div class="mgw4-draw-reveal mgw4-cpu-thinking"><span>🤖 CPU '+t+' がカードを引きました</span></div>');
+     setStatus('CPU '+t+' がCPU '+target+' からカードを引きました');
+     table('<div class="mgw4-opponents">'+state.hands.map((x,i)=>'<div><b>'+(i===0?"あなた":"🤖 CPU "+i)+'</b><br>'+x.length+'枚</div>').join("")+'</div><div class="mgw4-draw-reveal-caption">🤖 CPU '+t+' がCPU '+target+' から1枚引きました</div>');
+    }
+    turnTimer=setTimeout(()=>oldMaidAfterDraw(target),fromPlayer?1350:750);
    },fromPlayer?1100:750);
   }
  }

@@ -20541,20 +20541,27 @@ function advanceStep2Mode(){
   draw();
  }
  function startMemory(){
-  const d=shuffle([...Array(12)].flatMap((_,i)=>[{r:i+1,su:0,id:"m"+i+"a",pair:i},{r:i+1,su:1,id:"m"+i+"b",pair:i}]));
+  const d=shuffle([...Array(26)].flatMap((_,i)=>[{r:i+1,su:0,id:"m"+i+"a",pair:i},{r:i+1,su:1,id:"m"+i+"b",pair:i}]));
   state={key:"memory",cards:d,found:new Set(),scores:[0,0,0,0],turn:0,known:[new Map(),new Map(),new Map(),new Map()],busy:false,ai:1+Math.floor(Math.random()*3)};
   memoryTurn();
  }
  function memoryTurn(){
-  if(state.found.size===24){const max=Math.max(...state.scores),w=state.scores[0]===max;result(w?"ゲーム終了・あなたの勝ち！":"ゲーム終了","順位："+state.scores.map((x,i)=>(i+1)+"人目 "+x+"組").join(" ／ "),w,"memory");return;}
+  if(state.found.size===52){const max=Math.max(...state.scores),w=state.scores[0]===max;result(w?"ゲーム終了・あなたの勝ち！":"ゲーム終了","順位："+state.scores.map((x,i)=>(i+1)+"人目 "+x+"組").join(" ／ "),w,"memory");return;}
   const t=state.turn;setStatus(["あなた","CPU 1 🤖","CPU 2 🤖","CPU 3 🤖"][t]+"の番　獲得ペア："+state.scores[t]);table('<div class="mgw4-memory-grid">'+state.cards.map((c,i)=>'<button type="button" class="mgw4-memory-card" data-index="'+i+'" '+(state.found.has(i)?"disabled":"")+'>'+(state.found.has(i)?'<span>✓</span>':back())+'</button>').join("")+'</div>');hand("");
   if(t===0){actions('<span>カードを2枚選んでね</span>');gameScreen.querySelectorAll("[data-index]").forEach(b=>b.onclick=()=>memoryPick(+b.dataset.index));}
   else {actions('<span>CPUがカードを選んでいます…</span>');turnTimer=setTimeout(()=>memoryCpu(t),1100);}
  }
  function memoryPick(i){if(state.busy||state.found.has(i)||selectedCards.includes(i))return;selectedCards.push(i);const b=gameScreen.querySelector('[data-index="'+i+'"]');b.innerHTML=face(state.cards[i]);if(selectedCards.length===2){state.busy=true;const [a,bx]=selectedCards;memoryRemember(a);memoryRemember(bx);turnTimer=setTimeout(()=>memoryResolve(a,bx,0),1400);}}
  function memoryRemember(i){if(state.ai>0)state.known[state.ai].set(i,state.cards[i].pair);}
- function memoryResolve(a,b,t){if(state.cards[a].pair===state.cards[b].pair){state.found.add(a);state.found.add(b);state.scores[t]++;}else if(t!==0){const ai=t===state.ai; if(ai){state.known[t].set(a,state.cards[a].pair);state.known[t].set(b,state.cards[b].pair);}}
-  selectedCards=[];state.busy=false;if(state.found.size===16){memoryTurn();return;}state.turn=(state.turn+1)%4;memoryTurn();}
+ function memoryResolve(a,b,t){
+  const matched=state.cards[a].pair===state.cards[b].pair;
+  if(matched){state.found.add(a);state.found.add(b);state.scores[t]++;}
+  else if(t!==0){const ai=t===state.ai;if(ai){state.known[t].set(a,state.cards[a].pair);state.known[t].set(b,state.cards[b].pair);}}
+  selectedCards=[];state.busy=false;
+  if(state.found.size===52){memoryTurn();return;}
+  if(!matched)state.turn=(state.turn+1)%4;
+  memoryTurn();
+ }
  function memoryCpu(t){
   const m=state.known[t],entries=[...m.entries()].filter(([i])=>!state.found.has(i)),pair=entries.find(([i,p],idx)=>entries.some(([j,q],jdx)=>j!==i&&q===p));
   let a,b;if(pair){a=pair[0];b=entries.find(([j,p])=>j!==a&&p===pair[1])[0];}else{const left=state.cards.map((c,i)=>i).filter(i=>!state.found.has(i));a=left[Math.floor(Math.random()*left.length)];const rest=left.filter(i=>i!==a);b=rest[Math.floor(Math.random()*rest.length)];if(t===state.ai){m.set(a,state.cards[a].pair);m.set(b,state.cards[b].pair);}}

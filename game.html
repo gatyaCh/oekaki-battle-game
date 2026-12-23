@@ -20600,7 +20600,7 @@ function advanceStep2Mode(){
  }
  function speedValid(c,p){return Math.abs(c.r-p.r)===1;}
  function speedPlay(t,i,pileIndex){if(ended)return;const c=state.hands[t][i],target=typeof pileIndex==="number"?pileIndex:state.piles.findIndex(p=>speedValid(c,p));if(target<0||!speedValid(c,state.piles[target])){setStatus("そのカードは出せないよ。場札の数字の±1を選んでね。");return;}state.hands[t].splice(i,1);state.piles[target]=c;speedDraw();}
- function speedCpu(){if(ended)return;const h=state.hands[1],i=h.findIndex(c=>speedValid(c,state.piles[0]));if(i>=0){const c=h.splice(i,1)[0];state.piles[0]=c;speedDraw();}if(!state.hands[1].length&&!state.draw[1].length)result("CPUの勝ち！","CPUが先にすべてのカードを出したよ。",false,"speed");}
+ function speedCpu(){if(ended)return;const h=state.hands[1],i=h.findIndex(c=>state.piles.some(p=>speedValid(c,p)));if(i>=0){const c=h[i],target=state.piles.findIndex(p=>speedValid(c,p));speedPlay(1,i,target);}if(!state.hands[1].length&&!state.draw[1].length)result("CPUの勝ち！","CPUが先にすべてのカードを出したよ。",false,"speed");}
  function open(){plaza.classList.add("hidden");screen.classList.add("is-visible");showSelection(selected);$("mgw4Confirm").textContent=confirmed||games[selected].name+"が選択されています。";}
  function close(){screen.classList.remove("is-visible");plaza.classList.remove("hidden");}
  function showSelection(key){selected=key;screen.querySelectorAll(".mgw4-game").forEach(btn=>{const active=btn.dataset.game===key;btn.classList.toggle("is-selected",active);btn.setAttribute("aria-pressed",String(active));});$("mgw4Detail").innerHTML="<strong>"+games[key].name+"</strong>"+games[key].desc;$("mgw4Confirm").textContent=games[key].name+"が選択されています。";}

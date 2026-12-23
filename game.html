@@ -20685,6 +20685,38 @@ function advanceStep2Mode(){
 #mgwStage4Trump.is-visible{display:flex!important}
 #mgwStage4Trump.hidden{display:none!important}
 </style>
+<!-- MINI GAME 04 selection controls click-area recovery -->
+<style id="mgw4-selection-controls-recovery">
+#mgwStage4Trump.is-visible{pointer-events:auto!important}
+#mgwStage4Trump.is-visible .mgw4-wrap{position:relative!important;z-index:1!important;pointer-events:auto!important}
+#mgwStage4Trump.is-visible .mgw4-games,
+#mgwStage4Trump.is-visible .mgw4-detail,
+#mgwStage4Trump.is-visible .mgw4-actions,
+#mgwStage4Trump.is-visible .mgw4-confirm{position:relative!important;z-index:5!important;pointer-events:auto!important}
+#mgwStage4Trump.is-visible .mgw4-game,
+#mgwStage4Trump.is-visible #mgw4Choose,
+#mgwStage4Trump.is-visible #mgw4Exit{position:relative!important;z-index:6!important;pointer-events:auto!important;touch-action:manipulation}
+#mgwStage4Trump #mgw4RulesModal[hidden]{display:none!important;pointer-events:none!important}
+#mgwStage4Trump #mgw4RulesModal:not([hidden]){z-index:100!important;pointer-events:auto!important}
+</style>
+<script id="mgw4-selection-controls-event-recovery">
+(function(){
+ "use strict";
+ const root=document.getElementById("mgwStage4Trump");
+ if(!root)return;
+ document.addEventListener("click",function(e){
+  if(!root.classList.contains("is-visible"))return;
+  const choose=e.target&&e.target.closest?e.target.closest("#mgw4Choose"):null;
+  const exit=e.target&&e.target.closest?e.target.closest("#mgw4Exit"):null;
+  if(!choose&&!exit)return;
+  if(!root.contains(choose||exit))return;
+  const target=choose||exit;
+  if(target.disabled)return;
+  target.style.pointerEvents="auto";
+ },true);
+})();
+</script>
+
 <script id="mgw4-gate-capture-hotfix">
 (function(){
  "use strict";

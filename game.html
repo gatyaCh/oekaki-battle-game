@@ -20608,15 +20608,20 @@ function advanceStep2Mode(){
     turnTimer=setTimeout(()=>{state.busy=false;oldMaidAfterDraw(target);},1150);
    });
   }else{
-   oldMaidRenderOwn('<div class="mgw4-draw-reveal mgw4-cpu-thinking"><span>🤖 CPU '+t+' がカードを選んでいます…</span></div>');
-   actions('<span>CPU '+t+' が次の人からカードを引きます</span>');
+   const fromPlayer=target===0;
+   oldMaidRenderOwn('<div class="mgw4-draw-reveal mgw4-cpu-thinking"><span>'+(fromPlayer?'⚠️ CPU '+t+' があなたの手札から1枚引きます':'🤖 CPU '+t+' がカードを選んでいます…')+'</span></div>');
+   setStatus(fromPlayer?'CPU '+t+' の番：あなたのカードを引きます':'CPU '+t+' が次の人からカードを引きます');
+   actions('<span>'+(fromPlayer?'あなたの手札からカードが1枚選ばれます…':'CPU '+t+' が次の人から引いています…')+'</span>');
+   if(fromPlayer)trumpFx("turn");
    turnTimer=setTimeout(()=>{
-    if(ended)return;const h=state.hands[target],i=Math.floor(Math.random()*h.length),c=h.splice(i,1)[0];state.hands[t].push(c);
-    oldMaidRenderOwn('<div class="mgw4-draw-reveal"><span>🤖 CPU '+t+' が引いたカード</span>'+face(c)+'</div>');
-    setStatus("CPU "+t+" が "+(c.joker?"ジョーカー":label(c)+suits[c.su])+" を引いた！");
-    table('<div class="mgw4-opponents">'+state.hands.map((x,i)=>'<div><b>'+(i===0?"あなた":"🤖 CPU "+i)+'</b><br>'+x.length+'枚</div>').join("")+'</div><div class="mgw4-draw-reveal-caption">🎴 CPU '+t+' がカードを引きました</div>');
-    turnTimer=setTimeout(()=>oldMaidAfterDraw(target),1000);
-   },750);
+    if(ended)return;const h=state.hands[target];if(!h||!h.length){oldMaidAfterDraw(target);return;}
+    const i=Math.floor(Math.random()*h.length),c=h.splice(i,1)[0];state.hands[t].push(c);
+    oldMaidRenderOwn('<div class="mgw4-draw-reveal '+(fromPlayer?'mgw4-player-taken':'')+'"><span>'+(fromPlayer?'😮 CPU '+t+' があなたから引いたカード':'🤖 CPU '+t+' が引いたカード')+'</span>'+face(c)+(fromPlayer?'<strong class="mgw4-taken-note">あなたの手札から '+(c.joker?'ジョーカー':label(c)+suits[c.su])+' が取られた！</strong>':'')+'</div>');
+    setStatus(fromPlayer?'CPU '+t+' があなたから '+(c.joker?'ジョーカー':label(c)+suits[c.su])+' を引いた！':"CPU "+t+" が "+(c.joker?"ジョーカー":label(c)+suits[c.su])+" を引いた！");
+    table('<div class="mgw4-opponents">'+state.hands.map((x,i)=>'<div><b>'+(i===0?"あなた":"🤖 CPU "+i)+'</b><br>'+x.length+'枚</div>').join("")+'</div><div class="mgw4-draw-reveal-caption">'+(fromPlayer?'🎴 CPU '+t+' があなたの手札からカードを引きました':'🎴 CPU '+t+' がカードを引きました')+'</div>');
+    if(fromPlayer)trumpFx("miss");
+    turnTimer=setTimeout(()=>oldMaidAfterDraw(target),1350);
+   },fromPlayer?1100:750);
   }
  }
  function oldMaidAfterDraw(target){if(ended)return;state.turn=target;oldMaidTurn();}
@@ -20669,6 +20674,10 @@ function advanceStep2Mode(){
 #mgw4Play .mgw4-draw-reveal>span{font-size:16px;color:#fde68a}
 #mgw4Play .mgw4-cpu-thinking{border-color:#93c5fd;background:#102b48}
 #mgw4Play .mgw4-draw-reveal-caption{padding:10px;color:#fde68a;font-weight:900}
+#mgw4Play .mgw4-player-taken{border-color:#fb7185;background:linear-gradient(135deg,#881337,#1e293b);box-shadow:0 0 28px #fb718566}
+#mgw4Play .mgw4-taken-note{display:block;flex-basis:100%;text-align:center;color:#fecdd3;font-size:14px;animation:mgw4-taken-pop .35s ease-out both}
+@keyframes mgw4-taken-pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+
 @keyframes mgw4-card-reveal{from{opacity:0;transform:translateY(18px) scale(.82) rotate(-5deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
 \n#mgw4Play .mgw4-own-hand .mgw4-cards,#mgw4Play .mgw4-draw-row .mgw4-cards{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:6px}\n
 #mgw4Play{position:fixed;inset:0;z-index:2147483004;display:none;overflow:auto;padding:14px;background:radial-gradient(ellipse at 50% 0%,#24527a,#071426 78%);color:#fff}

@@ -20507,7 +20507,8 @@ function advanceStep2Mode(){
  function label(c){return c.joker?"JOKER":String(c.r);}
  function face(c,small=false){if(c.joker)return '<div class="mgw4-card '+(c.mono?"mono":"joker")+'"><span class="mgw4-corner">JOKER</span><b>🎨</b><span class="mgw4-corner bottom">JOKER</span></div>';const red=c.su===1||c.su===2;return '<div class="mgw4-card '+(red?"red":"")+'"><span class="mgw4-corner">'+label(c)+suits[c.su]+'</span><b>'+skins[c.r-1]+'</b><span class="mgw4-corner bottom">'+label(c)+suits[c.su]+'</span></div>';}
  function back(){return '<div class="mgw4-card back"><b>🃏</b></div>';}
- function setStatus(t){$("mgw4Status").textContent=t;}
+ function trumpFx(kind){const el=$("mgw4Play");if(!el)return;el.classList.remove("mgw4-fx-win","mgw4-fx-miss","mgw4-fx-turn");void el.offsetWidth;el.classList.add("mgw4-fx-"+kind);clearTimeout(el._mgwFxTimer);el._mgwFxTimer=setTimeout(()=>el.classList.remove("mgw4-fx-"+kind),650);}
+ function setStatus(t){$("mgw4Status").textContent=t;const n=$("mgw4Status");n.classList.remove("mgw4-status-pop");void n.offsetWidth;n.classList.add("mgw4-status-pop");}
  function actions(html){$("mgw4Actions").innerHTML=html;}
  function table(html){
  let counts="";
@@ -20516,11 +20517,11 @@ function advanceStep2Mode(){
  else if(state&&state.key==="memory"&&state.scores)counts='<div class="mgw4-count-strip">'+state.scores.map((n,i)=>'<span>'+(i===0?"あなた":"🤖 CPU "+i)+'：'+n+'組</span>').join("")+'</div>';
  $("mgw4Table").innerHTML=counts+html;
 }
- function hand(html){$("mgw4Hand").innerHTML=html;}
+ function hand(html){$("mgw4Hand").innerHTML=html;const n=$("mgw4Hand");n.classList.remove("mgw4-hand-deal");void n.offsetWidth;n.classList.add("mgw4-hand-deal");}
  function showPlay(){if(gameScreen.parentElement!==document.body)document.body.appendChild(gameScreen);screen.classList.remove("is-visible");screen.style.setProperty("display","none","important");plaza.classList.add("hidden");gameScreen.classList.add("is-visible");gameScreen.style.setProperty("display","block","important");gameScreen.style.setProperty("visibility","visible","important");gameScreen.style.setProperty("opacity","1","important");gameScreen.style.setProperty("z-index","2147483601","important");}
  function clearTimers(){if(turnTimer)clearTimeout(turnTimer);if(interval)clearInterval(interval);turnTimer=interval=null;}
  function saveResult(key,won,detail){try{const k="mgw_trump_stats_v1",v=JSON.parse(localStorage.getItem(k)||"{}");v[key]=v[key]||{wins:0,losses:0,plays:0,history:[]};const x=v[key];x.plays++;if(won)x.wins++;else x.losses++;x.history.unshift({date:new Date().toISOString(),result:won?"win":"loss",detail});x.history=x.history.slice(0,30);localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
- function result(title,body,won,key){clearTimers();ended=true;saveResult(key,won,body);setStatus(title);table('<div class="mgw4-result"><div class="mgw4-result-icon">'+(won?"🏆":"🎴")+'</div><h3>'+title+'</h3><p>'+body+'</p></div>');actions('<button type="button" id="mgw4Again">もう一度遊ぶ</button><button type="button" class="secondary" id="mgw4ToSelect">ゲーム選択へ</button>');hand("");$("mgw4Again").onclick=()=>startGame(key);$("mgw4ToSelect").onclick=backToSelect;}
+ function result(title,body,won,key){trumpFx(won?"win":"miss");clearTimers();ended=true;saveResult(key,won,body);setStatus(title);table('<div class="mgw4-result"><div class="mgw4-result-icon">'+(won?"🏆":"🎴")+'</div><h3>'+title+'</h3><p>'+body+'</p></div>');actions('<button type="button" id="mgw4Again">もう一度遊ぶ</button><button type="button" class="secondary" id="mgw4ToSelect">ゲーム選択へ</button>');hand("");$("mgw4Again").onclick=()=>startGame(key);$("mgw4ToSelect").onclick=backToSelect;}
  function backToSelect(){clearTimers();ended=true;gameScreen.classList.remove("is-visible");gameScreen.style.setProperty("display","none","important");if(screen.parentElement!==document.body)document.body.appendChild(screen);screen.classList.remove("hidden");screen.classList.add("is-visible");screen.style.setProperty("display","flex","important");screen.style.setProperty("visibility","visible","important");screen.style.setProperty("z-index","2147483600","important");plaza.classList.add("hidden");}
  function cardButton(c,i,disabled){return '<button type="button" class="mgw4-card-btn" data-card="'+i+'" '+(disabled?"disabled":"")+'>'+face(c)+'</button>';}
  function startGame(key){
@@ -20675,6 +20676,25 @@ function advanceStep2Mode(){
 #mgw4Play .mgw4-tutorial[hidden]{display:none}.mgw4-tutorial>div{width:min(520px,100%);padding:22px;border:2px solid #93c5fd;border-radius:16px;background:#102b48;text-align:center}.mgw4-tutorial p{line-height:1.8;color:#e2e8f0}
 #mgw4Play .mgw4-footer{text-align:center;color:#cbd5e1;font-size:12px}
 @media(max-width:650px){#mgw4Play{padding:6px}#mgw4Play .mgw4-play-wrap{min-height:calc(100vh - 12px);padding:10px}.mgw4-memory-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:340px}.mgw4-memory-grid .mgw4-card{max-width:65px}.mgw4-play-head button{font-size:12px;padding:7px!important}}
+</style>
+<style id="mgw4-trump-fun-effects">
+#mgw4Play .mgw4-status-pop{animation:mgw4StatusPop .28s ease-out}
+#mgw4Play .mgw4-hand-deal .mgw4-card-btn,#mgw4Play .mgw4-hand-deal .mgw4-card{animation:mgw4Deal .32s cubic-bezier(.2,.8,.2,1) both}
+#mgw4Play .mgw4-card-btn{transition:transform .16s ease,filter .16s ease}
+#mgw4Play .mgw4-card-btn:active{transform:translateY(-8px) scale(1.04)}
+#mgw4Play .mgw4-count-strip span{animation:mgw4CountIn .3s ease both}
+#mgw4Play .mgw4-result{animation:mgw4ResultIn .5s cubic-bezier(.2,.8,.2,1) both}
+#mgw4Play.mgw4-fx-win .mgw4-play-wrap{animation:mgw4WinGlow .6s ease}
+#mgw4Play.mgw4-fx-miss .mgw4-play-wrap{animation:mgw4Miss .3s ease}
+#mgw4Play.mgw4-fx-turn .mgw4-table{animation:mgw4TablePulse .32s ease}
+@keyframes mgw4Deal{from{opacity:0;transform:translateY(16px) rotate(-5deg) scale(.88)}to{opacity:1;transform:none}}
+@keyframes mgw4StatusPop{from{transform:scale(.97);opacity:.6}to{transform:scale(1);opacity:1}}
+@keyframes mgw4CountIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+@keyframes mgw4ResultIn{from{opacity:0;transform:translateY(15px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes mgw4WinGlow{0%,100%{box-shadow:0 18px 55px #0009}50%{box-shadow:0 0 35px #facc15,0 18px 55px #0009}}
+@keyframes mgw4Miss{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes mgw4TablePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+@media(prefers-reduced-motion:reduce){#mgw4Play *{animation:none!important;transition:none!important}}
 </style>
 <style id="mgw4-trump-rules-style">
 #mgwStage4Trump .mgw4-wrap{position:relative}

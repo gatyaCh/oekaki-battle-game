@@ -20679,3 +20679,40 @@ function advanceStep2Mode(){
 #mgwStage4Trump .mgw4-rules-note{font-size:12px;color:#bfdbfe!important}
 @media(max-width:600px){#mgwStage4Trump #mgw4RulesOpen{top:8px;right:8px;width:42px;height:42px}#mgwStage4Trump .mgw4-wrap{padding-top:54px}}
 </style>
+<!-- MINI GAME 04 gate visibility hotfix: isolate the Trump World screen from plaza ancestors. -->
+<style id="mgw4-gate-visibility-hotfix">
+#mgwStage4Trump{position:fixed!important;inset:0!important;z-index:2147483600!important;display:none!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:center!important;overflow:auto!important}
+#mgwStage4Trump.is-visible{display:flex!important}
+#mgwStage4Trump.hidden{display:none!important}
+</style>
+<script id="mgw4-gate-capture-hotfix">
+(function(){
+ "use strict";
+ function launch(){
+  const plaza=document.getElementById("miniGameWorldPlaza");
+  const screen=document.getElementById("mgwStage4Trump");
+  if(!plaza||!screen)return;
+  if(screen.parentElement!==document.body)document.body.appendChild(screen);
+  plaza.classList.add("hidden");
+  screen.classList.remove("hidden");
+  screen.classList.add("is-visible");
+  screen.style.setProperty("display","flex","important");
+  screen.style.setProperty("visibility","visible","important");
+  screen.style.setProperty("opacity","1","important");
+  screen.style.setProperty("z-index","2147483600","important");
+ }
+ document.addEventListener("click",function(e){
+  const gate=e.target&&e.target.closest?e.target.closest("#mgwStage4Gate"):null;
+  if(!gate)return;
+  e.preventDefault();
+  e.stopPropagation();
+  if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+  launch();
+ },true);
+ document.addEventListener("keydown",function(e){
+  if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.closest&&e.target.closest("#mgwStage4Gate")){
+   e.preventDefault();e.stopPropagation();launch();
+  }
+ },true);
+})();
+</script>

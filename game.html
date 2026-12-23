@@ -5148,6 +5148,16 @@ body {
 .mgw-plaza-caption{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:max-content;max-width:90%;padding:12px 22px;border:1px solid #ffffff99;border-radius:14px;background:#153b2bd9;box-shadow:0 5px 20px #163d2c55;text-align:center;text-shadow:0 2px 4px #000}
 .mgw-plaza-caption strong{font-size:clamp(20px,3vw,30px);letter-spacing:.08em}.mgw-plaza-caption span{font-size:clamp(11px,1.7vw,15px);color:#e4f6d9}
 @media(max-width:600px){.mgw-plaza-topbar{padding:10px}.mgw-tree{transform:scale(.65)}.mgw-tree-a{left:2%;bottom:40%}.mgw-tree-c{right:2%;bottom:40%}.mgw-plaza-ring{width:88vw;top:59%}.mgw-center-platform{width:34vw;top:59%}.mgw-plaza-path{width:100vw}.mgw-plaza-caption{bottom:4%;padding:10px 14px}}
+
+/* Plaza test NPC */
+#miniGameWorldPlaza .mgw-npc{position:absolute;left:38%;top:74%;width:42px;height:54px;transform:translate(-50%,-50%);display:flex;align-items:flex-end;justify-content:center;z-index:9;pointer-events:none;filter:drop-shadow(0 3px 3px #174b2d88)}
+#miniGameWorldPlaza .mgw-npc-person{font-size:38px;line-height:1;animation:mgw-npc-step .42s ease-in-out infinite alternate}
+#miniGameWorldPlaza .mgw-npc-bubble{position:absolute;bottom:48px;left:50%;transform:translateX(-50%) translateY(5px);display:none;max-width:min(260px,72vw);width:max-content;padding:9px 12px;border:2px solid #334155;border-radius:13px;background:#fff;color:#172033;font-size:clamp(12px,1.6vw,15px);font-weight:900;line-height:1.45;text-align:center;white-space:normal;box-shadow:0 4px 14px #0005}
+#miniGameWorldPlaza .mgw-npc-bubble:after{content:"";position:absolute;left:50%;bottom:-9px;width:13px;height:13px;transform:translateX(-50%) rotate(45deg);background:#fff;border-right:2px solid #334155;border-bottom:2px solid #334155}
+#miniGameWorldPlaza .mgw-npc.is-talking .mgw-npc-bubble{display:block;animation:mgw-npc-bubble-in .2s ease-out both}
+@keyframes mgw-npc-step{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes mgw-npc-bubble-in{from{opacity:0;transform:translateX(-50%) translateY(8px) scale(.94)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#miniGameWorldPlaza .mgw-npc-person{animation:none}}
 </style>
 <div id="miniGameWorldPlaza" class="hidden" aria-label="ミニゲームワールド中央広場">
   <div class="mgw-sky-glow"></div>
@@ -5169,7 +5179,7 @@ body {
       <div class="mgw-gate mgw-gate-open" data-mgw-gate="3" id="mgwStage3Gate" role="button" tabindex="0" aria-label="乱闘バトルを開始"><b>乱闘バトル</b><small>MINI GAME 03</small><em>✨ 解放中・クリックして挑戦</em></div>
        <div class="mgw-gate mgw-gate-open" data-mgw-gate="4" id="mgwStage4Gate" role="button" tabindex="0" aria-label="トランプワールドを開く"><b>トランプワールド 🃏</b><small>MINI GAME 04</small><em>✨ 解放中・クリックして選択</em></div>
     </div>
-    <div class="mgw-walk-surface"><div id="mgwPlayer" class="mgw-player" aria-label="プレイヤー"></div></div>
+    <div class="mgw-walk-surface"><div id="mgwPlayer" class="mgw-player" aria-label="プレイヤー"></div><div id="mgwNpcTest" class="mgw-npc" aria-label="広場の住人"><span class="mgw-npc-bubble" id="mgwNpcBubble" aria-live="polite"></span><span class="mgw-npc-person">🧍</span></div></div>
     <div class="mgw-move-hint">WASD / ↑ ↓ ← → で移動　・　広場の外には出られません</div>
     <div class="mgw-plaza-caption"><strong>中央広場</strong><span>4つの門を目指して自由に歩き回ろう</span></div>
   </div>
@@ -16866,6 +16876,10 @@ window.openStoryWorld4FromMove=function(){
   const player=document.getElementById("mgwPlayer");
   let px=50,py=84,held=new Set(),lastFrame=0,moveFrame=0;
   function drawPlayer(){if(player){player.style.left=px+"%";player.style.top=py+"%";}}
+  const npc=document.getElementById("mgwNpcTest"),npcBubble=document.getElementById("mgwNpcBubble");
+  const npcLines=["やあ！ここはミニゲームワールドの中央広場だよ。門の前まで行くとゲームに挑戦できるんだ！","中央の噴水は広場のシンボルなんだ。近くで水の音を聞くと落ち着くよね。","いろんなゲームがあるから、気になる門を見つけたらぜひ遊んでみてね！"];
+  let npcLineIndex=-1,npcTalking=false;
+  function updateNpc(t){if(!npc)return;const nx=38+Math.sin(t/1900)*4,ny=74+Math.sin(t/2700)*1.1;npc.style.left=nx+"%";npc.style.top=ny+"%";const dx=(px-nx)*window.innerWidth/100,dy=(py-ny)*window.innerHeight/100,near=Math.hypot(dx,dy)<105;if(near&&!npcTalking){npcTalking=true;let next;do{next=Math.floor(Math.random()*npcLines.length)}while(next===npcLineIndex);npcLineIndex=next;npcBubble.textContent=npcLines[next];npc.classList.add("is-talking");}else if(!near&&npcTalking){npcTalking=false;npc.classList.remove("is-talking");}}
   function moveLoop(t){
     if(!plaza||plaza.classList.contains("hidden")){moveFrame=0;return;}
     if(lastFrame){const dt=Math.min((t-lastFrame)/1000,.05),speed=30*dt;let dx=0,dy=0;
@@ -16874,6 +16888,7 @@ window.openStoryWorld4FromMove=function(){
       if(dx&&dy){dx*=.707;dy*=.707;}
       px=Math.max(4,Math.min(96,px+dx*speed));py=Math.max(8,Math.min(91,py+dy*speed));drawPlayer();
     }
+    updateNpc(t);
     lastFrame=t;moveFrame=requestAnimationFrame(moveLoop);
   }
   function startWalking(){if(!moveFrame){lastFrame=0;moveFrame=requestAnimationFrame(moveLoop);}}

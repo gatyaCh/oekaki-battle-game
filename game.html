@@ -5179,7 +5179,7 @@ body {
       <div class="mgw-gate mgw-gate-open" data-mgw-gate="3" id="mgwStage3Gate" role="button" tabindex="0" aria-label="乱闘バトルを開始"><b>乱闘バトル</b><small>MINI GAME 03</small><em>✨ 解放中・クリックして挑戦</em></div>
        <div class="mgw-gate mgw-gate-open" data-mgw-gate="4" id="mgwStage4Gate" role="button" tabindex="0" aria-label="トランプワールドを開く"><b>トランプワールド 🃏</b><small>MINI GAME 04</small><em>✨ 解放中・クリックして選択</em></div>
     </div>
-    <div class="mgw-walk-surface"><div id="mgwPlayer" class="mgw-player" aria-label="プレイヤー"></div><div id="mgwNpcTest" class="mgw-npc" aria-label="広場の住人"><span class="mgw-npc-bubble" id="mgwNpcBubble" aria-live="polite"></span><span class="mgw-npc-person">🧍</span></div></div>
+    <div class="mgw-walk-surface"><div id="mgwPlayer" class="mgw-player" aria-label="プレイヤー"></div><div id="mgwNpcTest" class="mgw-npc" aria-label="広場の案内人"><span class="mgw-npc-bubble" id="mgwNpcBubble" aria-live="polite"></span><span class="mgw-npc-person">🧍</span></div><div id="mgwNpcManager" class="mgw-npc" style="left:64%;top:73%" aria-label="管理職人"><span class="mgw-npc-bubble" aria-live="polite"></span><span class="mgw-npc-person">👴</span></div><div id="mgwNpcFamily" class="mgw-npc" style="left:22%;top:62%;width:76px" aria-label="親子"><span class="mgw-npc-bubble" aria-live="polite"></span><span class="mgw-npc-person">👨‍👧</span></div><div id="mgwNpcMysterious" class="mgw-npc" style="left:78%;top:57%" aria-label="怪しい人"><span class="mgw-npc-bubble" aria-live="polite"></span><span class="mgw-npc-person">🕵️</span></div><div id="mgwNpcFlyer" class="mgw-npc" style="left:15%;top:82%" aria-label="チラシ配り"><span class="mgw-npc-bubble" aria-live="polite"></span><span class="mgw-npc-person">🧑‍💼</span></div></div>
     <div class="mgw-move-hint">WASD / ↑ ↓ ← → で移動　・　広場の外には出られません</div>
     <div class="mgw-plaza-caption"><strong>中央広場</strong><span>4つの門を目指して自由に歩き回ろう</span></div>
   </div>
@@ -16876,10 +16876,14 @@ window.openStoryWorld4FromMove=function(){
   const player=document.getElementById("mgwPlayer");
   let px=50,py=84,held=new Set(),lastFrame=0,moveFrame=0;
   function drawPlayer(){if(player){player.style.left=px+"%";player.style.top=py+"%";}}
-  const npc=document.getElementById("mgwNpcTest"),npcBubble=document.getElementById("mgwNpcBubble");
-  const npcLines=["やあ！ここはミニゲームワールドの中央広場だよ。門の前まで行くとゲームに挑戦できるんだ！","中央の噴水は広場のシンボルなんだ。近くで水の音を聞くと落ち着くよね。","いろんなゲームがあるから、気になる門を見つけたらぜひ遊んでみてね！"];
-  let npcLineIndex=-1,npcTalking=false;
-  function updateNpc(t){if(!npc)return;const nx=38+Math.sin(t/1900)*4,ny=74+Math.sin(t/2700)*1.1;npc.style.left=nx+"%";npc.style.top=ny+"%";const dx=(px-nx)*window.innerWidth/100,dy=(py-ny)*window.innerHeight/100,near=Math.hypot(dx,dy)<105;if(near&&!npcTalking){npcTalking=true;let next;do{next=Math.floor(Math.random()*npcLines.length)}while(next===npcLineIndex);npcLineIndex=next;npcBubble.textContent=npcLines[next];npc.classList.add("is-talking");}else if(!near&&npcTalking){npcTalking=false;npc.classList.remove("is-talking");}}
+  const plazaNpcs=[
+    {id:"mgwNpcTest",lines:["やあ！ここはミニゲームワールドの中央広場だよ。門の前まで行くとゲームに挑戦できるんだ！","中央の噴水は広場のシンボルなんだ。近くで水の音を聞くと落ち着くよね。","いろんなゲームがあるから、気になる門を見つけたらぜひ遊んでみてね！"],move:true},
+    {id:"mgwNpcManager",lines:["わしはこの広場の管理をしておる。困ったことがあれば声をかけてくれ。","昔は門がもっと少なかったんじゃ。ずいぶんにぎやかになったのう。","噴水も門も、みんなが大切に使ってくれるとうれしいぞい。"]},
+    {id:"mgwNpcFamily",lines:["子ども「ねえ、次はどのゲームで遊ぶ？」 おとな「ゆっくり見て決めようね。」","子ども「噴水がきれい！」 おとな「広場の真ん中にあるから、目印にもなるね。」","おとな「いろんなゲームがあるね。」 子ども「ぜんぶ遊んでみたい！」"]},
+    {id:"mgwNpcMysterious",lines:["……この広場には、まだ誰も気づいていない秘密があるらしい。","、、、いや、何でもない。今の話は忘れてくれ。","門の向こうで何かが起きている気がするんだ……気のせいかな。"]},
+    {id:"mgwNpcFlyer",lines:["ミニゲームワールドの新しいお知らせだよ！気になる門をチェックしてね！","チラシをどうぞ！トランプワールドにも楽しいゲームがそろっているよ！","遊び方が分からなくなったら、ゲーム画面のルールも確認してみてね！"]}
+  ].map((data,i)=>({...data,el:document.getElementById(data.id),bubble:document.querySelector("#"+data.id+" .mgw-npc-bubble"),talking:false,last:-1}));
+  function updateNpc(t){for(let i=0;i<plazaNpcs.length;i++){const n=plazaNpcs[i];if(!n.el)continue;let nx=parseFloat(n.el.style.left)||38,ny=parseFloat(n.el.style.top)||74;if(n.move){nx=38+Math.sin(t/1900)*4;ny=74+Math.sin(t/2700)*1.1;n.el.style.left=nx+"%";n.el.style.top=ny+"%";}const dx=(px-nx)*window.innerWidth/100,dy=(py-ny)*window.innerHeight/100,near=Math.hypot(dx,dy)<112;if(near&&!n.talking){n.talking=true;let next;do{next=Math.floor(Math.random()*n.lines.length)}while(next===n.last);n.last=next;n.bubble.textContent=n.lines[next];n.el.classList.add("is-talking");}else if(!near&&n.talking){n.talking=false;n.el.classList.remove("is-talking");}}}
   function moveLoop(t){
     if(!plaza||plaza.classList.contains("hidden")){moveFrame=0;return;}
     if(lastFrame){const dt=Math.min((t-lastFrame)/1000,.05),speed=30*dt;let dx=0,dy=0;

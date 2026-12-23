@@ -5166,10 +5166,11 @@ body {
       <div class="mgw-gate mgw-gate-open" data-mgw-gate="1" id="mgwStage1Gate" role="button" tabindex="0" aria-label="障害物レースを開始"><b>障害物レース</b><small>MINI GAME 01</small><em>✨ 解放中・クリックして挑戦</em></div>
       <div class="mgw-gate mgw-gate-open" data-mgw-gate="2" id="mgwStage2Gate" role="button" tabindex="0" aria-label="スキン名前あてクイズを開始"><b>スキン名前あて</b><small>MINI GAME 02</small><em>✨ 解放中・クリックして挑戦</em></div>
       <div class="mgw-gate mgw-gate-open" data-mgw-gate="3" id="mgwStage3Gate" role="button" tabindex="0" aria-label="乱闘バトルを開始"><b>乱闘バトル</b><small>MINI GAME 03</small><em>✨ 解放中・クリックして挑戦</em></div>
+       <div class="mgw-gate mgw-gate-open" data-mgw-gate="4" id="mgwStage4Gate" role="button" tabindex="0" aria-label="トランプワールドを開く"><b>トランプワールド 🃏</b><small>MINI GAME 04</small><em>✨ 解放中・クリックして選択</em></div>
     </div>
     <div class="mgw-walk-surface"><div id="mgwPlayer" class="mgw-player" aria-label="プレイヤー"></div></div>
     <div class="mgw-move-hint">WASD / ↑ ↓ ← → で移動　・　広場の外には出られません</div>
-    <div class="mgw-plaza-caption"><strong>中央広場</strong><span>3つの門を目指して自由に歩き回ろう</span></div>
+    <div class="mgw-plaza-caption"><strong>中央広場</strong><span>4つの門を目指して自由に歩き回ろう</span></div>
   </div>
 </div>
 <div id="christmasSetupScreen" class="hidden" aria-label="クリスマスマップ準備画面"><div class="christmas-setup-card"><h2>🎅 クリスマスミッション</h2><p>好きな色のソリを選んでね！</p><div id="christmasSledCanvas" aria-label="選択中のソリ">
@@ -20429,5 +20430,86 @@ function advanceStep2Mode(){
  document.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(["arrowleft","a"].includes(k))keys.delete("left");if(["arrowright","d"].includes(k))keys.delete("right");if(["arrowup","w"].includes(k))keys.delete("up");if(["arrowdown","s"].includes(k))keys.delete("down");if(e.code==="Space")fireHeld=false;});
  stage.querySelectorAll("[data-mgw3-dir]").forEach(b=>{const d=b.dataset.mgw3Dir;b.addEventListener("pointerdown",e=>{e.preventDefault();keys.add(d)});["pointerup","pointerleave","pointercancel"].forEach(t=>b.addEventListener(t,()=>keys.delete(d)));});
  document.addEventListener("visibilitychange",()=>{if(document.hidden)fireHeld=false;});
+})();
+</script>
+
+
+<style id="mgw-stage4-trump-select-style">
+#mgwStage4Trump{position:fixed;inset:0;z-index:2147483003;display:none;align-items:center;justify-content:center;overflow:auto;padding:18px;background:radial-gradient(ellipse at 50% 0%,#24527a,#071426 75%);color:#fff}
+#mgwStage4Trump.is-visible{display:flex!important}
+#mgwStage4Trump *{box-sizing:border-box}
+#mgwStage4Trump .mgw4-wrap{width:min(980px,100%);padding:clamp(14px,3vw,26px);border:2px solid #93c5fd;border-radius:20px;background:linear-gradient(145deg,#102b48f5,#111827f5);box-shadow:0 18px 55px #0009;text-align:center}
+#mgwStage4Trump h2{font-size:clamp(23px,4vw,36px);margin:4px 0 7px}
+#mgwStage4Trump .mgw4-sub{color:#dbeafe;margin:0 0 18px}
+#mgwStage4Trump .mgw4-games{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0}
+#mgwStage4Trump .mgw4-game{min-width:0;min-height:150px;padding:12px 7px;border:2px solid #64748b;border-radius:14px;background:linear-gradient(160deg,#263e5c,#14263c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:transform .16s,border-color .16s,background .16s}
+#mgwStage4Trump .mgw4-game:hover{transform:translateY(-3px);background:linear-gradient(160deg,#31577d,#1b3450)}
+#mgwStage4Trump .mgw4-game.is-selected{border:3px solid #facc15;background:linear-gradient(160deg,#76521a,#26364a);box-shadow:0 0 18px #facc1566}
+#mgwStage4Trump .mgw4-icon{font-size:clamp(34px,5vw,52px);line-height:1.2}
+#mgwStage4Trump .mgw4-game b{font-size:clamp(12px,1.6vw,16px);line-height:1.3}
+#mgwStage4Trump .mgw4-game small{font-size:11px;color:#dbeafe;line-height:1.4}
+#mgwStage4Trump .mgw4-detail{min-height:78px;padding:13px;border:1px solid #64748b;border-radius:12px;background:#07182c;color:#e2e8f0;line-height:1.6}
+#mgwStage4Trump .mgw4-detail strong{display:block;color:#fde68a;font-size:18px;margin-bottom:4px}
+#mgwStage4Trump .mgw4-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+#mgwStage4Trump .mgw4-actions button{min-width:150px;padding:11px 18px;border:1px solid #bfdbfe;border-radius:10px;background:#1d4ed8;color:#fff;font-weight:900;cursor:pointer}
+#mgwStage4Trump .mgw4-actions button.secondary{background:#334155}
+#mgwStage4Trump .mgw4-confirm{min-height:24px;margin-top:10px;color:#fde68a;font-weight:800}
+@media(max-width:700px){#mgwStage4Trump .mgw4-games{grid-template-columns:repeat(2,minmax(0,1fr))}#mgwStage4Trump .mgw4-game{min-height:125px}#mgwStage4Trump .mgw4-game:last-child{grid-column:1/-1}}
+</style>
+<section id="mgwStage4Trump" aria-label="トランプワールド">
+ <div class="mgw4-wrap">
+  <div style="font-size:13px;letter-spacing:.14em;color:#93c5fd;font-weight:900">MINI GAME 04</div>
+  <h2>🃏 トランプワールド</h2>
+  <p class="mgw4-sub">難易度ではなく、遊びたいカードゲームを選ぼう！</p>
+  <div class="mgw4-games" role="group" aria-label="遊ぶトランプゲームを選択">
+   <button class="mgw4-game is-selected" type="button" data-game="blackjack" aria-pressed="true"><span class="mgw4-icon">♠️</span><b>1. ブラックジャック</b><small>プレイヤー vs CPU 1人</small></button>
+   <button class="mgw4-game" type="button" data-game="memory" aria-pressed="false"><span class="mgw4-icon">🧠</span><b>2. 神経衰弱</b><small>プレイヤー＋CPU3人</small></button>
+   <button class="mgw4-game" type="button" data-game="daifugo" aria-pressed="false"><span class="mgw4-icon">👑</span><b>3. 大富豪</b><small>プレイヤー＋CPU3人</small></button>
+   <button class="mgw4-game" type="button" data-game="speed" aria-pressed="false"><span class="mgw4-icon">⚡</span><b>4. スピード</b><small>プレイヤー vs CPU 1人</small></button>
+   <button class="mgw4-game" type="button" data-game="oldmaid" aria-pressed="false"><span class="mgw4-icon">🃏</span><b>5. ババ抜き</b><small>プレイヤー＋CPU3人</small></button>
+  </div>
+  <div class="mgw4-detail" id="mgw4Detail" aria-live="polite"><strong>♠️ ブラックジャック</strong>CPU1人と対戦。一般的なブラックジャックのルールで遊ぶ。</div>
+  <div class="mgw4-actions"><button type="button" id="mgw4Choose">このゲームに決定</button><button type="button" class="secondary" id="mgw4Exit">広場へ戻る</button></div>
+  <div class="mgw4-confirm" id="mgw4Confirm" aria-live="polite">ブラックジャックが選択されています。</div>
+ </div>
+</section>
+<script id="mgw-stage4-trump-select-script">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id),plaza=$("miniGameWorldPlaza"),gate=$("mgwStage4Gate"),screen=$("mgwStage4Trump");
+ if(!plaza||!gate||!screen)return;
+ const games={
+  blackjack:{name:"♠️ ブラックジャック",desc:"CPU1人と対戦。一般的なブラックジャックのルールで遊ぶ。"},
+  memory:{name:"🧠 神経衰弱",desc:"32枚のカードを使い、プレイヤーとCPU3人でペアを集める。"},
+  daifugo:{name:"👑 大富豪",desc:"プレイヤーとCPU3人で対戦。基本ルールで手札を早くなくそう。"},
+  speed:{name:"⚡ スピード",desc:"CPU1人と対戦。場のカードにつながる数字を素早く出そう。"},
+  oldmaid:{name:"🃏 ババ抜き",desc:"ジョーカー1枚入り。プレイヤーとCPU3人で順番にカードを引く。"}
+ };
+ let selected="blackjack",confirmed="";
+ function showSelection(key){
+  selected=key;
+  screen.querySelectorAll(".mgw4-game").forEach(btn=>{
+   const active=btn.dataset.game===key;
+   btn.classList.toggle("is-selected",active);
+   btn.setAttribute("aria-pressed",String(active));
+  });
+  const g=games[key];
+  $("mgw4Detail").innerHTML="<strong>"+g.name+"</strong>"+g.desc;
+  $("mgw4Confirm").textContent=g.name+"が選択されています。";
+ }
+ function open(){
+  if(screen.parentElement!==document.body)document.body.appendChild(screen);
+  plaza.classList.add("hidden");screen.classList.add("is-visible");
+  showSelection(selected);$("mgw4Confirm").textContent=confirmed||games[selected].name+"が選択されています。";
+ }
+ function close(){screen.classList.remove("is-visible");plaza.classList.remove("hidden");}
+ screen.querySelectorAll(".mgw4-game").forEach(btn=>btn.addEventListener("click",()=>showSelection(btn.dataset.game)));
+ $("mgw4Choose").addEventListener("click",()=>{
+  confirmed=games[selected].name+"を選択しました。";
+  $("mgw4Confirm").textContent=confirmed;
+ });
+ $("mgw4Exit").addEventListener("click",close);
+ gate.addEventListener("click",open);
+ gate.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
 })();
 </script>

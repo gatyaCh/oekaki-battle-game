@@ -20479,37 +20479,173 @@ function advanceStep2Mode(){
  const $=id=>document.getElementById(id),plaza=$("miniGameWorldPlaza"),gate=$("mgwStage4Gate"),screen=$("mgwStage4Trump");
  if(!plaza||!gate||!screen)return;
  const games={
-  blackjack:{name:"♠️ ブラックジャック",desc:"CPU1人と対戦。一般的なブラックジャックのルールで遊ぶ。"},
-  memory:{name:"🧠 神経衰弱",desc:"32枚のカードを使い、プレイヤーとCPU3人でペアを集める。"},
-  daifugo:{name:"👑 大富豪",desc:"プレイヤーとCPU3人で対戦。基本ルールで手札を早くなくそう。"},
-  speed:{name:"⚡ スピード",desc:"CPU1人と対戦。場のカードにつながる数字を素早く出そう。"},
-  oldmaid:{name:"🃏 ババ抜き",desc:"ジョーカー1枚入り。プレイヤーとCPU3人で順番にカードを引く。"}
+  blackjack:{name:"♠️ ブラックジャック",desc:"CPUディーラーと21を目指そう。"},
+  memory:{name:"🧠 神経衰弱",desc:"32枚のカードからペアを集めよう。"},
+  daifugo:{name:"👑 大富豪",desc:"4人で手札を出し合い、最初に手札をなくそう。"},
+  speed:{name:"⚡ スピード",desc:"CPUと同時進行。場札の前後1つの数字を出そう。"},
+  oldmaid:{name:"🃏 ババ抜き",desc:"ジョーカーを最後まで持っていた人が負け。"}
  };
  let selected="blackjack",confirmed="";
- function showSelection(key){
-  selected=key;
-  screen.querySelectorAll(".mgw4-game").forEach(btn=>{
-   const active=btn.dataset.game===key;
-   btn.classList.toggle("is-selected",active);
-   btn.setAttribute("aria-pressed",String(active));
-  });
-  const g=games[key];
-  $("mgw4Detail").innerHTML="<strong>"+g.name+"</strong>"+g.desc;
-  $("mgw4Confirm").textContent=g.name+"が選択されています。";
+ const gameScreen=document.createElement("section");
+ gameScreen.id="mgw4Play";gameScreen.setAttribute("aria-label","トランプゲーム");
+ gameScreen.innerHTML='<div class="mgw4-play-wrap"><header class="mgw4-play-head"><div><small>MINI GAME 04</small><h2 id="mgw4PlayTitle">🃏 トランプワールド</h2></div><button type="button" id="mgw4BackSelect">ゲーム選択へ</button></header><div id="mgw4Status" class="mgw4-status" aria-live="polite"></div><div id="mgw4Table" class="mgw4-table"></div><div id="mgw4Actions" class="mgw4-actions"></div><div id="mgw4Hand" class="mgw4-hand"></div><div id="mgw4Footer" class="mgw4-footer"></div></div><div id="mgw4Tutorial" class="mgw4-tutorial" hidden><div><h3 id="mgw4TutorialTitle">遊び方</h3><p id="mgw4TutorialText"></p><button type="button" id="mgw4TutorialStart">ゲーム開始</button></div></div>';
+ document.body.appendChild(gameScreen);
+ let state=null,selectedCards=[],turnTimer=null,interval=null,ended=false;
+ const skins=["🎰","🍵","😂","👾","🏅","🪬","🔰","🎁","🚀","🌲","✨","🐾","🛡️"];
+ const suits=["♠","♥","♦","♣"];
+ const tutorials={
+  blackjack:"カードの合計を21に近づけよう。21を超えるとバースト。ヒットでカードを引き、スタンドで勝負するよ。ディーラーは17以上になるまで引くよ。",
+  memory:"自分の番にカードを2枚めくろう。同じ数字ならペア獲得。全16ペアがなくなったら終了。CPUも公開されたカードを記憶して推理するよ。",
+  daifugo:"手番では場のカードより強い同じ枚数のカードを出すか、パス。全員がパスすると場が流れる。最初に手札をなくした人から順位決定！",
+  speed:"手札から中央のどちらかのカードの数字±1を出そう。AとKはつながらないよ。CPUも同時にカードを出すよ。先に手札と山札をなくそう。",
+  oldmaid:"最初に同じ数字のペアを捨てるよ。自分の番は次の人の手札から1枚引く。ペアができたら捨てよう。最後にジョーカーを持っていた人が負け！"
+ };
+ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+ function deck(joker=false){const d=[];for(let r=1;r<=13;r++)for(let su=0;su<4;su++)d.push({r,su,id:r+"-"+su});if(joker)d.push({r:0,su:0,joker:true,id:"joker",mono:Math.random()<.5});return shuffle(d);}
+ function label(c){return c.joker?"JOKER":String(c.r);}
+ function face(c,small=false){if(c.joker)return '<div class="mgw4-card '+(c.mono?"mono":"joker")+'"><span class="mgw4-corner">JOKER</span><b>🎨</b><span class="mgw4-corner bottom">JOKER</span></div>';const red=c.su===1||c.su===2;return '<div class="mgw4-card '+(red?"red":"")+'"><span class="mgw4-corner">'+label(c)+suits[c.su]+'</span><b>'+skins[c.r-1]+'</b><span class="mgw4-corner bottom">'+label(c)+suits[c.su]+'</span></div>';}
+ function back(){return '<div class="mgw4-card back"><b>🃏</b></div>';}
+ function setStatus(t){$("mgw4Status").textContent=t;}
+ function actions(html){$("mgw4Actions").innerHTML=html;}
+ function table(html){$("mgw4Table").innerHTML=html;}
+ function hand(html){$("mgw4Hand").innerHTML=html;}
+ function showPlay(){screen.classList.remove("is-visible");gameScreen.classList.add("is-visible");plaza.classList.add("hidden");}
+ function clearTimers(){if(turnTimer)clearTimeout(turnTimer);if(interval)clearInterval(interval);turnTimer=interval=null;}
+ function saveResult(key,won,detail){try{const k="mgw_trump_stats_v1",v=JSON.parse(localStorage.getItem(k)||"{}");v[key]=v[key]||{wins:0,losses:0,plays:0,history:[]};const x=v[key];x.plays++;if(won)x.wins++;else x.losses++;x.history.unshift({date:new Date().toISOString(),result:won?"win":"loss",detail});x.history=x.history.slice(0,30);localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+ function result(title,body,won,key){clearTimers();ended=true;saveResult(key,won,body);setStatus(title);table('<div class="mgw4-result"><div class="mgw4-result-icon">'+(won?"🏆":"🎴")+'</div><h3>'+title+'</h3><p>'+body+'</p></div>');actions('<button type="button" id="mgw4Again">もう一度遊ぶ</button><button type="button" class="secondary" id="mgw4ToSelect">ゲーム選択へ</button>');hand("");$("mgw4Again").onclick=()=>startGame(key);$("mgw4ToSelect").onclick=backToSelect;}
+ function backToSelect(){clearTimers();ended=true;gameScreen.classList.remove("is-visible");screen.classList.add("is-visible");plaza.classList.add("hidden");}
+ function cardButton(c,i,disabled){return '<button type="button" class="mgw4-card-btn" data-card="'+i+'" '+(disabled?"disabled":"")+'>'+face(c)+'</button>';}
+ function startGame(key){
+  clearTimers();ended=false;selectedCards=[];showPlay();$("mgw4PlayTitle").textContent=games[key].name;$("mgw4Footer").textContent="カードをタップして操作。途中でゲーム選択へ戻ると結果には記録されないよ。";
+  if(!localStorage.getItem("mgw4_tutorial_"+key)){
+   $("mgw4TutorialTitle").textContent=games[key].name+" の遊び方";$("mgw4TutorialText").textContent=tutorials[key];$("mgw4Tutorial").hidden=false;
+   $("mgw4TutorialStart").onclick=()=>{localStorage.setItem("mgw4_tutorial_"+key,"1");$("mgw4Tutorial").hidden=true;run(key);};
+  }else run(key);
  }
- function open(){
-  if(screen.parentElement!==document.body)document.body.appendChild(screen);
-  plaza.classList.add("hidden");screen.classList.add("is-visible");
-  showSelection(selected);$("mgw4Confirm").textContent=confirmed||games[selected].name+"が選択されています。";
+ function run(key){if(key==="blackjack")startBlackjack();if(key==="memory")startMemory();if(key==="daifugo")startDaifugo();if(key==="speed")startSpeed();if(key==="oldmaid")startOldMaid();}
+ function startBlackjack(){
+  const d=deck(),p=[d.pop(),d.pop()],cpu=[d.pop(),d.pop()];state={key:"blackjack",d,p,cpu,stood:false};
+  function total(a){let n=0,aces=0;a.forEach(c=>{if(c.r===1){n+=11;aces++;}else n+=Math.min(c.r,10);});while(n>21&&aces){n-=10;aces--;}return n;}
+  function draw(){setStatus("あなた "+total(state.p)+"点　／　ディーラー "+(state.stood?total(state.cpu):"?"));table('<div class="mgw4-seats"><div><b>🤖 ディーラー</b><div class="mgw4-cards">'+(state.stood?state.cpu.map(c=>face(c)).join(""):face(state.cpu[0])+back())+'</div></div><div><b>あなた</b><div class="mgw4-cards">'+state.p.map(c=>face(c)).join("")+'</div></div></div>');hand("");if(total(state.p)>21){finish(false);return;}if(state.stood){while(total(state.cpu)<17)state.cpu.push(state.d.pop());const a=total(state.p),b=total(state.cpu),win=b>21||a>b;finish(win);return;}actions('<button type="button" id="mgw4Hit">ヒット（カードを引く）</button><button type="button" id="mgw4Stand" class="secondary">スタンド</button>');$("mgw4Hit").onclick=()=>{state.p.push(state.d.pop());draw();};$("mgw4Stand").onclick=()=>{state.stood=true;draw();};}
+  function finish(w){const a=total(state.p),b=total(state.cpu);result(w?"勝利！":"今回は負け…","あなた："+a+"点 ／ ディーラー："+b+"点",w,"blackjack");}
+  draw();
  }
+ function startMemory(){
+  const d=shuffle([...Array(8)].flatMap((_,i)=>[{r:i+1,su:0,id:"m"+i+"a",pair:i},{r:i+1,su:1,id:"m"+i+"b",pair:i}]));
+  state={key:"memory",cards:d,found:new Set(),scores:[0,0,0,0],turn:0,known:[new Map(),new Map(),new Map(),new Map()],busy:false,ai:1+Math.floor(Math.random()*3)};
+  memoryTurn();
+ }
+ function memoryTurn(){
+  if(state.found.size===16){const max=Math.max(...state.scores),w=state.scores[0]===max;result(w?"ゲーム終了・あなたの勝ち！":"ゲーム終了","順位："+state.scores.map((x,i)=>(i+1)+"人目 "+x+"組").join(" ／ "),w,"memory");return;}
+  const t=state.turn;setStatus(["あなた","CPU 1 🤖","CPU 2 🤖","CPU 3 🤖"][t]+"の番　獲得ペア："+state.scores[t]);table('<div class="mgw4-memory-grid">'+state.cards.map((c,i)=>'<button type="button" class="mgw4-memory-card" data-index="'+i+'" '+(state.found.has(i)?"disabled":"")+'>'+(state.found.has(i)?'<span>✓</span>':back())+'</button>').join("")+'</div>');hand("");
+  if(t===0){actions('<span>カードを2枚選んでね</span>');gameScreen.querySelectorAll("[data-index]").forEach(b=>b.onclick=()=>memoryPick(+b.dataset.index));}
+  else {actions('<span>CPUがカードを選んでいます…</span>');turnTimer=setTimeout(()=>memoryCpu(t),650);}
+ }
+ function memoryPick(i){if(state.busy||state.found.has(i)||selectedCards.includes(i))return;selectedCards.push(i);const b=gameScreen.querySelector('[data-index="'+i+'"]');b.innerHTML=face(state.cards[i]);if(selectedCards.length===2){state.busy=true;const [a,bx]=selectedCards;memoryRemember(a);memoryRemember(bx);turnTimer=setTimeout(()=>memoryResolve(a,bx,0),650);}}
+ function memoryRemember(i){state.known.forEach((m,idx)=>{if(idx!==0)m.set(i,state.cards[i].pair);});}
+ function memoryResolve(a,b,t){if(state.cards[a].pair===state.cards[b].pair){state.found.add(a);state.found.add(b);state.scores[t]++;}else if(t!==0){const ai=t===state.ai; if(ai){state.known[t].set(a,state.cards[a].pair);state.known[t].set(b,state.cards[b].pair);}}
+  selectedCards=[];state.busy=false;if(state.found.size===16){memoryTurn();return;}state.turn=(state.turn+1)%4;memoryTurn();}
+ function memoryCpu(t){
+  const m=state.known[t],entries=[...m.entries()].filter(([i])=>!state.found.has(i)),pair=entries.find(([i,p],idx)=>entries.some(([j,q],jdx)=>j!==i&&q===p));
+  let a,b;if(pair){a=pair[0];b=entries.find(([j,p])=>j!==a&&p===pair[1])[0];}else{const left=state.cards.map((c,i)=>i).filter(i=>!state.found.has(i));a=left[Math.floor(Math.random()*left.length)];const rest=left.filter(i=>i!==a);b=rest[Math.floor(Math.random()*rest.length)];if(t===state.ai){m.set(a,state.cards[a].pair);m.set(b,state.cards[b].pair);}}
+  const bs=[a,b];bs.forEach(i=>{const el=gameScreen.querySelector('[data-index="'+i+'"]');if(el)el.innerHTML=face(state.cards[i]);});turnTimer=setTimeout(()=>memoryResolve(a,b,t),700);
+ }
+ function startDaifugo(){
+  const d=deck(),hands=[[],[],[],[]];d.forEach((c,i)=>hands[i%4].push(c));hands.forEach(h=>h.sort((a,b)=>a.r-b.r));
+  state={key:"daifugo",hands,turn:0,pile:[],pileCount:0,last:-1,passes:0,places:[],ai:1+Math.floor(Math.random()*3),busy:false};
+  daifugoTurn();
+ }
+ function daifugoTurn(){
+  if(state.places.length===3){const last=[0,1,2,3].find(i=>!state.places.includes(i));state.places.push(last);const w=state.places[0]===0;result(w?"大富豪！1位！":"ゲーム終了","順位："+state.places.map((p,i)=>(i+1)+"位 "+(p===0?"あなた":"CPU"+p+" 🤖")).join(" ／ "),w,"daifugo");return;}
+  const t=state.turn;if(state.hands[t].length===0&&!state.places.includes(t)){state.places.push(t);if(state.places.length===3){daifugoTurn();return;}}
+  if(state.places.includes(t)){state.turn=(t+1)%4;daifugoTurn();return;}
+  setStatus((t===0?"あなた":"CPU "+t+" 🤖")+"の番　残り："+state.hands[t].length+"枚");
+  table('<div class="mgw4-daifugo-pile"><b>場</b><div class="mgw4-cards">'+(state.pile.length?state.pile.map(c=>face(c)).join(""):"まだカードは出ていません")+'</div><small>順位確定：'+state.places.length+'/3</small></div><div class="mgw4-opponents">'+[1,2,3].map(i=>'<span>🤖 CPU '+i+'：'+state.hands[i].length+'枚</span>').join("")+'</div>');
+  if(t===0){hand(state.hands[0].map((c,i)=>'<button type="button" class="mgw4-card-btn '+(selectedCards.includes(i)?"picked":"")+'" data-hand="'+i+'">'+face(c)+'</button>').join(""));gameScreen.querySelectorAll("[data-hand]").forEach(b=>b.onclick=()=>{const i=+b.dataset.hand;if(selectedCards.includes(i))selectedCards=selectedCards.filter(x=>x!==i);else selectedCards.push(i);daifugoTurn();});actions('<button type="button" id="mgw4PlayCards" '+(!selectedCards.length?"disabled":"")+'>カードを出す</button><button type="button" class="secondary" id="mgw4Pass">パス</button>');$("mgw4PlayCards").onclick=()=>daifugoPlay(0,selectedCards.slice());$("mgw4Pass").onclick=()=>daifugoPass(0);}
+  else{hand('<div class="mgw4-hidden-hand">🤖 CPU '+t+' の手札　'+back()+back()+back()+'</div>');actions('<span>CPUが考えています…</span>');turnTimer=setTimeout(()=>{const h=state.hands[t],valid=daifugoValid(h);if(valid.length){const chosen=valid[0];daifugoPlay(t,chosen);}else daifugoPass(t);},650);}
+ }
+ function daifugoValid(h){if(!state.pile.length)return h.map((c,i)=>[i]);const n=state.pile.length,r=state.pile[0].r;const groups={};h.forEach((c,i)=>{if(c.r>r)(groups[c.r]||(groups[c.r]=[])).push(i);});return Object.values(groups).filter(g=>g.length>=n).map(g=>g.slice(0,n));}
+ function daifugoPlay(t,idxs){if(!idxs.length)return;const h=state.hands[t],cards=idxs.map(i=>h[i]);if(cards.some(c=>c.r!==cards[0].r)|| (state.pile.length&&(cards.length!==state.pile.length||cards[0].r<=state.pile[0].r))){setStatus("場より強い同じ枚数のカードを選んでね。");return;}idxs.slice().sort((a,b)=>b-a).forEach(i=>h.splice(i,1));state.pile=cards;state.last=t;state.passes=0;selectedCards=[];state.turn=(t+1)%4;if(!h.length&&!state.places.includes(t))state.places.push(t);daifugoTurn();}
+ function daifugoPass(t){if(!state.pile.length){setStatus("最初のカードはパスできないよ。");return;}state.passes++;if(state.passes>=3){state.pile=[];state.passes=0;state.turn=state.last;}else state.turn=(t+1)%4;selectedCards=[];daifugoTurn();}
+ function startOldMaid(){
+  const d=deck(true),hands=[[],[],[],[]];d.forEach((c,i)=>hands[i%4].push(c));hands.forEach(h=>{const seen={};h.forEach(c=>{if(!c.joker)seen[c.r]=(seen[c.r]||0)+1;});h.forEach(c=>{if(!c.joker&&seen[c.r]>=2)c.removable=true;});for(let r=1;r<=13;r++){const pair=h.filter(c=>!c.joker&&c.r===r);if(pair.length>=2)pair.slice(0,2).forEach(c=>c.removable=true);}h.forEach(c=>{if(c.removable)h.splice(h.indexOf(c),1);});});
+  state={key:"oldmaid",hands,turn:0,ai:1+Math.floor(Math.random()*3),busy:false,order:[0,1,2,3]};
+  oldMaidTurn();
+ }
+ function oldMaidTurn(){
+  state.hands.forEach((h,i)=>{const counts={};h.forEach(c=>{if(!c.joker)counts[c.r]=(counts[c.r]||0)+1;});Object.keys(counts).forEach(r=>{if(counts[r]>=2){let n=0;for(let j=h.length-1;j>=0;j--)if(!h[j].joker&&h[j].r===+r&&n<2){h.splice(j,1);n++;}}});});
+  const active=state.hands.map((h,i)=>h.length?i:-1).filter(i=>i>=0);if(active.length===1){const loser=active[0],w=loser!==0;result(w?"ババ抜き勝利！":"ジョーカーが残った！","最後に残ったのは"+(loser===0?"あなた":"CPU "+loser+" 🤖")+"。",w,"oldmaid");return;}
+  const t=state.turn;if(!state.hands[t].length){state.turn=(t+1)%4;oldMaidTurn();return;}
+  const next=(t+1)%4;let n=1;while(!state.hands[next].length&&n<4){n++;}const target=(t+n)%4;
+  setStatus((t===0?"あなた":"CPU "+t+" 🤖")+"の番　手札："+state.hands[t].length+"枚");
+  table('<div class="mgw4-opponents">'+state.hands.map((h,i)=>'<div><b>'+(i===0?"あなた":"🤖 CPU "+i)+'</b><br>'+h.length+'枚</div>').join("")+'</div><div class="mgw4-oldmaid-info">次の人：'+(target===0?"あなた":"🤖 CPU "+target)+'</div>');
+  if(t===0){hand(state.hands[target].map((c,i)=>'<button type="button" class="mgw4-card-btn" data-draw="'+i+'">'+back()+'</button>').join(""));actions('<span>次の人の裏向きカードを1枚選んでね</span>');gameScreen.querySelectorAll("[data-draw]").forEach(b=>b.onclick=()=>{const c=state.hands[target].splice(+b.dataset.draw,1)[0];state.hands[0].push(c);state.turn=0;oldMaidAfterDraw(target);});}
+  else{hand('<div class="mgw4-hidden-hand">🤖 CPU '+t+' がカードを引いています…</div>');actions("");turnTimer=setTimeout(()=>{const h=state.hands[target],i=Math.floor(Math.random()*h.length),c=h.splice(i,1)[0];state.hands[t].push(c);oldMaidAfterDraw(target);},700);}
+ }
+ function oldMaidAfterDraw(target){oldMaidTurn();if(state.hands.every((h,i)=>!h.length||i===0)){return;}if(state.hands[state.turn].length===0)state.turn=target;else if(state.turn===0)state.turn=target;oldMaidTurn();}
+ function startSpeed(){
+  const d=deck(),a=d.splice(0,26),b=d.splice(0,26);state={key:"speed",hands:[a.splice(0,5),b.splice(0,5)],draw:[a,b],piles:[a.shift(),b.shift()],ai:1+Math.floor(Math.random()*1),busy:false};speedDraw();
+ }
+ function speedDraw(){
+  if(ended)return;
+  state.hands.forEach((h,i)=>{while(h.length<5&&state.draw[i].length)h.push(state.draw[i].pop());});
+  setStatus("中央の数字の前後1つを出そう！　あなたの山札："+state.draw[0].length+"枚");
+  table('<div class="mgw4-speed-piles"><div><b>CPUの場</b>'+face(state.piles[0])+'</div><div><b>あなたの場</b>'+face(state.piles[1])+'</div></div><div class="mgw4-opponents"><span>🤖 CPU 手札 '+state.hands[1].length+'枚</span><span>あなた 手札 '+state.hands[0].length+'枚</span></div>');
+  hand(state.hands[0].map((c,i)=>'<button type="button" class="mgw4-card-btn" data-speed="'+i+'">'+face(c)+'</button>').join(""));
+  gameScreen.querySelectorAll("[data-speed]").forEach(b=>b.onclick=()=>speedPlay(0,+b.dataset.speed));
+  actions('<span>出せるカードをタップ！</span><button type="button" class="secondary" id="mgw4SpeedReset">両方出せないとき</button>');
+  $("mgw4SpeedReset").onclick=()=>{state.piles=[state.draw[1].pop()||deck()[0],state.draw[0].pop()||deck()[0]];speedDraw();};
+  if(!interval)interval=setInterval(speedCpu,850);
+  if(!state.hands[0].length&&!state.draw[0].length){result("スピード勝利！","あなたが先にすべてのカードを出したよ。",true,"speed");}
+ }
+ function speedValid(c,p){return Math.abs(c.r-p.r)===1;}
+ function speedPlay(t,i){if(ended)return;const c=state.hands[t][i],pile=state.piles[t];if(!speedValid(c,pile)){setStatus("そのカードは出せないよ。場札の数字の±1を選んでね。");return;}state.hands[t].splice(i,1);state.piles[t]=c;speedDraw();}
+ function speedCpu(){if(ended)return;const h=state.hands[1],i=h.findIndex(c=>speedValid(c,state.piles[0]));if(i>=0){const c=h.splice(i,1)[0];state.piles[0]=c;speedDraw();}if(!state.hands[1].length&&!state.draw[1].length)result("CPUの勝ち！","CPUが先にすべてのカードを出したよ。",false,"speed");}
+ function open(){plaza.classList.add("hidden");screen.classList.add("is-visible");showSelection(selected);$("mgw4Confirm").textContent=confirmed||games[selected].name+"が選択されています。";}
  function close(){screen.classList.remove("is-visible");plaza.classList.remove("hidden");}
+ function showSelection(key){selected=key;screen.querySelectorAll(".mgw4-game").forEach(btn=>{const active=btn.dataset.game===key;btn.classList.toggle("is-selected",active);btn.setAttribute("aria-pressed",String(active));});$("mgw4Detail").innerHTML="<strong>"+games[key].name+"</strong>"+games[key].desc;$("mgw4Confirm").textContent=games[key].name+"が選択されています。";}
  screen.querySelectorAll(".mgw4-game").forEach(btn=>btn.addEventListener("click",()=>showSelection(btn.dataset.game)));
- $("mgw4Choose").addEventListener("click",()=>{
-  confirmed=games[selected].name+"を選択しました。";
-  $("mgw4Confirm").textContent=confirmed;
- });
+ $("mgw4Choose").addEventListener("click",()=>{confirmed=games[selected].name+"を選択しました。";startGame(selected);});
  $("mgw4Exit").addEventListener("click",close);
- gate.addEventListener("click",open);
- gate.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+ $("mgw4BackSelect").addEventListener("click",backToSelect);
+ gate.addEventListener("click",open);gate.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
 })();
 </script>
+
+<style id="mgw-stage4-trump-game-style">
+#mgw4Play{position:fixed;inset:0;z-index:2147483004;display:none;overflow:auto;padding:14px;background:radial-gradient(ellipse at 50% 0%,#24527a,#071426 78%);color:#fff}
+#mgw4Play.is-visible{display:block!important}#mgw4Play *{box-sizing:border-box}
+#mgw4Play .mgw4-play-wrap{width:min(1100px,100%);min-height:calc(100vh - 28px);margin:auto;padding:clamp(12px,2vw,24px);border:2px solid #93c5fd;border-radius:18px;background:linear-gradient(145deg,#102b48f5,#111827f5);box-shadow:0 18px 55px #0009}
+#mgw4Play .mgw4-play-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #64748b;padding-bottom:12px}
+#mgw4Play .mgw4-play-head small{color:#93c5fd;font-weight:900;letter-spacing:.15em}#mgw4Play h2{margin:4px 0;font-size:clamp(22px,4vw,32px)}
+#mgw4Play button{font:inherit}#mgw4Play .mgw4-play-head button,#mgw4Play .mgw4-actions button,#mgw4Play .mgw4-tutorial button{border:1px solid #bfdbfe;border-radius:9px;background:#1d4ed8;color:white;padding:9px 14px;font-weight:900;cursor:pointer}
+#mgw4Play .mgw4-status{margin:14px 0;padding:12px;border-radius:10px;background:#07182c;border:1px solid #64748b;text-align:center;font-weight:900;color:#fde68a}
+#mgw4Play .mgw4-table{min-height:170px;padding:12px;border-radius:12px;background:radial-gradient(ellipse,#1e684b,#0b3329);border:2px solid #5a9b79;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+#mgw4Play .mgw4-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:9px;margin:14px 0}
+#mgw4Play .mgw4-actions button.secondary{background:#334155}#mgw4Play button:disabled{opacity:.4;cursor:not-allowed}
+#mgw4Play .mgw4-hand{display:flex;justify-content:center;align-items:flex-start;gap:7px;flex-wrap:wrap;margin:12px auto;max-width:100%}
+#mgw4Play .mgw4-card{position:relative;width:clamp(56px,8vw,86px);height:clamp(82px,12vw,124px);border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#111827;box-shadow:0 3px 7px #0006;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#mgw4Play .mgw4-card b{font-size:clamp(25px,4vw,42px);line-height:1}
+#mgw4Play .mgw4-card.red{color:#dc2626}#mgw4Play .mgw4-card .mgw4-corner{position:absolute;top:4px;left:5px;font-size:11px;font-weight:1000;line-height:1.05}
+#mgw4Play .mgw4-card .mgw4-corner.bottom{top:auto;left:auto;bottom:4px;right:5px;transform:rotate(180deg)}
+#mgw4Play .mgw4-card.back{background:repeating-linear-gradient(45deg,#1d4ed8 0 5px,#dbeafe 5px 7px);border:3px solid #fff;color:#fff}
+#mgw4Play .mgw4-card.back b{font-size:30px;text-shadow:0 2px 4px #000}
+#mgw4Play .mgw4-card.joker{background:linear-gradient(135deg,#fef08a,#f472b6,#67e8f9)}#mgw4Play .mgw4-card.joker.mono{filter:grayscale(1);background:linear-gradient(135deg,#eee,#777)}
+#mgw4Play .mgw4-card-btn,.mgw4-memory-card{border:0;background:transparent;padding:0;cursor:pointer;border-radius:9px}
+#mgw4Play .mgw4-card-btn:hover .mgw4-card{transform:translateY(-5px);box-shadow:0 0 0 3px #facc15,0 5px 12px #0007}
+#mgw4Play .mgw4-card-btn.picked .mgw4-card{outline:3px solid #facc15;transform:translateY(-8px)}
+#mgw4Play .mgw4-seats{width:100%;display:flex;justify-content:space-around;gap:15px;flex-wrap:wrap;text-align:center}
+#mgw4Play .mgw4-cards{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:8px}
+#mgw4Play .mgw4-memory-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;width:min(760px,100%)}
+#mgw4Play .mgw4-memory-card{display:flex;justify-content:center;min-width:0}.mgw4-memory-card .mgw4-card{width:100%;height:auto;aspect-ratio:2/3;min-width:0}.mgw4-memory-card .mgw4-card b{font-size:clamp(15px,3vw,30px)}.mgw4-memory-card .mgw4-card .mgw4-corner{font-size:clamp(7px,1vw,10px)}
+#mgw4Play .mgw4-opponents{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;color:#e2e8f0}
+#mgw4Play .mgw4-daifugo-pile{text-align:center}#mgw4Play .mgw4-hidden-hand{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap}
+#mgw4Play .mgw4-hidden-hand .mgw4-card{width:40px;height:60px}
+#mgw4Play .mgw4-speed-piles{display:flex;justify-content:center;gap:35px;text-align:center}.mgw4-speed-piles>div{display:flex;flex-direction:column;align-items:center;gap:8px}
+#mgw4Play .mgw4-oldmaid-info{font-weight:900;color:#fde68a}
+#mgw4Play .mgw4-result{text-align:center;padding:22px}.mgw4-result-icon{font-size:54px}.mgw4-result h3{font-size:27px;margin:6px}.mgw4-result p{line-height:1.8}
+#mgw4Play .mgw4-tutorial{position:fixed;inset:0;z-index:4;background:#020617dd;display:flex;align-items:center;justify-content:center;padding:18px}
+#mgw4Play .mgw4-tutorial[hidden]{display:none}.mgw4-tutorial>div{width:min(520px,100%);padding:22px;border:2px solid #93c5fd;border-radius:16px;background:#102b48;text-align:center}.mgw4-tutorial p{line-height:1.8;color:#e2e8f0}
+#mgw4Play .mgw4-footer{text-align:center;color:#cbd5e1;font-size:12px}
+@media(max-width:650px){#mgw4Play{padding:6px}#mgw4Play .mgw4-play-wrap{min-height:calc(100vh - 12px);padding:10px}.mgw4-memory-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:340px}.mgw4-memory-grid .mgw4-card{max-width:65px}.mgw4-play-head button{font-size:12px;padding:7px!important}}
+</style>

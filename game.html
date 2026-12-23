@@ -20458,6 +20458,8 @@ function advanceStep2Mode(){
 </style>
 <section id="mgwStage4Trump" aria-label="トランプワールド">
  <div class="mgw4-wrap">
+  <button type="button" id="mgw4RulesOpen" aria-label="トランプゲームのルール" title="全ゲームのルール">🂠</button>
+  <div id="mgw4RulesModal" role="dialog" aria-modal="true" aria-labelledby="mgw4RulesTitle" hidden><div class="mgw4-rules-panel"><div class="mgw4-rules-head"><h2 id="mgw4RulesTitle">🂠 トランプゲームのルール</h2><button type="button" id="mgw4RulesClose" aria-label="閉じる">✕</button></div><div class="mgw4-rules-list"><article><h3>♠️ 1. ブラックジャック</h3><p>目的：カードの合計を21に近づけ、ディーラーより21に近い数字にする。</p><ul><li>数字カードは数字どおり、J・Q・Kは10、Aは1または11。</li><li>「ヒット」で1枚引き、「スタンド」で勝負。</li><li>合計が21を超えるとその時点で負け。</li><li>ディーラーは合計17以上になるまでカードを引く。</li><li>21以下でディーラーより合計が大きい、またはディーラーが21を超えたら勝ち。</li></ul></article><article><h3>🧠 2. 神経衰弱</h3><p>目的：同じ数字のカードをそろえて、たくさんのペアを獲得する。</p><ul><li>32枚・16組のカードを使用。</li><li>自分の番に2枚めくる。</li><li>同じ数字ならペア獲得。違ったら裏向きに戻る。</li><li>ペアを取ったらもう一度自分の番。</li><li>全ペアがなくなったら終了し、獲得ペア数で順位を決める。</li></ul></article><article><h3>👑 3. 大富豪</h3><p>目的：手札を誰よりも早くなくす。</p><ul><li>4人で対戦。最初の人がカードを出してスタート。</li><li>場にカードがあるときは、同じ枚数でより強い数字のカードを出す。</li><li>複数枚出す場合は同じ数字でそろえる。</li><li>出せない、または出したくないときはパス。</li><li>自分以外の全員がパスすると場が流れ、最後に出した人から再開。</li><li>手札がなくなった順に順位が決まる。</li></ul><p class="mgw4-rules-note">※このモードは基本ルールを採用。ローカルルール（革命・8切りなど）は使用しない。</p></article><article><h3>⚡ 4. スピード</h3><p>目的：CPUより先に自分のカードをすべて出す。</p><ul><li>中央に2つの場札が置かれる。</li><li>自分の手札から、どちらかの場札より数字が1つ大きいか小さいカードを出す。</li><li>プレイヤーとCPUは同時に進行する。</li><li>手札が5枚未満になったら山札から補充する。</li><li>AとKはつながらない。</li><li>手札と山札を先になくした側が勝ち。</li></ul></article><article><h3>🃏 5. ババ抜き</h3><p>目的：ペアを捨てていき、最後までジョーカーを持たないようにする。</p><ul><li>通常カード52枚にジョーカー1枚を加えて使用。</li><li>最初に手札の同じ数字のペアを捨てる。</li><li>自分の番に次の人の手札から裏向きのカードを1枚引く。</li><li>同じ数字のペアができたら、そのペアを捨てる。</li><li>手札がなくなった人から抜けていく。</li><li>最後にジョーカーを持っていた人が負け。</li></ul></article></div></div></div>
   <div style="font-size:13px;letter-spacing:.14em;color:#93c5fd;font-weight:900">MINI GAME 04</div>
   <h2>🃏 トランプワールド</h2>
   <p class="mgw4-sub">難易度ではなく、遊びたいカードゲームを選ぼう！</p>
@@ -20611,6 +20613,17 @@ function advanceStep2Mode(){
  gate.addEventListener("click",open);gate.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
 })();
 </script>
+<script id="mgw4-trump-rules-script">
+(function(){
+ const root=document.getElementById("mgwStage4Trump");if(!root)return;
+ const modal=root.querySelector("#mgw4RulesModal"),open=root.querySelector("#mgw4RulesOpen"),close=root.querySelector("#mgw4RulesClose");
+ if(!modal||!open||!close)return;
+ open.addEventListener("click",()=>{modal.hidden=false;close.focus();});
+ close.addEventListener("click",()=>{modal.hidden=true;open.focus();});
+ modal.addEventListener("click",e=>{if(e.target===modal){modal.hidden=true;open.focus();}});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden){modal.hidden=true;open.focus();}});
+})();
+</script>
 
 <style id="mgw-stage4-trump-game-style">
 #mgw4Play{position:fixed;inset:0;z-index:2147483004;display:none;overflow:auto;padding:14px;background:radial-gradient(ellipse at 50% 0%,#24527a,#071426 78%);color:#fff}
@@ -20648,4 +20661,21 @@ function advanceStep2Mode(){
 #mgw4Play .mgw4-tutorial[hidden]{display:none}.mgw4-tutorial>div{width:min(520px,100%);padding:22px;border:2px solid #93c5fd;border-radius:16px;background:#102b48;text-align:center}.mgw4-tutorial p{line-height:1.8;color:#e2e8f0}
 #mgw4Play .mgw4-footer{text-align:center;color:#cbd5e1;font-size:12px}
 @media(max-width:650px){#mgw4Play{padding:6px}#mgw4Play .mgw4-play-wrap{min-height:calc(100vh - 12px);padding:10px}.mgw4-memory-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:340px}.mgw4-memory-grid .mgw4-card{max-width:65px}.mgw4-play-head button{font-size:12px;padding:7px!important}}
+</style>
+<style id="mgw4-trump-rules-style">
+#mgwStage4Trump .mgw4-wrap{position:relative}
+#mgwStage4Trump #mgw4RulesOpen{position:absolute;top:14px;right:14px;width:48px;height:48px;border:2px solid #bfdbfe;border-radius:12px;background:#1d4ed8;color:white;font-size:27px;cursor:pointer;box-shadow:0 4px 14px #0005;z-index:2}
+#mgwStage4Trump #mgw4RulesModal[hidden]{display:none}
+#mgwStage4Trump #mgw4RulesModal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:#020617d9}
+#mgwStage4Trump .mgw4-rules-panel{width:min(760px,100%);max-height:min(88vh,900px);overflow:auto;padding:18px;border:2px solid #93c5fd;border-radius:16px;background:#102b48;color:#fff;box-shadow:0 20px 60px #0009}
+#mgwStage4Trump .mgw4-rules-head{position:sticky;top:-18px;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-18px -18px 14px;padding:14px 18px;background:#102b48;border-bottom:1px solid #64748b}
+#mgwStage4Trump .mgw4-rules-head h2{margin:0;font-size:clamp(18px,3vw,25px)}
+#mgwStage4Trump .mgw4-rules-head button{width:38px;height:38px;border:1px solid #bfdbfe;border-radius:9px;background:#334155;color:white;font-size:20px;cursor:pointer}
+#mgwStage4Trump .mgw4-rules-list{display:grid;gap:12px}
+#mgwStage4Trump .mgw4-rules-list article{padding:13px;border:1px solid #64748b;border-radius:12px;background:#07182c}
+#mgwStage4Trump .mgw4-rules-list h3{margin:0 0 8px;color:#fde68a}
+#mgwStage4Trump .mgw4-rules-list p,#mgwStage4Trump .mgw4-rules-list li{line-height:1.65;color:#e2e8f0}
+#mgwStage4Trump .mgw4-rules-list ul{margin:7px 0 0;padding-left:22px}
+#mgwStage4Trump .mgw4-rules-note{font-size:12px;color:#bfdbfe!important}
+@media(max-width:600px){#mgwStage4Trump #mgw4RulesOpen{top:8px;right:8px;width:42px;height:42px}#mgwStage4Trump .mgw4-wrap{padding-top:54px}}
 </style>

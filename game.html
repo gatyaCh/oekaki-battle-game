@@ -20542,7 +20542,7 @@ function advanceStep2Mode(){
   else {actions('<span>CPUがカードを選んでいます…</span>');turnTimer=setTimeout(()=>memoryCpu(t),650);}
  }
  function memoryPick(i){if(state.busy||state.found.has(i)||selectedCards.includes(i))return;selectedCards.push(i);const b=gameScreen.querySelector('[data-index="'+i+'"]');b.innerHTML=face(state.cards[i]);if(selectedCards.length===2){state.busy=true;const [a,bx]=selectedCards;memoryRemember(a);memoryRemember(bx);turnTimer=setTimeout(()=>memoryResolve(a,bx,0),650);}}
- function memoryRemember(i){state.known.forEach((m,idx)=>{if(idx!==0)m.set(i,state.cards[i].pair);});}
+ function memoryRemember(i){if(state.ai>0)state.known[state.ai].set(i,state.cards[i].pair);}
  function memoryResolve(a,b,t){if(state.cards[a].pair===state.cards[b].pair){state.found.add(a);state.found.add(b);state.scores[t]++;}else if(t!==0){const ai=t===state.ai; if(ai){state.known[t].set(a,state.cards[a].pair);state.known[t].set(b,state.cards[b].pair);}}
   selectedCards=[];state.busy=false;if(state.found.size===16){memoryTurn();return;}state.turn=(state.turn+1)%4;memoryTurn();}
  function memoryCpu(t){
@@ -20582,7 +20582,7 @@ function advanceStep2Mode(){
   if(t===0){hand(state.hands[target].map((c,i)=>'<button type="button" class="mgw4-card-btn" data-draw="'+i+'">'+back()+'</button>').join(""));actions('<span>次の人の裏向きカードを1枚選んでね</span>');gameScreen.querySelectorAll("[data-draw]").forEach(b=>b.onclick=()=>{const c=state.hands[target].splice(+b.dataset.draw,1)[0];state.hands[0].push(c);state.turn=0;oldMaidAfterDraw(target);});}
   else{hand('<div class="mgw4-hidden-hand">🤖 CPU '+t+' がカードを引いています…</div>');actions("");turnTimer=setTimeout(()=>{const h=state.hands[target],i=Math.floor(Math.random()*h.length),c=h.splice(i,1)[0];state.hands[t].push(c);oldMaidAfterDraw(target);},700);}
  }
- function oldMaidAfterDraw(target){oldMaidTurn();if(state.hands.every((h,i)=>!h.length||i===0)){return;}if(state.hands[state.turn].length===0)state.turn=target;else if(state.turn===0)state.turn=target;oldMaidTurn();}
+ function oldMaidAfterDraw(target){state.turn=target;oldMaidTurn();}
  function startSpeed(){
   const d=deck(),a=d.splice(0,26),b=d.splice(0,26);state={key:"speed",hands:[a.splice(0,5),b.splice(0,5)],draw:[a,b],piles:[a.shift(),b.shift()],ai:1+Math.floor(Math.random()*1),busy:false};speedDraw();
  }
@@ -20599,7 +20599,7 @@ function advanceStep2Mode(){
   if(!state.hands[0].length&&!state.draw[0].length){result("スピード勝利！","あなたが先にすべてのカードを出したよ。",true,"speed");}
  }
  function speedValid(c,p){return Math.abs(c.r-p.r)===1;}
- function speedPlay(t,i){if(ended)return;const c=state.hands[t][i],pile=state.piles[t];if(!speedValid(c,pile)){setStatus("そのカードは出せないよ。場札の数字の±1を選んでね。");return;}state.hands[t].splice(i,1);state.piles[t]=c;speedDraw();}
+ function speedPlay(t,i,pileIndex){if(ended)return;const c=state.hands[t][i],target=typeof pileIndex==="number"?pileIndex:state.piles.findIndex(p=>speedValid(c,p));if(target<0||!speedValid(c,state.piles[target])){setStatus("そのカードは出せないよ。場札の数字の±1を選んでね。");return;}state.hands[t].splice(i,1);state.piles[target]=c;speedDraw();}
  function speedCpu(){if(ended)return;const h=state.hands[1],i=h.findIndex(c=>speedValid(c,state.piles[0]));if(i>=0){const c=h.splice(i,1)[0];state.piles[0]=c;speedDraw();}if(!state.hands[1].length&&!state.draw[1].length)result("CPUの勝ち！","CPUが先にすべてのカードを出したよ。",false,"speed");}
  function open(){plaza.classList.add("hidden");screen.classList.add("is-visible");showSelection(selected);$("mgw4Confirm").textContent=confirmed||games[selected].name+"が選択されています。";}
  function close(){screen.classList.remove("is-visible");plaza.classList.remove("hidden");}

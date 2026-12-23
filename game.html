@@ -17273,6 +17273,9 @@ window.openStoryWorld4FromMove=function(){
   {id:10,name:"太陽系の制覇者",skin:"☀️",desc:"太陽系のステージ（月・火星・水星・木星）をすべてクリアする"},
   {id:11,name:"魂の収集家",skin:"💫",desc:"1回のハロウィンバトルで魂を100個以上集める"},
   {id:12,name:"？？？",skin:"🤫",desc:"隠し実績：ハロウィンマップを必殺技・復活アイテムなしでクリアする",hidden:true},
+  {id:13,name:"武器マスター",skin:"⚔️",desc:"すべての武器を一度以上使用する",releaseAt:Date.UTC(2026,11,24,0,0,0)},
+  {id:14,name:"ルーキー脱却",skin:"🌟",desc:"コモンからパンドラまでのスキンを獲得する",releaseAt:Date.UTC(2026,11,24,0,0,0)},
+  {id:15,name:"称号マスター",skin:"🎖️",desc:"すべての称号を獲得する",releaseAt:Date.UTC(2026,11,24,0,0,0)},
   ];
  let state={completed:[],bossKills:0,usedItems:[]};
  try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(saved&&typeof saved==="object")state={...state,...saved};}catch(e){}
@@ -17281,7 +17284,7 @@ window.openStoryWorld4FromMove=function(){
  function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}}
  function completed(id){return state.completed.includes(id);}
  function unlockAchievement(id){
-  const item=list.find(x=>x.id===id);if(!item)return;
+  const item=list.find(x=>x.id===id);if(!item||(item.releaseAt&&Date.now()<item.releaseAt))return;
   const skinId="achievement_"+String(id).padStart(2,"0");
   if(completed(id)){
    if(typeof window.isGameSkinConsumed==="function"&&window.isGameSkinConsumed(skinId)){
@@ -17308,11 +17311,12 @@ window.openStoryWorld4FromMove=function(){
  window.unlockGameAchievement=unlockAchievement;
  function renderAchievements(){
   const panel=document.getElementById("achievementPanel");if(!panel)return;
-  const count=list.filter(item=>completed(item.id)).length;
+  const visibleList=list.filter(item=>!item.releaseAt||Date.now()>=item.releaseAt);
+  const count=visibleList.filter(item=>completed(item.id)).length;
   const progress=panel.querySelector("#achievementProgress");
-  if(progress)progress.textContent="獲得トロフィー："+count+" / "+list.length+"　｜　達成率："+Math.round(count/list.length*100)+"%";
+  if(progress)progress.textContent="獲得トロフィー："+count+" / "+visibleList.length+"　｜　達成率："+Math.round(count/visibleList.length*100)+"%";
   const rows=panel.querySelector("#achievementList");if(!rows)return;rows.innerHTML="";
-  list.forEach(item=>{
+  visibleList.forEach(item=>{
    const done=completed(item.id);
    const allOtherDone=item.id===12&&list.filter(x=>x.id!==12).every(x=>completed(x.id));
    const secret=item.hidden&&!done;
@@ -19015,9 +19019,14 @@ function advanceStep2Mode(){
   {id:"evasion_master",name:"💨 回避の達人",desc:"通常マップの最初のステージを敵の攻撃を受けずに10回クリアする"},
   {id:"christmas_snowman",name:"☃️ スノーマン",desc:"クリスマスマップで遊ぶ"},
   {id:"christmas_santa_title",name:"🎅 サンタさん",desc:"クリスマスマップで遊ぶ"},
-  {id:"battle_master",name:"🎨 バトルマスター",desc:"すべての実績と、バトルマスター以外の通常称号を獲得する"}
+  {id:"battle_master",name:"🎨 バトルマスター",desc:"すべての実績と、バトルマスター以外の通常称号を獲得する"},
+  {id:"prime_master",name:"⚜️ プライムマスター",desc:"プライムボックスを50回開ける",releaseAt:Date.UTC(2026,11,24,0,0,0)},
+  {id:"gatya_rank_title",name:"🌈 ゲーマー",desc:"ランクGATYAに到達する",releaseAt:Date.UTC(2026,11,24,0,0,0)},
+  {id:"mini_admin_title",name:"👑 ミニ管理者",desc:"ADMIN Rankuに到達する",releaseAt:Date.UTC(2026,11,24,0,0,0)},
+  {id:"fusion_top",name:"⚗️ ヒューズマシンのトップ",desc:"フェニックス以外のヒューズマシンのキャラをすべて獲得する",releaseAt:Date.UTC(2026,11,24,0,0,0)}
  ];
  const byId=id=>defs.find(x=>x.id===id);
+ const titleIsReleased=d=>!d.releaseAt||Date.now()>=d.releaseAt;
  const readArray=key=>{try{const a=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}};
  const readObject=key=>{try{const a=JSON.parse(localStorage.getItem(key)||"{}");return a&&typeof a==="object"?a:{};}catch(e){return {};}};
  const save=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch(e){}};
@@ -19047,7 +19056,7 @@ function advanceStep2Mode(){
   list.innerHTML="";
   const wearing=equipped();
   if(message)message.textContent="獲得済み："+earned.length+" / "+defs.length+"　｜　装着は最大3つまで";
-  defs.forEach((d,index)=>{
+  defs.filter(titleIsReleased).forEach((d,index)=>{
    const isEarned=earned.includes(d.name);
    const row=document.createElement("div");
    row.className="player-title-choice"+(isEarned?" is-earned":" is-locked");
@@ -19079,7 +19088,7 @@ function advanceStep2Mode(){
   });
  }
  function award(id){
-  const d=byId(id);if(!d||earned.includes(d.name))return false;
+  const d=byId(id);if(!d||!titleIsReleased(d)||earned.includes(d.name))return false;
   earned.push(d.name);save(TITLE_KEY,earned);
   const toast=document.getElementById("skinUnlockToast");
   if(toast){toast.textContent="🏅 称号獲得！\n"+d.name;toast.style.whiteSpace="pre-line";toast.style.display="block";}
@@ -19091,13 +19100,13 @@ function advanceStep2Mode(){
  function achievementsComplete(){
   const a=readObject("oekakiBattleAchievementsV1");
   const done=Array.isArray(a.completed)?a.completed:[];
-  for(let i=1;i<=12;i++)if(!done.includes(i))return false;
+  for(let i=1;i<=15;i++)if(!done.includes(i))return false;
   return true;
  }
  function checkBattleMaster(){
   if(checkingMaster||earned.includes(byId("battle_master").name))return;
   checkingMaster=true;
-  const allOtherTitles=defs.filter(d=>d.id!=="battle_master"&&!d.id.startsWith("christmas_")).every(d=>earned.includes(d.name));
+  const allOtherTitles=defs.filter(d=>d.id!=="battle_master"&&!d.id.startsWith("christmas_")&&titleIsReleased(d)).every(d=>earned.includes(d.name));
   if(allOtherTitles&&achievementsComplete())award("battle_master");
   checkingMaster=false;
  }
@@ -19239,6 +19248,7 @@ function advanceStep2Mode(){
  const battleButton=document.getElementById("battleBtn");
  if(battleButton)battleButton.addEventListener("click",()=>setTimeout(checkBattleMaster,0));
  refreshProfile();checkUpgradeMax();checkBattleMaster();
+ const releaseTimer=setInterval(()=>{if(Date.now()>=Date.UTC(2026,11,24,0,0,0)){clearInterval(releaseTimer);renderAchievements();renderDialog();refreshProfile();}},1000);
 })();
 </script>
 

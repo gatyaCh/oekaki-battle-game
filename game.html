@@ -11946,6 +11946,7 @@ return origUpdate.apply(this,arguments)};
    {id:'carracing',name:'カーレース',icon:'🏎️',condition:'ADMIN ABUSE配布コード carracing で解放！',category:'限定スキン2'},
    {id:'retry',name:'リトライ',icon:'🔄',condition:'二日目のADMIN ABUSE配布コード retry で解放！',category:'限定スキン2'},
    {id:'santa',name:'Santa',icon:'🎄',condition:'ADMIN ABUSEミッション2のコード santa で解放！',category:'限定スキン3'},
+   {id:'limited3_snowman',name:'雪だるま',icon:'☃️',condition:'連続ログイン報酬15日目で獲得！',category:'限定スキン3'},
    {id:'fuse_egg',name:'エッグ',icon:'🥚',condition:'ヒューズで🥚を引くと獲得！',category:'ヒューズ限定'},
    {id:'fuse_tree',name:'ツリー',icon:'🌲',condition:'ヒューズで🌲を引くと獲得！',category:'ヒューズ限定'},
    {id:'fuse_otter',name:'ラッコ',icon:'🦦',condition:'ヒューズで🦦を引くと獲得！',category:'ヒューズ限定'},
@@ -15117,14 +15118,13 @@ body.step2-admin-enabled #adminPanel{
   }
   if(reward.type==="final"){addDiamonds(5);addGold(2000);return "💎 ダイヤ5個＋ゴールド2,000Gを獲得！";}
   if(reward.type==="limitedSkin"){
-   const candidates=["limited2_unknown2","limited2_unknown3","limited2_unknown4"];
+   const id="limited3_snowman";
    let data={};try{data=JSON.parse(localStorage.getItem("oekakiBattleSkinsV1")||"{}")||{};}catch(e){}
    const unlocked=Array.isArray(data.unlocked)?data.unlocked:[];
-   const available=candidates.filter(id=>!unlocked.includes(id));
-   if(!available.length)return "限定スキンはすべて解放済みです。";
-   const id=available[Math.floor(Math.random()*available.length)];
-   if(typeof window.unlockGameSkin==="function")window.unlockGameSkin(id);
-   addDiamonds(reward.amount);return "🎁 限定スキン＋ダイヤ10個を獲得！";
+   const alreadyOwned=unlocked.includes(id);
+   if(!alreadyOwned&&typeof window.unlockGameSkin==="function")window.unlockGameSkin(id);
+   addDiamonds(reward.amount);
+   return alreadyOwned?"☃️ 雪だるまは獲得済み！ダイヤ10個を獲得！":"☃️ 雪だるまスキン＋ダイヤ10個を獲得！";
   }
   return "報酬を受け取れませんでした。";
  }

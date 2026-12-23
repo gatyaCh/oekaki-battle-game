@@ -20518,11 +20518,12 @@ function advanceStep2Mode(){
  $("mgw4Table").innerHTML=counts+html;
 }
  function hand(html){$("mgw4Hand").innerHTML=html;const n=$("mgw4Hand");n.classList.remove("mgw4-hand-deal");void n.offsetWidth;n.classList.add("mgw4-hand-deal");}
- function showPlay(){if(gameScreen.parentElement!==document.body)document.body.appendChild(gameScreen);screen.classList.remove("is-visible");screen.style.setProperty("display","none","important");plaza.classList.add("hidden");gameScreen.classList.add("is-visible");gameScreen.style.setProperty("display","block","important");gameScreen.style.setProperty("visibility","visible","important");gameScreen.style.setProperty("opacity","1","important");gameScreen.style.setProperty("z-index","2147483601","important");}
+ gameScreen.hidden=true;gameScreen.style.setProperty("display","none","important");
+ function showPlay(){if(gameScreen.parentElement!==document.body)document.body.appendChild(gameScreen);screen.classList.remove("is-visible");screen.style.setProperty("display","none","important");plaza.classList.add("hidden");gameScreen.hidden=false;gameScreen.classList.add("is-visible");gameScreen.style.setProperty("display","block","important");gameScreen.style.setProperty("visibility","visible","important");gameScreen.style.setProperty("opacity","1","important");gameScreen.style.setProperty("z-index","2147483601","important");}
  function clearTimers(){if(turnTimer)clearTimeout(turnTimer);if(interval)clearInterval(interval);turnTimer=interval=null;}
  function saveResult(key,won,detail){try{const k="mgw_trump_stats_v1",v=JSON.parse(localStorage.getItem(k)||"{}");v[key]=v[key]||{wins:0,losses:0,plays:0,history:[]};const x=v[key];x.plays++;if(won)x.wins++;else x.losses++;x.history.unshift({date:new Date().toISOString(),result:won?"win":"loss",detail});x.history=x.history.slice(0,30);localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
  function result(title,body,won,key){trumpFx(won?"win":"miss");clearTimers();ended=true;saveResult(key,won,body);setStatus(title);table('<div class="mgw4-result"><div class="mgw4-result-icon">'+(won?"🏆":"🎴")+'</div><h3>'+title+'</h3><p>'+body+'</p></div>');actions('<button type="button" id="mgw4Again">もう一度遊ぶ</button><button type="button" class="secondary" id="mgw4ToSelect">ゲーム選択へ</button>');hand("");$("mgw4Again").onclick=()=>startGame(key);$("mgw4ToSelect").onclick=backToSelect;}
- function backToSelect(){clearTimers();ended=true;gameScreen.classList.remove("is-visible");gameScreen.style.setProperty("display","none","important");if(screen.parentElement!==document.body)document.body.appendChild(screen);screen.classList.remove("hidden");screen.classList.add("is-visible");screen.style.setProperty("display","flex","important");screen.style.setProperty("visibility","visible","important");screen.style.setProperty("z-index","2147483600","important");plaza.classList.add("hidden");}
+ function backToSelect(){clearTimers();ended=true;gameScreen.classList.remove("is-visible");gameScreen.hidden=true;gameScreen.style.setProperty("display","none","important");if(screen.parentElement!==document.body)document.body.appendChild(screen);screen.classList.remove("hidden");screen.classList.add("is-visible");screen.style.setProperty("display","flex","important");screen.style.setProperty("visibility","visible","important");screen.style.setProperty("z-index","2147483600","important");plaza.classList.add("hidden");}
  function cardButton(c,i,disabled){return '<button type="button" class="mgw4-card-btn" data-card="'+i+'" '+(disabled?"disabled":"")+'>'+face(c)+'</button>';}
  function startGame(key){
   clearTimers();ended=false;selectedCards=[];showPlay();$("mgw4PlayTitle").textContent=games[key].name;$("mgw4Footer").textContent="カードをタップして操作。途中でゲーム選択へ戻ると結果には記録されないよ。";
@@ -20577,25 +20578,48 @@ function advanceStep2Mode(){
  function daifugoPlay(t,idxs){if(!idxs.length)return;const h=state.hands[t],cards=idxs.map(i=>h[i]);if(cards.some(c=>c.r!==cards[0].r)|| (state.pile.length&&(cards.length!==state.pile.length||cards[0].r<=state.pile[0].r))){setStatus("場より強い同じ枚数のカードを選んでね。");return;}idxs.slice().sort((a,b)=>b-a).forEach(i=>h.splice(i,1));state.pile=cards;state.last=t;state.passes=0;selectedCards=[];state.turn=(t+1)%4;if(!h.length&&!state.places.includes(t))state.places.push(t);daifugoTurn();}
  function daifugoPass(t){if(!state.pile.length){setStatus("最初のカードはパスできないよ。");return;}state.passes++;if(state.passes>=3){state.pile=[];state.passes=0;state.turn=state.last;}else state.turn=(t+1)%4;selectedCards=[];daifugoTurn();}
  function startOldMaid(){
-  const d=deck(true),hands=[[],[],[],[]];d.forEach((c,i)=>hands[i%4].push(c));hands.forEach(h=>{const seen={};h.forEach(c=>{if(!c.joker)seen[c.r]=(seen[c.r]||0)+1;});h.forEach(c=>{if(!c.joker&&seen[c.r]>=2)c.removable=true;});for(let r=1;r<=13;r++){const pair=h.filter(c=>!c.joker&&c.r===r);if(pair.length>=2)pair.slice(0,2).forEach(c=>c.removable=true);}h.forEach(c=>{if(c.removable)h.splice(h.indexOf(c),1);});});
+  const d=deck(true),hands=[[],[],[],[]];d.forEach((c,i)=>hands[i%4].push(c));
+  hands.forEach(h=>{const counts={};h.forEach(c=>{if(!c.joker)counts[c.r]=(counts[c.r]||0)+1;});Object.keys(counts).forEach(r=>{if(counts[r]>=2){let n=0;for(let j=h.length-1;j>=0;j--)if(!h[j].joker&&h[j].r===+r&&n<2){h.splice(j,1);n++;}}});});
   state={key:"oldmaid",hands,turn:0,ai:1+Math.floor(Math.random()*3),busy:false,order:[0,1,2,3]};
   oldMaidTurn();
  }
+ function oldMaidRenderOwn(extra){
+  const h=state.hands[0]||[];
+  hand('<div class="mgw4-own-hand"><b>🃏 あなたの手札（'+h.length+'枚）</b><div class="mgw4-cards">'+h.map(c=>face(c)).join("")+'</div></div>'+(extra||""));
+ }
  function oldMaidTurn(){
-  state.hands.forEach((h,i)=>{const counts={};h.forEach(c=>{if(!c.joker)counts[c.r]=(counts[c.r]||0)+1;});Object.keys(counts).forEach(r=>{if(counts[r]>=2){let n=0;for(let j=h.length-1;j>=0;j--)if(!h[j].joker&&h[j].r===+r&&n<2){h.splice(j,1);n++;}}});});
-  const active=state.hands.map((h,i)=>h.length?i:-1).filter(i=>i>=0);if(active.length===1){const loser=active[0],w=loser!==0;result(w?"ババ抜き勝利！":"ジョーカーが残った！","最後に残ったのは"+(loser===0?"あなた":"CPU "+loser+" 🤖")+"。",w,"oldmaid");return;}
+  if(ended||!state)return;
+  state.hands.forEach(h=>{const counts={};h.forEach(c=>{if(!c.joker)counts[c.r]=(counts[c.r]||0)+1;});Object.keys(counts).forEach(r=>{if(counts[r]>=2){let n=0;for(let j=h.length-1;j>=0&&n<2;j--)if(!h[j].joker&&h[j].r===+r){h.splice(j,1);n++;}}});});
+  const active=state.hands.map((h,i)=>h.length?i:-1).filter(i=>i>=0);
+  if(active.length===1){const loser=active[0],w=loser!==0;result(w?"ババ抜き勝利！":"ジョーカーが残った！","最後に残ったのは"+(loser===0?"あなた":"CPU "+loser+" 🤖")+"。",w,"oldmaid");return;}
   const t=state.turn;if(!state.hands[t].length){state.turn=(t+1)%4;oldMaidTurn();return;}
-  const next=(t+1)%4;let n=1;while(!state.hands[next].length&&n<4){n++;}const target=(t+n)%4;
+  const next=(t+1)%4;let n=1;while(!state.hands[(t+n)%4].length&&n<4)n++;const target=(t+n)%4;
   setStatus((t===0?"あなた":"CPU "+t+" 🤖")+"の番　手札："+state.hands[t].length+"枚");
   table('<div class="mgw4-opponents">'+state.hands.map((h,i)=>'<div><b>'+(i===0?"あなた":"🤖 CPU "+i)+'</b><br>'+h.length+'枚</div>').join("")+'</div><div class="mgw4-oldmaid-info">次の人：'+(target===0?"あなた":"🤖 CPU "+target)+'</div>');
   if(t===0){
-   hand('<div class="mgw4-own-hand"><b>🃏 あなたの手札（'+state.hands[0].length+'枚）</b><div class="mgw4-cards">'+state.hands[0].map(c=>face(c)).join("")+'</div></div><div class="mgw4-draw-row"><b>引くカードを選んでね</b><div class="mgw4-cards">'+state.hands[target].map((c,i)=>'<button type="button" class="mgw4-card-btn" data-draw="'+i+'">'+back()+'</button>').join("")+'</div></div>');
-   actions('<span>自分の手札を確認して、次の人から1枚引こう</span>');
-   gameScreen.querySelectorAll("[data-draw]").forEach(b=>b.onclick=()=>{const c=state.hands[target].splice(+b.dataset.draw,1)[0];state.hands[0].push(c);state.turn=0;oldMaidAfterDraw(target);});
+   oldMaidRenderOwn('<div class="mgw4-draw-row"><b>引くカードを選んでね</b><div class="mgw4-cards">'+state.hands[target].map((c,i)=>'<button type="button" class="mgw4-card-btn" data-draw="'+i+'">'+back()+'</button>').join("")+'</div></div>');
+   actions('<span>相手の裏向きカードから1枚選ぼう</span>');
+   gameScreen.querySelectorAll("[data-draw]").forEach(b=>b.onclick=()=>{
+    if(state.busy||state.turn!==0)return;const h=state.hands[target],idx=+b.dataset.draw;if(!h[idx])return;
+    state.busy=true;const c=h.splice(idx,1)[0];state.hands[0].push(c);
+    oldMaidRenderOwn('<div class="mgw4-draw-reveal"><span>🎴 引いたカード</span>'+face(c)+'</div>');
+    setStatus("カードを引いた！ "+(c.joker?"ジョーカー！":label(c)+suits[c.su])+" を獲得");
+    actions('<span>カードを確認中…</span>');trumpFx("turn");
+    turnTimer=setTimeout(()=>{state.busy=false;oldMaidAfterDraw(target);},1150);
+   });
+  }else{
+   oldMaidRenderOwn('<div class="mgw4-draw-reveal mgw4-cpu-thinking"><span>🤖 CPU '+t+' がカードを選んでいます…</span></div>');
+   actions('<span>CPU '+t+' が次の人からカードを引きます</span>');
+   turnTimer=setTimeout(()=>{
+    if(ended)return;const h=state.hands[target],i=Math.floor(Math.random()*h.length),c=h.splice(i,1)[0];state.hands[t].push(c);
+    oldMaidRenderOwn('<div class="mgw4-draw-reveal"><span>🤖 CPU '+t+' が引いたカード</span>'+face(c)+'</div>');
+    setStatus("CPU "+t+" が "+(c.joker?"ジョーカー":label(c)+suits[c.su])+" を引いた！");
+    table('<div class="mgw4-opponents">'+state.hands.map((x,i)=>'<div><b>'+(i===0?"あなた":"🤖 CPU "+i)+'</b><br>'+x.length+'枚</div>').join("")+'</div><div class="mgw4-draw-reveal-caption">🎴 CPU '+t+' がカードを引きました</div>');
+    turnTimer=setTimeout(()=>oldMaidAfterDraw(target),1000);
+   },750);
   }
-  else{hand('<div class="mgw4-hidden-hand">🤖 CPU '+t+' がカードを引いています…</div>');actions("");turnTimer=setTimeout(()=>{const h=state.hands[target],i=Math.floor(Math.random()*h.length),c=h.splice(i,1)[0];state.hands[t].push(c);oldMaidAfterDraw(target);},700);}
  }
- function oldMaidAfterDraw(target){state.turn=target;oldMaidTurn();}
+ function oldMaidAfterDraw(target){if(ended)return;state.turn=target;oldMaidTurn();}
  function startSpeed(){
   const d=deck(),a=d.splice(0,26),b=d.splice(0,26);state={key:"speed",hands:[a.splice(0,5),b.splice(0,5)],draw:[a,b],piles:[a.shift(),b.shift()],ai:1+Math.floor(Math.random()*1),busy:false};speedDraw();
  }
@@ -20640,7 +20664,13 @@ function advanceStep2Mode(){
 })();
 </script>
 
-<style id="mgw-stage4-trump-game-style">\n#mgw4Play .mgw4-count-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 10px;padding:9px;border:1px solid #93c5fd;border-radius:9px;background:#0b1d33;color:#fff;font-weight:900}\n#mgw4Play .mgw4-count-strip span{padding:4px 8px;border-radius:6px;background:#1e3a5f}\n#mgw4Play .mgw4-own-hand,#mgw4Play .mgw4-draw-row{width:100%;text-align:center;margin:8px 0}\n#mgw4Play .mgw4-own-hand .mgw4-cards,#mgw4Play .mgw4-draw-row .mgw4-cards{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:6px}\n
+<style id="mgw-stage4-trump-game-style">\n#mgw4Play .mgw4-count-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 10px;padding:9px;border:1px solid #93c5fd;border-radius:9px;background:#0b1d33;color:#fff;font-weight:900}\n#mgw4Play .mgw4-count-strip span{padding:4px 8px;border-radius:6px;background:#1e3a5f}\n#mgw4Play .mgw4-own-hand,#mgw4Play .mgw4-draw-row{width:100%;text-align:center;margin:8px 0}
+#mgw4Play .mgw4-draw-reveal{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px auto;padding:12px 18px;border:2px solid #facc15;border-radius:14px;background:linear-gradient(135deg,#713f12,#1e293b);color:#fff;font-weight:900;animation:mgw4-card-reveal .38s cubic-bezier(.2,.8,.2,1) both}
+#mgw4Play .mgw4-draw-reveal>span{font-size:16px;color:#fde68a}
+#mgw4Play .mgw4-cpu-thinking{border-color:#93c5fd;background:#102b48}
+#mgw4Play .mgw4-draw-reveal-caption{padding:10px;color:#fde68a;font-weight:900}
+@keyframes mgw4-card-reveal{from{opacity:0;transform:translateY(18px) scale(.82) rotate(-5deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+\n#mgw4Play .mgw4-own-hand .mgw4-cards,#mgw4Play .mgw4-draw-row .mgw4-cards{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:6px}\n
 #mgw4Play{position:fixed;inset:0;z-index:2147483004;display:none;overflow:auto;padding:14px;background:radial-gradient(ellipse at 50% 0%,#24527a,#071426 78%);color:#fff}
 #mgw4Play.is-visible{display:block!important}#mgw4Play *{box-sizing:border-box}
 #mgw4Play .mgw4-play-wrap{width:min(1100px,100%);min-height:calc(100vh - 28px);margin:auto;padding:clamp(12px,2vw,24px);border:2px solid #93c5fd;border-radius:18px;background:linear-gradient(145deg,#102b48f5,#111827f5);box-shadow:0 18px 55px #0009}

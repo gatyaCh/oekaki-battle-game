@@ -16643,6 +16643,44 @@ window.openStoryWorld4FromMove=function(){
 @media(max-width:420px){
   #skinPanel .skin-category-grid{grid-template-columns:1fr!important}
 }
+/* スキンショップ上部：カテゴリー名の縦折れと属性ボタンの圧迫を防ぐ */
+#skinPanel .skin-category-nav{
+  flex:1 1 420px!important;
+  min-width:360px!important;
+  width:auto!important;
+}
+#skinPanel .skin-category-nav h4{
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:max-content!important;
+  max-width:none!important;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  overflow-wrap:normal!important;
+  writing-mode:horizontal-tb!important;
+  text-align:center!important;
+  margin:0 8px!important;
+}
+#skinPanel .skin-category-nav .skin-category-arrow{
+  flex:1 1 110px!important;
+  min-width:70px!important;
+  white-space:nowrap!important;
+}
+#skinPanel .skin-category > div:first-child > div:last-child{
+  flex:0 1 auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+#skinPanel .skin-category > div:first-child > div:last-child button{
+  flex:0 1 auto!important;
+  white-space:nowrap!important;
+  min-width:max-content!important;
+}
+@media(max-width:700px){
+  #skinPanel .skin-category-nav{min-width:0!important;flex-basis:100%!important}
+  #skinPanel .skin-category-nav .skin-category-arrow{min-width:48px!important}
+  #skinPanel .skin-category-nav h4{font-size:16px!important}
+}
 </style>
 
 </body>

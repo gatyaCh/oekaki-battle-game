@@ -17329,7 +17329,7 @@ window.openStoryWorld4FromMove=function(){
   $('profileDetailEquippedTitle').textContent=titles[0]||'称号なし';
  }
  function showDetails(){closeGate();render();view.classList.add('is-visible');}
- let button=$('profileDetailOpenButton');if(!button){button=document.createElement('button');button.id='profileDetailOpenButton';button.type='button';button.textContent='📋 詳細';button.style.cssText='display:block;position:relative;z-index:5;pointer-events:auto;box-sizing:border-box;width:100%;margin:0 0 10px;padding:9px 12px;background:#0f766e;border:1px solid #5eead4;border-radius:9px;color:#fff;font-weight:900;cursor:pointer';profile.insertBefore(button,profile.firstChild);button.addEventListener('click',openGate);}
+ let button=$('profileDetailOpenButton');if(!button){button=document.createElement('button');button.id='profileDetailOpenButton';button.type='button';button.textContent='📋 詳細';button.style.cssText='display:block;position:relative;z-index:9999;pointer-events:auto;box-sizing:border-box;width:100%;margin:0 0 10px;padding:9px 12px;background:#0f766e;border:1px solid #5eead4;border-radius:9px;color:#fff;font-weight:900;cursor:pointer'};}if(button.parentElement!==profile||profile.firstElementChild!==button)profile.insertBefore(button,profile.firstChild);button.onclick=openGate;
  $('profileDetailCodeSubmit').addEventListener('click',()=>{if(input.value.trim()==='prfl'){showDetails();}else{msg.textContent='コードが違います。';input.select();}});
  input.addEventListener('keydown',e=>{if(e.key==='Enter')$('profileDetailCodeSubmit').click();});
  $('profileDetailCodeCancel').addEventListener('click',closeGate);

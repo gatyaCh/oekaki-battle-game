@@ -17313,8 +17313,9 @@ window.openStoryWorld4FromMove=function(){
 (function(){
  const $=id=>document.getElementById(id);
  const gate=$('profileDetailCodeGate'),view=$('profileDetailView'),input=$('profileDetailCodeInput'),msg=$('profileDetailCodeMessage');
- const profile=$('playerTitleProfile');
- if(!gate||!view||!profile)return;
+ if(!gate||!view)return;
+ const waitForProfile=()=>{const profile=$('playerTitleProfile');if(!profile){setTimeout(waitForProfile,100);return;}initProfile(profile);};
+ function initProfile(profile){
  const openGate=()=>{gate.classList.add('is-visible');input.value='';msg.textContent='';setTimeout(()=>input.focus(),0);};
  const closeGate=()=>gate.classList.remove('is-visible');
  function render(){
@@ -17338,6 +17339,8 @@ window.openStoryWorld4FromMove=function(){
  $('profileDetailTitleClear').addEventListener('click',()=>{try{localStorage.removeItem('oekakiBattleEquippedTitlesV1');}catch(e){}render();if(typeof window.renderPlayerTitleProfile==='function')window.renderPlayerTitleProfile();});
  $('profileDetailPetChoose').addEventListener('click',()=>{});
  window.addEventListener('storage',render);
+ }
+ waitForProfile();
 })();
 </script>
 

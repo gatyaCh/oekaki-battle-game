@@ -12722,7 +12722,7 @@ return origUpdate.apply(this,arguments)};
  <div class="fresh-inner">
   <div class="fresh-head"><h1>👤 詳細プロフィール</h1><button type="button" id="freshProfileBack">← 戻る</button></div>
   <div class="fresh-grid">
-   <article class="fresh-card"><h2>🎨 プレイヤー情報</h2><div class="fresh-skin"><span id="freshSkinIcon">🙂</span><small id="freshSkinName" style="font-size:13px;color:#cbd5e1">使用中のスキン</small></div><div class="fresh-stat"><span>💎 ダイヤ</span><strong id="freshDiamonds">0個</strong></div><div class="fresh-stat"><span>💰 ゴールド</span><strong id="freshGold">0 G</strong></div><div class="fresh-stat"><span>🏆 最高ランク</span><strong id="freshBestRank">C</strong></div><div class="fresh-stat"><span>⭐ 最高ポイント</span><strong id="freshBestPoints">0 pt</strong></div></article>
+   <article class="fresh-card"><h2>🎨 プレイヤー情報</h2><div class="fresh-skin"><canvas id="freshSkinCanvas" width="144" height="144" aria-label="現在使用中のスキン画像" style="width:112px;height:112px;display:block"></canvas><span id="freshSkinIcon" style="display:none">🙂</span><small id="freshSkinName" style="font-size:13px;color:#cbd5e1">使用中のスキン</small></div><div class="fresh-stat"><span>💎 ダイヤ</span><strong id="freshDiamonds">0個</strong></div><div class="fresh-stat"><span>💰 ゴールド</span><strong id="freshGold">0 G</strong></div><div class="fresh-stat"><span>🏆 最高ランク</span><strong id="freshBestRank">C</strong></div><div class="fresh-stat"><span>⭐ 最高ポイント</span><strong id="freshBestPoints">0 pt</strong></div></article>
    <article class="fresh-card"><h2>🐾 ペット・称号</h2><div class="fresh-pets"><div class="fresh-pet">ペット枠 1<br>未装着</div><div class="fresh-pet">ペット枠 2<br>未装着</div><div class="fresh-pet">ペット枠 3<br>未装着</div><div class="fresh-pet">ペット枠 4<br>未装着</div></div><div class="fresh-title"><b>🏅 装備中の称号</b><div id="freshEquippedTitles" style="margin-top:7px">未設定</div></div><p class="fresh-note">ペット枠はペット機能の実装後に連携されます。</p></article>
    <article class="fresh-card"><h2>📊 プレイ記録</h2><div class="fresh-stat"><span>👾 総撃破数</span><strong id="freshKills">記録準備中</strong></div><div class="fresh-stat"><span>🏅 勝利数</span><strong id="freshWins">記録準備中</strong></div><div class="fresh-stat"><span>📅 プレイ開始日</span><strong id="freshStartDate">—</strong></div><div class="fresh-stat"><span>⏱️ 累計プレイ時間</span><strong id="freshPlayTime">0m</strong></div><p class="fresh-note">プレイ時間はこのゲーム画面を開いて操作できる状態の時間を記録します。画面を閉じている間は加算しません。</p></article>
   </div>
@@ -12745,6 +12745,12 @@ return origUpdate.apply(this,arguments)};
  function closeGate(){gate.classList.remove('is-open');gate.setAttribute('aria-hidden','true');}
  function refresh(){
   let icon=typeof window.getSelectedSkinEmoji==='function'?window.getSelectedSkinEmoji():'🙂';
+  const skinCanvas=$('freshSkinCanvas'),skinCtx=skinCanvas&&skinCanvas.getContext('2d');
+  if(skinCtx){
+   skinCtx.clearRect(0,0,skinCanvas.width,skinCanvas.height);
+   const drawn=typeof window.drawSelectedSkin==='function'&&window.drawSelectedSkin(skinCtx,72,72,112);
+   if(!drawn){skinCtx.font='88px serif';skinCtx.textAlign='center';skinCtx.textBaseline='middle';skinCtx.fillText(icon,72,72);}
+  }
   $('freshSkinIcon').textContent=icon;
   $('freshSkinName').textContent='現在使用中のスキン';
   let diamonds=typeof window.getMADiamonds==='function'?window.getMADiamonds():0;
@@ -12764,8 +12770,9 @@ return origUpdate.apply(this,arguments)};
   $('freshKills').textContent=kills===null?'記録準備中':kills+'回';
   $('freshWins').textContent=wins===null?'記録準備中':wins+'回';
  }
- function openPage(){refresh();page.classList.add('is-open');page.setAttribute('aria-hidden','false');closeGate();}
- function closePage(){page.classList.remove('is-open');page.setAttribute('aria-hidden','true');}
+ let skinRefreshTimer=null;
+ function openPage(){refresh();page.classList.add('is-open');page.setAttribute('aria-hidden','false');closeGate();if(skinRefreshTimer)clearInterval(skinRefreshTimer);skinRefreshTimer=setInterval(()=>{if(page.classList.contains('is-open'))refresh();else{clearInterval(skinRefreshTimer);skinRefreshTimer=null;}},350);}
+ function closePage(){page.classList.remove('is-open');page.setAttribute('aria-hidden','true');if(skinRefreshTimer){clearInterval(skinRefreshTimer);skinRefreshTimer=null;}}
  function init(){
   // ページ表示と戻る操作は、プロフィールパネルの有無に関係なく必ず初期化する。
   if(!document.documentElement.dataset.freshProfileHandlers){

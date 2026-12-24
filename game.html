@@ -12691,7 +12691,8 @@ return origUpdate.apply(this,arguments)};
 #freshProfileCode{width:100%;box-sizing:border-box;margin:12px 0;padding:13px;text-align:center;font-size:20px;letter-spacing:5px;border-radius:9px;border:1px solid #94a3b8;background:#f8fafc;color:#111827}
 #freshProfileGate button,#freshProfilePage button{padding:10px 16px;border-radius:9px;border:1px solid #94a3b8;background:#334155;color:#fff;font-weight:800;cursor:pointer}
 #freshProfileGate .fresh-primary{background:#0369a1;border-color:#7dd3fc}
-#freshProfilePage{display:block;overflow:auto;padding:clamp(12px,3vw,30px);background:radial-gradient(ellipse at top,#1e3a8a,#08111f 65%)}
+#freshProfilePage{display:none;overflow:auto;padding:clamp(12px,3vw,30px);background:radial-gradient(ellipse at top,#1e3a8a,#08111f 65%)}
+#freshProfilePage.is-open{display:block}
 #freshProfilePage .fresh-inner{width:min(1180px,100%);margin:0 auto}
 #freshProfilePage .fresh-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 #freshProfilePage h1{margin:0;color:#fef3c7;font-size:clamp(23px,4vw,34px)}
@@ -12766,14 +12767,20 @@ return origUpdate.apply(this,arguments)};
  function openPage(){refresh();page.classList.add('is-open');page.setAttribute('aria-hidden','false');closeGate();}
  function closePage(){page.classList.remove('is-open');page.setAttribute('aria-hidden','true');}
  function init(){
-  const panel=$('playerTitleProfile');if(!panel)return;
-  if(!$('freshProfileOpen')){const b=document.createElement('button');b.type='button';b.id='freshProfileOpen';b.textContent='📋 詳細プロフィール';b.addEventListener('click',openGate);panel.appendChild(b);}
-  $('freshProfileGateCancel').addEventListener('click',closeGate);
-  $('freshProfileGateSubmit').addEventListener('click',()=>{if(code.value==='prfl'){openPage();}else{$('freshProfileGateMessage').textContent='コードが違います。';code.select();}});
-  code.addEventListener('keydown',e=>{if(e.key==='Enter')$('freshProfileGateSubmit').click();});
-  $('freshProfileBack').addEventListener('click',closePage);
-  gate.addEventListener('click',e=>{if(e.target===gate)closeGate();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGate();closePage();}});
+  // ページ表示と戻る操作は、プロフィールパネルの有無に関係なく必ず初期化する。
+  if(!document.documentElement.dataset.freshProfileHandlers){
+   document.documentElement.dataset.freshProfileHandlers='1';
+   $('freshProfileGateCancel')?.addEventListener('click',closeGate);
+   $('freshProfileGateSubmit')?.addEventListener('click',()=>{if(code.value==='prfl'){openPage();}else{$('freshProfileGateMessage').textContent='コードが違います。';code.select();}});
+   code?.addEventListener('keydown',e=>{if(e.key==='Enter')$('freshProfileGateSubmit')?.click();});
+   $('freshProfileBack')?.addEventListener('click',closePage);
+   gate?.addEventListener('click',e=>{if(e.target===gate)closeGate();});
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGate();closePage();}});
+  }
+  const panel=$('playerTitleProfile');
+  if(panel&&!$('freshProfileOpen')){
+   const b=document.createElement('button');b.type='button';b.id='freshProfileOpen';b.textContent='📋 詳細プロフィール';b.addEventListener('click',openGate);panel.appendChild(b);
+  }
   ensureStart();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();

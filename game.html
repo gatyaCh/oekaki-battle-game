@@ -12684,8 +12684,8 @@ return origUpdate.apply(this,arguments)};
    window.addEventListener('storage',render);
    window.renderPlayerTitleProfile=render;
   }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",refresh,{once:true});
-  else refresh();
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init,{once:true});
+  else init();
 })();
 </script>
 <script id="page-background-color-settings">

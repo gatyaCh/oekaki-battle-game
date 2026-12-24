@@ -17314,6 +17314,17 @@ window.openStoryWorld4FromMove=function(){
  const $=id=>document.getElementById(id);
  const gate=$('profileDetailCodeGate'),view=$('profileDetailView'),input=$('profileDetailCodeInput'),msg=$('profileDetailCodeMessage');
  if(!gate||!view)return;
+ // プロフィールDOMが後から再生成されても、イベント委譲で詳細ボタンを確実に反応させる
+ document.addEventListener('click',function(e){
+  const target=e.target instanceof Element?e.target.closest('#profileDetailOpenButton'):null;
+  if(!target)return;
+  e.preventDefault();
+  e.stopPropagation();
+  gate.classList.add('is-visible');
+  input.value='';
+  msg.textContent='';
+  setTimeout(()=>input.focus(),0);
+ },true);
  const waitForProfile=()=>{const profile=$('playerTitleProfile');if(!profile){setTimeout(waitForProfile,100);return;}initProfile(profile);};
  function initProfile(profile){
  const openGate=()=>{gate.classList.add('is-visible');input.value='';msg.textContent='';setTimeout(()=>input.focus(),0);};

@@ -12672,9 +12672,25 @@ return origUpdate.apply(this,arguments)};
    let detailButton=$('profileDetailOpenButton');
    if(!detailButton){detailButton=document.createElement('button');detailButton.id='profileDetailOpenButton';detailButton.type='button';detailButton.textContent='📋 詳細';detailButton.style.cssText='display:block;position:static;pointer-events:auto;box-sizing:border-box;width:100%;margin:0 0 10px;padding:9px 12px;background:#0f766e;border:1px solid #5eead4;border-radius:9px;color:#fff;font-weight:900;cursor:pointer';}
    if(detailButton.parentElement!==panel||panel.firstElementChild!==detailButton)panel.insertBefore(detailButton,panel.firstChild);
+   function openProfileDetailGate(e){
+    const target=e&&e.target&&e.target.closest?e.target.closest('#profileDetailOpenButton'):null;
+    if(e&&e.type==='click'&&!target)return;
+    if(e&&e.type==='pointerdown'&&!target)return;
+    if(e){e.preventDefault();if(e.stopPropagation)e.stopPropagation();}
+    const gate=document.getElementById('profileDetailCodeGate');
+    const input=document.getElementById('profileDetailCodeInput');
+    const msg=document.getElementById('profileDetailCodeMessage');
+    if(!gate||!input||!msg)return;
+    gate.classList.add('is-visible');input.value='';msg.textContent='';
+    setTimeout(()=>input.focus(),0);
+   }
    if(detailButton.dataset.profileDetailBound!=='1'){
     detailButton.dataset.profileDetailBound='1';
-    detailButton.addEventListener('click',function(e){e.preventDefault();const gate=document.getElementById('profileDetailCodeGate');const input=document.getElementById('profileDetailCodeInput');const msg=document.getElementById('profileDetailCodeMessage');if(!gate||!input||!msg)return;gate.classList.add('is-visible');input.value='';msg.textContent='';input.focus();});
+    detailButton.addEventListener('click',openProfileDetailGate);
+   }
+   if(!document.documentElement.dataset.profileDetailCaptureBound){
+    document.documentElement.dataset.profileDetailCaptureBound='1';
+    document.addEventListener('click',openProfileDetailGate,true);
    }
    $('playerTitleManage')?.addEventListener('click',open);$('playerTitleDialogClose')?.addEventListener('click',close);
    $('playerTitleDialog')?.addEventListener('click',e=>{if(e.target.id==='playerTitleDialog')close();});

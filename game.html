@@ -16571,6 +16571,74 @@ window.openStoryWorld4FromMove=function(){
 })();
 </script>
 
+
+<style id="skin-panel-layout-repair-20261224">
+/* スキン選択画面：カテゴリー内容が細い縦1列に潰れないようにする */
+#skinPanel{
+  box-sizing:border-box!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  padding:clamp(22px,4vh,42px) 20px 34px!important;
+}
+#skinPanel h3{flex:0 0 auto!important;text-align:center!important}
+#skinPanel #skinGrid{
+  display:block!important;
+  width:min(1100px,96vw)!important;
+  max-width:1100px!important;
+  margin:0 auto!important;
+}
+#skinPanel .skin-category{
+  display:block!important;
+  width:100%!important;
+  max-width:1100px!important;
+  margin:0 auto!important;
+}
+#skinPanel .skin-category > div:first-child{
+  width:100%!important;
+  max-width:1100px!important;
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:14px!important;
+}
+#skinPanel .skin-category-nav{
+  flex:1 1 260px!important;
+  min-width:240px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:10px!important;
+}
+#skinPanel .skin-category-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  width:100%!important;
+  gap:14px!important;
+  align-items:stretch!important;
+}
+#skinPanel .skin-category-grid .skin-card{
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+#skinPanel .skin-category-note{
+  width:100%!important;
+  text-align:center!important;
+  margin:8px auto 14px!important;
+}
+@media(max-width:700px){
+  #skinPanel .skin-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  #skinPanel .skin-category-nav{min-width:0!important;flex-basis:100%!important}
+}
+@media(max-width:420px){
+  #skinPanel .skin-category-grid{grid-template-columns:1fr!important}
+}
+</style>
+
 </body>
 </html>
 

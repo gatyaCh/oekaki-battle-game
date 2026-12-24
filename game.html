@@ -12737,9 +12737,19 @@ return origUpdate.apply(this,arguments)};
  function num(keys){for(const k of keys){const v=Number(read(k,'NaN'));if(Number.isFinite(v)&&v>=0)return Math.floor(v);}return null;}
  function duration(ms){let m=Math.floor(Math.max(0,ms)/60000);const d=Math.floor(m/1440);m%=1440;const h=Math.floor(m/60);m%=60;return (d?d+'d':'')+(h?h+'h':'')+m+'m';}
  function getStartDate(){
-  // 初回バトル実績の解除日時を開始日として使う。過去の解除日時がない既存データには今日の日付を捏造しない。
-  try{const a=JSON.parse(localStorage.getItem('oekakiBattleAchievementsV1')||'null');const v=a&&a.completedAt&&a.completedAt[1];if(v){const d=new Date(v);if(!Number.isNaN(d.getTime()))return d;}}catch(e){}
-  const legacy=read('oekakiBattleFirstPlayDateV1','');if(legacy){const d=new Date(legacy);if(!Number.isNaN(d.getTime()))return d;}
+  // 🔰の初回獲得日を、実績データのリセットから独立したキーで保持する。
+  const firstKey='oekakiBattleFirstRookieSkinDateV1';
+  const validDate=v=>{if(!v)return null;const d=new Date(v);return Number.isNaN(d.getTime())?null:d;};
+  let saved=validDate(read(firstKey,''));
+  if(saved)return saved;
+  try{
+   const a=JSON.parse(localStorage.getItem('oekakiBattleAchievementsV1')||'null');
+   const old=a&&a.completedAt&&a.completedAt[1];
+   const migrated=validDate(old);
+   if(migrated){localStorage.setItem(firstKey,migrated.toISOString());return migrated;}
+  }catch(e){}
+  const legacy=validDate(read('oekakiBattleFirstPlayDateV1',''));
+  if(legacy){try{localStorage.setItem(firstKey,legacy.toISOString());}catch(e){}return legacy;}
   return null;
  }
  let last=Date.now(),active=0;
@@ -16604,7 +16614,10 @@ window.openStoryWorld4FromMove=function(){
   }
   if(id===1){
    state.completedAt=state.completedAt&&typeof state.completedAt==='object'?state.completedAt:{};
+   const firstDateKey='oekakiBattleFirstRookieSkinDateV1';
    if(!state.completedAt[1])state.completedAt[1]=new Date().toISOString();
+   // 管理者パネル等で実績データがリセットされても初回獲得日は上書きしない。
+   try{if(!localStorage.getItem(firstDateKey))localStorage.setItem(firstDateKey,state.completedAt[1]);}catch(e){}
   }
   state.completed.push(id);save();
   if(typeof window.unlockGameSkin==="function")window.unlockGameSkin(skinId);

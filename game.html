@@ -12736,7 +12736,12 @@ return origUpdate.apply(this,arguments)};
  function read(key,fallback){try{const v=localStorage.getItem(key);return v===null?fallback:v;}catch(e){return fallback;}}
  function num(keys){for(const k of keys){const v=Number(read(k,'NaN'));if(Number.isFinite(v)&&v>=0)return Math.floor(v);}return null;}
  function duration(ms){let m=Math.floor(Math.max(0,ms)/60000);const d=Math.floor(m/1440);m%=1440;const h=Math.floor(m/60);m%=60;return (d?d+'d':'')+(h?h+'h':'')+m+'m';}
- function ensureStart(){let v=read(START,'');if(!v){v=new Date().toISOString();try{localStorage.setItem(START,v);}catch(e){}}return v;}
+ function getStartDate(){
+  // 初回バトル実績の解除日時を開始日として使う。過去の解除日時がない既存データには今日の日付を捏造しない。
+  try{const a=JSON.parse(localStorage.getItem('oekakiBattleAchievementsV1')||'null');const v=a&&a.completedAt&&a.completedAt[1];if(v){const d=new Date(v);if(!Number.isNaN(d.getTime()))return d;}}catch(e){}
+  const legacy=read('oekakiBattleFirstPlayDateV1','');if(legacy){const d=new Date(legacy);if(!Number.isNaN(d.getTime()))return d;}
+  return null;
+ }
  let last=Date.now(),active=0;
  try{active=Number(read(TIME,'0'))||0;}catch(e){}
  function tick(){const now=Date.now(),delta=Math.max(0,Math.min(5000,now-last));last=now;if(!document.hidden&&document.hasFocus()){active+=delta;try{localStorage.setItem(TIME,String(Math.floor(active)));}catch(e){}}}
@@ -12762,8 +12767,8 @@ return origUpdate.apply(this,arguments)};
   $('freshBestPoints').textContent=(Number(best.points)||0)+' pt';
   let titles=[];try{titles=JSON.parse(read('oekakiBattleEquippedTitlesV1','[]'));}catch(e){}
   $('freshEquippedTitles').textContent=Array.isArray(titles)&&titles.length?titles.join(' ／ '):'未設定';
-  const start=ensureStart();const date=new Date(start);
-  $('freshStartDate').textContent=Number.isNaN(date.getTime())?'—':date.getFullYear()+'/'+String(date.getMonth()+1).padStart(2,'0')+'/'+String(date.getDate()).padStart(2,'0');
+  const date=getStartDate();
+  $('freshStartDate').textContent=date?date.getFullYear()+'/'+String(date.getMonth()+1).padStart(2,'0')+'/'+String(date.getDate()).padStart(2,'0'):'過去の記録なし';
   $('freshPlayTime').textContent=duration(active);
   const kills=num(['oekakiBattleTotalKillsV1','totalKills','totalKillsV1']);
   const wins=num(['oekakiBattleTotalWinsV1','totalWins','totalWinsV1']);
@@ -12788,8 +12793,8 @@ return origUpdate.apply(this,arguments)};
   if(panel&&!$('freshProfileOpen')){
    const b=document.createElement('button');b.type='button';b.id='freshProfileOpen';b.textContent='📋 詳細プロフィール';b.addEventListener('click',openGate);panel.appendChild(b);
   }
-  ensureStart();
  }
+
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
@@ -16596,6 +16601,10 @@ window.openStoryWorld4FromMove=function(){
     if(state.reunlockProgress[id]>=2){state.reunlockProgress[id]=0;if(typeof window.restoreConsumedGameSkin==="function")window.restoreConsumedGameSkin(skinId);else if(typeof window.unlockGameSkin==="function")window.unlockGameSkin(skinId);}
    }
    return;
+  }
+  if(id===1){
+   state.completedAt=state.completedAt&&typeof state.completedAt==='object'?state.completedAt:{};
+   if(!state.completedAt[1])state.completedAt[1]=new Date().toISOString();
   }
   state.completed.push(id);save();
   if(typeof window.unlockGameSkin==="function")window.unlockGameSkin(skinId);

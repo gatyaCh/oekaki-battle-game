@@ -12681,6 +12681,105 @@ return origUpdate.apply(this,arguments)};
   else init();
 })();
 </script>
+
+<style id="fresh-profile-details-v2">
+#freshProfileOpen{width:100%;margin:8px 0 0!important;padding:11px!important;background:linear-gradient(110deg,#0e7490,#1d4ed8)!important;color:#fff!important;border:1px solid #67e8f9!important;border-radius:10px!important;font-weight:900!important;font-size:15px!important;cursor:pointer}
+#freshProfileGate,#freshProfilePage{position:fixed;inset:0;z-index:1100000;display:none;align-items:center;justify-content:center;box-sizing:border-box;padding:16px;background:rgba(2,6,23,.96);color:#fff}
+#freshProfileGate.is-open,#freshProfilePage.is-open{display:flex}
+#freshProfileGate .fresh-gate-card{width:min(390px,100%);padding:24px;box-sizing:border-box;text-align:center;border:2px solid #38bdf8;border-radius:18px;background:linear-gradient(145deg,#172554,#111827);box-shadow:0 18px 60px #0009}
+#freshProfileGate h2{margin:0 0 10px;color:#bae6fd}
+#freshProfileCode{width:100%;box-sizing:border-box;margin:12px 0;padding:13px;text-align:center;font-size:20px;letter-spacing:5px;border-radius:9px;border:1px solid #94a3b8;background:#f8fafc;color:#111827}
+#freshProfileGate button,#freshProfilePage button{padding:10px 16px;border-radius:9px;border:1px solid #94a3b8;background:#334155;color:#fff;font-weight:800;cursor:pointer}
+#freshProfileGate .fresh-primary{background:#0369a1;border-color:#7dd3fc}
+#freshProfilePage{display:block;overflow:auto;padding:clamp(12px,3vw,30px);background:radial-gradient(ellipse at top,#1e3a8a,#08111f 65%)}
+#freshProfilePage .fresh-inner{width:min(1180px,100%);margin:0 auto}
+#freshProfilePage .fresh-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+#freshProfilePage h1{margin:0;color:#fef3c7;font-size:clamp(23px,4vw,34px)}
+#freshProfilePage .fresh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#freshProfilePage .fresh-card{min-width:0;padding:16px;border:1px solid #475569;border-radius:15px;background:linear-gradient(145deg,#172033,#0f172a);box-shadow:0 8px 24px #0004}
+#freshProfilePage .fresh-card h2{margin:0 0 13px;padding-bottom:9px;border-bottom:1px solid #475569;color:#7dd3fc;font-size:18px}
+#freshProfilePage .fresh-stat{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #334155;font-size:14px}
+#freshProfilePage .fresh-stat strong{text-align:right;color:#fde68a;overflow-wrap:anywhere}
+#freshProfilePage .fresh-skin{display:flex;min-height:130px;align-items:center;justify-content:center;flex-direction:column;gap:8px;margin-bottom:12px;border-radius:12px;background:#0b1220;border:1px solid #334155;font-size:52px}
+#freshProfilePage .fresh-pets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#freshProfilePage .fresh-pet{display:grid;place-items:center;min-height:70px;border:1px dashed #64748b;border-radius:10px;background:#0b1220;color:#cbd5e1;font-size:13px}
+#freshProfilePage .fresh-title{margin-top:12px;padding:12px;border-radius:10px;background:#292315;border:1px solid #a16207;color:#fef3c7}
+#freshProfilePage .fresh-note{margin:12px 0 0;color:#94a3b8;font-size:11px;line-height:1.5}
+@media(max-width:760px){#freshProfilePage .fresh-grid{grid-template-columns:1fr}#freshProfilePage .fresh-card{padding:13px}#freshProfilePage .fresh-head{align-items:flex-start}}
+</style>
+<div id="freshProfileGate" aria-hidden="true">
+ <div class="fresh-gate-card" role="dialog" aria-modal="true" aria-labelledby="freshProfileGateTitle">
+  <h2 id="freshProfileGateTitle">🔐 詳細プロフィール</h2>
+  <p>確認コードを入力してください。</p>
+  <input id="freshProfileCode" type="password" autocomplete="off" maxlength="20" placeholder="確認コード">
+  <p id="freshProfileGateMessage" aria-live="polite" style="min-height:1.4em;color:#fca5a5"></p>
+  <button type="button" id="freshProfileGateCancel">戻る</button>
+  <button type="button" class="fresh-primary" id="freshProfileGateSubmit">確認</button>
+ </div>
+</div>
+<section id="freshProfilePage" aria-hidden="true">
+ <div class="fresh-inner">
+  <div class="fresh-head"><h1>👤 詳細プロフィール</h1><button type="button" id="freshProfileBack">← 戻る</button></div>
+  <div class="fresh-grid">
+   <article class="fresh-card"><h2>🎨 プレイヤー情報</h2><div class="fresh-skin"><span id="freshSkinIcon">🙂</span><small id="freshSkinName" style="font-size:13px;color:#cbd5e1">使用中のスキン</small></div><div class="fresh-stat"><span>💎 ダイヤ</span><strong id="freshDiamonds">0個</strong></div><div class="fresh-stat"><span>💰 ゴールド</span><strong id="freshGold">0 G</strong></div><div class="fresh-stat"><span>🏆 最高ランク</span><strong id="freshBestRank">C</strong></div><div class="fresh-stat"><span>⭐ 最高ポイント</span><strong id="freshBestPoints">0 pt</strong></div></article>
+   <article class="fresh-card"><h2>🐾 ペット・称号</h2><div class="fresh-pets"><div class="fresh-pet">ペット枠 1<br>未装着</div><div class="fresh-pet">ペット枠 2<br>未装着</div><div class="fresh-pet">ペット枠 3<br>未装着</div><div class="fresh-pet">ペット枠 4<br>未装着</div></div><div class="fresh-title"><b>🏅 装備中の称号</b><div id="freshEquippedTitles" style="margin-top:7px">未設定</div></div><p class="fresh-note">ペット枠はペット機能の実装後に連携されます。</p></article>
+   <article class="fresh-card"><h2>📊 プレイ記録</h2><div class="fresh-stat"><span>👾 総撃破数</span><strong id="freshKills">記録準備中</strong></div><div class="fresh-stat"><span>🏅 勝利数</span><strong id="freshWins">記録準備中</strong></div><div class="fresh-stat"><span>📅 プレイ開始日</span><strong id="freshStartDate">—</strong></div><div class="fresh-stat"><span>⏱️ 累計プレイ時間</span><strong id="freshPlayTime">0m</strong></div><p class="fresh-note">プレイ時間はこのゲーム画面を開いて操作できる状態の時間を記録します。画面を閉じている間は加算しません。</p></article>
+  </div>
+ </div>
+</section>
+<script id="fresh-profile-details-v2-script">
+(function(){
+ const $=id=>document.getElementById(id);
+ const gate=$('freshProfileGate'),page=$('freshProfilePage'),code=$('freshProfileCode');
+ const START='oekakiBattleProfileStartDateV2',TIME='oekakiBattleProfilePlayMsV2';
+ function read(key,fallback){try{const v=localStorage.getItem(key);return v===null?fallback:v;}catch(e){return fallback;}}
+ function num(keys){for(const k of keys){const v=Number(read(k,'NaN'));if(Number.isFinite(v)&&v>=0)return Math.floor(v);}return null;}
+ function duration(ms){let m=Math.floor(Math.max(0,ms)/60000);const d=Math.floor(m/1440);m%=1440;const h=Math.floor(m/60);m%=60;return (d?d+'d':'')+(h?h+'h':'')+m+'m';}
+ function ensureStart(){let v=read(START,'');if(!v){v=new Date().toISOString();try{localStorage.setItem(START,v);}catch(e){}}return v;}
+ let last=Date.now(),active=0;
+ try{active=Number(read(TIME,'0'))||0;}catch(e){}
+ function tick(){const now=Date.now(),delta=Math.max(0,Math.min(5000,now-last));last=now;if(!document.hidden&&document.hasFocus()){active+=delta;try{localStorage.setItem(TIME,String(Math.floor(active)));}catch(e){}}}
+ setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{last=Date.now();});
+ function openGate(){gate.classList.add('is-open');gate.setAttribute('aria-hidden','false');$('freshProfileGateMessage').textContent='';code.value='';setTimeout(()=>code.focus(),30);}
+ function closeGate(){gate.classList.remove('is-open');gate.setAttribute('aria-hidden','true');}
+ function refresh(){
+  let icon=typeof window.getSelectedSkinEmoji==='function'?window.getSelectedSkinEmoji():'🙂';
+  $('freshSkinIcon').textContent=icon;
+  $('freshSkinName').textContent='現在使用中のスキン';
+  let diamonds=typeof window.getMADiamonds==='function'?window.getMADiamonds():0;
+  $('freshDiamonds').textContent=Math.max(0,Number(diamonds)||0)+'個';
+  let gold=typeof window.getCampusGold==='function'?window.getCampusGold():0;
+  $('freshGold').textContent=Math.max(0,Number(gold)||0)+' G';
+  let best={points:0,admin:false};try{if(typeof getBestRankRecord==='function')best=getBestRankRecord();}catch(e){}
+  $('freshBestRank').textContent=best.admin?'👑 ADMIN RANK':(typeof getRankFromPoints==='function'?getRankFromPoints(best.points):'C');
+  $('freshBestPoints').textContent=(Number(best.points)||0)+' pt';
+  let titles=[];try{titles=JSON.parse(read('oekakiBattleEquippedTitlesV1','[]'));}catch(e){}
+  $('freshEquippedTitles').textContent=Array.isArray(titles)&&titles.length?titles.join(' ／ '):'未設定';
+  const start=ensureStart();const date=new Date(start);
+  $('freshStartDate').textContent=Number.isNaN(date.getTime())?'—':date.getFullYear()+'/'+String(date.getMonth()+1).padStart(2,'0')+'/'+String(date.getDate()).padStart(2,'0');
+  $('freshPlayTime').textContent=duration(active);
+  const kills=num(['oekakiBattleTotalKillsV1','totalKills','totalKillsV1']);
+  const wins=num(['oekakiBattleTotalWinsV1','totalWins','totalWinsV1']);
+  $('freshKills').textContent=kills===null?'記録準備中':kills+'回';
+  $('freshWins').textContent=wins===null?'記録準備中':wins+'回';
+ }
+ function openPage(){refresh();page.classList.add('is-open');page.setAttribute('aria-hidden','false');closeGate();}
+ function closePage(){page.classList.remove('is-open');page.setAttribute('aria-hidden','true');}
+ function init(){
+  const panel=$('playerTitleProfile');if(!panel)return;
+  if(!$('freshProfileOpen')){const b=document.createElement('button');b.type='button';b.id='freshProfileOpen';b.textContent='📋 詳細プロフィール';b.addEventListener('click',openGate);panel.appendChild(b);}
+  $('freshProfileGateCancel').addEventListener('click',closeGate);
+  $('freshProfileGateSubmit').addEventListener('click',()=>{if(code.value==='prfl'){openPage();}else{$('freshProfileGateMessage').textContent='コードが違います。';code.select();}});
+  code.addEventListener('keydown',e=>{if(e.key==='Enter')$('freshProfileGateSubmit').click();});
+  $('freshProfileBack').addEventListener('click',closePage);
+  gate.addEventListener('click',e=>{if(e.target===gate)closeGate();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGate();closePage();}});
+  ensureStart();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
 <script id="page-background-color-settings">
 (function(){
   const storageKey="oekakiBattlePageBackgroundColor";

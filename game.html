@@ -17562,6 +17562,10 @@ function begin(){
  // 511秒：無敵＋移動速度3倍を3分間。
  later(511,()=>{invincible(180);setBoost({luck:1,attack:1,speed:3,soul:1,points:1});});
  later(691,()=>setBoost({luck:1,attack:1,speed:1,soul:1,points:1}));
+ // アップデート告知時の配布：💎20個（1個につき1個）。
+ later(259,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("diamond",20,1));
+ // ゴールド5個（1個につき700G）。
+ later(315,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("gold",5,700));
  // 配布・召喚演出
  later(518,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("diamond",1,10));
  later(532,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("attackTicket",1,1));
@@ -17571,7 +17575,7 @@ function begin(){
  // 672秒：オブシディアン属性付きフェニックスを中央に表示し、閉じるまで一時停止。
  later(672,()=>{
    if(document.getElementById("adminPhoenixObsidianReveal"))return;
-   window.adminAbusePause&&window.adminAbusePause();
+   if(typeof window.pauseChristmasMission==="function")window.pauseChristmasMission();else if(window.adminAbusePause)window.adminAbusePause();
    const overlay=document.createElement("div");overlay.id="adminPhoenixObsidianReveal";
    overlay.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(2,6,23,.94);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;color:#fff;text-align:center";
    const panel=document.createElement("div");panel.style.cssText="width:min(520px,94vw);padding:28px 20px;border:3px solid #a78bfa;border-radius:24px;background:radial-gradient(circle at 50% 35%,#475569 0,#171329 58%,#09090b 100%);box-shadow:0 0 35px #8b5cf6, inset 0 0 30px #a78bfa55";
@@ -17579,7 +17583,7 @@ function begin(){
    const phoenix=document.createElement("div");phoenix.textContent="🐦‍🔥";phoenix.style.cssText="font-size:clamp(110px,25vw,190px);line-height:1.5;filter:grayscale(.75) brightness(.8) drop-shadow(0 0 18px #a78bfa) drop-shadow(0 0 38px #6d28d9)";
    const desc=document.createElement("div");desc.textContent="オブシディアン属性のフェニックス";desc.style.cssText="font-size:clamp(17px,4vw,23px);font-weight:900;margin:6px 0 22px";
    const close=document.createElement("button");close.type="button";close.textContent="閉じる";close.style.cssText="padding:12px 42px;border:0;border-radius:12px;background:linear-gradient(90deg,#7c3aed,#4c1d95);color:#fff;font-size:18px;font-weight:900;cursor:pointer";
-   close.addEventListener("click",()=>{overlay.remove();window.adminAbuseResume&&window.adminAbuseResume();});
+   close.addEventListener("click",()=>{overlay.remove();if(typeof window.resumeChristmasMission==="function")window.resumeChristmasMission();else if(window.adminAbuseResume)window.adminAbuseResume();});
    panel.append(title,phoenix,desc,close);overlay.appendChild(panel);document.body.appendChild(overlay);
  });
  // 913秒からイベント終了まで：セカンドチャンス＋移動速度2.5倍。

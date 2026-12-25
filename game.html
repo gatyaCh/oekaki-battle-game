@@ -17551,7 +17551,7 @@ const lines=[[0,"ADMIN2：久々の登場だ！"],[7,"ADMIN2：今週はがち�
 function begin(){
  if(active||(!testMode&&!window.adminAbuseJoined&&(Date.now()<scheduleStart||Date.now()>=scheduleEnd())))return;
  officialRun=!testMode;
- hide(confirm);hide(end);active=true;window.adminAbuseActive=true;window.adminAbuseFusionNoConsume=true;window.adminAbuseFusionSkipActive=false;window.adminAbuseEventInvincibleUntil=0;secondChanceUntil=0;verticalSpeedUntil=0;verticalSpeedMultiplier=1;startAt=Date.now();mission.one=false;mission.oneFailed=false;mission.oneState="waiting";const oldMissionHud=$("adminAbuseMissionHUD");if(oldMissionHud)oldMissionHud.style.display="none";updateAbilityHud();
+ hide(confirm);hide(end);active=true;window.adminAbuseActive=true;window.adminAbuseFusionNoConsume=true;window.adminAbuseFusionSkipActive=false;window.adminAbuseEventInvincibleUntil=0;window.adminAbuseChristmasRackBoostGranted=false;secondChanceUntil=0;verticalSpeedUntil=0;verticalSpeedMultiplier=1;startAt=Date.now();mission.one=false;mission.oneFailed=false;mission.oneState="waiting";const oldMissionHud=$("adminAbuseMissionHUD");if(oldMissionHud)oldMissionHud.style.display="none";updateAbilityHud();
  setBoost({luck:1,attack:1,speed:1,soul:1,points:1});
  if($("adminAbuseTimer")){$("adminAbuseTimer").textContent="👑 ADMIN ABUSE　20:00";$("adminAbuseTimer").classList.add("active");}
  interval=setInterval(tick,250);tick();
@@ -17576,11 +17576,11 @@ function begin(){
  later(672,()=>{
    if(document.getElementById("adminPhoenixObsidianReveal"))return;
    if(typeof window.pauseChristmasMission==="function")window.pauseChristmasMission();else if(window.adminAbusePause)window.adminAbusePause();
-   const overlay=document.createElement("div");overlay.id="adminPhoenixObsidianReveal";
+   const obsidianStyleId="adminObsidianPhoenixStyle";if(!document.getElementById(obsidianStyleId)){const style=document.createElement("style");style.id=obsidianStyleId;style.textContent="@keyframes adminObsidianPhoenixPulse{from{transform:scale(.96);filter:grayscale(1) brightness(1.02) drop-shadow(0 0 12px #cbd5e1) drop-shadow(0 0 30px #64748b)}to{transform:scale(1.04);filter:grayscale(1) brightness(1.2) drop-shadow(0 0 22px #f8fafc) drop-shadow(0 0 52px #7c3aed)}}";document.head.appendChild(style);}const overlay=document.createElement("div");overlay.id="adminPhoenixObsidianReveal";
    overlay.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(2,6,23,.94);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;color:#fff;text-align:center";
-   const panel=document.createElement("div");panel.style.cssText="width:min(520px,94vw);padding:28px 20px;border:3px solid #a78bfa;border-radius:24px;background:radial-gradient(circle at 50% 35%,#475569 0,#171329 58%,#09090b 100%);box-shadow:0 0 35px #8b5cf6, inset 0 0 30px #a78bfa55";
+   const panel=document.createElement("div");panel.style.cssText="width:min(520px,94vw);padding:28px 20px;border:3px solid #a78bfa;border-radius:24px;background:radial-gradient(circle at 50% 38%,#64748b 0,#252238 42%,#09090b 100%);box-shadow:0 0 35px #8b5cf6, inset 0 0 30px #a78bfa55";
    const title=document.createElement("div");title.textContent="OBSIDIAN ATTRIBUTE";title.style.cssText="font-size:clamp(18px,4vw,28px);font-weight:1000;letter-spacing:2px;color:#ddd6fe;text-shadow:0 0 12px #a78bfa";
-   const phoenix=document.createElement("div");phoenix.textContent="🐦‍🔥";phoenix.style.cssText="font-size:clamp(110px,25vw,190px);line-height:1.5;filter:grayscale(.75) brightness(.8) drop-shadow(0 0 18px #a78bfa) drop-shadow(0 0 38px #6d28d9)";
+   const phoenix=document.createElement("div");phoenix.textContent="🐦‍🔥";phoenix.setAttribute("aria-label","オブシディアン属性のフェニックス");phoenix.style.cssText="font-size:clamp(120px,28vw,210px);line-height:1.35;padding:10px 0;filter:grayscale(1) brightness(1.12) contrast(1.2) drop-shadow(0 0 14px #e2e8f0) drop-shadow(0 0 28px #94a3b8) drop-shadow(0 0 48px #6d28d9);animation:adminObsidianPhoenixPulse 1.8s ease-in-out infinite alternate";
    const desc=document.createElement("div");desc.textContent="オブシディアン属性のフェニックス";desc.style.cssText="font-size:clamp(17px,4vw,23px);font-weight:900;margin:6px 0 22px";
    const close=document.createElement("button");close.type="button";close.textContent="閉じる";close.style.cssText="padding:12px 42px;border:0;border-radius:12px;background:linear-gradient(90deg,#7c3aed,#4c1d95);color:#fff;font-size:18px;font-weight:900;cursor:pointer";
    close.addEventListener("click",()=>{overlay.remove();if(typeof window.resumeChristmasMission==="function")window.resumeChristmasMission();else if(window.adminAbuseResume)window.adminAbuseResume();});

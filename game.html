@@ -5857,13 +5857,15 @@ body {
 <script id="admin-abuse-public-code-panel">
 (function(){
  const content=document.getElementById("adminAbuseLimitedCodesContent");if(!content)return;
- function released(code){try{return localStorage.getItem("adminAbuseCodeReleased_20261212_"+code)==="true"}catch(e){return false}}
- function used(code){try{return localStorage.getItem("adminAbuseCodeUsed_20261212_"+code)==="true"}catch(e){return false}}
+ function released(code){try{return localStorage.getItem("adminAbuseCodeReleased_20261212_"+code)==="true"||localStorage.getItem("adminAbuseCodeReleased_20261224_"+code)==="true"}catch(e){return false}}
+ function used(code){try{return localStorage.getItem("adminAbuseCodeUsed_20261212_"+code)==="true"||localStorage.getItem("adminAbuseCodeUsed_20261224_"+code)==="true"}catch(e){return false}}
  function refresh(){
   const parts=[];
   if(released("pawa"))parts.push("⚔️ 攻撃力アップチケット　<strong>pawa</strong>"+(used("pawa")?"（使用済み）":""));
   if(released("rakku"))parts.push("🍀 マシンラックブーストチケット　<strong>rakku</strong>"+(used("rakku")?"（使用済み）":""));
   if(released("1212"))parts.push("🎁 未受取ログイン報酬ランダム解放　<strong>1212</strong>"+(used("1212")?"（使用済み）":""));
+  if(released("xmas-ticket"))parts.push("🎟️ ランダムチケット1枚　<strong>xmas-ticket</strong>"+(used("xmas-ticket")?"（使用済み）":"")+" <small>期限 12/28 9:00</small>");
+  if(released("xmas-diamond"))parts.push("💎 ダイヤ15個　<strong>xmas-diamond</strong>"+(used("xmas-diamond")?"（使用済み）":"")+" <small>期限 12/28 9:00</small>");
   content.innerHTML=parts.length?parts.join("<br>"):"🔒 ADMIN ABUSEで公開予定";
  }
  window.refreshAdminAbusePublicCodes=refresh;
@@ -10626,6 +10628,34 @@ loop();
       if(window.gameSavePaused&&currentScreen==="game"&&window.returnToBattlePauseMenu)window.returnToBattlePauseMenu();
       msg.textContent = codeMsg.textContent;
       return;
+    }
+
+    if (code === "xmas-ticket" || code === "xmas-diamond") {
+      const expiry=Date.parse("2026-12-28T09:00:00+09:00");
+      if(Date.now()>=expiry){codeMsg.textContent="⌛ このクリスマスコードの配布期間は終了しました。";return;}
+      const releasedKey="adminAbuseCodeReleased_20261224_"+code;
+      const usedKey="adminAbuseCodeUsed_20261224_"+code;
+      let released=false,alreadyUsed=false;
+      try{released=localStorage.getItem(releasedKey)==="true";alreadyUsed=localStorage.getItem(usedKey)==="true";}catch(e){}
+      if(!released){codeMsg.textContent="🔒 このコードはADMIN ABUSEで公開されると使用できます。";return;}
+      if(alreadyUsed){codeMsg.textContent="⚠️ このコードはすでに使用済みです。";return;}
+      if(code==="xmas-ticket"){
+        const pool=["attack","speed","fusionLuck","goldRush","randomSkin","fusionSkip"];
+        const chosen=pool[Math.floor(Math.random()*pool.length)];
+        if(typeof window.addQuestTicket!=="function"){codeMsg.textContent="⚠️ チケット機能を読み込めませんでした。";return;}
+        window.addQuestTicket(chosen,1);
+        codeMsg.textContent="🎟️ ランダムチケットを1枚獲得！";
+      }else{
+        if(typeof window.addMADiamonds!=="function"){codeMsg.textContent="⚠️ ダイヤ報酬を追加できませんでした。";return;}
+        window.addMADiamonds(15);
+        codeMsg.textContent="💎 ダイヤを15個獲得！";
+      }
+      try{localStorage.setItem(usedKey,"true");}catch(e){}
+      if(typeof window.renderLoginRewardTickets==="function")window.renderLoginRewardTickets();
+      if(typeof window.refreshAdminAbusePublicCodes==="function")window.refreshAdminAbusePublicCodes();
+      codeInput.value="";codeBox.classList.add("hidden");document.body.classList.remove("special-code-open");
+      if(window.gameSavePaused&&currentScreen==="game"&&window.returnToBattlePauseMenu)window.returnToBattlePauseMenu();
+      msg.textContent=codeMsg.textContent;return;
     }
 
     if (code === "kest") {
@@ -17545,7 +17575,7 @@ function begin(){
  later(960,()=>{invincible(Math.max(0,duration-eventElapsed()));setBoost({luck:1,attack:1,speed:3,soul:1,points:1})});
  later(1093,()=>{if(typeof window.spawnChristmasAdminCodeCrates==="function")window.spawnChristmasAdminCodeCrates();else window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("admin",2)});
  later(1114,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("diamond",5,3));
- later(1121,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("gold",1,5000));
+ later(1121,()=>window.spawnAdminAbuseChristmasDrops&&window.spawnAdminAbuseChristmasDrops("gold",5,1000));
  // ❄️ クリスマスADMIN ABUSE限定スキン：3回抽選。獲得済みなら以降の抽選演出は出さない。
  const snowKey="adminAbuseChristmasSnowSkinV1";
  const snowOwned=()=>{try{return localStorage.getItem(snowKey)==="true"}catch(e){return false}};
@@ -18944,20 +18974,11 @@ function advanceStep2Mode(){
     (mission.adminCodeCrates||[]).forEach(crate=>{crate.x-=150*dt;if(!crate.claimed&&Math.hypot(crate.x-mission.playerX,crate.y-mission.y)<48){
       crate.claimed=true;
       const m=document.getElementById("christmasMissionMessage");
-      if(crate.code==="randomTicket"){
-        const pool=["attack","speed","fusionLuck","goldRush","randomSkin","fusionSkip"];
-        const chosen=pool[Math.floor(Math.random()*pool.length)];
-        const names={attack:"攻撃力アップ",speed:"スピードアップ",fusionLuck:"ヒューズマシンラックブースト",goldRush:"ゴールドラッシュ",randomSkin:"ランダムスキン",fusionSkip:"ヒューズスキップ"};
-        if(typeof window.addQuestTicket==="function")window.addQuestTicket(chosen,1);
-        if(typeof window.renderLoginRewardTickets==="function")window.renderLoginRewardTickets();
-        if(m)m.textContent="🎟️ ランダムチケットGET！ "+(names[chosen]||"チケット")+"を1枚獲得！";
-      }else if(crate.code==="diamond15"){
-        if(typeof window.addMADiamonds==="function")window.addMADiamonds(15);
-        if(m)m.textContent="💎 スペシャルコードGET！ ダイヤ15個を獲得！";
-      }
+      const publicCode=crate.code==="randomTicket"?"xmas-ticket":"xmas-diamond";
       window.adminAbuseCodesReleased=window.adminAbuseCodesReleased||{};
-      window.adminAbuseCodesReleased[crate.code]=true;
-      try{localStorage.setItem("adminAbuseCodeReleased_20261224_"+crate.code,"true")}catch(e){}
+      window.adminAbuseCodesReleased[publicCode]=true;
+      try{localStorage.setItem("adminAbuseCodeReleased_20261224_"+publicCode,"true")}catch(e){}
+      if(m)m.textContent="🔑 スペシャルコード公開！ "+publicCode+"（12/28 9:00まで）";
       if(typeof window.refreshAdminAbusePublicCodes==="function")window.refreshAdminAbusePublicCodes();
     }});
     mission.adminCodeCrates=(mission.adminCodeCrates||[]).filter(crate=>crate.x>-60&&!crate.claimed);

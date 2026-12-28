@@ -16714,6 +16714,79 @@ window.openStoryWorld4FromMove=function(){
 }
 </style>
 
+
+<script id="christmas-map-public-countdown-cutoff">
+(function(){
+  "use strict";
+  const PUBLIC_END = Date.UTC(2027, 0, 9, 13, 0, 0); // 2027/1/9 22:00 JST
+  const option = document.getElementById("christmasMapOption");
+  if (!option) return;
+
+  const timer = document.createElement("div");
+  timer.id = "christmasMapPublicCountdown";
+  timer.setAttribute("role", "status");
+  timer.setAttribute("aria-live", "off");
+  timer.style.cssText = "margin:8px auto 10px;padding:9px 12px;max-width:260px;border:1px solid #93c5fd;border-radius:10px;background:linear-gradient(135deg,#102b4b,#1e4970);color:#fff;font-weight:900;font-variant-numeric:tabular-nums;box-shadow:0 3px 12px #0003;";
+  const heading = option.querySelector("h2");
+  if (heading) heading.insertAdjacentElement("afterend", timer);
+  else option.insertBefore(timer, option.firstChild);
+
+  const button = option.querySelector('button[onclick*="openChristmasMapSetup"]');
+  const status = option.querySelector(".map-lock-label");
+
+  function isAdminEventAccess(){
+    return window.adminAbuseActive === true || window.adminAbuseChristmasPending === true;
+  }
+  function update(){
+    const remaining = PUBLIC_END - Date.now();
+    if (remaining <= 0){
+      timer.textContent = "⛔ 一般公開終了";
+      timer.style.background = "linear-gradient(135deg,#374151,#111827)";
+      timer.style.borderColor = "#9ca3af";
+      if (status){
+        status.textContent = "🔒 一般公開終了（ADMIN ABUSEではプレイ可能）";
+        status.style.color = "#fca5a5";
+      }
+      if (button){
+        button.disabled = true;
+        button.textContent = "一般公開は終了しました";
+        button.title = "ADMIN ABUSE開催中はイベントからプレイできます";
+        button.style.opacity = ".55";
+        button.style.cursor = "not-allowed";
+      }
+      return;
+    }
+    const days = Math.floor(remaining / 86400000);
+    const hours = Math.floor((remaining % 86400000) / 3600000);
+    const minutes = Math.floor((remaining % 3600000) / 60000);
+    timer.textContent = "⏳ 一般公開終了まで " + days + "d " + hours + "h " + minutes + "m";
+    if (status){
+      status.textContent = "🎉 期間限定公開中！";
+      status.style.color = "#16a34a";
+    }
+    if (button){
+      button.disabled = false;
+      button.textContent = "🎅 クリスマスマップで遊ぶ";
+      button.title = "2027/1/9 22:00までプレイできます";
+      button.style.opacity = "";
+      button.style.cursor = "";
+    }
+  }
+
+  const originalOpen = window.openChristmasMapSetup;
+  if (typeof originalOpen === "function"){
+    window.openChristmasMapSetup = function(){
+      if (Date.now() >= PUBLIC_END && !isAdminEventAccess()){
+        update();
+        return;
+      }
+      return originalOpen.apply(this, arguments);
+    };
+  }
+  update();
+  setInterval(update, 1000);
+})();
+</script>
 </body>
 </html>
 

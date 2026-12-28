@@ -5117,6 +5117,22 @@ body {
   }
 }
 </style>
+<style id="pet-farm-access-style">
+#petFarmAccessButton{position:fixed;right:0;top:45%;z-index:999990;border:2px solid #fff;border-right:0;border-radius:12px 0 0 12px;background:linear-gradient(145deg,#166534,#14532d);color:#fff;font-size:22px;font-weight:900;padding:18px 9px;writing-mode:vertical-rl;box-shadow:0 3px 14px #0008;cursor:pointer}
+#petFarmAccessButton:active{transform:translateX(-2px)}
+#petFarmOverlay{position:fixed;inset:0;z-index:2147483646;background:linear-gradient(145deg,#102d22,#071b16 65%,#183d2c);color:#fff;overflow:auto;transform:translateX(100%);visibility:hidden;transition:transform .42s cubic-bezier(.22,.8,.25,1),visibility 0s linear .42s;will-change:transform}
+#petFarmOverlay.is-open{transform:translateX(0);visibility:visible;transition:transform .42s cubic-bezier(.22,.8,.25,1),visibility 0s}
+#petFarmOverlay.is-closing{transform:translateX(100%);visibility:visible}
+#petFarmOverlay .pet-farm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(14px,4vw,34px);border-bottom:1px solid #86a98e;background:#0b2119}
+#petFarmOverlay .pet-farm-head h2{font-size:clamp(22px,4vw,32px);color:#dcfce7}
+#petFarmOverlay .pet-farm-close{font-size:22px;padding:10px 16px;border:1px solid #bbf7d0;border-radius:10px;background:#166534;color:#fff}
+#petFarmOverlay .pet-farm-content{min-height:calc(100vh - 76px);display:grid;place-items:center;padding:24px;text-align:center}
+#petFarmOverlay .pet-farm-placeholder{width:min(620px,100%);padding:28px 18px;border:2px solid #86a98e;border-radius:18px;background:#0b2119;box-shadow:0 12px 35px #0005}
+#petFarmOverlay .pet-farm-placeholder .pet-farm-scene{font-size:clamp(42px,9vw,76px);margin:18px 0}
+#petFarmOverlay .pet-farm-placeholder p{color:#d1fae5;line-height:1.8}
+@media(max-width:600px){#petFarmAccessButton{top:42%;font-size:19px;padding:15px 7px}#petFarmOverlay .pet-farm-head{padding:13px}#petFarmOverlay .pet-farm-content{padding:14px}}
+@media(prefers-reduced-motion:reduce){#petFarmOverlay{transition:none!important}}
+</style>
 </head>
 <body>
 
@@ -10592,6 +10608,7 @@ function updateRikuUI() {
   holdKeyButton(shieldBtn, window.controlKeys.shield);
 })();
 function loop() {
+  if (window.petFarmOverlayOpen) { requestAnimationFrame(loop); return; }
   // ゲーム画面では、閉じた管理者パネル由来の入力ロックを残さない。
   if (currentScreen === "game" && window.adminPanelInteracting) {
     const adminPanel = document.getElementById("adminPanel");
@@ -10690,6 +10707,15 @@ loop();
   document.getElementById("specialCodeBack").onclick = () => {codeBox.classList.add("hidden");if(window.gameSavePaused&&currentScreen==="game"&&window.returnToBattlePauseMenu)window.returnToBattlePauseMenu();};
   document.getElementById("specialCodeCheck").onclick = () => {
     const code = String(codeInput.value || "").normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g, "").toLowerCase();
+    if (code === "petnen") {
+      codeInput.value = "";
+      codeMsg.textContent = "🐾 ペット農園を開きます！";
+      if (typeof window.closeSpecialCodeBox === "function") window.closeSpecialCodeBox();
+      else { codeBox.classList.add("hidden"); document.body.classList.remove("special-code-open"); }
+      if (typeof window.openPetFarmOverlay === "function") window.openPetFarmOverlay();
+      msg.textContent = "🐾 ペット農園を開きました！";
+      return;
+    }
 
     if (code === "pawa" || code === "rakku") {
       const publicPromoActive = Date.now() < Date.parse("2026-12-21T09:00:00+09:00");
@@ -16893,6 +16919,25 @@ window.openStoryWorld4FromMove=function(){
   }
   update();
   setInterval(update, 1000);
+})();
+</script>
+<button id="petFarmAccessButton" type="button" aria-label="ペット農園を開く">← ペット農園</button>
+<section id="petFarmOverlay" aria-label="ペット農園" aria-hidden="true">
+<header class="pet-farm-head"><h2>🐾 ペット農園</h2><button id="petFarmCloseButton" class="pet-farm-close" type="button">→ 閉じる</button></header>
+<main class="pet-farm-content"><div class="pet-farm-placeholder"><h3>🌳 ペット農園</h3><div class="pet-farm-scene">🐿️　🦔　🦩　🦥</div><p>ペット農園の準備エリア</p><p>ショップ・孵化・飼育機能は、これから順番に実装するよ。</p></div></main>
+</section>
+<script id="pet-farm-access-script">
+(function(){
+ "use strict";
+ const overlay=document.getElementById("petFarmOverlay"),access=document.getElementById("petFarmAccessButton"),close=document.getElementById("petFarmCloseButton");
+ if(!overlay||!access||!close)return;
+ let closingTimer=0;
+ function open(){clearTimeout(closingTimer);overlay.classList.remove("is-closing");overlay.classList.add("is-open");overlay.setAttribute("aria-hidden","false");window.petFarmOverlayOpen=true;access.style.display="none";}
+ function closeFarm(){if(!overlay.classList.contains("is-open"))return;overlay.classList.remove("is-open");overlay.classList.add("is-closing");overlay.setAttribute("aria-hidden","true");access.style.display="";clearTimeout(closingTimer);closingTimer=setTimeout(()=>{overlay.classList.remove("is-closing");window.petFarmOverlayOpen=false;},450);}
+ access.addEventListener("click",()=>{if(typeof window.openSpecialCodeBox==="function")window.openSpecialCodeBox();else{const box=document.getElementById("specialCodeBox");if(box){box.classList.remove("hidden");document.body.classList.add("special-code-open");const input=document.getElementById("specialCodeInput");if(input)input.focus();}}});
+ close.addEventListener("click",closeFarm);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&overlay.classList.contains("is-open"))closeFarm();});
+ window.openPetFarmOverlay=open;window.closePetFarmOverlay=closeFarm;
 })();
 </script>
 </body>

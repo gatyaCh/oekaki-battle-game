@@ -5111,6 +5111,7 @@ body {
 #miniGameWorldPlaza .mgw-gate-locked{filter:saturate(.35) brightness(.68)}
 #miniGameWorldPlaza .mgw-gate-locked:after{content:"🔒";position:absolute;right:8px;top:8px;font-size:clamp(16px,2vw,24px);filter:drop-shadow(0 2px 4px #000)}
 #miniGameWorldPlaza .mgw-gate-locked em{color:#cbd5e1;font-weight:900}
+#miniGameWorldPlaza .mgw-gate-locked{pointer-events:none!important;cursor:not-allowed!important;}
 </style>
 <style id="mini-game-world-plaza-style">
 #miniGameWorldPlaza{position:fixed;inset:0;z-index:2000008;overflow:hidden;background:linear-gradient(#78c8f5 0%,#c9edff 43%,#9bdc75 44%,#4caa50 100%);color:#fff;font-family:inherit}
@@ -5175,9 +5176,9 @@ body {
     <div class="mgw-particle mgw-particle-a"></div><div class="mgw-particle mgw-particle-b"></div><div class="mgw-particle mgw-particle-c"></div><div class="mgw-particle mgw-particle-d"></div><div class="mgw-particle mgw-particle-e"></div>
     <div class="mgw-gates" aria-label="ミニゲームの門">
       <div class="mgw-gate mgw-gate-open" data-mgw-gate="1" id="mgwStage1Gate" role="button" tabindex="0" aria-label="障害物レースを開始"><b>障害物レース</b><small>MINI GAME 01</small><em>✨ 解放中・クリックして挑戦</em></div>
-      <div class="mgw-gate mgw-gate-open" data-mgw-gate="2" id="mgwStage2Gate" role="button" tabindex="0" aria-label="スキン名前あてクイズを開始"><b>スキン名前あて</b><small>MINI GAME 02</small><em>✨ 解放中・クリックして挑戦</em></div>
-      <div class="mgw-gate mgw-gate-open" data-mgw-gate="3" id="mgwStage3Gate" role="button" tabindex="0" aria-label="乱闘バトルを開始"><b>乱闘バトル</b><small>MINI GAME 03</small><em>✨ 解放中・クリックして挑戦</em></div>
-       <div class="mgw-gate mgw-gate-open" data-mgw-gate="4" id="mgwStage4Gate" role="button" tabindex="0" aria-label="トランプワールドを開く"><b>トランプワールド 🃏</b><small>MINI GAME 04</small><em>✨ 解放中・クリックして選択</em></div>
+      <div class="mgw-gate mgw-gate-locked" data-mgw-gate="2" id="mgwStage2Gate" role="button" tabindex="-1" aria-disabled="true" aria-label="スキン名前あて・未解放"><b>スキン名前あて</b><small>MINI GAME 02</small><em>🔒 未解放</em></div>
+      <div class="mgw-gate mgw-gate-locked" data-mgw-gate="3" id="mgwStage3Gate" role="button" tabindex="-1" aria-disabled="true" aria-label="乱闘バトル・未解放"><b>乱闘バトル</b><small>MINI GAME 03</small><em>🔒 未解放</em></div>
+       <div class="mgw-gate mgw-gate-locked" data-mgw-gate="4" id="mgwStage4Gate" role="button" tabindex="-1" aria-disabled="true" aria-label="トランプワールド・未解放"><b>トランプワールド 🃏</b><small>MINI GAME 04</small><em>🔒 未解放</em></div>
     </div>
     <div class="mgw-walk-surface"><div id="mgwPlayer" class="mgw-player" aria-label="プレイヤー"></div><div id="mgwNpcTest" class="mgw-npc" aria-label="広場の案内人"><span class="mgw-npc-bubble" id="mgwNpcBubble" aria-live="polite"></span><span class="mgw-npc-person">🧍</span></div><div id="mgwNpcManager" class="mgw-npc" style="left:64%;top:73%" aria-label="管理職人"><span class="mgw-npc-bubble" aria-live="polite"></span><span class="mgw-npc-person">👴</span></div><div id="mgwNpcFamily" class="mgw-npc" style="left:22%;top:62%;width:76px" aria-label="親子"><span class="mgw-npc-bubble" aria-live="polite"></span><span class="mgw-npc-person">👨‍👧</span></div><div id="mgwNpcMysterious" class="mgw-npc" style="left:78%;top:57%" aria-label="怪しい人"><span class="mgw-npc-bubble" aria-live="polite"></span><span class="mgw-npc-person">🕵️</span></div><div id="mgwNpcFlyer" class="mgw-npc" style="left:15%;top:82%" aria-label="チラシ配り"><span class="mgw-npc-bubble" aria-live="polite"></span><span class="mgw-npc-person">🧑‍💼</span></div></div>
     <div class="mgw-move-hint">WASD / ↑ ↓ ← → で移動　・　広場の外には出られません</div>
@@ -16345,7 +16346,7 @@ window.openStoryWorld4FromMove=function(){
  const laneBounds=i=>({top:i*25+1,bottom:(i+1)*25-8.2});
  function profileSkin(){try{return typeof window.getSelectedSkinEmoji==="function"?window.getSelectedSkinEmoji():"😂";}catch(e){return "😂";}}
  function nearGate(){const x=parseFloat(avatar.style.left)||50,y=parseFloat(avatar.style.top)||84;return x<24&&y<34;}
- function showPrompt(){prompt.classList.toggle("is-visible",nearGate());}
+ function showPrompt(){prompt.classList.remove("is-visible");}
  function showLayer(el){[difficulty,tutorial,result].forEach(x=>{x.classList.remove("is-visible");x.style.setProperty("display","none","important");});el.classList.add("is-visible");el.style.setProperty("display","flex","important");}
  function openStage(){prompt.classList.remove("is-visible");if(stage.parentElement!==document.body)document.body.appendChild(stage);plaza.classList.add("hidden");stage.classList.remove("hidden");stage.classList.add("is-visible");stage.style.setProperty("display","flex","important");stage.style.setProperty("visibility","visible","important");showLayer(difficulty);}
  function exitStage(){stop();stage.classList.remove("is-visible");[difficulty,tutorial,result].forEach(x=>x.classList.remove("is-visible"));stage.style.removeProperty("display");stage.style.removeProperty("visibility");stage.style.removeProperty("opacity");stage.style.removeProperty("z-index");plaza.classList.remove("hidden");showPrompt();}

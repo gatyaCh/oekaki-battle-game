@@ -12871,16 +12871,6 @@ return origUpdate.apply(this,arguments)};
 #freshProfilePage .fresh-note{margin:12px 0 0;color:#94a3b8;font-size:11px;line-height:1.5}
 @media(max-width:760px){#freshProfilePage .fresh-grid{grid-template-columns:1fr}#freshProfilePage .fresh-card{padding:13px}#freshProfilePage .fresh-head{align-items:flex-start}}
 </style>
-<div id="freshProfileGate" aria-hidden="true">
- <div class="fresh-gate-card" role="dialog" aria-modal="true" aria-labelledby="freshProfileGateTitle">
-  <h2 id="freshProfileGateTitle">🔐 詳細プロフィール</h2>
-  <p>確認コードを入力してください。</p>
-  <input id="freshProfileCode" type="password" autocomplete="off" maxlength="20" placeholder="確認コード">
-  <p id="freshProfileGateMessage" aria-live="polite" style="min-height:1.4em;color:#fca5a5"></p>
-  <button type="button" id="freshProfileGateCancel">戻る</button>
-  <button type="button" class="fresh-primary" id="freshProfileGateSubmit">確認</button>
- </div>
-</div>
 <section id="freshProfilePage" aria-hidden="true">
  <div class="fresh-inner">
   <div class="fresh-head"><h1>👤 詳細プロフィール</h1><button type="button" id="freshProfileBack">← 戻る</button></div>
@@ -12894,7 +12884,7 @@ return origUpdate.apply(this,arguments)};
 <script id="fresh-profile-details-v2-script">
 (function(){
  const $=id=>document.getElementById(id);
- const gate=$('freshProfileGate'),page=$('freshProfilePage'),code=$('freshProfileCode');
+ const page=$('freshProfilePage');
  const START='oekakiBattleProfileStartDateV2',TIME='oekakiBattleProfilePlayMsV2';
  function read(key,fallback){try{const v=localStorage.getItem(key);return v===null?fallback:v;}catch(e){return fallback;}}
  function num(keys){for(const k of keys){const v=Number(read(k,'NaN'));if(Number.isFinite(v)&&v>=0)return Math.floor(v);}return null;}
@@ -12921,8 +12911,6 @@ return origUpdate.apply(this,arguments)};
  try{active=Number(read(TIME,'0'))||0;}catch(e){}
  function tick(){const now=Date.now(),delta=Math.max(0,Math.min(5000,now-last));last=now;if(!document.hidden&&document.hasFocus()){active+=delta;ancientActive+=delta;try{localStorage.setItem(TIME,String(Math.floor(active)));localStorage.setItem(ANCIENT_TIME_KEY,String(Math.floor(ancientActive)));}catch(e){}if(ancientActive>7200000&&typeof window.unlockAncientTempleSkin==='function')window.unlockAncientTempleSkin();}}
  setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{last=Date.now();});
- function openGate(){gate.classList.add('is-open');gate.setAttribute('aria-hidden','false');$('freshProfileGateMessage').textContent='';code.value='';setTimeout(()=>code.focus(),30);}
- function closeGate(){gate.classList.remove('is-open');gate.setAttribute('aria-hidden','true');}
  function refresh(){
   let icon=typeof window.getSelectedSkinEmoji==='function'?window.getSelectedSkinEmoji():'🙂';
   const skinCanvas=$('freshSkinCanvas'),skinCtx=skinCanvas&&skinCanvas.getContext('2d');
@@ -12951,22 +12939,18 @@ return origUpdate.apply(this,arguments)};
   $('freshWins').textContent=wins===null?'記録準備中':wins+'回';
  }
  let skinRefreshTimer=null;
- function openPage(){refresh();page.classList.add('is-open');page.setAttribute('aria-hidden','false');closeGate();if(skinRefreshTimer)clearInterval(skinRefreshTimer);skinRefreshTimer=setInterval(()=>{if(page.classList.contains('is-open'))refresh();else{clearInterval(skinRefreshTimer);skinRefreshTimer=null;}},350);}
+ function openPage(){refresh();page.classList.add('is-open');page.setAttribute('aria-hidden','false');if(skinRefreshTimer)clearInterval(skinRefreshTimer);skinRefreshTimer=setInterval(()=>{if(page.classList.contains('is-open'))refresh();else{clearInterval(skinRefreshTimer);skinRefreshTimer=null;}},350);}
  function closePage(){page.classList.remove('is-open');page.setAttribute('aria-hidden','true');if(skinRefreshTimer){clearInterval(skinRefreshTimer);skinRefreshTimer=null;}}
  function init(){
   // ページ表示と戻る操作は、プロフィールパネルの有無に関係なく必ず初期化する。
   if(!document.documentElement.dataset.freshProfileHandlers){
    document.documentElement.dataset.freshProfileHandlers='1';
-   $('freshProfileGateCancel')?.addEventListener('click',closeGate);
-   $('freshProfileGateSubmit')?.addEventListener('click',()=>{if(code.value==='prfl'){openPage();}else{$('freshProfileGateMessage').textContent='コードが違います。';code.select();}});
-   code?.addEventListener('keydown',e=>{if(e.key==='Enter')$('freshProfileGateSubmit')?.click();});
    $('freshProfileBack')?.addEventListener('click',closePage);
-   gate?.addEventListener('click',e=>{if(e.target===gate)closeGate();});
-   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGate();closePage();}});
+   document.addEventListener('keydown',e=>{if(e.key==='Escape')closePage();});
   }
   const panel=$('playerTitleProfile');
   if(panel&&!$('freshProfileOpen')){
-   const b=document.createElement('button');b.type='button';b.id='freshProfileOpen';b.textContent='📋 詳細プロフィール';b.addEventListener('click',openGate);panel.appendChild(b);
+   const b=document.createElement('button');b.type='button';b.id='freshProfileOpen';b.textContent='📋 詳細プロフィール';b.addEventListener('click',openPage);panel.appendChild(b);
   }
  }
 

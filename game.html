@@ -16940,52 +16940,8 @@ window.openStoryWorld4FromMove=function(){
  window.openPetFarmOverlay=open;window.closePetFarmOverlay=closeFarm;
 })();
 </script>
-<style id="skin-panel-compact-restore">
-/* スキン選択画面を中央のコンパクトなモーダル表示に戻す */
-#skinPanel{
- position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
- inset:auto!important;transform:translate(-50%,-50%)!important;
- width:min(740px,94vw)!important;height:auto!important;max-height:82dvh!important;
- box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;
- z-index:950000!important;border:1px solid #86efac!important;border-radius:16px!important;
- background:#111827!important;padding:14px!important;display:flex!important;
- flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
- box-shadow:0 0 0 100vmax rgba(15,23,42,.72),0 12px 40px rgba(0,0,0,.45)!important;
-}
-#skinPanel.hidden{display:none!important}
-#skinPanel h3{font-size:clamp(23px,3vw,30px)!important;text-align:center!important;margin:0 0 8px!important}
-#skinPanel:before{margin:0 0 10px!important;text-align:center!important;font-size:13px!important}
-#skinPanel #skinGrid{width:100%!important;max-width:100%!important;margin:0 auto!important}
-#skinPanel .skin-category{width:100%!important;max-width:100%!important}
-#skinPanel .skin-category>div:first-child{gap:10px!important;margin-bottom:8px!important}
-#skinPanel .skin-category-nav{flex:1 1 260px!important;min-width:220px!important}
-#skinPanel .skin-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
-#skinPanel .skin-category-grid .skin-card{min-height:150px!important;padding:10px 8px!important;background:#f8fafc!important;color:#172033!important;border:1px solid #94a3b8!important;border-radius:12px!important}
-#skinPanel .skin-category-grid .skin-card>div:nth-child(2){color:#172033!important}
-#skinPanel .skin-category-grid .skin-avatar{font-size:clamp(38px,5vw,54px)!important}
-#skinPanel .skin-category-grid .skin-card button{background:#1d4ed8!important;color:#fff!important;border:1px solid #1e40af!important;border-radius:8px!important}
-#skinPanel #skinMessage{margin:8px 0!important;font-size:13px!important}
-#skinPanel #skinCloseBtn{position:fixed!important;left:3vw!important;bottom:18px!important;width:94vw!important;max-width:none!important;padding:11px!important}
-@media(max-width:700px){
- #skinPanel{width:94vw!important;max-height:78dvh!important;padding:10px!important}
- #skinPanel .skin-category-nav{min-width:0!important;flex-basis:100%!important}
- #skinPanel .skin-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- #skinPanel .skin-category-grid .skin-card{min-height:125px!important;padding:8px 5px!important}
- #skinPanel #skinCloseBtn{bottom:10px!important}
-}
-@media(max-width:420px){#skinPanel .skin-category-grid{grid-template-columns:1fr!important}}
-</style>
-<style id="skin-panel-close-overlap-fix">
-#skinPanel{max-height:88dvh!important;overflow-y:auto!important;padding-bottom:14px!important}
-#skinPanel #skinCloseBtn{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;flex:0 0 auto!important;margin:14px 0 0!important;display:block!important}
-#skinPanel #skinGrid{flex:0 1 auto!important;min-height:0!important}
-#skinPanel .skin-category-grid{align-items:stretch!important}
-#skinPanel .skin-category-grid .skin-card{height:auto!important;min-height:150px!important;box-sizing:border-box!important}
-@media(max-width:700px){
- #skinPanel{max-height:84dvh!important}
- #skinPanel #skinCloseBtn{margin-top:10px!important}
-}
-</style>
+
+
 </body>
 </html>
 

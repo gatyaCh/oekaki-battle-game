@@ -17062,7 +17062,7 @@ window.openStoryWorld4FromMove=function(){
   if(Math.random()>=chance)return;
   if(type==="gold"){if(typeof window.addCampusGold==="function")window.addCampusGold(value);else return;}
   else if(type==="diamond"){if(typeof window.addMADiamonds==="function")window.addMADiamonds(value);else return;}
-  else if(type==="ticket"){if(typeof window.addQuestTicket==="function")window.addQuestTicket(value,type==="ticket"&&value==="speed"?2:(value==="fusionSkip"||value==="fusionLuck"?2:1));else return;}
+  else if(type==="ticket"){if(typeof window.addQuestTicket==="function")window.addQuestTicket(value,type==="ticket"&&value==="speed"?2:(value==="fusionSkip"?3:value==="fusionLuck"?2:1));else return;}
   else if(type==="gift"){if(typeof window.adminProbabilitySpawnGift==="function")window.adminProbabilitySpawnGift(value);else return;}
   showSpawn(type==="gold"?"💰":type==="diamond"?"💎":type==="gift"?"🎁":value==="attack"?"⚔️":value==="speed"?"💨":value==="fusionSkip"?"⚗️":value==="fusionLuck"?"🍀":value==="randomSkin"?"🎁":"🎟️");
   status("🎉 当選！ "+label+" を獲得しました！");

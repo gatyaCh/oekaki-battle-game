@@ -7943,6 +7943,11 @@ let bossSpecialObjects = [];
 let bossSpecialMinion = null;
 let dmgText = [];
 let boxes = [];
+window.adminProbabilitySpawnGift = function(count){
+  const n=Math.max(0,Math.min(20,Math.floor(Number(count)||0)));
+  for(let i=0;i<n;i++) boxes.push({x:100+Math.random()*700,y:80+Math.random()*340,item:(typeof weightedItem==="function"?weightedItem():"❤"),adminGift:true,adminProbabilityGift:true});
+  return n;
+};
 let enemyBullets = [];
 let magmaZones = [];
 let slashTimer = 0, dashTimer = 0, dashVX = 0, dashVY = 0;
@@ -16959,6 +16964,134 @@ window.openStoryWorld4FromMove=function(){
 </script>
 
 
+
+<style id="probability-beta-admin-event-style">
+#probabilityBetaJoin{display:block;width:min(560px,95%);margin:9px auto 0;padding:12px 16px;border:3px solid #a855f7;border-radius:12px;background:linear-gradient(135deg,#581c87,#7e22ce);color:#fff;font-weight:900;font-size:clamp(15px,2.3vw,20px);box-shadow:0 3px 12px #0003}
+#probabilityBetaJoin:disabled{opacity:.55;filter:grayscale(.7)}
+#probabilityBetaDialogue{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483605;width:min(92vw,650px);padding:12px 16px;border:2px solid #f0abfc;border-radius:14px;background:#30104eeF;color:#fff;text-align:center;font-weight:900;font-size:clamp(15px,2.3vw,21px);box-shadow:0 6px 24px #0008;pointer-events:none;display:none}
+#probabilityBetaSpawn{position:fixed;right:-130px;top:32%;z-index:2147483606;font-size:clamp(38px,7vw,68px);filter:drop-shadow(0 5px 5px #0008);pointer-events:none;display:none}
+#probabilityBetaSpawn.go{display:block;animation:probabilityBetaFly 1.15s cubic-bezier(.2,.75,.25,1) forwards}
+@keyframes probabilityBetaFly{0%{right:-130px;opacity:0;transform:scale(.65) rotate(-18deg)}18%{opacity:1}70%{right:calc(50% - 35px);transform:scale(1.12) rotate(8deg)}100%{right:calc(50% - 35px);opacity:0;transform:scale(.9)}}
+</style>
+<script id="probability-beta-admin-event">
+(function(){
+ "use strict";
+ if(window.__probabilityBetaAdminEventV1)return;
+ window.__probabilityBetaAdminEventV1=true;
+ const START=new Date(2026,11,30,13,0,0).getTime(),END=START+300000;
+ const JOIN="probabilityBetaJoined_20261230",DONE="probabilityBetaDone_20261230";
+ const $=id=>document.getElementById(id);
+ const dialogues=[
+ [0,"がちゃ：参加した人はこのゲームのガチ勢！"],
+ [7,"がちゃ：さっそくやってみるよ！"],
+ [14,"がちゃ：90%でゴールド200！"],
+ [21,"がちゃ：スポーン！"],
+ [28,"がちゃ：出てきてない人と出てきた人がいれば成功！"],
+ [35,"がちゃ：次！💎を70%で配布！"],
+ [42,"がちゃ：スポーン！"],
+ [49,"がちゃ：最後とかは全然レアになるぞ！"],
+ [56,"がちゃ：次はこれ！攻撃力チケット✕１を10%で配布！"],
+ [63,"がちゃ：スポーン！"],
+ [70,"がちゃ：うまく機能してるかな？"],
+ [77,"がちゃ：スピードアップチケット✕２を20%で配布！"],
+ [84,"がちゃ：スポーン！"],
+ [91,"がちゃ：これうまくいったらこれからもできるよね"],
+ [98,"がちゃ：マシンスキップチケット✕３を15%で配布！"],
+ [105,"がちゃ：スポーン！"],
+ [112,"がちゃ：あたったら結構いいんじゃない？"],
+ [119,"がちゃ：マシンラックブーストチケット✕２を14％で配布！"],
+ [126,"がちゃ：スポーン！"],
+ [133,"がちゃ：確率配布ってインフレ機能って思うの俺だけ？"],
+ [140,"がちゃ：スキンランダム解放チケット✕１を1%で配布！"],
+ [147,"がちゃ：スポーン！"],
+ [154,"がちゃ：これはすごい"],
+ [161,"がちゃ：ゴールドラッシュチケット✕１を7%で配布！"],
+ [168,"がちゃ：スポーン！"],
+ [175,"がちゃ：チケット多いな"],
+ [182,"がちゃ：🎁✕５を20%で召喚！"],
+ [189,"がちゃ：スポーン！"],
+ [196,"がちゃ：これもうまくいったかな？"],
+ [203,"がちゃ：ここからは低確率配布になるぞ！"],
+ [210,"がちゃ：💎✕5を2%で配布！"],
+ [217,"がちゃ：スポーン！"],
+ [224,"がちゃ：俺的には確率配布楽しい"],
+ [231,"がちゃ：ゴールド2000を3%で配布！"],
+ [238,"がちゃ：スポーン！"],
+ [245,"がちゃ：今日は来てくれてありがとう！"],
+ [262,"がちゃ：ゴールドラッシュチケット✕１を0.8%で配布！"],
+ [269,"がちゃ：スポーン！"],
+ [276,"がちゃ：次が最後！"],
+ [283,"がちゃ：💎✕50を0.1%で配布！"],
+ [290,"がちゃ：またねー"]
+ ];
+ const rewards=[
+ [21,.90,"gold",200,"💰×200G"],
+ [42,.70,"diamond",1,"💎×1"],
+ [63,.10,"ticket","attack","⚔️攻撃力チケット×1"],
+ [84,.20,"ticket","speed","💨スピードアップチケット×2"],
+ [105,.15,"ticket","fusionSkip","⚗️マシンスキップチケット×3"],
+ [126,.14,"ticket","fusionLuck","🍀マシンラックブーストチケット×2"],
+ [147,.01,"ticket","randomSkin","🎁スキンランダム解放チケット×1"],
+ [168,.07,"ticket","goldRush","💰ゴールドラッシュチケット×1"],
+ [189,.20,"gift",5,"🎁×5"],
+ [217,.02,"diamond",5,"💎×5"],
+ [238,.03,"gold",2000,"💰×2000G"],
+ [269,.008,"ticket","goldRush","💰ゴールドラッシュチケット×1"],
+ [283,.001,"diamond",50,"💎×50"]
+ ];
+ const node=document.createElement("div");node.id="probabilityBetaDialogue";node.setAttribute("aria-live","polite");document.body.appendChild(node);
+ const spawn=document.createElement("div");spawn.id="probabilityBetaSpawn";spawn.setAttribute("aria-hidden","true");document.body.appendChild(spawn);
+ let lastDialogue=-1,lastReward=-1,joined=false,ended=false;
+ function addButton(){
+  const wrap=$("adminAbuseOpenWrap");if(!wrap||$("probabilityBetaJoin"))return;
+  const b=document.createElement("button");b.id="probabilityBetaJoin";b.type="button";b.textContent="🎁 確率配布β版管理者イベントに参加（12/30 13:00〜13:05）";
+  b.addEventListener("click",()=>{
+   const now=Date.now();if(now<START-900000||now>=END){status("参加受付は12月30日12:45〜13:05です。");return;}
+   try{localStorage.setItem(JOIN,"true")}catch(e){}
+   joined=true;b.textContent="✅ イベント参加登録済み";b.disabled=true;
+   status(now<START?"参加登録完了！13:00から始まります。":"参加しました！これからの抽選に参加できます。");
+   tick();
+  });
+  wrap.insertAdjacentElement("afterend",b);
+ }
+ function status(t){const m=$("msg");if(m)m.textContent=t;}
+ function showDialogue(t){node.textContent=t;node.style.display="block";clearTimeout(showDialogue.timer);showDialogue.timer=setTimeout(()=>node.style.display="none",5900);}
+ function showSpawn(icon){spawn.textContent=icon;spawn.classList.remove("go");void spawn.offsetWidth;spawn.classList.add("go");setTimeout(()=>spawn.classList.remove("go"),1200);}
+ function grant(r){
+  const [,chance,type,value,label]=r;
+  if(Math.random()>=chance)return;
+  if(type==="gold"){if(typeof window.addCampusGold==="function")window.addCampusGold(value);else return;}
+  else if(type==="diamond"){if(typeof window.addMADiamonds==="function")window.addMADiamonds(value);else return;}
+  else if(type==="ticket"){if(typeof window.addQuestTicket==="function")window.addQuestTicket(value,type==="ticket"&&value==="speed"?2:(value==="fusionSkip"||value==="fusionLuck"?2:1));else return;}
+  else if(type==="gift"){if(typeof window.adminProbabilitySpawnGift==="function")window.adminProbabilitySpawnGift(value);else return;}
+  showSpawn(type==="gold"?"💰":type==="diamond"?"💎":type==="gift"?"🎁":value==="attack"?"⚔️":value==="speed"?"💨":value==="fusionSkip"?"⚗️":value==="fusionLuck"?"🍀":value==="randomSkin"?"🎁":"🎟️");
+  status("🎉 当選！ "+label+" を獲得しました！");
+ }
+ function tick(){
+  const now=Date.now(),b=$("probabilityBetaJoin");
+  if(b){
+   const open=now>=START-900000&&now<END;
+   b.style.display=now>=START-900000&&now<END+3600000?"block":"none";
+   if(!joined){b.disabled=!open;b.textContent=now<START?"🎁 確率配布β版管理者イベントに参加（12/30 13:00〜13:05）":now<END?"🎁 イベントに参加する":"🎁 イベント終了";}
+  }
+  if(now<START||now>=END||ended)return;
+  if(!joined){try{joined=localStorage.getItem(JOIN)==="true"}catch(e){}}
+  if(!joined)return;
+  const elapsed=(now-START)/1000;
+  for(let i=lastDialogue+1;i<dialogues.length;i++){
+   if(dialogues[i][0]>elapsed)break;
+   lastDialogue=i;showDialogue(dialogues[i][1]);
+  }
+  for(let i=lastReward+1;i<rewards.length;i++){
+   const r=rewards[i];if(r[0]>elapsed)break;
+   lastReward=i;
+   let done={};try{done=JSON.parse(localStorage.getItem(DONE)||"{}")||{}}catch(e){}
+   if(!done[i]){grant(r);done[i]=true;try{localStorage.setItem(DONE,JSON.stringify(done))}catch(e){}}
+  }
+ }
+ addButton();tick();setInterval(tick,250);
+})();
+</script>
 </body>
 </html>
 

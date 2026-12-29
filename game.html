@@ -16846,6 +16846,34 @@ window.openStoryWorld4FromMove=function(){
   #skinPanel .skin-category-nav .skin-category-arrow{min-width:48px!important}
   #skinPanel .skin-category-nav h4{font-size:16px!important}
 }
+
+/* カテゴリー名をテーマカラーの枠で強調 */
+#skinPanel .skin-category-nav h4{
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:150px!important;
+  min-height:42px!important;
+  padding:8px 18px!important;
+  border:2px solid var(--skin-category-border,#94a3b8)!important;
+  border-radius:12px!important;
+  background:var(--skin-category-bg,rgba(51,65,85,.92))!important;
+  color:#fff!important;
+  font-weight:900!important;
+  text-shadow:0 1px 2px #0008!important;
+  box-shadow:0 3px 10px #0005,inset 0 1px 0 #ffffff30!important;
+}
+#skinPanel .skin-category-theme-common{--skin-category-border:#4ade80;--skin-category-bg:linear-gradient(135deg,#14532d,#166534)}
+#skinPanel .skin-category-theme-epic{--skin-category-border:#c084fc;--skin-category-bg:linear-gradient(135deg,#581c87,#7e22ce)}
+#skinPanel .skin-category-theme-secret{--skin-category-border:#fb7185;--skin-category-bg:linear-gradient(135deg,#881337,#be123c)}
+#skinPanel .skin-category-theme-pandora{--skin-category-border:#facc15;--skin-category-bg:linear-gradient(135deg,#713f12,#a16207)}
+#skinPanel .skin-category-theme-achievement{--skin-category-border:#60a5fa;--skin-category-bg:linear-gradient(135deg,#1e3a8a,#1d4ed8)}
+#skinPanel .skin-category-theme-limited-one{--skin-category-border:#fbbf24;--skin-category-bg:linear-gradient(135deg,#78350f,#b45309)}
+#skinPanel .skin-category-theme-limited-two-three{--skin-category-border:#f472b6;--skin-category-bg:linear-gradient(135deg,#831843,#be185d)}
+#skinPanel .skin-category-theme-fuse{--skin-category-border:#fb923c;--skin-category-bg:linear-gradient(135deg,#7c2d12,#c2410c)}
+#skinPanel .skin-category-theme-streamer{--skin-category-border:#2dd4bf;--skin-category-bg:linear-gradient(135deg,#134e4a,#0f766e)}
+
 </style>
 
 

@@ -17048,7 +17048,9 @@ window.openStoryWorld4FromMove=function(){
   b.addEventListener("click",()=>{
    const now=Date.now();if(now<START-900000||now>=END){status("参加受付は12月30日12:45〜13:05です。");return;}
    try{localStorage.setItem(JOIN,"true")}catch(e){}
-   joined=true;b.textContent="✅ イベント参加登録済み";b.disabled=true;
+   joined=true;
+   if(now>=START){const elapsed=(now-START)/1000;lastDialogue=dialogues.findIndex(d=>d[0]>elapsed)-1;if(lastDialogue<0)lastDialogue=dialogues.length-1;lastReward=rewards.findIndex(r=>r[0]>elapsed)-1;if(lastReward<0)lastReward=rewards.length-1;}
+   b.textContent="✅ イベント参加登録済み";b.disabled=true;
    status(now<START?"参加登録完了！13:00から始まります。":"参加しました！これからの抽選に参加できます。");
    tick();
   });
@@ -17075,7 +17077,10 @@ window.openStoryWorld4FromMove=function(){
    if(!joined){b.disabled=!open;b.textContent=now<START?"🎁 確率配布β版管理者イベントに参加（12/30 13:00〜13:05）":now<END?"🎁 イベントに参加する":"🎁 イベント終了";}
   }
   if(now<START||now>=END||ended)return;
-  if(!joined){try{joined=localStorage.getItem(JOIN)==="true"}catch(e){}}
+  if(!joined){
+   try{joined=localStorage.getItem(JOIN)==="true"}catch(e){}
+   if(joined){const elapsed=(now-START)/1000;lastDialogue=dialogues.findIndex(d=>d[0]>elapsed)-1;if(lastDialogue<0)lastDialogue=dialogues.length-1;lastReward=rewards.findIndex(r=>r[0]>elapsed)-1;if(lastReward<0)lastReward=rewards.length-1;}
+  }
   if(!joined)return;
   const elapsed=(now-START)/1000;
   for(let i=lastDialogue+1;i<dialogues.length;i++){

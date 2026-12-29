@@ -17940,6 +17940,24 @@ function begin(){
  if($("adminAbuseTimer")){$("adminAbuseTimer").textContent=(betaMode?"🧪 β版ADMIN ABUSE　05:00":"👑 ADMIN ABUSE　20:00");$("adminAbuseTimer").classList.add("active");}
  interval=setInterval(tick,250);tick();
  if(!betaMode)lines.forEach(([t,line],i)=>later(t,()=>{say(line,t);const my=token,next=lines[i+1],d=next?Math.max(2,next[0]-t):8;scheduled.push(setTimeout(()=>{if(active&&token===my&&$("adminAbuseDialogue"))$("adminAbuseDialogue").classList.remove("active")},d*1000))}));
+ else{
+  const betaLines=[[0,"がちゃ：参加した人はこのゲームのガチ勢！"],[7,"がちゃ：さっそくやってみるよ！"],[14,"がちゃ：90%でゴールド200！"],[21,"がちゃ：スポーン！"],[28,"がちゃ：出てきてない人と出てきた人がいれば成功！"],[35,"がちゃ：次！💎を70%で配布！"],[42,"がちゃ：スポーン！"],[49,"がちゃ：最後とかは全然レアになるぞ！"],[56,"がちゃ：次はこれ！攻撃力チケット✕１を10%で配布！"],[63,"がちゃ：スポーン！"],[70,"がちゃ：うまく機能してるかな？"],[77,"がちゃ：スピードアップチケット✕２を20%で配布！"],[84,"がちゃ：スポーン！"],[91,"がちゃ：これうまくいったらこれからもできるよね"],[98,"がちゃ：マシンスキップチケット✕３を15%で配布！"],[105,"がちゃ：スポーン！"],[112,"がちゃ：あたったら結構いいんじゃない？"],[119,"がちゃ：マシンラックブーストチケット✕２を14％で配布！"],[126,"がちゃ：スポーン！"],[133,"がちゃ：確率配布ってインフレ機能って思うの俺だけ？"],[140,"がちゃ：スキンランダム解放チケット✕１を1%で配布！"],[147,"がちゃ：スポーン！"],[154,"がちゃ：これはすごい"],[161,"がちゃ：ゴールドラッシュチケット✕１を7%で配布！"],[168,"がちゃ：スポーン！"],[175,"がちゃ：チケット多いな"],[182,"がちゃ：🎁✕５を20%で召喚！"],[189,"がちゃ：スポーン！"],[196,"がちゃ：これもうまくいったかな？"],[203,"がちゃ：ここからは低確率配布になるぞ！"],[210,"がちゃ：💎✕5を2%で配布！"],[217,"がちゃ：スポーン！"],[224,"がちゃ：俺的には確率配布楽しい"],[231,"がちゃ：ゴールド2000を3%で配布！"],[238,"がちゃ：スポーン！"],[245,"がちゃ：今日は来てくれてありがとう！"],[262,"がちゃ：ゴールドラッシュチケット✕１を0.8%で配布！"],[269,"がちゃ：スポーン！"],[276,"がちゃ：次が最後！"],[283,"がちゃ：💎✕50を0.1%で配布！"],[290,"がちゃ：またねー"]];
+  betaLines.forEach(([t,line],i)=>later(t,()=>{say(line,t);const my=token,next=betaLines[i+1],d=next?Math.max(2,next[0]-t):8;scheduled.push(setTimeout(()=>{if(active&&token===my&&$("adminAbuseDialogue"))$("adminAbuseDialogue").classList.remove("active")},d*1000))}));
+  const betaSpawn=(label,win,grant)=>later(win,()=>{if(!active||!betaMode)return;const hit=Math.random()*100<grant.chance;const el=document.createElement("div");el.textContent=label+(hit?"　🎉 当選！":"　今回はハズレ");el.style.cssText="position:fixed;right:-80%;top:42%;z-index:2147483640;max-width:90vw;padding:14px 22px;border:3px solid #facc15;border-radius:16px;background:linear-gradient(135deg,#172554,#0f172a);color:#fff;font-size:clamp(20px,4vw,34px);font-weight:1000;text-align:center;box-shadow:0 8px 30px #0009;pointer-events:none;transition:right .65s cubic-bezier(.2,.8,.2,1)";document.body.appendChild(el);requestAnimationFrame(()=>{el.style.right="5%"});setTimeout(()=>{el.style.right="110%";setTimeout(()=>el.remove(),700)},2200);if(hit){grant.run();const m=$("msg");if(m)m.textContent="🎉 β版確率配布 当選！ "+label;}});
+  betaSpawn("💰 ゴールド200",21,{chance:90,run:()=>giveGold(200)});
+  betaSpawn("💎",42,{chance:70,run:()=>giveDiamonds(1)});
+  betaSpawn("⚔️ 攻撃力チケット×1",63,{chance:10,run:()=>window.addQuestTicket&&window.addQuestTicket("attack",1)});
+  betaSpawn("👟 スピードアップチケット×2",84,{chance:20,run:()=>window.addQuestTicket&&window.addQuestTicket("speed",2)});
+  betaSpawn("⚗️ マシンスキップチケット×3",105,{chance:15,run:()=>window.addQuestTicket&&window.addQuestTicket("fusionSkip",3)});
+  betaSpawn("🍀 マシンラックブーストチケット×2",126,{chance:14,run:()=>window.addQuestTicket&&window.addQuestTicket("fusionLuck",2)});
+  betaSpawn("🎟️ スキンランダム解放チケット×1",147,{chance:1,run:()=>window.addQuestTicket&&window.addQuestTicket("randomSkin",1)});
+  betaSpawn("💰 ゴールドラッシュチケット×1",168,{chance:7,run:()=>window.addQuestTicket&&window.addQuestTicket("goldRush",1)});
+  betaSpawn("🎁×5",189,{chance:20,run:()=>spawnBoxes(5,"🎁")});
+  betaSpawn("💎×5",217,{chance:2,run:()=>giveDiamonds(5)});
+  betaSpawn("💰 ゴールド2000",238,{chance:3,run:()=>giveGold(2000)});
+  betaSpawn("💰 ゴールドラッシュチケット×1",269,{chance:0.8,run:()=>window.addQuestTicket&&window.addQuestTicket("goldRush",1)});
+  betaSpawn("💎×50",283,{chance:0.1,run:()=>giveDiamonds(50)});
+ }
  // 開始から5分：移動速度2倍＋セカンドチャンス。
  setBoost({luck:1,attack:1,speed:2,soul:1,points:1});activateSecondChance();
  later(300,()=>setBoost({luck:1,attack:1,speed:1,soul:1,points:1}));

@@ -16975,6 +16975,17 @@ window.openStoryWorld4FromMove=function(){
 }
 @media(max-width:420px){#skinPanel .skin-category-grid{grid-template-columns:1fr!important}}
 </style>
+<style id="skin-panel-close-overlap-fix">
+#skinPanel{max-height:88dvh!important;overflow-y:auto!important;padding-bottom:14px!important}
+#skinPanel #skinCloseBtn{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;flex:0 0 auto!important;margin:14px 0 0!important;display:block!important}
+#skinPanel #skinGrid{flex:0 1 auto!important;min-height:0!important}
+#skinPanel .skin-category-grid{align-items:stretch!important}
+#skinPanel .skin-category-grid .skin-card{height:auto!important;min-height:150px!important;box-sizing:border-box!important}
+@media(max-width:700px){
+ #skinPanel{max-height:84dvh!important}
+ #skinPanel #skinCloseBtn{margin-top:10px!important}
+}
+</style>
 </body>
 </html>
 

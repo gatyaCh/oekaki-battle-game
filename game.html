@@ -17985,7 +17985,6 @@ function begin(){
  later(63,()=>{setBoost({luck:1,attack:1,speed:2,soul:1,points:1});activateSecondChance();});
  later(363,()=>{});
  later(379,()=>invincible(300));
- later(435,()=>{setBoost({luck:1,attack:1,speed:2,soul:1,points:1});});
  later(687,()=>invincible(300));
  later(834,()=>setBoost({luck:1,attack:1,speed:2,soul:1,points:1}));
  later(1002,()=>{invincible(Math.max(1,duration-1002));setBoost({luck:1,attack:1,speed:2.3,soul:1,points:1});});
@@ -17994,7 +17993,7 @@ function begin(){
  chanceDrop(294,"ゴールド1200G＆💎×3",40,"bundle",0);
  guaranteedDrop(330,"💎×5（1個につき2個）","diamond",2,5);
  guaranteedDrop(344,"ゴールド×3（1個につき200G）","gold",200,3);
- chanceDrop(435,"ゴールド2000G（2倍速度）",100,"gold",2000,1);
+ chanceDrop(435,"ゴールド2000G（2倍速度）",100,"gold",2000,1,"",2);
  guaranteedDrop(463,"💎×4","diamond",1,4);
  chanceDrop(484,"攻撃力チケット",2,"questTicket",1,1,"attack");
  chanceDrop(596,"マシンスキップチケット",50,"questTicket",1,1,"fusionSkip");
@@ -18014,8 +18013,6 @@ function begin(){
    const m=$("christmasMissionMessage");if(m)m.textContent="🎟️ スペシャルコード公開！ 1111 / 7777";
    if(typeof window.refreshAdminAbusePublicCodes==="function")window.refreshAdminAbusePublicCodes();
  });
- // ゴールド2000Gは通常の2倍速度で流す（スポーン時の速度フラグ）。
- later(435,()=>{if(window.setChristmasAdminDropSpeed)window.setChristmasAdminDropSpeed(2);});
  // お年玉は確定配布。受け取り時にダイヤとゴールドを別々に加算する専用ドロップを生成。
 
 
